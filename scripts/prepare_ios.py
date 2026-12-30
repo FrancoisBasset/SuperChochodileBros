@@ -29,9 +29,20 @@ def prepare(root: Path) -> None:
     for pattern in ("*.storyboard", "*.xcscheme"):
         for path in root.rglob(pattern):
             ET.parse(path)
-    info = plistlib.loads((root / name / (name + "-Info.plist")).read_bytes())
+    plist = root / name / (name + "-Info.plist")
+    info = plistlib.loads(plist.read_bytes())
+    # Godot templates include three empty descriptions by default. This game
+    # has no capture or gallery feature, and asks for none of these permissions.
+    for kind in ("Camera", "PhotoLibrary", "Microphone"):
+        key = f"NS{kind}UsageDescription"
+        if info.get(key):
+            raise ValueError(f"Unexpected iOS permission {key}")
+        info.pop(key, None)
+    info["CFBundleDevelopmentRegion"] = "fr"
+    info["CFBundleLocalizations"] = ["fr"]
+    plist.write_bytes(plistlib.dumps(info, sort_keys=False))
     expected = {"UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}
-    if set(info["UISupportedInterfaceOrientations"]) != expected:
+    if any(set(info[k]) != expected for k in ("UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad")):
         raise ValueError("Missing or unexpected iOS orientations")
     package = root / (name + ".pck")
     if not package.is_file() or package.stat().st_size < 1_000_000:

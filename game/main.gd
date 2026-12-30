@@ -26,7 +26,8 @@ func _ready() -> void:
 	get_tree().auto_accept_quit=false
 	var args:=OS.get_cmdline_user_args()
 	var diagnostic:=OS.has_feature("pc") and args.has("--verify-installation")
-	if diagnostic:profile_path=""
+	var mobile_check:=OS.get_environment("SCB_VERIFY_TOUCH")=="1"
+	if diagnostic or mobile_check:profile_path=""
 	if OS.has_feature("editor") and args.has("--playtest"):
 		var position:=args.find("--playtest")+1
 		if position<args.size():
@@ -61,6 +62,8 @@ func _ready() -> void:
 		ui.toast("La copie de secours de ta partie a été restaurée.",3.5)
 	if diagnostic:
 		_diagnose.call_deferred()
+	elif mobile_check:
+		_touch_check.call_deferred()
 	elif playtest:
 		_start(int(playtest.id),false,false)
 
@@ -69,6 +72,10 @@ func _diagnose() -> void:
 	var valid:=await audit.run(bank,catalog,get_tree())
 	print("INSTALLATION OK" if valid else "INSTALLATION FAILED")
 	_request_exit(0 if valid else 1)
+
+func _touch_check() -> void:
+	var audit:=TouchCheck.new()
+	await audit.run(self)
 
 func _resize() -> void:
 	ui.resize()

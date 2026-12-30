@@ -97,7 +97,7 @@ jobs:
     name: Compilation iPhone et lancement sur simulateur iOS
     needs: native
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -125,9 +125,20 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           app=io.github.francoisbasset.superchochodilebros
           xcrun simctl install "$device" "$RUNNER_TEMP/SCB/Build/Products/Release-iphonesimulator/SuperChochodileBros.app"
-          xcrun simctl launch "$device" "$app"
-          sleep 14
+          SIMCTL_CHILD_SCB_VERIFY_TOUCH=1 xcrun simctl launch "$device" "$app"
+          data=$(xcrun simctl get_app_container "$device" "$app" data)
+          # A cold simulated iPhone can take several minutes to finish launching.
+          for n in {1..100}; do
+            result=$(find "$data" -name scb-touch-result.txt -print -quit)
+            if [ -n "$result" ]; then break; fi
+            sleep 3
+          done
           xcrun simctl io "$device" screenshot iphone.png
+          find "$data" -type f -name 'scb-touch-*.png' -exec cp {} . \;
+          find "$data" -type f -name 'godot.log' -exec tail -n 50 {} \;
+          test -s "$result"
+          cat "$result"
+          grep -q '^TOUCH OK' "$result"
           xcrun simctl terminate "$device" "$app"
           xcrun simctl shutdown "$device"
       - name: Conserver la capture du simulateur
@@ -135,6 +146,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: simulateur
-          path: iphone.png
+          path: |
+            iphone.png
+            scb-touch-*.png
           if-no-files-found: warn
           retention-days: 7
