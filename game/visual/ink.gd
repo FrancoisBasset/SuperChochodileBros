@@ -13,6 +13,11 @@ const WHITE := Color.WHITE
 const SKY := Color("8edcff")
 const INK := Color("182b4b")
 const FADE := Color(0.045,0.10,0.23,0.85)
+# Four-point glints are concave. Use a fixed fan around vertex 8 to avoid
+# triangulation on every draw and precision loss far from the origin.
+var _glint_indices := PackedInt32Array([
+	8,0,1, 8,1,2, 8,2,3, 8,3,4, 8,4,5, 8,5,6, 8,6,7, 8,7,0
+])
 const TYPE := {
 	"coin":0,"shard":1,"star":2,"heart":3,"fire":4,"key":5,"shield":6,"magnet":7,"haste":8,
 	"life":9,"heal":3,"lock":20,"prize":21,"crown":22,"bag":23,"compass":24
@@ -99,6 +104,7 @@ func glow(p: Vector2, radius: float, color: Color, stretch := 1.0) -> void:
 	draw_texture_rect(art.halo,Rect2(p-d,d*2),false,color)
 
 func ellipse(p: Vector2, rx: float, ry: float, color: Color, tilt := 0.0) -> void:
+	if rx<=0.0 or ry<=0.0 or color.a<=0.0:return
 	draw_set_transform(p,tilt,Vector2(1,ry/rx))
 	draw_circle(Vector2.ZERO,rx,color,true,-1,true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -107,12 +113,13 @@ func shadow(p: Vector2, radius: float, opacity := 0.48) -> void:
 	glow(p,radius,Color(0.044,0.022,0.12,opacity),0.22)
 
 func starlet(p: Vector2, size: float, color := WHITE, angle := 0.0) -> void:
-	# Subpixel ray tips collapse onto one another as a particle fades.
 	if size<0.7 or color.a<0.01:return
-	var points := PackedVector2Array()
-	for i in 8:
-		points.append(p+Vector2.from_angle(angle+i*PI*0.25)*size*(1 if i%2==0 else 0.27))
-	draw_colored_polygon(points,color)
+	var a:=Vector2.from_angle(angle)*size
+	var b:=Vector2(-a.y,a.x)
+	var c:=(a+b)*0.19091883
+	var d:=(b-a)*0.19091883
+	var points:=PackedVector2Array([p+a,p+c,p+b,p+d,p-a,p-c,p-b,p-d,p])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),_glint_indices,points,PackedColorArray([color]))
 
 func stars(center: Vector2, mask: int, size: float, curved := false) -> void:
 	for i in 3:

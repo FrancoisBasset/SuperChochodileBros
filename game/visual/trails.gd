@@ -72,8 +72,10 @@ func step(dt: float) -> void:
 			f.spin += 5.3*dt
 
 func draw(c: Ink,offset: Vector2,box: Rect2) -> void:
+	var visible:=box.grow(40.0)
 	for f in particles:
 		var pos: Vector2 = f.p-offset
+		if not visible.has_point(pos):continue
 		var k: float = 1.0-f.age/f.life
 		var col: Color = f.color
 		col.a = minf(1,k*1.72)
