@@ -1,0 +1,76 @@
+SUPER CHOCHODILE BROS
+La constellation des Brasiers
+Jeu de plateforme et d’aventure • 1 joueur • Français
+
+Une pluie d’étoiles a brisé la constellation des Brasiers. Traverse les
+dix mondes, récupère les trois étoiles de chaque niveau et reprends
+les sceaux de leurs gardiens.
+
+JOUER
+
+Android 7 ou plus récent avec OpenGL ES 3
+  Ouvre l’APK signé sur ton téléphone puis confirme l’installation.
+  Utilise la version Android publiée dans le dépôt officiel du projet.
+  Si Android le demande, autorise temporairement l’application qui
+  ouvre le fichier à installer cette version. Révoque cette autorisation
+  après l’installation. Garde le téléphone en mode paysage.
+
+Windows x64
+  Extrais toute l’archive dans un dossier et ouvre SuperChochodileBros.exe.
+  Conserve SuperChochodileBros.pck juste à côté de l’exécutable.
+
+Linux x86_64
+  Extrais l’archive puis lance ./SuperChochodileBros.x86_64 dans son dossier.
+  Si ton gestionnaire de fichiers a supprimé le droit d’exécution, lance
+  chmod +x SuperChochodileBros.x86_64 avant de démarrer.
+
+iPhone et iPad
+  Le dossier iOS contient un projet Xcode pour Mac. Le simulateur fonctionne
+  sans compte Apple. Un appareil réel exige une signature liée à une équipe
+  Apple. Suis Instructions-iOS.md dans cette archive.
+
+Toutes les ressources sont locales. Aucun compte de jeu ni réseau requis.
+Garde une copie des fichiers de sauvegarde avant de désinstaller le jeu.
+
+COMMANDES
+
+                        Clavier                 Manette
+  Déplacement           Flèches ou ZQSD/WASD    Stick gauche ou croix
+  Marcher               Maj + direction        Stick légèrement incliné
+  Saut et double saut   Espace                  A
+  Flamme                F ou X                  X ou RB
+  Action                E ou C                  Y
+  Glissade ou plongeon  Bas ou S                Bas ou LB
+  Monter, nager         Haut ou Z ou W          Haut
+  Pause                 Échap ou P             Start
+  Guide                 Tab                     Select
+  Confirmer             Entrée ou Espace       A
+  Retour                Échap                  B
+
+Sur écran tactile, maintiens la direction pour courir. Relâche Saut avant
+de sauter une deuxième fois. Garde Feu enfoncé pour tirer en continu.
+Le bouton Action apparaît près des objets utilisables. Le mode gaucher
+inverse les deux groupes de commandes.
+
+Le drapeau te rend tes cœurs et enregistre la partie. Reprendre te ramène
+au dernier drapeau. Recommencer repart du début du niveau. Tu gagnes
+une vie toutes les 50 pièces ramassées dans une même traversée. Passe
+le portail doré pour valider tes trouvailles et tes records.
+
+Côté performances, le mode Économie réduit les effets et limite le rendu
+à 30 images par seconde. La physique conserve sa cadence de 60 pas par
+seconde. Le jeu s’interrompt automatiquement en arrière-plan.
+
+CRÉDITS
+
+Projet de fans indépendant de François Basset, sans affiliation officielle.
+Chochodile est représenté d’après la planche fournie pour ce projet.
+Les personnages et marques appartiennent à leurs titulaires respectifs.
+Illustrations adaptées et créées avec OpenAI Images. Musiques et effets
+originaux produits avec Sound pour cette aventure. Moteur Godot sous
+licence MIT, Fredoka et Nunito sous SIL Open Font License 1.1.
+Les licences et mentions tierces se trouvent dans le dossier notices.
+
+Sources et assistance
+https://github.com/FrancoisBasset/SuperChochodileBros
+https://github.com/FrancoisBasset/SuperChochodileBros/issues
