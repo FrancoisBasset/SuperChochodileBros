@@ -214,9 +214,14 @@ func _show(target:String) -> void:
 func _world(number:int) -> void:
 	ui.world=posmod(number,10)
 	ui.index=clampi(journal.unlocked(),ui.world*10,ui.world*10+9)
+	var flag:=int(journal.checkpoint.get("id",-1))
+	if flag>=0 and flag/10==ui.world:ui.index=flag
 	bank.prepare(ui.world)
 	mixer.set_scene(ui.world)
 	_show("levels")
+
+func _selected(id:int) -> void:
+	_start(id,int(journal.checkpoint.get("id",-1))==id)
 
 func _start(id:int,resuming:=false,intro:=true) -> void:
 	if not playtest and not journal.open(id):
@@ -317,13 +322,13 @@ func _command(action:String) -> void:
 		"play":
 			var save:=journal.checkpoint
 			_start(int(save.get("id",journal.unlocked())),not save.is_empty())
-		"level":_start(ui.index)
+		"level":_selected(ui.index)
 		"depart":_start(ui.index,false,false)
 		"world":_world(n)
 		"prev_world":_world(ui.world-1)
 		"next_world":_world(ui.world+1)
 		"select":
-			if ui.index==n and journal.open(n):_start(n)
+			if ui.index==n and journal.open(n):_selected(n)
 			else:
 				ui.index=n
 				ui.focus=action

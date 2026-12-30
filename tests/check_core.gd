@@ -270,6 +270,12 @@ func test_mechanisms() -> void:
 	check(g.stars==7 and g.secret and g.shards==1,"collection complete")
 	play(g,790)
 	check(not g.hero.magnet and not g.hero.shield and not g.hero.haste,"powers expire")
+	g.hero.hp=0
+	play(g,60)
+	check(g.hero.lives==4 and g.coins==50,"life and coin rewards cannot be collected twice on retry")
+	g.hero.hp=0
+	play(g,60)
+	check(g.hero.lives==3,"each death still costs one life")
 
 func test_water() -> void:
 	var data:=base()

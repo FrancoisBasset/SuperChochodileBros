@@ -125,6 +125,24 @@ func _start() -> void:
 	await click("select/0","levels")
 	await click("level","play")
 	check(app.adventure.id==0,"replay")
+	g=app.adventure
+	p=CampaignPilot.new(g,Route.load_file("res://tests/routes.json")["0"])
+	while g.flag<0 and g.time<4000 and not p.error:p.update()
+	check(g.flag>=0,"reach a flag before quitting")
+	app.journal.checkpoint=JSON.parse_string(JSON.stringify(g.last_save))
+	var last:=g.flag
+	await click("pause","pause")
+	await click("map","levels")
+	await capture("continue")
+	await click("level","play")
+	check(app.adventure.flag==last and app.adventure.hero.pos==g.start,"continue from selected level")
+	await click("pause","pause")
+	await click("map","levels")
+	await click("select/0","play")
+	check(app.adventure.flag==last,"continue from numbered button")
+	await click("pause","pause")
+	await click("retry","play")
+	check(app.adventure.flag<0 and app.journal.checkpoint.is_empty(),"explicit restart")
 	app.pad.last_finger=false
 	app.journal.prefs.touch=2
 	await capture("desktop")

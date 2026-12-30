@@ -177,6 +177,7 @@ static func levels(c: Interface) -> void:
 	c.card(stripe.get_center(),stripe.size,Interface.PLATE,32)
 	var id:=c.index
 	var rec:=c.journal.record(id)
+	var resume:=int(c.journal.checkpoint.get("id",-1))==id
 	var icon_center:=stripe.position+Vector2(90,78)
 	c.sprite("islands",c.world,icon_center,133)
 	var l:=stripe.position.x+180
@@ -186,11 +187,13 @@ static func levels(c: Interface) -> void:
 	var record:="Objectif   "+Atlas.clock(int(c.routes[id].par)*60)
 	if rec.time>0:record="Record   %s      •      %d pts"%[Atlas.clock(int(rec.time),true),rec.score]
 	if id%10==9 and not rec.time:record=Atlas.BOSSES[c.world]
+	if resume:record="Dernier drapeau   •   "+Atlas.clock(int(c.journal.checkpoint.time))
 	if not c.journal.open(id):record="Termine le niveau "+Atlas.label(id-1)+" pour continuer."
 	c.txt(record,Vector2(l,yy+116),21,Interface.ICE,false,0,Ink.NAVY,w-518,1)
 	var at:=Vector2(stripe.end.x-167,yy+76)
 	if c.journal.open(id):
-		c.button("level",at,272,73,"Rejouer" if rec.time else "Jouer",Interface.GOLD,"play",true,34)
+		var label:="Reprendre" if resume else ("Rejouer" if rec.time else "Jouer")
+		c.button("level",at,272,73,label,Interface.GOLD,"play",true,34)
 	else:
 		c.icon("lock",at,62)
 	c.circle_button("prev_world",Vector2(c.safe.position.x+30,y-64),26,"left")

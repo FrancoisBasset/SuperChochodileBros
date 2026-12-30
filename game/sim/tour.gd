@@ -5,7 +5,7 @@ extends RefCounted
 ## One call consumes one input sample. Consumers read events before the next tick.
 enum State { PLAY, FALL, WON, LOST }
 const ASSIST_RANGE := 583.0
-const POINTS := {"coin":10,"shard":90,"star":600,"secret":1250,"life":200}
+const POINTS := {"coin":10,"shard":90,"star":600,"secret":1250}
 const USE_ITEMS := ["lever","orb","socket","portal","warp","switch","rune","sign"]
 const CLUES := {
 	"lever":"Action • Basculer le levier","orb":"Action • Porter l’orbe",
@@ -34,6 +34,7 @@ var events := []
 var last_save := {}
 var flag := -1
 var coins := 0
+var awarded_coins := 0
 var stars := 0
 var shards := 0
 var secret := false
@@ -86,6 +87,8 @@ static func accepts(level: Dictionary,s: Dictionary) -> bool:
 		if not Journal._integer(s[key]):return false
 	if s.lives<1 or s.tick>s.time or s.stars>7 or s.coins>level.items.size() or s.shards>level.items.size():
 		return false
+	if not Journal._integer(s.get("awarded_coins",0),level.items.size()/50):
+		return false
 	for key in s.switches:
 		if not key is String or not s.switches[key] is bool or not s.switches[key]:
 			return false
@@ -112,7 +115,8 @@ func snapshot() -> Dictionary:
 	for k in timed:
 		persistent.erase(k)
 	return {"id":id,"rev":_version,"time":time,"tick":t,"deaths":deaths,"lives":hero.lives,
-		"flag":flag,"stars":stars,"coins":coins,"shards":shards,"secret":secret,"dead":dead,
+		"flag":flag,"stars":stars,"coins":coins,"awarded_coins":awarded_coins,
+		"shards":shards,"secret":secret,"dead":dead,
 		"broken":broken,"taken":taken.keys(),"switches":persistent,"carrying":hero.carrying}
 
 func _restore(s: Dictionary) -> void:
@@ -122,6 +126,7 @@ func _restore(s: Dictionary) -> void:
 	start = Route.point(data.items[flag]) if flag >= 0 else stage.start
 	stars = int(s.stars)
 	coins = int(s.coins)
+	awarded_coins = int(s.get("awarded_coins",coins/50))
 	shards = int(s.shards)
 	secret = bool(s.secret)
 	taken.clear()
@@ -235,6 +240,12 @@ func _fall() -> void:
 	last_save.lives = maxi(1,hero.lives)
 	last_save.time = time
 	last_save.deaths = deaths
+	# A life is consumed immediately. Its source cannot reappear at every retry.
+	# Coins themselves still roll back, so records reflect a single traversal.
+	last_save.awarded_coins=awarded_coins
+	for index in taken:
+		if data.items[index].type=="life" and not last_save.taken.has(index):
+			last_save.taken.append(index)
 	events.append(["fall",hero.pos])
 
 func _breathe(p: Vector2, d: float) -> void:
@@ -427,7 +438,8 @@ func _collect(i: int) -> void:
 	match item.type:
 		"coin":
 			coins += 1
-			if coins%50==0:
+			if coins/50>awarded_coins:
+				awarded_coins=coins/50
 				hero.lives += 1
 				events.append(["life",hero.pos])
 		"shard":
