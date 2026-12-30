@@ -2,7 +2,7 @@
   "id": 69,
   "name": "Le nid des tempêtes",
   "hint": "Entre les rayons, cherche le sceau qui suit la tête du dragon.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 561, "h": 404},
@@ -22,7 +22,7 @@
     {"type": "land", "x": 5697, "y": 435, "w": 190, "h": 404},
     {"type": "ledge", "x": 5902, "y": 126, "w": 324, "h": 60},
     {"type": "land", "x": 6226, "y": 126, "w": 407, "h": 404},
-    {"type": "land", "x": 6633, "y": 126, "w": 1290, "h": 404},
+    {"type": "land", "x": 6633, "y": 126, "w": 1434, "h": 404},
     {"type": "cloud", "x": 6677, "y": -19, "w": 133, "h": 38},
     {"type": "cloud", "x": 7026, "y": -122, "w": 222, "h": 38},
     {"type": "cloud", "x": 7376, "y": -7, "w": 151, "h": 38}
@@ -92,6 +92,6 @@
   ],
   "enemies": [],
   "boss": {"x": 7474, "y": 126},
-  "goal": {"x": 7833, "y": 126},
+  "goal": {"x": 7977, "y": 126},
   "par": 85
 }

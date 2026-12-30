@@ -2,7 +2,7 @@
   "id": 29,
   "name": "La sentinelle des dunes",
   "hint": "Évite la roulade. Le médaillon du golem brille quand il s’arrête.",
-  "rev": 3,
+  "rev": 4,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 601, "h": 404},
@@ -24,7 +24,7 @@
     {"type": "move", "x": 5556, "y": 687, "w": 164, "h": 60, "dx": 28, "dy": -61, "period": 239, "phase": 64},
     {"type": "land", "x": 5847, "y": 687, "w": 268, "h": 404},
     {"type": "land", "x": 6115, "y": 687, "w": 407, "h": 404},
-    {"type": "land", "x": 6522, "y": 687, "w": 1290, "h": 404},
+    {"type": "land", "x": 6522, "y": 687, "w": 1434, "h": 404},
     {"type": "sand", "x": 6604, "y": 553, "w": 186, "h": 38},
     {"type": "sand", "x": 7027, "y": 568, "w": 154, "h": 38},
     {"type": "ledge", "x": 6820, "y": 429, "w": 152, "h": 38}
@@ -72,6 +72,6 @@
   ],
   "enemies": [],
   "boss": {"x": 7363, "y": 687},
-  "goal": {"x": 7722, "y": 687},
+  "goal": {"x": 7866, "y": 687},
   "par": 85
 }

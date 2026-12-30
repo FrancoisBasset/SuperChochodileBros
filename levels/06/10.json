@@ -2,7 +2,7 @@
   "id": 59,
   "name": "Le palais du titan",
   "hint": "Le titan glisse vers toi avant de revenir au fond de la salle.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 571, "h": 404},
@@ -23,7 +23,7 @@
     {"type": "bridge", "x": 5401, "y": 156, "w": 180, "h": 60, "link": "C"},
     {"type": "land", "x": 5715, "y": 156, "w": 314, "h": 404},
     {"type": "land", "x": 6029, "y": 156, "w": 407, "h": 404},
-    {"type": "land", "x": 6436, "y": 156, "w": 1290, "h": 404},
+    {"type": "land", "x": 6436, "y": 156, "w": 1434, "h": 404},
     {"type": "ice", "x": 6477, "y": -17, "w": 211, "h": 38},
     {"type": "ice", "x": 6870, "y": -7, "w": 262, "h": 38}
   ],
@@ -97,6 +97,6 @@
     {"type": "walk", "x": 3348, "y": -395, "travel": 79, "skin": 0}
   ],
   "boss": {"x": 7277, "y": 156},
-  "goal": {"x": 7636, "y": 156},
+  "goal": {"x": 7780, "y": 156},
   "par": 85
 }

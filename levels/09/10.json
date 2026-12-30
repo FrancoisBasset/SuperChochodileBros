@@ -2,7 +2,7 @@
   "id": 89,
   "name": "Le taureau de feu",
   "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 541, "h": 404},
@@ -19,7 +19,7 @@
     {"type": "land", "x": 4010, "y": 500, "w": 478, "h": 404},
     {"type": "ledge", "x": 4566, "y": 400, "w": 156, "h": 60},
     {"type": "land", "x": 4722, "y": 400, "w": 407, "h": 404},
-    {"type": "land", "x": 5129, "y": 400, "w": 1290, "h": 404},
+    {"type": "land", "x": 5129, "y": 400, "w": 1434, "h": 404},
     {"type": "crumble", "x": 5192, "y": 213, "w": 168, "h": 38},
     {"type": "move", "x": 5637, "y": 261, "w": 185, "h": 38, "dx": 49, "dy": -18, "period": 214, "phase": 40},
     {"type": "crumble", "x": 5451, "y": 132, "w": 105, "h": 38}
@@ -85,6 +85,6 @@
   ],
   "enemies": [],
   "boss": {"x": 5970, "y": 400},
-  "goal": {"x": 6329, "y": 400},
+  "goal": {"x": 6473, "y": 400},
   "par": 75
 }

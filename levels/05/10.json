@@ -2,7 +2,7 @@
   "id": 49,
   "name": "Le siphon noir",
   "hint": "Change de hauteur pour échapper aux bulles d’encre qui te suivent.",
-  "rev": 3,
+  "rev": 4,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 581, "h": 404},
@@ -21,7 +21,7 @@
     {"type": "land", "x": 5447, "y": 690, "w": 725, "h": 404},
     {"type": "land", "x": 6172, "y": 500, "w": 315, "h": 404},
     {"type": "land", "x": 6487, "y": 500, "w": 407, "h": 404},
-    {"type": "land", "x": 6894, "y": 500, "w": 1290, "h": 404},
+    {"type": "land", "x": 6894, "y": 500, "w": 1434, "h": 404},
     {"type": "raft", "x": 6987, "y": 380, "w": 156, "h": 38, "dx": 59, "dy": 24, "period": 185, "phase": 50},
     {"type": "raft", "x": 7425, "y": 302, "w": 178, "h": 38, "dx": -65, "dy": 29, "period": 239, "phase": 145}
   ],
@@ -98,6 +98,6 @@
     {"type": "orbit", "x": 1169, "y": 552, "travel": 83, "skin": 1}
   ],
   "boss": {"x": 7735, "y": 500},
-  "goal": {"x": 8094, "y": 500},
+  "goal": {"x": 8238, "y": 500},
   "par": 90
 }

@@ -17,14 +17,18 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(CORE |CAMPAIGN |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |ASSETS )' "$log" || true
+    grep -E '^(CORE |CAMPAIGN |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS )' "$log" || true
 }
 
 case "${1:-all}" in
-    all|logic|display) ;;
-    *) echo "Usage: $0 [all|logic|display]" >&2; exit 2 ;;
+    all|logic|display|coins) ;;
+    *) echo "Usage: $0 [all|logic|display|coins]" >&2; exit 2 ;;
 esac
 run_test import "" --headless --import
+if [[ ${1:-all} == coins ]]; then
+    run_test coins " detours, " --headless -s tests/coins.gd
+    exit 0
+fi
 if [[ ${1:-all} != display ]]; then
     run_test core " checks, 0 problems" --headless -s tests/check_core.gd
     run_test assets "INSTALLATION OK" --headless -- --verify-installation
@@ -37,4 +41,7 @@ if [[ ${1:-all} != logic ]]; then
     done
     run_test workshop "WORKSHOP OK" --audio-driver Dummy --resolution 1280x720 -s editor/workshop.gd -- --level 99 --smoke
     run_test visuals "100 levels, 0 problems" --audio-driver Dummy --resolution 768x432 -s tests/visual.gd -- --sweep --touch
+fi
+if [[ ${1:-all} == all ]]; then
+    run_test coins " detours, " --headless -s tests/coins.gd
 fi

@@ -2,7 +2,7 @@
   "id": 39,
   "name": "La carapace de cristal",
   "hint": "Quand les éclats rebondissent, vise le prisme allumé.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 591, "h": 404},
@@ -27,7 +27,7 @@
     {"type": "pulse", "x": 6167, "y": 616, "w": 178, "h": 60, "phase": 116, "period": 214},
     {"type": "land", "x": 6467, "y": 616, "w": 281, "h": 404},
     {"type": "land", "x": 6748, "y": 616, "w": 407, "h": 404},
-    {"type": "land", "x": 7155, "y": 616, "w": 1290, "h": 404},
+    {"type": "land", "x": 7155, "y": 616, "w": 1434, "h": 404},
     {"type": "pulse", "x": 7229, "y": 440, "w": 150, "h": 38, "phase": 10, "period": 252},
     {"type": "pulse", "x": 7715, "y": 459, "w": 136, "h": 38, "period": 252, "phase": 136},
     {"type": "pulse", "x": 7458, "y": 387, "w": 166, "h": 38, "phase": 65, "period": 252}
@@ -90,6 +90,6 @@
   ],
   "enemies": [],
   "boss": {"x": 7996, "y": 616},
-  "goal": {"x": 8355, "y": 616},
+  "goal": {"x": 8499, "y": 616},
   "par": 90
 }

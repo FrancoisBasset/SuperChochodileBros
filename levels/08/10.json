@@ -2,7 +2,7 @@
   "id": 79,
   "name": "Le cœur de cuivre",
   "hint": "Glisse sous le rayon bas et saute par-dessus les engrenages.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 551, "h": 404},
@@ -20,7 +20,7 @@
     {"type": "land", "x": 4267, "y": 288, "w": 268, "h": 404},
     {"type": "land", "x": 4535, "y": 288, "w": 481, "h": 404},
     {"type": "land", "x": 5016, "y": 288, "w": 407, "h": 404},
-    {"type": "land", "x": 5423, "y": 288, "w": 1290, "h": 404},
+    {"type": "land", "x": 5423, "y": 288, "w": 1434, "h": 404},
     {"type": "belt", "x": 5464, "y": 152, "w": 187, "h": 38, "speed": 114},
     {"type": "belt", "x": 5878, "y": 96, "w": 208, "h": 38, "speed": -132}
   ],
@@ -88,6 +88,6 @@
   ],
   "enemies": [],
   "boss": {"x": 6264, "y": 288},
-  "goal": {"x": 6623, "y": 288},
+  "goal": {"x": 6767, "y": 288},
   "par": 80
 }

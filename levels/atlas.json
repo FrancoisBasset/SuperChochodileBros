@@ -75,7 +75,7 @@
     "name": "Les spores royales",
     "par": 80,
     "hint": "Quand le sceau devient doré, crache du feu dans sa direction.",
-    "length": 6868,
+    "length": 7012,
     "coins": 34,
     "shards": 4
   },
@@ -155,7 +155,7 @@
     "name": "La cour du roi",
     "par": 85,
     "hint": "Surveille le sol. Les racines surgissent sous tes pieds.",
-    "length": 7896,
+    "length": 8040,
     "coins": 34,
     "shards": 4
   },
@@ -235,7 +235,7 @@
     "name": "La sentinelle des dunes",
     "par": 85,
     "hint": "Évite la roulade. Le médaillon du golem brille quand il s’arrête.",
-    "length": 7722,
+    "length": 7866,
     "coins": 22,
     "shards": 3
   },
@@ -315,7 +315,7 @@
     "name": "La carapace de cristal",
     "par": 90,
     "hint": "Quand les éclats rebondissent, vise le prisme allumé.",
-    "length": 8355,
+    "length": 8499,
     "coins": 33,
     "shards": 3
   },
@@ -395,7 +395,7 @@
     "name": "Le siphon noir",
     "par": 90,
     "hint": "Change de hauteur pour échapper aux bulles d’encre qui te suivent.",
-    "length": 8094,
+    "length": 8238,
     "coins": 40,
     "shards": 5
   },
@@ -475,7 +475,7 @@
     "name": "Le palais du titan",
     "par": 85,
     "hint": "Le titan glisse vers toi avant de revenir au fond de la salle.",
-    "length": 7636,
+    "length": 7780,
     "coins": 43,
     "shards": 3
   },
@@ -555,7 +555,7 @@
     "name": "Le nid des tempêtes",
     "par": 85,
     "hint": "Entre les rayons, cherche le sceau qui suit la tête du dragon.",
-    "length": 7833,
+    "length": 7977,
     "coins": 42,
     "shards": 2
   },
@@ -635,7 +635,7 @@
     "name": "Le cœur de cuivre",
     "par": 80,
     "hint": "Glisse sous le rayon bas et saute par-dessus les engrenages.",
-    "length": 6623,
+    "length": 6767,
     "coins": 40,
     "shards": 2
   },
@@ -715,7 +715,7 @@
     "name": "Le taureau de feu",
     "par": 75,
     "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
-    "length": 6329,
+    "length": 6473,
     "coins": 35,
     "shards": 3
   },
@@ -795,7 +795,7 @@
     "name": "L’aube retrouvée",
     "par": 85,
     "hint": "Esquive les éclipses. Les trois couronnes cachent le même sceau fragile.",
-    "length": 7629,
+    "length": 7773,
     "coins": 43,
     "shards": 2
   }

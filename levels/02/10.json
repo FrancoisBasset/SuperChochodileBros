@@ -2,7 +2,7 @@
   "id": 19,
   "name": "La cour du roi",
   "hint": "Surveille le sol. Les racines surgissent sous tes pieds.",
-  "rev": 2,
+  "rev": 3,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 611, "h": 404},
@@ -23,7 +23,7 @@
     {"type": "land", "x": 5803, "y": 495, "w": 486, "h": 404},
     {"type": "gate", "x": 6017, "y": -58, "w": 46, "h": 553, "link": "E"},
     {"type": "land", "x": 6289, "y": 495, "w": 407, "h": 404},
-    {"type": "land", "x": 6696, "y": 495, "w": 1290, "h": 404},
+    {"type": "land", "x": 6696, "y": 495, "w": 1434, "h": 404},
     {"type": "ledge", "x": 6752, "y": 384, "w": 150, "h": 38},
     {"type": "ledge", "x": 7042, "y": 288, "w": 228, "h": 38},
     {"type": "ledge", "x": 7426, "y": 374, "w": 131, "h": 38}
@@ -91,6 +91,6 @@
     {"type": "orbit", "x": 4109, "y": 78, "travel": 86, "skin": 1}
   ],
   "boss": {"x": 7537, "y": 495},
-  "goal": {"x": 7896, "y": 495},
+  "goal": {"x": 8040, "y": 495},
   "par": 85
 }

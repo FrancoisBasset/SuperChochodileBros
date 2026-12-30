@@ -2,7 +2,7 @@
   "id": 99,
   "name": "L’aube retrouvée",
   "hint": "Esquive les éclipses. Les trois couronnes cachent le même sceau fragile.",
-  "rev": 3,
+  "rev": 4,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 681, "h": 404},
@@ -23,7 +23,7 @@
     {"type": "gate", "x": 5501, "y": -21, "w": 46, "h": 553, "link": "B+C+D"},
     {"type": "ledge", "x": 5866, "y": 432, "w": 156, "h": 60},
     {"type": "land", "x": 6022, "y": 432, "w": 407, "h": 404},
-    {"type": "land", "x": 6429, "y": 432, "w": 1290, "h": 404},
+    {"type": "land", "x": 6429, "y": 432, "w": 1434, "h": 404},
     {"type": "move", "x": 6520, "y": 231, "w": 149, "h": 38, "dx": 59, "dy": -37, "period": 222, "phase": 57},
     {"type": "pulse", "x": 6946, "y": 215, "w": 166, "h": 38, "phase": 88, "period": 242},
     {"type": "cloud", "x": 6760, "y": 330, "w": 125, "h": 38}
@@ -97,6 +97,6 @@
   ],
   "enemies": [],
   "boss": {"x": 7270, "y": 432},
-  "goal": {"x": 7629, "y": 432},
+  "goal": {"x": 7773, "y": 432},
   "par": 85
 }
