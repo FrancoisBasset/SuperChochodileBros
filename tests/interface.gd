@@ -56,6 +56,14 @@ func _start() -> void:
 				await capture("relics")
 				await click("page/2",screen)
 				await capture("seals")
+				await click("page/3",screen)
+				await capture("fauna")
+				await click("prev_fauna",screen)
+				check(menu.world==9,"wrap from first world")
+				await capture("masked")
+				await click("next_fauna",screen)
+				check(menu.world==0,"wrap from last world")
+				await click("page/0",screen)
 			"worlds":
 				await click("world/9","levels")
 				await click("select/99","levels")
@@ -149,6 +157,21 @@ func _start() -> void:
 	app._show("epilogue")
 	await capture("epilogue")
 	await click("home","menu")
+	# All illustrations in the unlocked book are fetched through normal navigation.
+	for i in 100:
+		app.journal.finish(i,{"time":900,"score":700,"stars":7,"secret":true,"coins":33,"shards":4})
+	await click("collection","collection")
+	await click("page/3","collection")
+	for i in 10:
+		await click("next_fauna","collection")
+		while not app.bank.poll():await process_frame
+		check(menu.world==i and app.bank.region==i,"fauna "+str(i))
+		if i in [0,4,9]:await capture("bestiary-%d"%i)
+	await click("page/0","collection")
+	await click("suit/6","collection")
+	check(app.journal.costume==6,"equip earned crown")
+	await capture("crown")
+	await click("back","menu")
 	check(app.bank.problems.is_empty(),"all requested data loaded")
 	app.mixer.silence()
 	await create_timer(0.12).timeout

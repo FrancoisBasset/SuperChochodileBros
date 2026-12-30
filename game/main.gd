@@ -208,7 +208,9 @@ func _show(target:String) -> void:
 			mixer.set_scene(0)
 	if target=="worlds":
 		ui.world=journal.unlocked()/10
-	if target=="collection":ui.costume_view.state="idle"
+	if target=="collection":
+		ui.costume_view.state="idle"
+		ui.world=journal.unlocked()/10
 	mixer.ducked=target in ["pause","lost"] or ui.paused_from
 
 func _world(number:int) -> void:
@@ -336,7 +338,15 @@ func _command(action:String) -> void:
 			ui.paused_from=ui.screen in ["play","pause"]
 			if ui.paused_from:journal.save()
 			_show(what)
-		"page":ui.page=n
+		"page":
+			ui.page=n
+			ui.notice_for=0
+			if ui.screen=="collection":
+				ui.focus=action
+				if n==3:bank.prepare(ui.world)
+		"prev_fauna","next_fauna":
+			ui.world=posmod(ui.world+(1 if what=="next_fauna" else -1),10)
+			bank.prepare(ui.world)
 		"prev_page":ui.page=posmod(ui.page-1,Cabinet.MANUAL.size())
 		"next_page":ui.page=posmod(ui.page+1,Cabinet.MANUAL.size())
 		"suit":

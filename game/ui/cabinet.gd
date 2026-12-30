@@ -110,10 +110,12 @@ static func collection(c: Interface) -> void:
 	c.header("Collection")
 	var mid:=c.center
 	var j:=c.journal
-	for i in 3:
-		c.button("page/%d"%i,mid+Vector2((i-1)*247,-208),223,53,["Costumes","Reliques","Sceaux"][i],Interface.GOLD if i==c.page else Interface.SURF,["bag","star","crown"][i],false,22)
+	for i in 4:
+		c.button("page/%d"%i,mid+Vector2((i-1.5)*253,-208),228,53,["Costumes","Reliques","Sceaux","Bestiaire"][i],Interface.GOLD if i==c.page else Interface.SURF,["bag","star","crown","compass"][i],i==c.page and i!=0,22)
 	if c.page==0:
 		_suits(c)
+	elif c.page==3:
+		Bestiary.draw(c)
 	else:
 		var seals:=c.page==2
 		for i in 10:
@@ -157,7 +159,8 @@ static func _suits(c: Interface) -> void:
 		if not owned:c.icon("lock",p+Vector2(-88,-63),32)
 		var label:="Équipé" if selected else ("Équiper" if owned else "%d %s"%[entry.need,Atlas.MEASURES[entry.what]])
 		c.txt(label,p+Vector2(0,69),20,Ink.HONEY if selected else (Ink.MINT if owned else Interface.MUTED),false)
-	c.txt("Choisis un costume débloqué pour le porter.",c.center+Vector2(0,312),18,Ink.WHITE,false,5)
+	if c.notice_for<=0:
+		c.txt("Choisis un costume débloqué pour le porter.",c.center+Vector2(0,312),18,Ink.WHITE,false,5)
 
 static func statistics(c: Interface) -> void:
 	c.sky()

@@ -288,8 +288,8 @@ func pager(maximum: int,dy: float) -> void:
 func screen_top() -> void:
 	if notice_for>0:
 		var sz:=minf(safe.size.x-100,text_width(notice,22,false)+72)
-		var at:=Vector2(center.x,safe.end.y-62)
-		pill(at,Vector2(sz,61),DARK,25,TEAL,2)
+		var at:=Vector2(center.x,center.y+307 if screen=="collection" else safe.end.y-62)
+		pill(at,Vector2(sz,51),DARK,25,TEAL,2)
 		txt(notice,at,22,WHITE,false,0,DARK,sz-36)
 	if journal.failed:
 		var pos:=Vector2(center.x,safe.position.y+99)
