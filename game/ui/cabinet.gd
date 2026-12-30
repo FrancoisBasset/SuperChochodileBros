@@ -186,7 +186,7 @@ static func statistics(c: Interface) -> void:
 
 static func credits(c: Interface) -> void:
 	c.sky()
-	c.header("Crédits","Super Chochodile Bros   •   1.0")
+	c.header("Crédits","Super Chochodile Bros   •   "+str(ProjectSettings.get_setting("application/config/version")))
 	var p:=c.center
 	c.card(p+Vector2(0,14),Vector2(958,442))
 	for i in ARTISTS.size():

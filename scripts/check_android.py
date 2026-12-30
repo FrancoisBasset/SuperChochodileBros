@@ -20,6 +20,9 @@ def aapt(*args):
 apk = sys.argv[1]
 manifest = aapt("badging", apk)
 require("package: name='io.github.francoisbasset.superchochodilebros'" in manifest, "Application ID")
+expected_code = re.search(r'^version/code=(\d+)$', Path("export_presets.cfg").read_text(), re.M).group(1)
+expected_version = re.search(r'^config/version="([^"]+)"$', Path("project.godot").read_text(), re.M).group(1)
+require(f"versionCode='{expected_code}'" in manifest and f"versionName='{expected_version}'" in manifest, "Version Android")
 require("sdkVersion:'24'" in manifest and "targetSdkVersion:'36'" in manifest, "SDK")
 permissions = set(re.findall(r"uses-permission[^:]*: name='([^']+)'", manifest))
 require(permissions == {"android.permission.VIBRATE"}, str(permissions))

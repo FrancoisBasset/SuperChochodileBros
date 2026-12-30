@@ -46,7 +46,7 @@ static func title(c: Interface) -> void:
 		c.button("begin",pos,359,78,"Commencer",Interface.GOLD,"play",true,36)
 		for j in 3:
 			c.starlet(pos+Vector2(193+j*10,-15-j*14),8+3*sin(j+c.clock*4),Ink.WHITE,c.clock*0.16)
-		c.txt("SUPER CHOCHODILE BROS   •   1.0",Vector2(x,c.safe.end.y-20),14,Ink.MILK,false,4,Ink.NAVY)
+		c.txt("SUPER CHOCHODILE BROS   •   "+str(ProjectSettings.get_setting("application/config/version")),Vector2(x,c.safe.end.y-20),14,Ink.MILK,false,4,Ink.NAVY)
 		return
 	_logo(c,Vector2(x,y-186*s+bounce),0.81*s)
 	var id:int=c.journal.unlocked()
