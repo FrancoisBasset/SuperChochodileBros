@@ -64,4 +64,4 @@ static func hurt(stage: Terrain, data: Dictionary, player: Runner, t: int, switc
 		if f.type in ["saw","meteor"]:
 			if b.get_center().distance_to(body.get_center()) > b.size.x*0.46+17:
 				continue
-		player.hurt(b.get_center(), events)
+		player.hurt(b.get_center(), events, stage)

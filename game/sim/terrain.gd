@@ -74,7 +74,7 @@ func fell(p: Vector2) -> bool:
 	return p.y > voids.get(cell(p.x), start.y+500)
 
 func head_blocked(p: Vector2, height: float) -> bool:
-	var top := Rect2(p.x-16,p.y-height,32,height-1)
+	var top := Rect2(p.x-Runner.HALF,p.y-height,Runner.HALF*2,height)
 	for s: Platform in surfaces(p.x):
 		if s.enabled and s.solid and s.rect.intersects(top):
 			return true

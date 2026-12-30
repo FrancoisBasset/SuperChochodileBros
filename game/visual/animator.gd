@@ -14,7 +14,7 @@ func update(h: Runner, t: int, win := false, fall := false) -> void:
 
 func _choose(h: Runner, win: bool, fall: bool) -> String:
 	if win: return "win"
-	if fall or h.hit_stun>0: return "hurt"
+	if fall or (h.hit_stun>0 and not h.sliding): return "hurt"
 	if h.diving: return "dive"
 	if h.sliding: return "slide"
 	if h.climbing: return "climb"

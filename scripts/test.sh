@@ -17,14 +17,21 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(CORE |CAMPAIGN |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL )' "$log" || true
+    grep -E '^(CORE |CAMPAIGN |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE )' "$log" || true
 }
 
 case "${1:-all}" in
-    all|logic|display|coins) ;;
-    *) echo "Usage: $0 [all|logic|display|coins]" >&2; exit 2 ;;
+    all|logic|display|coins|devices) ;;
+    *) echo "Usage: $0 [all|logic|display|coins|devices]" >&2; exit 2 ;;
 esac
 run_test import "" --headless --import
+if [[ ${1:-all} == devices ]]; then
+    for mode in keyboard joypad stick; do
+        run_test "play-$mode" "TRAVERSAL 100/100," --audio-driver Dummy --resolution 960x540 -s tests/traversal.gd -- "--$mode"
+        grep -q "^DEVICE $mode " "build/logs/play-$mode.log"
+    done
+    exit 0
+fi
 if [[ ${1:-all} == coins ]]; then
     run_test coins " detours, " --headless -s tests/coins.gd
     exit 0
@@ -34,6 +41,7 @@ if [[ ${1:-all} != display ]]; then
     run_test assets "INSTALLATION OK" --headless -- --verify-installation
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME ' build/logs/campaign.log
+    run_test collisions "2125 extra runs," --headless -s tests/collisions.gd
 fi
 if [[ ${1:-all} != logic ]]; then
     for size in 1280x720 1640x720 1024x768; do

@@ -1,9 +1,15 @@
 extends SceneTree
 
 ## Play the whole campaign via Adventure._input. A separate simulation tells
-## the pilot when to press each control. Only screen touches reach the game.
+## the pilot when to press each control. Menus always receive touch events.
+## Use --keyboard, --joypad or --stick to change the in-level input device.
 ## The test accelerates physics by advancing several fixed steps per redraw.
 const INPUTS := ["left","right","up","down","jump","fire","use"]
+const KEYS := [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_SPACE,KEY_F,KEY_E]
+const BUTTONS := [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_A,JOY_BUTTON_X,JOY_BUTTON_Y]
+var device:="touch"
+var events_sent:=0
+var stick_events:=0
 var app:Adventure
 var menu:Presentation
 var plans:Dictionary
@@ -21,7 +27,15 @@ func _init() -> void:
 	_start.call_deferred()
 
 func _start() -> void:
-	var args:=OS.get_cmdline_user_args()
+	var args:=Array(OS.get_cmdline_user_args())
+	for name in ["keyboard","joypad","stick"]:
+		if args.has("--"+name):
+			device=name
+			args.erase("--"+name)
+	if args.size()>1 or (args and str(args[0]).begins_with("--")):
+		printerr("Usage: tests/traversal.gd -- [--keyboard|--joypad|--stick] [capture_directory]")
+		quit(2)
+		return
 	if args:
 		captures=args[0].trim_suffix("/")+"/"
 		DirAccess.make_dir_recursive_absolute(captures)
@@ -87,7 +101,9 @@ func _start() -> void:
 		if FileAccess.file_exists(file):
 			check(DirAccess.remove_absolute(ProjectSettings.globalize_path(file))==OK,"remove test profile")
 	if failed:printerr("FAIL TRAVERSAL ",failed)
-	print("TRAVERSAL ",results,"/100, ",steps," ticks, ",flags," saves, ",contacts_sent," touch events, ",peak_contacts," simultaneous, ",int(not failed.is_empty())," problems")
+	print("TRAVERSAL ",results,"/100, ",steps," ticks, ",flags," saves, ",contacts_sent," touch events, ",
+		peak_contacts," simultaneous, ",int(not failed.is_empty())," problems")
+	if device!="touch":print("DEVICE ",device," • ",events_sent," gameplay events including ",stick_events," axis changes")
 	quit(1 if failed else 0)
 
 func check(ok:bool,what:String) -> void:
@@ -114,7 +130,7 @@ func traverse(id:int) -> void:
 				contacts[index]=key
 				check(key!="use" or app.pad.accessible,"context button hidden")
 			else:contacts.erase(index)
-			touch(index,app.pad.coords[key],held)
+			send_input(index,held)
 		peak_contacts=maxi(peak_contacts,contacts.size())
 		app._physics_process(Runner.STEP)
 		steps+=1
@@ -131,8 +147,11 @@ func traverse(id:int) -> void:
 	check(guide.state==Tour.State.WON and menu.screen=="victory","level %02d %s"%[id,pilot.error])
 	if failed:return
 	check(real.result()==guide.result(),"score")
-	for index in contacts:touch(index,app.pad.coords[contacts[index]],false)
+	for index in contacts.keys():
+		contacts.erase(index)
+		send_input(index,false)
 	check(app.pad.pointers.is_empty(),"finger release")
+	check(app.pad.pressed.is_empty() and app.pad.stick==Vector2.ZERO,"controller release")
 	var saved:=Journal.new(profile)
 	check(not saved.recovered and saved.wins==id+1 and saved.record(id).score==real.result().score,"score on disk")
 	check(saved.stats.stars==3*(id+1) and saved.stats.secrets==id+1 and saved.open(mini(id+1,99)),"unlocks")
@@ -164,6 +183,30 @@ func press(command:String) -> void:
 	var until:=Time.get_ticks_msec()+15000
 	while app.fading and Time.get_ticks_msec()<until:await frame()
 	check(not app.fading,"transition "+command)
+
+func send_input(index:int,down:bool) -> void:
+	events_sent+=1
+	if device=="touch":
+		touch(index,app.pad.coords[INPUTS[index]],down)
+	elif device=="keyboard":
+		var key:=InputEventKey.new()
+		key.keycode=KEYS[index]
+		key.pressed=down
+		app._input(key)
+	elif device=="stick" and index<4:
+		var stick:=InputEventJoypadMotion.new()
+		stick.axis=JOY_AXIS_LEFT_X if index<2 else JOY_AXIS_LEFT_Y
+		var base:=0 if index<2 else 2
+		stick.axis_value=float(int(contacts.has(base+1))-int(contacts.has(base)))
+		stick.device=1
+		app._input(stick)
+		stick_events+=1
+	else:
+		var button:=InputEventJoypadButton.new()
+		button.button_index=BUTTONS[index]
+		button.device=1
+		button.pressed=down
+		app._input(button)
 
 func touch(finger:int,pos:Vector2,down:bool) -> void:
 	var event:=InputEventScreenTouch.new()

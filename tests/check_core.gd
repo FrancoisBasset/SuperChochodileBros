@@ -10,6 +10,7 @@ func _init() -> void:
 	check(DirAccess.make_dir_recursive_absolute(temp)==OK,"test folder")
 	test_movement()
 	test_terrain()
+	test_tunnel_clearance()
 	test_damage()
 	test_mechanisms()
 	test_water()
@@ -168,6 +169,43 @@ func test_terrain() -> void:
 	g.step(0,Drive.DOWN)
 	play(g,20)
 	check(g.stage.all[0].broken and g.hero.pos.y==500,"dive breaks crust")
+
+func test_tunnel_clearance() -> void:
+	# On tick 26 the last 7.42 units of a slide can bring just one shoulder
+	# under the lintel. The standing body must fit before the slide expires.
+	for direction in [1,-1]:
+		for overlap in [0.25,2.0,7.0]:
+			var data:=base()
+			var edge:=840.0+float(direction)*(26.0*445.0*Runner.STEP+Runner.HALF-float(overlap))
+			var x:=edge if direction==1 else edge-185.0
+			data.surfaces.append({"type":"ceiling","x":x,"y":73,"w":185,"h":388})
+			var g:=Tour.new(data)
+			g.hero.pos.x=840
+			var lintel:=g.stage.all[1].rect
+			g.step(direction,Drive.DOWN)
+			play(g,25,direction)
+			check(g.hero.sliding==1 and g.stage.head_blocked(g.hero.pos,Runner.HEIGHT),"last slide tick")
+			g.step(direction,Drive.JUMP)
+			check(g.hero.sliding>0 and not g.hero.body().intersects(lintel),"do not stand or jump into lintel")
+			var overlaps:=false
+			for tick in 35:
+				g.step(direction,0)
+				if g.hero.body().intersects(lintel):overlaps=true
+			check(not overlaps and not g.hero.sliding and (g.hero.pos.x-edge)*direction>202,"stand beyond exit")
+	# A hit may end the attack, but cannot create space to stand up.
+	var danger:=base()
+	danger.surfaces.append({"type":"ceiling","x":199,"y":365,"w":185,"h":99})
+	danger.fields.append({"type":"spikes","x":247,"y":476,"w":42,"h":24})
+	var hit:=Tour.new(danger)
+	hit.step(1,Drive.DOWN)
+	var overlap_on_hit:=false
+	var knocked_back:=false
+	for tick in 72:
+		hit.step(1,0)
+		if hit.hero.body().intersects(hit.stage.all[1].rect):overlap_on_hit=true
+		if hit.hero.hit_stun and hit.hero.vel.x<0:knocked_back=true
+	check(hit.hero.hp==3 and knocked_back,"knockback in tunnel")
+	check(not overlap_on_hit and hit.hero.pos.x>401 and not hit.hero.sliding,"clear tunnel after damage")
 
 func test_damage() -> void:
 	var data:=base()

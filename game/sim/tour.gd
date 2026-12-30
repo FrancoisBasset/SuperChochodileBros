@@ -474,7 +474,7 @@ func _projectiles() -> void:
 			continue
 		if not s.ally:
 			if s.hits(hero.body()):
-				hero.hurt(s.pos,events)
+				hero.hurt(s.pos,events,stage)
 				if s.area==Vector2.ZERO:
 					s.dead = true
 			continue
@@ -536,7 +536,7 @@ func _enemies() -> void:
 				hero.bounce(632)
 				events.append(["bounce",hero.pos])
 		else:
-			hero.hurt(foe.pos,events)
+			hero.hurt(foe.pos,events,stage)
 
 func _guardian() -> void:
 	if hero.diving and hero.pos.distance_to(boss.weak())<boss.weak_radius()+12:
@@ -544,4 +544,4 @@ func _guardian() -> void:
 			hero.bounce(620)
 			return
 	if boss.body().intersects(hero.body()) and boss.transition == 0 and boss.stagger == 0:
-		hero.hurt(boss.pos,events)
+		hero.hurt(boss.pos,events,stage)

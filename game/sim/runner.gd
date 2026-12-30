@@ -94,6 +94,13 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	if ignore and (pos.y > ignore.rect.position.y+6 or vel.y <= 0):
 		ignore = null
 	forward_time()
+	# Check the actual position after the last slide step, including both
+	# shoulders. It is still possible to enter the tunnel on that last step.
+	if sliding > 0:
+		if sliding <= 2 and floor_set.head_blocked(pos,HEIGHT):
+			sliding = 2
+		else:
+			sliding -= 1
 	var ax := pad.axis if hit_stun <= 0 else 0.0
 	if absf(ax) > 0.13 and not sliding:
 		if face != signf(ax):
@@ -144,8 +151,6 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				vel.y = 760
 				vel.x *= 0.36
 				events.append(["dive",pos])
-		if sliding == 1 and floor_set.head_blocked(pos,HEIGHT):
-			sliding = 2
 		if buffer > 0 and not diving and hit_stun <= 0 and not floor_set.head_blocked(pos,HEIGHT):
 			if swimming:
 				_launch(518.0,1,events)
@@ -170,7 +175,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				if ground and ground.kind == "ice":
 					accel = 710.0 if ax else 300.0
 				vel.x = move_toward(vel.x, ax*speed, accel*STEP)
-			elif sliding > 0:
+			elif sliding > 0 and not hit_stun:
 				vel.x = face * 445.0
 			if pad.released & Drive.JUMP and vel.y < -280 and jumping_age < 19:
 				vel.y *= 0.56
@@ -195,7 +200,6 @@ func forward_time() -> void:
 	invul = maxi(0,invul-1)
 	hit_stun = maxi(0,hit_stun-1)
 	attack = maxi(0,attack-1)
-	sliding = maxi(0,sliding-1)
 	buffer = maxi(0,buffer-1)
 	shield = maxi(0,shield-1)
 	magnet = maxi(0,magnet-1)
@@ -242,7 +246,7 @@ func land(s: Platform, events: Array) -> void:
 		bounce(1075.0)
 		events.append(["spring",pos])
 
-func hurt(from: Vector2, events: Array) -> void:
+func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 	if invul > 0:
 		return
 	if shield > 0:
@@ -255,7 +259,7 @@ func hurt(from: Vector2, events: Array) -> void:
 	hit_stun = 15
 	climbing = false
 	diving = false
-	sliding = 0
+	sliding = 1 if sliding and terrain.head_blocked(pos,HEIGHT) else 0
 	ground = null
 	vel = Vector2(170 if pos.x>from.x else -170, -344)
 	events.append(["hurt",center()])
