@@ -32,11 +32,8 @@ func _choose(h: Runner, win: bool, fall: bool) -> String:
 func paint(canvas: Ink, foot: Vector2, t: int, suit: int, face := 1.0, magnify := 1.0, tint := Color.WHITE, extra_angle := 0.0) -> void:
 	var bank := canvas.art
 	var config := bank.sheet
-	var clip: Dictionary = config.clips.get(state,config.clips.idle)
 	var age := maxi(t-since,0)
-	var number := floori(age*clip.fps/60.0)
-	var index: int = number % clip.frames.size() if clip.get("loop",true) else mini(clip.frames.size()-1,number)
-	frame = int(clip.frames[index])
+	frame = bank.pose(state,age)
 	var tile := bank.region_rect(config.atlas,frame)
 	var reference := float(config.height)*magnify
 	var s := reference/float(config.source_height)
@@ -79,7 +76,7 @@ func paint(canvas: Ink, foot: Vector2, t: int, suit: int, face := 1.0, magnify :
 	canvas.draw_texture_rect_region(bank.textures[config.atlas],Rect2(-dst*0.5,dst),tile,tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if suit > 0:
-		_costume(canvas,suit,pivot,angle,scale,dst,tint,t,s)
+		_costume(canvas,suit,pivot,angle,scale,dst,tint,t,reference/216.0)
 	if state=="sleep":
 		canvas.txt("Z",pivot+Vector2(26,-38+bob*4)*magnify,roundi(19*magnify),Color.WHITE,true,4)
 		canvas.txt("z",pivot+Vector2(42,-56-bob*3)*magnify,roundi(15*magnify),Color.WHITE,true,4)

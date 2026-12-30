@@ -25,6 +25,8 @@ var exiting:=false
 func _ready() -> void:
 	get_tree().auto_accept_quit=false
 	var args:=OS.get_cmdline_user_args()
+	var diagnostic:=OS.has_feature("pc") and args.has("--verify-installation")
+	if diagnostic:profile_path=""
 	if OS.has_feature("editor") and args.has("--playtest"):
 		var position:=args.find("--playtest")+1
 		if position<args.size():
@@ -57,8 +59,16 @@ func _ready() -> void:
 	_show("title")
 	if journal.recovered:
 		ui.toast("La copie de secours de ta partie a été restaurée.",3.5)
-	if playtest:
+	if diagnostic:
+		_diagnose.call_deferred()
+	elif playtest:
 		_start(int(playtest.id),false,false)
+
+func _diagnose() -> void:
+	var audit:=InstallCheck.new()
+	var valid:=await audit.run(bank,catalog,get_tree())
+	print("INSTALLATION OK" if valid else "INSTALLATION FAILED")
+	_request_exit(0 if valid else 1)
 
 func _resize() -> void:
 	ui.resize()
@@ -94,17 +104,21 @@ func _notification(what:int) -> void:
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			_request_exit()
 
-func _request_exit() -> void:
+func _request_exit(code:=0) -> void:
 	if exiting:return
 	exiting=true
 	active=false
 	journal.save()
+	mixer.suspend(false)
 	mixer.silence()
 	while not bank.poll():
 		await get_tree().process_frame
-	# Allow the audio server to release the final stream before tearing down the scene.
-	await get_tree().create_timer(0.13).timeout
-	get_tree().quit()
+	# Don't charge the last (possibly long) loading frame to the audio server.
+	# Godot queues stops for the next mix buffer, even with the Dummy driver.
+	var until:=Time.get_ticks_msec()+180
+	while Time.get_ticks_msec()<until:
+		await get_tree().process_frame
+	get_tree().quit(code)
 
 func _input(event:InputEvent) -> void:
 	if not ui or not active or fading!=0:return

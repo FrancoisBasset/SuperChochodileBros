@@ -299,8 +299,7 @@ func screen_top() -> void:
 		draw_rect(box,Color(DARK,switch_alpha))
 		if loading_name and switch_alpha>0.92:
 			var load_p := center-Vector2(0,70)
-			var shift := int(clock*14)%6
-			sprite(art.sheet.atlas,6+shift,load_p,109)
+			sprite(art.sheet.atlas,art.pose("run",int(clock*60)),load_p,109)
 			txt(loading_name,center+Vector2(0,37),37,MILK)
 			var amount:=maxf(0.04,art.progress())
 			pill(center+Vector2(0,99),Vector2(360,12),SURF,6)

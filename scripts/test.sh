@@ -27,6 +27,7 @@ esac
 run_test import "" --headless --import
 if [[ ${1:-all} != display ]]; then
     run_test core " checks, 0 problems" --headless -s tests/check_core.gd
+    run_test assets "INSTALLATION OK" --headless -- --verify-installation
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME ' build/logs/campaign.log
 fi
@@ -35,4 +36,5 @@ if [[ ${1:-all} != logic ]]; then
         run_test "ui-$size" " checks, 0 problems" --audio-driver Dummy --resolution "$size" -s tests/interface.gd
     done
     run_test workshop "WORKSHOP OK" --audio-driver Dummy --resolution 1280x720 -s editor/workshop.gd -- --level 99 --smoke
+    run_test visuals "100 levels, 0 problems" --audio-driver Dummy --resolution 768x432 -s tests/visual.gd -- --sweep --touch
 fi

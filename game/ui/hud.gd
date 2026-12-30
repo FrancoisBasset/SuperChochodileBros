@@ -15,7 +15,7 @@ static func play(c: Interface) -> void:
 	c.pill(Vector2(mid,y),Vector2(224,63),base,32,Color("d8ffff92"),2)
 	c.draw_circle(Vector2(x+29,y),32,Ink.NAVY,true,-1,true)
 	c.draw_circle(Vector2(x+29,y),28,Interface.GOLD,true,-1,true)
-	c.sprite(c.art.sheet.atlas,0,Vector2(x+25,y-4),52)
+	c.sprite(c.art.sheet.atlas,c.art.pose("idle"),Vector2(x+25,y-4),52)
 	c.pill(Vector2(x+44,y+19),Vector2(34,27),Ink.NAVY,13)
 	c.txt(str(h.lives),Vector2(x+44,y+18),21,Ink.MILK)
 	for i in Runner.MAX_HP:
@@ -174,7 +174,7 @@ static func lost(c: Interface) -> void:
 	c.draw_rect(c.box,Color("121639ba"))
 	var mid:=c.center
 	c.card(mid,Vector2(702,482))
-	c.sprite(c.art.sheet.atlas,20,mid+Vector2(0,-177),137)
+	c.sprite(c.art.sheet.atlas,c.art.pose("hurt"),mid+Vector2(0,-177),137)
 	c.txt("Plus de vies",mid+Vector2(0,-59),55,Ink.MILK)
 	c.txt(Atlas.label(c.game.id)+"   •   "+c.game.data.name,mid+Vector2(0,2),26,Interface.ICE,false)
 	c.para("Les records et collections des niveaux terminés sont conservés.",mid+Vector2(0,72),529,21,Interface.MUTED)

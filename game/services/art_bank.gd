@@ -20,6 +20,8 @@ var files := {}
 var total := 0
 var problems := []
 var region := -1
+var _retired := []
+var _last_load_frame := 0
 
 func _init() -> void:
 	sheet = Route.load_file(HERO_FILE)
@@ -99,9 +101,17 @@ func prepare(world: int) -> void:
 func _prune() -> void:
 	for key in textures.keys():
 		if (key.begins_with("vista") and key != vista(region)) or (key.begins_with("garden") and key != "garden_"+family(region)) or (key.begins_with("fauna") and key != "fauna_"+family(region)) or (key.begins_with("guardians") and key != boss_family(region)):
+			# A retained CanvasItem may redraw the last frame until its new scenery
+			# is ready. Don't recycle the underlying RID while that frame is live.
+			_retired.append(textures[key])
+			_last_load_frame=Engine.get_process_frames()
 			textures.erase(key)
 
 func poll() -> bool:
+	if stream:
+		_last_load_frame=Engine.get_process_frames()
+	elif _retired and Engine.get_process_frames()>_last_load_frame+2:
+		_retired.clear()
 	for i in range(stream.size()-1,-1,-1):
 		var key: String = stream[i]
 		var file: String = files[key]
@@ -123,6 +133,16 @@ func progress() -> float:
 
 func region_rect(key: String, index: int) -> Rect2:
 	return slices[key][index]
+
+## One source of animation timing for the player, portraits, editor and loading screen.
+## A custom sprite sheet can begin with just one idle frame.
+func pose(action: String, ticks := 0) -> int:
+	var clip: Dictionary = sheet.clips.get(action,sheet.clips.idle)
+	if clip.get("frames",[]).is_empty():
+		clip = sheet.clips.idle
+	var frame := floori(maxi(0,ticks)*float(clip.get("fps",1))/60.0)
+	var count: int = clip.frames.size()
+	return int(clip.frames[frame % count if clip.get("loop",true) else mini(count-1,frame)])
 
 func image_for(world: int) -> Texture2D:
 	return textures.get(vista(world),textures.title)

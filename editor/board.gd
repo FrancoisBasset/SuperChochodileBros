@@ -55,9 +55,10 @@ func refresh() -> void:
 	ink.queue_redraw()
 
 func _process(_dt:float) -> void:
-	if ink.art and not ink.art.stream.is_empty():
+	if ink.art:
+		var loading:=not ink.art.stream.is_empty()
 		ink.art.poll()
-		ink.queue_redraw()
+		if loading:ink.queue_redraw()
 
 func home() -> void:
 	var start:=Route.point(doc.level.start)
@@ -161,7 +162,7 @@ func _paint() -> void:
 	if layers.enemies:actors.inhabitants(ink,camera,view)
 	actors.guardian(ink,camera)
 	if layers.fields:objects.draw_fields(ink,camera,view,true)
-	ink.sprite(ink.art.sheet.atlas,0,game.stage.start-camera,84,Color.WHITE,true)
+	ink.sprite(ink.art.sheet.atlas,ink.art.pose("idle"),game.stage.start-camera,84,Color.WHITE,true)
 	if show_grid:
 		var grid:=100 if zoom>0.3 else 500
 		for y in range(floori(camera.y/grid),ceili(visible_rect.end.y/grid)+1):
