@@ -33,11 +33,14 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	if not d.has_all(["id","name","hint","start","goal","surfaces","items","fields","enemies","par"]):
 		errors.append("Données de niveau incomplètes")
 		return errors
-	if not _number(d.id) or d.id < 0 or d.id >= 100 or not _number(d.par) or d.par <= 0:
+	if not _number(d.id) or d.id!=int(d.id) or d.id < 0 or d.id >= 100 or not _number(d.par) or d.par <= 0:
 		errors.append("Identifiant ou temps cible invalide")
 		return errors
 	if not d.name is String or d.name.strip_edges().is_empty() or not d.hint is String:
 		errors.append("Nom ou indice invalide")
+	var rev:Variant=d.get("rev",1)
+	if not _number(rev) or rev<1 or rev!=int(rev):
+		errors.append("Révision de niveau invalide")
 	for key in ["start","goal","boss"]:
 		if key == "boss" and not d.has(key):
 			continue
@@ -45,11 +48,16 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 			errors.append("Position invalide pour " + key)
 	if not errors.is_empty():
 		return errors
-	if d.goal.x <= d.start.x:
+	if d.goal.x <= d.start.x or d.goal.x <= 0:
 		errors.append("L’arrivée doit se trouver après le départ")
 	if campaign and (int(d.id) % 10 == 9) != d.has("boss"):
 		errors.append("Gardien attendu uniquement au dixième niveau")
 	var stars := {}
+	var star_count:=0
+	var orbs:={}
+	var sockets:={}
+	var dependencies:=[]
+	var edges:={}
 	var secrets := 0
 	var checkpoints := 0
 	var channels := {}
@@ -66,10 +74,11 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				if obj.has(prop) and not _number(obj[prop]):
 					errors.append("Valeur invalide pour " + prop)
 					return errors
-			if obj.get("period", 60) < 1:
-				errors.append("Période nulle")
-			if not obj.get("link","") is String or not obj.get("text","") is String:
+			if obj.get("period", 60) < 1 or obj.get("period",60)!=int(obj.get("period",60)):
+				errors.append("Période entière positive attendue")
+			if not obj.get("link","") is String or not obj.get("text","") is String or not obj.get("requires","") is String:
 				errors.append("Texte invalide")
+				return errors
 			if key in ["surfaces","fields"] and (obj.get("w",0) <= 0 or obj.get("h",0) <= 0):
 				errors.append("Dimensions invalides pour " + obj.type)
 			match key:
@@ -82,7 +91,23 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 					if not ITEMS.has(obj.type):
 						errors.append("Objet inconnu " + obj.type)
 					if obj.type == "star":
-						stars[int(obj.get("value",0))] = true
+						star_count+=1
+						if not obj.has("value") or obj.value!=int(obj.value) or int(obj.value) not in [0,1,2]:
+							errors.append("Numéro d’étoile attendu entre 0 et 2")
+						else:
+							stars[int(obj.value)] = true
+					if obj.type=="rune" and not obj.has("value"):
+						errors.append("Numéro de rune manquant")
+					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong"] and obj.get("link","").strip_edges().is_empty():
+						errors.append("Circuit manquant pour "+obj.type)
+					if obj.type=="orb":orbs[obj.get("link","")]=true
+					if obj.type=="socket":sockets[obj.get("link","")]=true
+					if obj.get("requires",""):
+						if not obj.type in ["lever","rune","torch","plate","gong","key","switch"]:
+							errors.append("Prérequis de circuit non pris en charge pour "+obj.type)
+						else:
+							dependencies.append(obj.requires)
+							edges[obj.get("link","")]=obj.requires
 					if obj.type == "secret":
 						secrets += 1
 					if obj.type == "checkpoint":
@@ -92,17 +117,34 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 					if obj.type in ["portal","warp"] and not obj.has_all(["to_x","to_y"]):
 						errors.append("Destination absente")
 				"fields":
+					if obj.type in ["water","current"] and (obj.get("w",0) < 120 or obj.get("h",0)<60):
+						errors.append("Bassin trop petit")
 					if not FIELDS.has(obj.type):
 						errors.append("Zone inconnue " + obj.type)
 				"enemies":
-					if not STYLES.has(obj.type) or not int(obj.get("skin",0)) in [0,1,2]:
+					var skin:float=obj.get("skin",0)
+					if not STYLES.has(obj.type) or skin<0 or skin>2 or skin!=int(skin):
 						errors.append("Ennemi inconnu")
 	for line in gates:
 		for link in line.split("+"):
 			if link.is_empty() or not channels.has(link):
 				errors.append("Circuit incomplet " + link)
+	if orbs!=sockets:errors.append("Associe chaque orbe à un socle du même circuit")
+	for key in dependencies:
+		if not channels.has(key):errors.append("Prérequis de circuit absent "+key)
+	var checked:={}
+	for origin in edges:
+		var chain:={}
+		var next:String=origin
+		while edges.has(next) and not checked.has(next):
+			if chain.has(next):
+				errors.append("Boucle de circuits "+next)
+				break
+			chain[next]=true
+			next=edges[next]
+		checked.merge(chain)
 	if campaign:
-		if not stars.has_all([0,1,2]) or stars.size() != 3 or d.items.filter(func(i): return i.type == "star").size() != 3:
+		if not stars.has_all([0,1,2]) or stars.size() != 3 or star_count != 3:
 			errors.append("Trois étoiles distinctes sont requises")
 		if secrets != 1 or checkpoints < 1:
 			errors.append("Relique ou point de sauvegarde manquant")
@@ -113,3 +155,11 @@ static func _position(v: Variant) -> bool:
 
 static func _number(v: Variant) -> bool:
 	return (v is int or v is float) and is_finite(v) and absf(v) <= 100000.0
+
+static func summary(d: Dictionary) -> Dictionary:
+	var coins:=0
+	var shards:=0
+	for item in d.items:
+		if item.type=="coin":coins+=1
+		if item.type=="shard":shards+=1
+	return {"name":d.name,"par":int(d.par),"hint":d.hint,"length":roundi(d.goal.x),"coins":coins,"shards":shards}
