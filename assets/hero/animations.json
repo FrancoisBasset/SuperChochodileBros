@@ -1,0 +1,30 @@
+{
+  "texture": "res://assets/hero/chochodile.png",
+  "atlas": "chochodile",
+  "height": 82,
+  "source_height": 216,
+  "clips": {
+    "idle": {"fps": 4, "frames":[0,0,0,0,0,0,0,0,4,0,0,0,1,1,0,0]},
+    "walk": {"fps": 9, "frames":[2,0,3,5]},
+    "run": {"fps": 15, "frames":[6,7,8,9,10,11]},
+    "jump": {"fps": 8, "frames":[12,12,13,13], "loop":false},
+    "fall": {"fps": 6, "frames":[14]},
+    "fire": {"fps": 14, "frames":[17,5,17]},
+    "hurt": {"fps": 7, "frames":[20]},
+    "win": {"fps": 6, "frames":[21,21,5,21,21,21]},
+    "sleep": {"fps": 2, "frames":[22]},
+    "carry": {"fps": 4, "frames":[18]},
+    "swim": {"fps": 7, "frames":[23]},
+    "climb": {"fps": 6, "frames":[19,12]},
+    "slide": {"fps": 10, "frames":[15,16,16,16],"loop":false},
+    "dive": {"fps": 10, "frames":[16]},
+    "roll": {"fps": 8, "frames":[13,14,13]}
+  },
+  "adjust": {
+    "9":{"dy":-7},
+    "13":{"dy":-3},
+    "15":{"scale_y":0.73},
+    "16":{"scale_y":0.69},
+    "19":{"dx":-3}
+  }
+}
