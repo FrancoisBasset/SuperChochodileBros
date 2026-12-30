@@ -61,6 +61,12 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	sliding = 0
 	diving = false
 	climbing = false
+	swimming = false
+	fx = {}
+	carrying = ""
+	idle = 0
+	jumping_age = 0
+	dive_age = 0
 	attack = 0
 	buffer = 0
 	hit_stun = 0
@@ -125,6 +131,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				if absf(ax) < 0.1 and ground.kind == "ledge" and pad.held & Drive.JUMP:
 					ignore = ground
 					ground = null
+					grace = 0
 					buffer = 0
 					vel.y = 120
 				else:
@@ -152,7 +159,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			vel.y = 980
 		else:
 			if not sliding and hit_stun <= 0:
-				var speed := RUN_SPEED if (pad.held & Drive.RUN or run_ticks > 9) else WALK_SPEED
+				var speed := RUN_SPEED if run_ticks > 9 else WALK_SPEED
 				if haste > 0:
 					speed *= 1.24
 				if swimming:

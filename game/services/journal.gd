@@ -18,14 +18,21 @@ var played := 0
 var wins := 0
 var failed := false
 var stats := {}
+var recovered := false
+var _valid_primary := false
 
 func _init(location := "user://voyage.save") -> void:
 	path = location
 	if not path.is_empty():
-		for suffix in ["", ".bak", ".new"]:
+		for suffix in ["", ".new", ".bak"]:
 			if _read(path + suffix):
+				_valid_primary = suffix.is_empty()
+				recovered = not _valid_primary
 				break
 	refresh()
+
+static func _integer(value:Variant,maximum:=9007199254740991) -> bool:
+	return (value is int or value is float) and is_finite(value) and value>=0 and value<=maximum and value==int(value)
 
 func _read(file_name: String) -> bool:
 	if not FileAccess.file_exists(file_name):
@@ -43,20 +50,30 @@ func _read(file_name: String) -> bool:
 	if d.get("format") != VERSION or not d.get("levels") is Dictionary:
 		return false
 	for key in d.levels:
-		if not str(key).is_valid_int() or int(key) < 0 or int(key) >= 100:
+		if not str(key).is_valid_int() or int(key) < 0 or int(key) >= 100 or key!=str(int(key)):
 			return false
 		var record: Variant = d.levels[key]
 		if not record is Dictionary or not record.has_all(["stars","secret","coins","shards","score","time"]):
+			return false
+		if not _integer(record.stars,7) or not record.secret is bool:
+			return false
+		for field in ["coins","shards","score","time"]:
+			if not _integer(record[field]):
+				return false
+	for field in ["costume","deaths","played","wins"]:
+		if not _integer(d.get(field,0)):
 			return false
 	levels = d.levels
 	if d.get("prefs") is Dictionary:
 		for key in DEFAULTS:
 			var value: Variant = d.prefs.get(key, DEFAULTS[key])
 			if typeof(DEFAULTS[key]) == TYPE_BOOL:
-				prefs[key] = bool(value)
+				if value is bool:prefs[key] = value
 			elif typeof(value) in [TYPE_INT, TYPE_FLOAT]:
 				prefs[key] = clampi(int(value), 0, 2 if key == "touch" else 100)
 	checkpoint = d.checkpoint if d.get("checkpoint") is Dictionary else {}
+	if not _integer(checkpoint.get("id"),99) or not _integer(checkpoint.get("flag"),1999):
+		checkpoint = {}
 	costume = clampi(int(d.get("costume", 0)), 0, Atlas.COSTUMES.size() - 1)
 	deaths = maxi(int(d.get("deaths", 0)), 0)
 	played = maxi(int(d.get("played", 0)), 0)
@@ -81,14 +98,16 @@ func save() -> bool:
 	f.close()
 	if not ok:
 		return false
-	if FileAccess.file_exists(path):
+	if FileAccess.file_exists(path) and _valid_primary:
 		if FileAccess.file_exists(path + ".bak"):
 			if DirAccess.remove_absolute(path + ".bak") != OK:
 				return false
 		if DirAccess.rename_absolute(path, path + ".bak") != OK:
 			return false
+		_valid_primary = false
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		return false
+	_valid_primary = true
 	failed = false
 	return true
 

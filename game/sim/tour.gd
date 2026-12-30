@@ -58,7 +58,7 @@ func _init(level: Dictionary, saved := {}) -> void:
 	start = stage.start
 	hero.spawn(start,stage)
 	last_save = snapshot()
-	if saved.get("id",-1)==id and saved.get("rev","") == _version and _snapshot_ok(saved):
+	if accepts(level,saved):
 		last_save = saved.duplicate(true)
 		_restore(last_save)
 		time = int(saved.time)
@@ -75,11 +75,29 @@ func _create_stage() -> void:
 	shots.clear()
 	stage.tick(0,{})
 
-func _snapshot_ok(s: Dictionary) -> bool:
+static func accepts(level: Dictionary,s: Dictionary) -> bool:
+	if not level.has_all(["id","enemies","surfaces","items"]) or s.get("id",-1)!=level.id or s.get("rev","")!=str(level.get("rev",1)):
+		return false
 	if not s.has_all(["flag","stars","coins","shards","secret","dead","taken","switches","broken","carrying","time","deaths","lives","tick"]):
 		return false
+	if not s.secret is bool or not s.carrying is String or not s.switches is Dictionary:
+		return false
+	for key in ["flag","stars","coins","shards","time","deaths","lives","tick"]:
+		if not Journal._integer(s[key]):return false
+	if s.lives<1 or s.tick>s.time or s.stars>7 or s.coins>level.items.size() or s.shards>level.items.size():
+		return false
+	for key in s.switches:
+		if not key is String or not s.switches[key] is bool or not s.switches[key]:
+			return false
+	var mapping:={"dead":"enemies","broken":"surfaces","taken":"items"}
+	for key in mapping:
+		if not s[key] is Array:return false
+		var count:int=level[mapping[key]].size()
+		if s[key].size()>count:return false
+		for i in s[key]:
+			if not Journal._integer(i,count-1):return false
 	var index := int(s.flag)
-	return index>=0 and index<data.items.size() and data.items[index].type=="checkpoint"
+	return index<level.items.size() and level.items[index].type=="checkpoint"
 
 func snapshot() -> Dictionary:
 	var dead := []
@@ -186,7 +204,12 @@ func step(axis: float, held: int) -> void:
 		hero.hp = mini(Runner.MAX_HP,hero.hp+1)
 		hero.haste = 310
 		events.append(["heal",hero.pos])
-		say("Sceau brisé • Une étincelle te soigne !",96)
+		if world == 9:
+			hero.shield = 780
+			events.append(["shield",hero.center()])
+			say("Les neuf sceaux te protègent !",96)
+		else:
+			say("Sceau brisé • Une étincelle te soigne !",96)
 	if hero.hp <= 0 or stage.fell(hero.pos):
 		_fall()
 		return
@@ -323,6 +346,15 @@ func _fields_and_pickups() -> void:
 
 func _activate(i: int) -> void:
 	var item: Dictionary = data.items[i]
+	var required: String = item.get("requires","")
+	if required and not switches.has(required):
+		var clue: String = item.get("text","Active d’abord le mécanisme précédent.")
+		if item.type == "lever" or item.type == "torch":
+			clue = "Active d’abord le mécanisme précédent."
+		if message != clue or message_time <= 0:
+			events.append(["clang",Route.point(item)])
+		say(clue,120)
+		return
 	var channel: String = item.get("link","")
 	switches[channel] = true
 	if item.type == "switch":
@@ -358,7 +390,7 @@ func _use(i: int) -> void:
 				events.append(["orb",Route.point(item)])
 				say("Porte l’orbe jusqu’à son socle.",100)
 			else:
-				say("Une seule orbe à la fois.",100)
+				say("Un seul orbe à la fois.",100)
 		"socket":
 			if hero.carrying == link and link != "":
 				hero.carrying = ""
@@ -379,13 +411,6 @@ func _use(i: int) -> void:
 				hero.jumping = 0
 				camera_cut = true
 				events.append(["arrive",hero.pos])
-		"rune":
-			var required: String = str(item.get("requires",""))
-			if required and not switches.has(required):
-				say(item.get("text","Cherche la rune précédente."),120)
-				events.append(["clang",Route.point(item)])
-			else:
-				_activate(i)
 		"sign":
 			say(item.get("text",""),210)
 			events.append(["sign",Route.point(item)])

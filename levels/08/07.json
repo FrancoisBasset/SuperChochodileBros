@@ -2,7 +2,7 @@
   "id": 76,
   "name": "La chambre des lasers",
   "hint": "Certains faisceaux laissent juste assez de place pour glisser.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 674, "h": 404},
@@ -55,7 +55,7 @@
   "fields": [
     {"type": "laser", "x": 739, "y": 468, "w": 117, "h": 22, "period": 159, "phase": 0},
     {"type": "laser", "x": 3612, "y": 430, "w": 117, "h": 22, "period": 159, "phase": 0},
-    {"type": "laser", "x": 4441, "y": 420, "w": 85, "h": 27, "period": 172},
+    {"type": "laser", "x": 4371, "y": 418, "w": 59, "h": 27, "period": 172},
     {"type": "veil", "x": 8813, "y": 273, "w": 177, "h": 119},
     {"type": "laser", "x": 11257, "y": 358, "w": 117, "h": 22, "period": 159, "phase": 0},
     {"type": "laser", "x": 13275, "y": 358, "w": 117, "h": 22, "period": 159, "phase": 0},

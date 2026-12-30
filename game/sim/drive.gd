@@ -7,7 +7,6 @@ const FIRE := 2
 const USE := 4
 const DOWN := 8
 const UP := 16
-const RUN := 32
 var axis := 0.0
 var held := 0
 var pressed := 0

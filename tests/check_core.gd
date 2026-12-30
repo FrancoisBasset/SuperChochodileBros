@@ -1,0 +1,519 @@
+extends SceneTree
+
+## Fast independent tests. None of the file operations touches the player's profile.
+var checks:=0
+var problems:=0
+var temp:=""
+
+func _init() -> void:
+	temp="user://test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
+	check(DirAccess.make_dir_recursive_absolute(temp)==OK,"test folder")
+	test_movement()
+	test_terrain()
+	test_damage()
+	test_mechanisms()
+	test_water()
+	test_guardians()
+	test_controls()
+	test_save()
+	test_editor()
+	test_campaign()
+	var folder:=DirAccess.open(temp)
+	if folder:
+		for file in folder.get_files():
+			folder.remove(file)
+		DirAccess.remove_absolute(temp)
+	print("CORE %d checks, %d problems"%[checks,problems])
+	quit(1 if problems else 0)
+
+func check(ok:bool,label:String) -> void:
+	checks+=1
+	if not ok:
+		printerr("FAIL ",label)
+		problems+=1
+
+func base() -> Dictionary:
+	return {
+		"id":0,"rev":1,"name":"Mesure","par":15,"hint":"Traverser",
+		"start":{"x":120,"y":500},"goal":{"x":2400,"y":500},
+		"surfaces":[{"type":"land","x":0,"y":500,"w":2550,"h":300}],
+		"fields":[],"enemies":[],"items":[]
+	}
+
+func play(g:Tour,count:int,dx:=0.0,buttons:=0) -> void:
+	for i in count:
+		g.step(dx,buttons)
+
+func has_event(g:Tour,event:String) -> bool:
+	return g.events.any(func(e):return e[0]==event)
+
+func test_movement() -> void:
+	var g:=Tour.new(base())
+	var hero:=g.hero
+	check(hero.ground!=null,"feet spawn on floor")
+	play(g,7,1)
+	check(hero.vel.x==Runner.WALK_SPEED,"walk")
+	play(g,10,1)
+	check(hero.vel.x==Runner.RUN_SPEED,"run")
+	play(g,14)
+	check(hero.pos.y==500 and hero.vel.is_zero_approx(),"stop")
+	g.step(0,Drive.JUMP)
+	check(not hero.ground and hero.jumping==1 and hero.vel.y<0 and has_event(g,"jump"),"jump")
+	play(g,20,0,Drive.JUMP)
+	check(hero.pos.y<370,"long press")
+	g.step(0,0)
+	g.step(0,Drive.JUMP)
+	check(hero.jumping==2 and has_event(g,"double"),"double jump")
+	play(g,20,0,Drive.JUMP)
+	check(hero.pos.y<250,"double ascent")
+	g.step(0,0)
+	g.step(0,Drive.JUMP)
+	check(not has_event(g,"double") and hero.vel.y>-200,"no third jump")
+	g.step(0,Drive.DOWN)
+	check(hero.diving and hero.vel.y==980,"dive")
+	play(g,17)
+	check(hero.ground!=null and hero.pulse>0 and not hero.diving,"ground pound")
+	g.step(1,Drive.DOWN)
+	check(hero.height()==29 and hero.sliding and hero.vel.x>Runner.RUN_SPEED,"slide")
+	play(g,30)
+	check(hero.height()==Runner.HEIGHT,"stand")
+	var fast:=Tour.new(base())
+	fast.step(0,Drive.JUMP)
+	play(fast,15)
+	check(fast.hero.pos.y>450,"tap controls jump height")
+	var hole:=base()
+	hole.surfaces[0].w=145
+	var gap:=Tour.new(hole)
+	while gap.hero.ground and gap.time<40:gap.step(1,0)
+	play(gap,2,1)
+	gap.step(1,Drive.JUMP)
+	check(gap.hero.jumping==1 and gap.hero.vel.y<0,"coyote grace")
+	var buffered:=Tour.new(base())
+	buffered.hero.pos.y=480
+	buffered.hero.ground=null
+	buffered.hero.grace=0
+	buffered.hero.jumping=2
+	buffered.hero.vel.y=460
+	play(buffered,5,0,Drive.JUMP)
+	check(buffered.hero.jumping==1 and buffered.hero.vel.y<0,"buffered landing jump")
+	g.step(0,Drive.FIRE)
+	check(g.shots.size()==1 and g.shots[0].ally and has_event(g,"fire"),"breath")
+	play(g,19,0,Drive.FIRE)
+	check(g.shots.size()==1,"cooldown")
+	g.step(0,Drive.FIRE)
+	check(g.shots.size()==2,"automatic repeat")
+	play(g,80)
+	check(g.shots.is_empty(),"expired fire removed")
+	var ani:=Animator.new()
+	play(g,650)
+	ani.update(g.hero,g.time)
+	check(ani.state=="sleep","sleep")
+	ani.update(g.hero,g.time,true)
+	check(ani.state=="win","victory")
+
+func test_terrain() -> void:
+	var stage:=base()
+	stage.surfaces.append({"type":"ceiling","x":199,"y":365,"w":302,"h":99})
+	var g:=Tour.new(stage)
+	play(g,30,1)
+	check(is_equal_approx(g.hero.pos.x,182.0),"solid wall")
+	g.step(1,Drive.DOWN)
+	play(g,33,1)
+	check(g.hero.pos.x>410 and g.hero.sliding>0,"stay small under tunnel")
+	play(g,26,1)
+	check(g.hero.pos.x>536 and not g.hero.sliding,"clear tunnel")
+	var box:=base()
+	box.surfaces.append({"type":"stone","x":40,"y":325,"w":250,"h":55})
+	g=Tour.new(box)
+	play(g,7,0,Drive.JUMP)
+	check(g.hero.pos.y>=437 and g.hero.vel.y>=0,"head collision")
+	var thin:=base()
+	thin.surfaces.insert(0,{"type":"ledge","x":40,"y":399,"w":250,"h":6})
+	thin.start.y=399
+	g=Tour.new(thin)
+	g.step(0,Drive.DOWN|Drive.JUMP)
+	play(g,29)
+	check(g.hero.ground!=null and g.hero.pos.y==500,"drop through ledge")
+	var moving:=base()
+	moving.surfaces[0].merge({"dx":64,"dy":40,"period":160})
+	moving.surfaces[0].type="move"
+	g=Tour.new(moving)
+	play(g,40)
+	check(g.hero.pos.is_equal_approx(Vector2(184,540)),"carried by moving platform")
+	play(g,120)
+	check(g.hero.pos.is_equal_approx(Vector2(120,500)),"platform returns")
+	for kind in ["sand","cloud","crumble"]:
+		var panel:=Platform.new({"type":kind,"x":10,"y":0,"w":200,"h":80},0)
+		panel.touch(2)
+		panel.tick(85,{})
+		check(not panel.enabled,"disappear "+kind)
+		panel.tick(205,{})
+		check(panel.enabled and panel.rect==panel.original,"return "+kind)
+	var elastic:=base()
+	elastic.surfaces[0].type="spring"
+	g=Tour.new(elastic)
+	g.step(0,0)
+	check(g.hero.vel.y<-1000 and not g.hero.ground,"spring")
+	var box2:=base()
+	box2.surfaces.append({"type":"glass","x":200,"y":392,"w":50,"h":108})
+	g=Tour.new(box2)
+	play(g,10,0,Drive.FIRE)
+	check(g.stage.all[1].broken,"glass broken by fire")
+	var pie:=base()
+	pie.surfaces.insert(0,{"type":"crust","x":57,"y":420,"w":182,"h":20})
+	pie.start.y=420
+	g=Tour.new(pie)
+	play(g,10,0,Drive.JUMP)
+	g.step(0,Drive.DOWN)
+	play(g,20)
+	check(g.stage.all[0].broken and g.hero.pos.y==500,"dive breaks crust")
+
+func test_damage() -> void:
+	var data:=base()
+	data.fields.append({"type":"spikes","x":96,"y":458,"w":82,"h":42})
+	var g:=Tour.new(data)
+	g.step(0,0)
+	check(g.hero.hp==3 and has_event(g,"hurt"),"hazard damage")
+	play(g,60)
+	check(g.hero.hp==3,"invulnerable after hit")
+	g=Tour.new(data)
+	g.hero.shield=40
+	g.step(0,0)
+	check(g.hero.hp==Runner.MAX_HP and not g.hero.shield,"shield")
+	var field:={"type":"laser","x":66,"y":458,"w":120,"h":30,"period":100}
+	check(not Fields.active(field,15) and Fields.warning(field,51) and Fields.active(field,76),"hazard warning")
+	var data2:=base()
+	data2.enemies.append({"type":"walk","skin":0,"x":120,"y":500,"speed":0,"travel":1})
+	data2.start.y=356
+	g=Tour.new(data2)
+	play(g,20)
+	check(g.enemies[0].dead and g.defeated==1 and g.hero.vel.y<0,"bounce")
+	data2.enemies[0].skin=2
+	g=Tour.new(data2)
+	play(g,20)
+	check(g.hero.hp==3 and not g.enemies[0].dead,"spiny foe")
+	g=Tour.new(data2)
+	play(g,2)
+	g.step(0,Drive.DOWN)
+	play(g,6)
+	check(g.enemies[0].dead and g.hero.hp==4,"pound spines")
+	g=Tour.new(base())
+	g.hero.lives=1
+	g.hero.pos.y=1250
+	g.step(0,0)
+	check(g.state==Tour.State.FALL and g.hero.lives==0,"fall costs life")
+	play(g,53)
+	check(g.state==Tour.State.LOST and has_event(g,"lost"),"game over")
+	var beam:=Shot.new("beam",Vector2(70,80),Vector2.ZERO,1,5,2)
+	beam.area=Vector2(60,300)
+	var target:=Rect2(67,50,6,12)
+	beam.update(Vector2.ZERO)
+	check(not beam.hits(target),"telegraph harmless")
+	beam.update(Vector2.ZERO)
+	check(beam.hits(target),"delayed area hits")
+	for i in 6:beam.update(Vector2.ZERO)
+	check(not beam.hits(target),"area expires")
+
+func test_mechanisms() -> void:
+	var data:=base()
+	data.items=[
+		{"type":"lever","x":120,"y":472,"link":"A"},
+		{"type":"torch","x":250,"y":468,"link":"B","requires":"A"},
+		{"type":"orb","x":422,"y":462,"link":"C"},
+		{"type":"socket","x":655,"y":463,"link":"C"},
+		{"type":"warp","x":900,"y":462,"to_x":1590,"to_y":500},
+		{"type":"switch","x":1614,"y":468,"link":"D","value":35}]
+	data.surfaces.append({"type":"gate","x":328,"y":240,"w":62,"h":260,"link":"A+B"})
+	data.surfaces.append({"type":"gate","x":740,"y":240,"w":62,"h":260,"link":"C"})
+	data.surfaces.append({"type":"bridge","x":1690,"y":445,"w":90,"h":36,"link":"D"})
+	var g:=Tour.new(data)
+	play(g,14,0,Drive.FIRE)
+	check(not g.taken.has(1) and not g.switches.has("B"),"ordered torch")
+	g.step(0,Drive.USE)
+	check(g.switches.has("A") and g.stage.all[1].enabled,"partial channel")
+	play(g,24,0,Drive.FIRE)
+	check(g.switches.has("B") and not g.stage.all[1].enabled,"cross circuit")
+	play(g,51,1)
+	g.step(1,Drive.USE)
+	check(g.hero.carrying=="C" and g.taken.has(2),"carry")
+	play(g,37,1)
+	g.step(1,Drive.USE)
+	check(g.hero.carrying=="" and g.switches.has("C"),"deposit")
+	play(g,37,1)
+	g.step(0,Drive.USE)
+	check(g.hero.pos==Vector2(1590,500) and g.camera_cut and g.hero.invul,"warp")
+	g.step(0,0)
+	g.step(0,Drive.USE)
+	g.step(0,0)
+	check(g.stage.all[3].enabled and not g.snapshot().switches.has("D"),"temporary bridge")
+	play(g,36)
+	check(not g.stage.all[3].enabled,"bridge times out")
+	data=base()
+	data.items=[{"type":"plate","x":120,"y":500,"link":"P"},{"type":"gong","x":238,"y":483,"link":"G"}]
+	g=Tour.new(data)
+	play(g,12,0,Drive.JUMP)
+	g.step(0,Drive.DOWN)
+	play(g,10)
+	check(g.switches.has("P"),"plate")
+	g.step(1,Drive.DOWN)
+	play(g,16,1)
+	check(g.switches.has("G"),"gong")
+	data=base()
+	for kind in ["shield","magnet","haste","life","secret","shard"]:
+		data.items.append({"type":kind,"x":120,"y":474})
+	for i in 3:data.items.append({"type":"star","x":123,"y":471,"value":i})
+	for i in 50:data.items.append({"type":"coin","x":226,"y":471})
+	g=Tour.new(data)
+	play(g,4)
+	check(g.hero.magnet and g.hero.shield and g.hero.haste,"powerups")
+	check(g.coins==50 and g.hero.lives==5,"coin magnet and extra lives")
+	check(g.stars==7 and g.secret and g.shards==1,"collection complete")
+	play(g,790)
+	check(not g.hero.magnet and not g.hero.shield and not g.hero.haste,"powers expire")
+
+func test_water() -> void:
+	var data:=base()
+	data.fields=[{"type":"current","x":0,"y":210,"w":850,"h":470,"force":84}]
+	var g:=Tour.new(data)
+	play(g,22,0,Drive.UP)
+	check(g.hero.swimming and g.hero.pos.y<410 and g.hero.pos.x>142,"current and ascent")
+	play(g,24,0,Drive.DOWN)
+	check(g.hero.pos.y>480 and not g.hero.diving,"swim down")
+	g.step(0,Drive.JUMP)
+	check(g.hero.vel.y< -450,"swim jump")
+	data.fields=[{"type":"vine","x":104,"y":156,"w":36,"h":351}]
+	g=Tour.new(data)
+	play(g,41,0,Drive.UP)
+	check(g.hero.climbing and g.hero.pos.y<350,"climb")
+	g.step(-1,Drive.JUMP)
+	check(not g.hero.climbing and g.hero.vel.y< -590 and g.hero.vel.x<0,"jump from vine")
+	data.fields=[{"type":"wind","x":85,"y":120,"w":112,"h":400,"force":-540}]
+	g=Tour.new(data)
+	play(g,27)
+	check(g.hero.pos.y<325,"wind lift")
+	data.fields=[{"type":"gravity","x":85,"y":120,"w":112,"h":400,"force":0.4}]
+	g=Tour.new(data)
+	play(g,27,0,Drive.JUMP)
+	check(is_equal_approx(g.hero.pos.y,249.62),"low gravity")
+
+func test_guardians() -> void:
+	for world in 10:
+		var b:=Guardian.new(world,Vector2(1050,500))
+		var h:=Runner.new()
+		h.pos=Vector2(560,500)
+		var threats:Array[Shot]=[]
+		var signals:=[]
+		var moves:={}
+		var phases:={}
+		check(not b.hit(b.weak(),1,threats,signals),"dormant guardian")
+		for i in 850:
+			b.step(h,threats,signals)
+			if b.timer==36:moves[b.action]=true
+		check(moves.size()>=3 and not threats.is_empty(),"patterns "+str(world))
+		var total:=0
+		while total<5000 and not b.dead:
+			total+=1
+			b.step(h,threats,signals)
+			if b.open:
+				phases[b.phase]=true
+				check(not b.hit(b.pos+Vector2(230,0),2,threats,signals),"body armored")
+				check(b.hit(b.weak(),1,threats,signals),"seal exposed")
+				check(not b.hit(b.weak(),1,threats,signals),"no repeat hit in stun")
+		check(b.dead and b.hp==0 and phases.size()==3 and threats.is_empty(),"3 phase victory "+str(world))
+
+func test_controls() -> void:
+	var ctrl:=Controls.new()
+	var prefs:=Journal.DEFAULTS.duplicate()
+	prefs.touch=1
+	ctrl.layout(Rect2(69,12,1280,720),prefs,true)
+	ctrl.finger(2,ctrl.coords.right,true)
+	ctrl.finger(3,ctrl.coords.jump,true)
+	ctrl.finger(4,ctrl.coords.fire,true)
+	ctrl.finger(5,ctrl.coords.use,true)
+	check(ctrl.sample()==Vector2(1,Drive.FIRE|Drive.USE|Drive.JUMP),"four fingers")
+	ctrl.finger(3,ctrl.coords.jump,false)
+	ctrl.finger(5,ctrl.coords.use,false)
+	ctrl.finger(2,ctrl.coords.left,true,true)
+	check(ctrl.sample()==Vector2(-1,Drive.FIRE),"drag and release")
+	ctrl.clear()
+	ctrl.finger(2,ctrl.coords.jump,true)
+	ctrl.finger(2,ctrl.coords.jump,false)
+	check(ctrl.sample().y==Drive.JUMP and ctrl.sample()==Vector2.ZERO,"brief touch latched")
+	prefs.lefty=true
+	ctrl.layout(Rect2(69,12,1280,720),prefs,false)
+	check(ctrl.coords.jump.x<300 and ctrl.coords.right.x>ctrl.coords.left.x,"left handed")
+	check(not ctrl.finger(8,ctrl.coords.use,true),"contextual action absent")
+	var key:=InputEventKey.new()
+	key.keycode=KEY_Q
+	key.pressed=true
+	check(ctrl.handle(key)=="left" and ctrl.sample()==Vector2(-1,0),"azerty")
+	key.keycode=KEY_SHIFT
+	ctrl.handle(key)
+	check(is_equal_approx(ctrl.sample().x,-0.48),"walk modifier")
+	ctrl.clear()
+	var event:=InputEventJoypadButton.new()
+	event.device=2
+	event.button_index=JOY_BUTTON_X
+	event.pressed=true
+	check(ctrl.handle(event)=="fire" and ctrl.sample().y==Drive.FIRE and ctrl.joystick==2,"joypad action")
+	var stick:=InputEventJoypadMotion.new()
+	stick.axis=JOY_AXIS_LEFT_X
+	stick.axis_value=0.15
+	ctrl.handle(stick)
+	check(ctrl.sample().x==0,"deadzone")
+	stick.axis_value=0.89
+	check(ctrl.handle(stick)=="right" and ctrl.sample().x>0.8 and ctrl.handle(stick)=="","analog and edge")
+	ctrl.clear()
+	check(ctrl.sample()==Vector2.ZERO,"reset")
+
+
+func test_save() -> void:
+	var path:=temp+"voyage.save"
+	var j:=Journal.new(path)
+	check(j.stats.stars==0 and j.open(0) and not j.open(1),"fresh profile")
+	var first:={"stars":3,"time":985,"coins":33,"shards":8,"score":960,"secret":false}
+	j.finish(0,first)
+	check(j.open(1) and not j.open(2),"next stage")
+	var second:={"stars":5,"time":1411,"coins":6,"shards":11,"score":1506,"secret":true}
+	var previous:=j.finish(0,second)
+	check(previous.stars==3 and j.stats.stars==3 and j.stats.coins==33 and j.stats.shards==11,"replay maxima")
+	check(j.stats.secrets==1 and j.record(0).score==1506 and j.record(0).time==985,"independent records")
+	j.finish(1,second)
+	check(j.owns(1) and j.owns(2) and not j.owns(6),"costume thresholds")
+	j.costume=1
+	j.prefs.touch=1
+	j.prefs.music=0
+	j.prefs.sound=38
+	j.prefs.rumble=false
+	j.deaths=12
+	j.played=4370
+	var d:=base()
+	d.items=[{"type":"star","x":134,"y":471,"value":2},{"type":"orb","x":147,"y":467,"link":"X"},
+		{"type":"key","x":222,"y":468,"link":"A"},{"type":"checkpoint","x":386,"y":500},
+		{"type":"coin","x":260,"y":474}]
+	var g:=Tour.new(d)
+	g.step(1,Drive.USE)
+	play(g,50,1)
+	j.checkpoint=g.last_save.duplicate(true)
+	check(g.flag==3 and not j.checkpoint.is_empty(),"flag armed")
+	check(j.save(),"profile persisted")
+	j=Journal.new(path)
+	check(j.costume==1 and j.deaths==12 and j.played==4370 and j.wins==3,"profile round trip")
+	check(j.prefs.sound==38 and j.prefs.music==0 and j.prefs.touch==1 and not j.prefs.rumble,"prefs round trip")
+	var r:=Tour.new(d,j.checkpoint)
+	check(r.flag==3 and r.hero.pos==Vector2(386,500) and r.coins==1 and r.stars==4,"resume progress")
+	check(r.switches.has("A") and r.hero.carrying=="X" and r.taken.size()==4,"resume mechanisms")
+	g.hero.hp=0
+	g.step(0,0)
+	play(g,53)
+	check(g.hero.pos==Vector2(386,500) and g.state==Tour.State.PLAY and g.hero.lives==2 and g.hero.hp==Runner.MAX_HP,"respawn")
+	check(g.last_save.lives==2 and g.last_save.deaths==1 and g.last_save.time==g.time,"checkpoint after death")
+	var invalid:Dictionary=j.checkpoint.duplicate(true)
+	invalid.dead=["bad"]
+	check(not Tour.accepts(d,invalid),"reject broken save")
+	invalid=j.checkpoint.duplicate(true)
+	invalid.rev="0"
+	check(Tour.new(d,invalid).flag==-1,"unmatched revision")
+	j.finish(0,second)
+	check(j.checkpoint.is_empty(),"successful run consumes checkpoint")
+	write_text(path,"{")
+	j=Journal.new(path)
+	check(j.recovered and j.costume==1 and not j.checkpoint.is_empty(),"use valid backup")
+	check(j.save(),"recover save after truncation")
+	write_text(path,"{")
+	j=Journal.new(path)
+	check(j.recovered and j.costume==1,"backup still usable on second corruption")
+	var payload:=JSON.stringify({"levels":{"0":{"stars":[],"secret":false,"time":356,"coins":0,"shards":0,"score":0}},"format":1})
+	write_text(path,JSON.stringify({"contents":payload,"check":payload.sha256_text()}))
+	j=Journal.new(path)
+	check(j.recovered and j.stats.coins>0,"reject type error with valid checksum")
+	var blocked:=Journal.new(temp+"missing/game.save")
+	check(not blocked.save() and blocked.failed,"failure report")
+	var fresh:=Journal.new("")
+	for n in 100:
+		var record:=first.duplicate()
+		record.stars=7
+		record.secret=true
+		fresh.finish(n,record)
+	check(fresh.stats.stars==300 and fresh.stats.secrets==100 and fresh.stats.seals==10 and fresh.unlocked()==99,"complete game")
+	for i in Atlas.COSTUMES.size():
+		check(fresh.owns(i),"earned "+Atlas.COSTUMES[i].name)
+
+func write_text(path:String,value:String) -> void:
+	var stream:=FileAccess.open(path,FileAccess.WRITE)
+	stream.store_string(value)
+	stream.close()
+
+func test_editor() -> void:
+	var document:=LevelDocument.new()
+	check(document.load_level(Route.file_name(0)),"editor opens")
+	var old:int=document.level.items.size()
+	document.add("items","coin",Vector2(223.8,392.6))
+	check(document.index==old and Route.point(document.selected())==Vector2(220,390),"insert snapped")
+	document.clone_selection()
+	document.move(Vector2(148,334))
+	check(document.index==old+1 and document.selected().x==150,"duplicate and move")
+	document.delete_selection()
+	check(document.level.items.size()==old+1,"remove")
+	check(document.restore() and document.selected().y==330,"undo selection")
+	check(document.restore(false) and document.level.items.size()==old+1,"redo")
+	document.select("surfaces",0)
+	var invalid:=document.selected().duplicate()
+	invalid.erase("w")
+	check(not document.update_from_json(JSON.stringify(invalid)),"structural validation")
+	check(not document.update_from_json("{"),"JSON syntax")
+	var meta:=document.inspector()
+	meta.name="Le test de l’atelier"
+	check(document.update_from_json(JSON.stringify(meta),true),"edit metadata")
+	meta.id=null
+	check(not document.update_from_json(JSON.stringify(meta),true),"guard malformed metadata")
+	check(not document.save_copy(temp+"non-json.txt"),"refuse other extensions")
+	check(not document.save_copy("res://levels/01/test-level.json"),"campaign protection")
+	check(document.save_copy(temp+"stage.json"),"editor save copy")
+	check(document.load_level(temp+"stage.json") and document.level.name==meta.name and document.level.items.size()==old+1,"editor reload")
+	for index in [0,9,99]:
+		document.blank(index)
+		check(Route.validate(document.level).is_empty(),"blank "+str(index))
+	document.add("items","orb",Vector2(400,400))
+	check(not Route.validate(document.level).is_empty(),"unpaired orb")
+	document.add("items","socket",Vector2(560,400))
+	check(Route.validate(document.level).is_empty(),"paired orb")
+	var loop:=base()
+	loop.items=[{"type":"lever","x":100,"y":400,"link":"A","requires":"B"},{"type":"lever","x":130,"y":400,"link":"B","requires":"A"}]
+	check(not Route.validate(loop,false).is_empty(),"reject circuit cycles")
+	for key in ["id","rev","surfaces","start","goal","par","items","fields","hint"]:
+		var bad:=base()
+		bad[key]=null
+		check(not Route.validate(bad).is_empty(),"reject bad "+key)
+
+func test_campaign() -> void:
+	var names:={}
+	var environments:={}
+	var panels:={}
+	var items:={}
+	var enemies:={}
+	var guardians:=0
+	var stars:=0
+	var secrets:=0
+	var checkpoints:=0
+	for i in 100:
+		var d:=Route.read(i)
+		check(not names.has(d.name),"unique title "+str(i))
+		names[d.name]=true
+		check(Route.validate(d).is_empty(),"valid level "+str(i))
+		guardians+=int(d.has("boss"))
+		var stage:=Terrain.new(d)
+		stage.tick(0,{})
+		check(stage.on_surface(stage.start)!=null,"safe start "+str(i))
+		check(stage.on_surface(stage.goal)!=null,"landing at exit "+str(i))
+		for surface in d.surfaces:panels[surface.type]=true
+		for field in d.fields:environments[field.type]=true
+		for enemy in d.enemies:enemies[enemy.type]=true
+		for item in d.items:
+			items[item.type]=true
+			stars+=int(item.type=="star")
+			secrets+=int(item.type=="secret")
+			checkpoints+=int(item.type=="checkpoint")
+	check(guardians==10 and stars==300 and secrets==100 and checkpoints>=100,"campaign totals")
+	check(panels.size()>=16 and items.size()>=20 and enemies.size()>=8 and environments.size()>=17,"variety")
+	print("KINDS %d surfaces, %d fields, %d items, %d motions"%[panels.size(),environments.size(),items.size(),enemies.size()])

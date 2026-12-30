@@ -7,11 +7,21 @@ var steps := 0
 var routes := {}
 var trace := false
 var option := 0
+var resume := false
+var restarted := 0
+var expected := 0
+var catalog: Array
 
 func _init() -> void:
 	var list := OS.get_cmdline_user_args()
 	trace = list.has("trace")
+	resume = list.has("resume")
 	routes = Route.load_file("res://tests/routes.json")
+	catalog = JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
+	if catalog.size()!=100 or routes.size()!=100:
+		printerr("Atlas et itinéraires incomplets")
+		quit(1)
+		return
 	var ids := []
 	for value in list:
 		if value.is_valid_int():
@@ -24,6 +34,8 @@ func _init() -> void:
 	for id in ids:
 		var d := Route.read(id)
 		var bad := Route.validate(d)
+		if not bad and catalog[id] != JSON.parse_string(JSON.stringify(Route.summary(d))):
+			bad.append("Index des niveaux périmé")
 		if not bad.is_empty():
 			print("FORMAT ",id," ",bad)
 			errors += 1
@@ -36,6 +48,10 @@ func _init() -> void:
 		signatures[signature] = true
 		if not list.has("format"):
 			run(id,d)
+	if resume:
+		print("RESUME %d/%d checkpoints" % [restarted,expected])
+		if restarted!=expected:
+			errors += 1
 	print("CAMPAIGN %d/%d won, %d perfect, %d ticks, %d problems" % [wins,ids.size(),full,steps,errors])
 	quit(1 if errors else 0)
 
@@ -43,8 +59,14 @@ func run(id: int,d: Dictionary) -> void:
 	var plan: Array = routes[str(id)]
 	var g := Tour.new(d)
 	var p := CampaignPilot.new(g,plan,trace,option)
+	var flags := {}
+	if resume:
+		for item in d.items:
+			if item.type=="checkpoint":expected+=1
 	while g.state==Tour.State.PLAY and p.idx<plan.size() and p.error.is_empty() and g.time<30000:
 		p.update()
+		if resume and g.flag!=-1 and not flags.has(g.flag):
+			flags[g.flag]=[p.idx, JSON.parse_string(JSON.stringify(g.last_save))]
 	steps += g.time
 	if g.state!=Tour.State.WON:
 		var cause := p.error if p.error else ("chute" if g.hero.hp>0 else "vie")
@@ -62,5 +84,25 @@ func run(id: int,d: Dictionary) -> void:
 		errors += 1
 		return
 	full += 1
+	if resume:
+		for mark in flags.values():
+			verify_save(d,plan,mark[0],mark[1])
 	if trace:
 		print("OK ",id," ",g.result())
+
+func verify_save(d:Dictionary,plan:Array,at:int,saved:Dictionary) -> void:
+	var g:=Tour.new(d,saved)
+	if g.flag!=saved.flag or g.time!=saved.time or g.stars!=saved.stars or g.hero.pos!=Route.point(d.items[g.flag]) or not g.hero.ground:
+		print("RESTORE ERROR %02d @%d"%[d.id,at])
+		errors+=1
+		return
+	var p:=CampaignPilot.new(g,plan,trace,option)
+	p.idx=at
+	while g.state==Tour.State.PLAY and p.idx<plan.size() and p.error.is_empty() and g.time<30000:
+		p.update()
+	steps+=g.time-int(saved.time)
+	if g.state!=Tour.State.WON or g.stars!=7 or not g.secret:
+		print("RESUME FAIL %02d from=%d @%d %s %s pos=%s hp=%d t=%d stars=%d relic=%d %s" % [d.id,at,p.idx,p.error,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.stars,g.secret,g.prompt])
+		errors+=1
+		return
+	restarted+=1

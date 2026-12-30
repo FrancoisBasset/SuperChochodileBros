@@ -75,7 +75,7 @@ func update() -> void:
 	if verbose and (age%35 == 0 or h.hit_stun>10):
 		print("  ",game.time," mark=",idx, " »", action, " ",h.pos, " v",h.vel," ∆",Vector2(dx,dy)," on ", h.ground.kind if h.ground else "-", " ",game.prompt," ",launch)
 	horizontal = _aim(dx)
-	buttons = Drive.RUN|Drive.FIRE
+	buttons = Drive.FIRE
 	match action:
 		"end":
 			horizontal = 1
@@ -96,7 +96,7 @@ func update() -> void:
 			if ready and launch == -1:
 				launch = game.t
 			if launch != -1:
-				horizontal = 0.07 if h.face<0 else 0
+				horizontal = 1.0 if h.face<0 else 0
 				if game.t-launch>=38:
 					next()
 		"flag":
@@ -203,6 +203,8 @@ func battle() -> void:
 	if verbose and (b.stagger==19 or h.hit_stun==15 or b.transition==67 or b.timer==1):
 		print("BOSS ", game.t," ", b.action," ", b.hp, " hp=",h.hp, " angle=",h.face, " pos ",h.pos)
 	var distance := 588 if b.world in [6,8,9] else 372
+	if b.world==9:
+		distance=468
 	var target := b.anchor.x - (distance+variant*24)
 	var danger := false
 	for shot in game.shots:
@@ -217,7 +219,7 @@ func battle() -> void:
 		danger = true
 	horizontal = _aim(target-h.pos.x)
 	if absf(target-h.pos.x)<26 or h.attack==1:
-		horizontal = 0.0 if h.face*(b.weak().x-h.pos.x) > 0 else 0.16*signf(b.weak().x-h.pos.x)
+		horizontal = 0.0 if h.face*(b.weak().x-h.pos.x) > 0 else signf(b.weak().x-h.pos.x)
 	if danger and h.ground and not h.invul:
 		boss_timer = 23
 	if boss_timer > 0:
