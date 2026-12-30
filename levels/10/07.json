@@ -1,7 +1,7 @@
 {
   "id": 96,
   "name": "L’ultime cargaison",
-  "hint": "Le feu reste utilisable quand tu portes une orbe.",
+  "hint": "Le feu reste utilisable quand tu portes un orbe.",
   "rev": 1,
   "start": {"x": 142, "y": 500},
   "surfaces": [

@@ -1,7 +1,7 @@
 {
   "id": 17,
   "name": "Le nid des ronces",
-  "hint": "Une attaque plongée brise même la défense des ennemis à piquants.",
+  "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
   "rev": 1,
   "start": {"x": 142, "y": 500},
   "surfaces": [

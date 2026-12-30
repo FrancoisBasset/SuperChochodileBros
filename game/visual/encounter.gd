@@ -3,6 +3,9 @@ extends RefCounted
 
 var g: Tour
 var palette: Array[Color]
+const PILLARS:=[11,12,13,18,14,15,15,16,17,18]
+const DANGER:=[Color("f45f43"),Color("e23a54"),Color("ffb747"),Color("f151ec"),Color("ee4390"),
+	Color("6cfff7"),Color("ffbb57"),Color("ff6134"),Color("ff7837"),Color("f855fc")]
 
 func _init(game: Tour) -> void:
 	g=game
@@ -91,30 +94,67 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 		var p:=s.pos-o
 		if s.area != Vector2.ZERO:
 			var r:=Rect2(p-s.area*0.5,s.area)
-			if s.wait>0:
-				c.draw_rect(r,Color(1,0.23,0.17,0.28+0.1*sin(c.clock*23)))
-				c.draw_rect(r,Color("ff7e58"),3)
-				c.txt("!",p,30,Ink.WHITE,true,4)
-			else:
-				c.rounded(r,Color("ff4274c7"),8)
-				var core:=r.grow(-6)
-				c.rounded(core,Color("fff7c3ee"),8)
-				c.glow(p,s.area.x*0.97,Color("ff9454b4"),s.area.y/s.area.x)
+			if r.intersects(Rect2(Vector2.ZERO,view)):_area(c,s,r)
 			continue
 		if p.x< -72 or p.x>view.x+72:
 			continue
-		var color:=Color("ff9c2c") if s.ally else palette[5]
+		var color:Color=Color("ff9c2c") if s.ally else DANGER[g.world]
 		if s.wait>0:
 			var foot:=Vector2(p.x,s.floor_y-o.y)
 			c.txt("!",foot-Vector2(0,33),34,Ink.HONEY,true,5)
-			c.draw_line(foot,p,Color(1,0.17,0.17,0.44),5,true)
+			c.draw_dashed_line(foot,p,Color(1,0.17,0.17,0.56),3,9)
 		var dir:=s.vel.normalized()
-		for j in 4:
-			c.draw_circle(p-dir*j*8,s.radius*(1.0-j*0.14),Color(color,0.57-j*0.12),true,-1,true)
-		c.glow(p,s.radius*4.9,Color(color,0.77))
-		var frame:=4 if s.ally else g.world+10
+		if not s.wait:
+			for j in 4:
+				c.draw_circle(p-dir*j*8,s.radius*(1.0-j*0.14),Color(color,0.57-j*0.12),true,-1,true)
+		c.glow(p,s.radius*4.5,Color(color,0.65))
+		if s.ally:
+			c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
+			continue
 		if s.kind=="wave":
-			c.draw_arc(p,s.radius*1.43,PI,TAU,14,Ink.HONEY,7,true)
-		if s.kind in ["frost","hail","storm","eclipse","needles"]:
-			frame=1
-		c.sprite("treasures",frame,p,s.radius*2.7,Ink.WHITE,false,s.vel.angle()+PI/2 if s.ally else c.clock*5)
+			c.ellipse(p+Vector2(0,s.radius-2),s.radius*1.75,5,Color("fc4d58c9"))
+			if g.world==4:
+				c.sprite("dangers",10,p-Vector2(0,s.radius*0.22),s.radius*3.1,Ink.WHITE,false,0,Vector2(-signf(s.vel.x),1))
+				continue
+		var spin:=s.vel.angle()+PI if g.world==3 else c.clock*(3 if g.world!=7 else 8)
+		c.draw_circle(p,s.radius*1.17,Color("ff38558e"),false,2.4,true)
+		c.sprite("dangers",g.world,p,s.radius*2.49,Ink.WHITE,false,spin)
+
+func _area(c:Ink,s:Shot,r:Rect2) -> void:
+	var center:=r.get_center()
+	var vertical:=r.size.x<r.size.y
+	var base:=Vector2(center.x,r.end.y)
+	var col:Color=DANGER[g.world]
+	if s.wait:
+		var marker:=base-Vector2(0,minf(r.size.y-18,124)) if vertical else center
+		var urgency:=1-clampf(s.wait/40.0,0,1)
+		c.draw_rect(r,Color(1,0.18,0.09,0.09+0.12*urgency))
+		c.draw_rect(r,Color("ff785cac"),false,2.1,true)
+		if vertical:
+			c.ellipse(base,r.size.x*0.62,10,Color("df174ba4"))
+			c.ellipse(base,r.size.x*0.57*urgency,6,Ink.HONEY)
+			for j in 3:
+				var p:=base-Vector2(0,fposmod(24*j+c.clock*90,80))
+				c.line_strip([p+Vector2(-8,8),p,p+Vector2(8,8)],Color("ffebc5bc"),2.6)
+		c.draw_circle(marker,16+3*sin(c.clock*22),Color("8b213bc9"),true,-1,true)
+		c.txt("!",marker,25,Ink.MILK,true,2,Color("b21b39"))
+	elif vertical:
+		# The telegraph and the strike use exactly the same collision rectangle.
+		var reach:=minf(r.size.y,r.size.x*2.3)
+		var shake:=sin(c.clock*34+center.x)
+		c.glow(center,r.size.x*0.94,Color(col,0.76),r.size.y/r.size.x)
+		c.rounded(r,Color(col,0.3),9,Color(col,0.67),2)
+		if g.world in [6,9]:
+			for i in 3:
+				var strip:=Rect2(r.position+Vector2(3*shake*(-1 if i%2 else 1),r.size.y*i/3.0),Vector2(r.size.x,r.size.y/3.0+2))
+				c.paint("dangers",PILLARS[g.world],strip)
+		else:
+			c.paint("dangers",PILLARS[g.world],r.grow(2))
+		c.glow(base,r.size.x*1.4,Color(col,0.81),0.23)
+		for j in 5:
+			var q:=base+Vector2((j-2)*r.size.x*0.26,-fposmod(c.clock*199+j*57,reach))
+			c.starlet(q,4.0+1.6*shake,Ink.MILK,c.clock+j)
+	else:
+		c.rounded(r,Color("ff4274c7"),8)
+		c.rounded(r.grow(-6),Color("fff7c3ee"),8)
+		c.glow(center,s.area.x*0.97,Color("ff9454b4"),s.area.y/s.area.x)

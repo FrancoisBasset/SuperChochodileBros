@@ -2,7 +2,7 @@
   "id": 39,
   "name": "La carapace de cristal",
   "hint": "Quand les éclats rebondissent, vise le prisme allumé.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 591, "h": 404},
@@ -28,8 +28,9 @@
     {"type": "land", "x": 6467, "y": 616, "w": 281, "h": 404},
     {"type": "land", "x": 6748, "y": 616, "w": 407, "h": 404},
     {"type": "land", "x": 7155, "y": 616, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 7263, "y": 470, "w": 142, "h": 38},
-    {"type": "ledge", "x": 7675, "y": 428, "w": 135, "h": 38}
+    {"type": "pulse", "x": 7229, "y": 440, "w": 150, "h": 38, "phase": 10, "period": 252},
+    {"type": "pulse", "x": 7715, "y": 459, "w": 136, "h": 38, "period": 252, "phase": 136},
+    {"type": "pulse", "x": 7458, "y": 387, "w": 166, "h": 38, "phase": 65, "period": 252}
   ],
   "fields": [
     {"type": "mist", "x": 3403, "y": 330, "w": 195, "h": 170}
@@ -79,8 +80,8 @@
     {"type": "coin", "x": 7052, "y": 576},
     {"type": "coin", "x": 7096, "y": 576},
     {"type": "shield", "x": 7245, "y": 580},
-    {"type": "heal", "x": 7336, "y": 430},
-    {"type": "heal", "x": 7740, "y": 388},
+    {"type": "heal", "x": 7304, "y": 398},
+    {"type": "heal", "x": 7783, "y": 417},
     {"type": "star", "x": 8182, "y": 575, "value": 2},
     {"type": "coin", "x": 8235, "y": 562},
     {"type": "coin", "x": 8283, "y": 562},

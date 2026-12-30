@@ -300,6 +300,9 @@ func _fields_and_pickups() -> void:
 					r = 205
 			"secret":
 				r = 45
+			"heal":
+				if hero.hp>=Runner.MAX_HP:
+					continue
 			"plate":
 				if hero.pulse > 0 and hero.pos.distance_to(at)<88:
 					_activate(i)

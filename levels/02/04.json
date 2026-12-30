@@ -1,7 +1,7 @@
 {
   "id": 13,
   "name": "Fruits de braise",
-  "hint": "Utilise Action devant l’orbe et dépose-la sur son socle.",
+  "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
   "rev": 1,
   "start": {"x": 142, "y": 500},
   "surfaces": [

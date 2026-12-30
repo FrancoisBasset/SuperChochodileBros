@@ -2,7 +2,7 @@
   "id": 29,
   "name": "La sentinelle des dunes",
   "hint": "Évite la roulade. Le médaillon du golem brille quand il s’arrête.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 601, "h": 404},
@@ -25,8 +25,9 @@
     {"type": "land", "x": 5847, "y": 687, "w": 268, "h": 404},
     {"type": "land", "x": 6115, "y": 687, "w": 407, "h": 404},
     {"type": "land", "x": 6522, "y": 687, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 6630, "y": 541, "w": 142, "h": 38},
-    {"type": "ledge", "x": 7042, "y": 499, "w": 135, "h": 38}
+    {"type": "sand", "x": 6604, "y": 553, "w": 186, "h": 38},
+    {"type": "sand", "x": 7027, "y": 568, "w": 154, "h": 38},
+    {"type": "ledge", "x": 6820, "y": 429, "w": 152, "h": 38}
   ],
   "fields": [
     {"type": "veil", "x": 3894, "y": 402, "w": 177, "h": 119}
@@ -61,8 +62,8 @@
     {"type": "coin", "x": 6419, "y": 647},
     {"type": "coin", "x": 6463, "y": 647},
     {"type": "shield", "x": 6612, "y": 651},
-    {"type": "heal", "x": 6703, "y": 501},
-    {"type": "heal", "x": 7107, "y": 459},
+    {"type": "heal", "x": 6697, "y": 511},
+    {"type": "heal", "x": 7104, "y": 526},
     {"type": "star", "x": 7549, "y": 646, "value": 2},
     {"type": "coin", "x": 7602, "y": 633},
     {"type": "coin", "x": 7650, "y": 633},

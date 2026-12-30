@@ -2,7 +2,7 @@
   "id": 79,
   "name": "Le cœur de cuivre",
   "hint": "Glisse sous le rayon bas et saute par-dessus les engrenages.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 551, "h": 404},
@@ -21,8 +21,8 @@
     {"type": "land", "x": 4535, "y": 288, "w": 481, "h": 404},
     {"type": "land", "x": 5016, "y": 288, "w": 407, "h": 404},
     {"type": "land", "x": 5423, "y": 288, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 5531, "y": 142, "w": 142, "h": 38},
-    {"type": "ledge", "x": 5943, "y": 100, "w": 135, "h": 38}
+    {"type": "belt", "x": 5464, "y": 152, "w": 187, "h": 38, "speed": 114},
+    {"type": "belt", "x": 5878, "y": 96, "w": 208, "h": 38, "speed": -132}
   ],
   "fields": [
     {"type": "saw", "x": 1487, "y": 449, "w": 80, "h": 80, "dx": 30, "dy": 34, "period": 134, "phase": 0},
@@ -78,8 +78,8 @@
     {"type": "coin", "x": 5320, "y": 248},
     {"type": "coin", "x": 5364, "y": 248},
     {"type": "shield", "x": 5513, "y": 252},
-    {"type": "heal", "x": 5604, "y": 102},
-    {"type": "heal", "x": 6008, "y": 60},
+    {"type": "heal", "x": 5557, "y": 110},
+    {"type": "heal", "x": 5982, "y": 54},
     {"type": "star", "x": 6450, "y": 247, "value": 2},
     {"type": "coin", "x": 6503, "y": 234},
     {"type": "coin", "x": 6551, "y": 234},

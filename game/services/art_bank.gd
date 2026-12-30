@@ -42,6 +42,7 @@ func _init() -> void:
 	_request("islands")
 	_request("costumes")
 	_request("mechanisms")
+	_request("dangers")
 	_request("platforms")
 	_request("cliffs")
 	_request("chart")

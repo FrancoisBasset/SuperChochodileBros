@@ -202,7 +202,9 @@ func battle() -> void:
 		return
 	if verbose and (b.stagger==19 or h.hit_stun==15 or b.transition==67 or b.timer==1):
 		print("BOSS ", game.t," ", b.action," ", b.hp, " hp=",h.hp, " angle=",h.face, " pos ",h.pos)
-	var distance := 588 if b.world in [6,8,9] else 372
+	var distance := 588 if b.world in [8,9] else 372
+	if b.world==6:
+		distance=348
 	if b.world==9:
 		distance=468
 	var target := b.anchor.x - (distance+variant*24)

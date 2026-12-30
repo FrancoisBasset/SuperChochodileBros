@@ -2,7 +2,7 @@
   "id": 49,
   "name": "Le siphon noir",
   "hint": "Change de hauteur pour échapper aux bulles d’encre qui te suivent.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 581, "h": 404},
@@ -22,8 +22,8 @@
     {"type": "land", "x": 6172, "y": 500, "w": 315, "h": 404},
     {"type": "land", "x": 6487, "y": 500, "w": 407, "h": 404},
     {"type": "land", "x": 6894, "y": 500, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 7002, "y": 354, "w": 142, "h": 38},
-    {"type": "ledge", "x": 7414, "y": 312, "w": 135, "h": 38}
+    {"type": "raft", "x": 6987, "y": 380, "w": 156, "h": 38, "dx": 59, "dy": 24, "period": 185, "phase": 50},
+    {"type": "raft", "x": 7425, "y": 302, "w": 178, "h": 38, "dx": -65, "dy": 29, "period": 239, "phase": 145}
   ],
   "fields": [
     {"type": "water", "x": 541, "y": 464, "w": 963, "h": 376, "force": 0},
@@ -85,8 +85,8 @@
     {"type": "coin", "x": 6791, "y": 460},
     {"type": "coin", "x": 6835, "y": 460},
     {"type": "shield", "x": 6984, "y": 464},
-    {"type": "heal", "x": 7075, "y": 314},
-    {"type": "heal", "x": 7479, "y": 272},
+    {"type": "heal", "x": 7065, "y": 338},
+    {"type": "heal", "x": 7514, "y": 260},
     {"type": "star", "x": 7921, "y": 459, "value": 2},
     {"type": "coin", "x": 7974, "y": 446},
     {"type": "coin", "x": 8022, "y": 446},

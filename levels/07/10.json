@@ -2,7 +2,7 @@
   "id": 69,
   "name": "Le nid des tempêtes",
   "hint": "Entre les rayons, cherche le sceau qui suit la tête du dragon.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 561, "h": 404},
@@ -23,8 +23,9 @@
     {"type": "ledge", "x": 5902, "y": 126, "w": 324, "h": 60},
     {"type": "land", "x": 6226, "y": 126, "w": 407, "h": 404},
     {"type": "land", "x": 6633, "y": 126, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 6741, "y": -20, "w": 142, "h": 38},
-    {"type": "ledge", "x": 7153, "y": -62, "w": 135, "h": 38}
+    {"type": "cloud", "x": 6677, "y": -19, "w": 133, "h": 38},
+    {"type": "cloud", "x": 7026, "y": -122, "w": 222, "h": 38},
+    {"type": "cloud", "x": 7376, "y": -7, "w": 151, "h": 38}
   ],
   "fields": [
     {"type": "wind", "x": 1806, "y": 70, "w": 655, "h": 445, "a": 1, "force": 99},
@@ -81,8 +82,8 @@
     {"type": "coin", "x": 6530, "y": 86},
     {"type": "coin", "x": 6574, "y": 86},
     {"type": "shield", "x": 6723, "y": 90},
-    {"type": "heal", "x": 6814, "y": -60},
-    {"type": "heal", "x": 7218, "y": -102},
+    {"type": "heal", "x": 6743, "y": -61},
+    {"type": "heal", "x": 7137, "y": -164},
     {"type": "star", "x": 7660, "y": 85, "value": 2},
     {"type": "coin", "x": 7713, "y": 72},
     {"type": "coin", "x": 7761, "y": 72},

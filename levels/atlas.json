@@ -106,7 +106,7 @@
   {
     "name": "Fruits de braise",
     "par": 90,
-    "hint": "Utilise Action devant l’orbe et dépose-la sur son socle.",
+    "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
     "length": 14773,
     "coins": 80,
     "shards": 8
@@ -138,7 +138,7 @@
   {
     "name": "Le nid des ronces",
     "par": 100,
-    "hint": "Une attaque plongée brise même la défense des ennemis à piquants.",
+    "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
     "length": 16776,
     "coins": 112,
     "shards": 5
@@ -770,7 +770,7 @@
   {
     "name": "L’ultime cargaison",
     "par": 130,
-    "hint": "Le feu reste utilisable quand tu portes une orbe.",
+    "hint": "Le feu reste utilisable quand tu portes un orbe.",
     "length": 22576,
     "coins": 96,
     "shards": 11

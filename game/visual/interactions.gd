@@ -53,18 +53,27 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 			"thorn","spikes":
 				_spikes(c,b,f.type=="thorn")
 			"lava":
-				c.rounded(b.grow(4),Color("713145"),9)
-				c.rounded(b,Color("e93829"),8)
-				for j in range(0,int(b.size.x),9):
-					c.draw_circle(b.position+Vector2(j,8+4*sin(0.1*j+t*6)),7,Color("ffca4c"),true,-1,true)
-				c.glow(p,b.size.x,Color("ff823f85"),0.56)
+				_lava(c,b)
 			_:
 				_timed(c,f,b)
 
+func _lava(c:Ink,b:Rect2) -> void:
+	var p:=b.get_center()
+	var t:=c.clock
+	var heat:=sin(t*3.4+p.x)
+	var region:=b.grow_individual(6,5+heat*2,6,19)
+	c.glow(p,b.size.x,Color("ff492f93"),0.57)
+	c.paint("dangers",19,region)
+	c.glow(p-Vector2(0,8),b.size.x*0.75,Color("ffaf428e"),0.24)
+	for j in 6:
+		var amount:=fposmod(j*0.71+t*(0.6+0.13*(j%3)),1)
+		var point:=b.position+Vector2(5+fposmod(37*j+t*3+sin(t*1.6+j)*7,maxf(1,b.size.x-10)),9-amount*48)
+		c.ellipse(point,3.8-amount*2.1,4.4-amount,Color("ffda63",1-amount))
+
 func _water(c: Ink,b: Rect2,flow: int) -> void:
 	b.size.y -= 25
-	c.rounded(b,Color("1181ce56"),15)
-	c.draw_texture_rect(c.art.edge,b,false,Color("065cba7a"))
+	c.rounded(b,Color("1181ce37"),27)
+	c.draw_texture_rect(c.art.shade,b,false,Color("065cba82"))
 	var points:=PackedVector2Array()
 	for i in range(0,int(b.size.x),10):
 		points.append(b.position+Vector2(i,6*sin(i*0.038+c.clock*3)+cos(c.clock*4-i*0.023)*2))
@@ -92,7 +101,7 @@ func _vine(c: Ink,b: Rect2) -> void:
 	c.draw_polyline(branches,Color("d3f061"),3,true)
 
 func _wind(c: Ink,b: Rect2,horizontal: bool,dir: float) -> void:
-	c.draw_rect(b,Color("acfffb30"))
+	c.glow(b.get_center(),b.size.x*0.71,Color("90fffa70"),b.size.y/b.size.x)
 	for i in 13:
 		var width:=b.size.x if horizontal else b.size.y
 		var height:=b.size.y if horizontal else b.size.x
@@ -134,13 +143,18 @@ func _timed(c: Ink,f: Dictionary,b: Rect2) -> void:
 			c.txt("!",base-Vector2(0,40+sin(c.clock*24)*4),41,Ink.HONEY,true,7,Ink.DARK)
 		return
 	if f.type=="meteor":
-		c.sprite("treasures",18,b.get_center(),63,Color.WHITE,false,c.clock*3)
+		c.sprite("dangers",8,b.get_center(),b.size.x*1.15,Color.WHITE,false,c.clock*3)
 		c.glow(b.get_center(),72,Color(color,0.54))
 		return
 	if f.type=="laser":
 		c.pill(b.get_center(),b.size,color,10)
 		c.pill(b.get_center(),b.size-Vector2(7,12),Ink.WHITE,5)
 		c.glow(b.get_center(),w,Color(color,0.4),0.36)
+		return
+	if f.type in ["storm","geyser","jet"]:
+		var id:=15 if f.type=="storm" else (17 if g.world==8 else 10)
+		c.glow(b.get_center(),w,Color(color,0.55),b.size.y/w)
+		c.paint("dangers",id,b.grow(2*sin(c.clock*24)))
 		return
 	c.rounded(b,Color(color,0.48),11)
 	var pieces := floori(b.size.x/14)

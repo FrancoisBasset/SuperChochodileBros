@@ -2,7 +2,7 @@
   "id": 99,
   "name": "L’aube retrouvée",
   "hint": "Esquive les éclipses. Les trois couronnes cachent le même sceau fragile.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 681, "h": 404},
@@ -24,8 +24,9 @@
     {"type": "ledge", "x": 5866, "y": 432, "w": 156, "h": 60},
     {"type": "land", "x": 6022, "y": 432, "w": 407, "h": 404},
     {"type": "land", "x": 6429, "y": 432, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 6537, "y": 286, "w": 142, "h": 38},
-    {"type": "ledge", "x": 6949, "y": 244, "w": 135, "h": 38}
+    {"type": "move", "x": 6520, "y": 231, "w": 149, "h": 38, "dx": 59, "dy": -37, "period": 222, "phase": 57},
+    {"type": "pulse", "x": 6946, "y": 215, "w": 166, "h": 38, "phase": 88, "period": 242},
+    {"type": "cloud", "x": 6760, "y": 330, "w": 125, "h": 38}
   ],
   "fields": [
     {"type": "gravity", "x": 511, "y": -360, "w": 839, "h": 1170, "force": 0.56},
@@ -86,8 +87,8 @@
     {"type": "coin", "x": 6326, "y": 392},
     {"type": "coin", "x": 6370, "y": 392},
     {"type": "shield", "x": 6519, "y": 396},
-    {"type": "heal", "x": 6610, "y": 246},
-    {"type": "heal", "x": 7014, "y": 204},
+    {"type": "heal", "x": 6594, "y": 189},
+    {"type": "heal", "x": 7029, "y": 173},
     {"type": "star", "x": 7456, "y": 391, "value": 2},
     {"type": "coin", "x": 7509, "y": 378},
     {"type": "coin", "x": 7557, "y": 378},

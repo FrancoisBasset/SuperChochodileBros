@@ -15,6 +15,7 @@ func _init() -> void:
 		["art/platforms",2,5,[0,277,503,744,968,1254]],
 		["art/cliffs",2,5,[0,284,500,738,970,1254]],
 		["art/mechanisms",4,4],
+		["art/dangers",4,5,[0,273,550,817,1086,1402]],
 		["art/islands",2,5,[0,313,603,900,1203,1536]]
 	]:
 		var path := "res://assets/%s.png" % entry[0]

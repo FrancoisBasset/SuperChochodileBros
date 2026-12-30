@@ -2,7 +2,7 @@
   "id": 89,
   "name": "Le taureau de feu",
   "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 541, "h": 404},
@@ -20,8 +20,9 @@
     {"type": "ledge", "x": 4566, "y": 400, "w": 156, "h": 60},
     {"type": "land", "x": 4722, "y": 400, "w": 407, "h": 404},
     {"type": "land", "x": 5129, "y": 400, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 5237, "y": 254, "w": 142, "h": 38},
-    {"type": "ledge", "x": 5649, "y": 212, "w": 135, "h": 38}
+    {"type": "crumble", "x": 5192, "y": 213, "w": 168, "h": 38},
+    {"type": "move", "x": 5637, "y": 261, "w": 185, "h": 38, "dx": 49, "dy": -18, "period": 214, "phase": 40},
+    {"type": "crumble", "x": 5451, "y": 132, "w": 105, "h": 38}
   ],
   "fields": [
     {"type": "meteor", "x": 606, "y": 87, "w": 60, "h": 60, "period": 148, "phase": 0, "travel": 390},
@@ -74,8 +75,8 @@
     {"type": "coin", "x": 5026, "y": 360},
     {"type": "coin", "x": 5070, "y": 360},
     {"type": "shield", "x": 5219, "y": 364},
-    {"type": "heal", "x": 5310, "y": 214},
-    {"type": "heal", "x": 5714, "y": 172},
+    {"type": "heal", "x": 5276, "y": 171},
+    {"type": "heal", "x": 5729, "y": 219},
     {"type": "star", "x": 6156, "y": 359, "value": 2},
     {"type": "coin", "x": 6209, "y": 346},
     {"type": "coin", "x": 6257, "y": 346},

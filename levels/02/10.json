@@ -2,7 +2,7 @@
   "id": 19,
   "name": "La cour du roi",
   "hint": "Surveille le sol. Les racines surgissent sous tes pieds.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 611, "h": 404},
@@ -24,8 +24,9 @@
     {"type": "gate", "x": 6017, "y": -58, "w": 46, "h": 553, "link": "E"},
     {"type": "land", "x": 6289, "y": 495, "w": 407, "h": 404},
     {"type": "land", "x": 6696, "y": 495, "w": 1290, "h": 404},
-    {"type": "ledge", "x": 6804, "y": 349, "w": 142, "h": 38},
-    {"type": "ledge", "x": 7216, "y": 307, "w": 135, "h": 38}
+    {"type": "ledge", "x": 6752, "y": 384, "w": 150, "h": 38},
+    {"type": "ledge", "x": 7042, "y": 288, "w": 228, "h": 38},
+    {"type": "ledge", "x": 7426, "y": 374, "w": 131, "h": 38}
   ],
   "fields": [
     {"type": "vine", "x": 1454, "y": 111, "w": 93, "h": 415},
@@ -75,8 +76,8 @@
     {"type": "coin", "x": 6593, "y": 455},
     {"type": "coin", "x": 6637, "y": 455},
     {"type": "shield", "x": 6786, "y": 459},
-    {"type": "heal", "x": 6877, "y": 309},
-    {"type": "heal", "x": 7281, "y": 267},
+    {"type": "heal", "x": 6827, "y": 342},
+    {"type": "heal", "x": 7156, "y": 246},
     {"type": "star", "x": 7723, "y": 454, "value": 2},
     {"type": "coin", "x": 7776, "y": 441},
     {"type": "coin", "x": 7824, "y": 441},
