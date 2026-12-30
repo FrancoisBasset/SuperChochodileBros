@@ -10,6 +10,7 @@ var _cells := {}
 var _fields := {}
 var _items := {}
 var voids := {}
+var pools: Array[Rect2] = []
 var left: float
 var right: float
 var goal: Vector2
@@ -37,6 +38,9 @@ func _init(level: Dictionary) -> void:
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
 		_store(_fields,f.x-margin,f.x+f.w+margin,i)
+		if f.type in ["water","current"]:
+			var pool := Route.box(f)
+			pools.append(pool.grow_individual(-40,-36,-40,0))
 		if f.type in ["water","vine","wind","well","current"]:
 			for j in range(cell(f.x),cell(f.x+f.w)+1):
 				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
@@ -95,6 +99,10 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 	var p := hero.pos
 	var vx := hero.vel.x + belt
 	var next_x := clampf(p.x + vx*dt,left,right)
+	# The rock below each bank blocks swimmers trying to exit under the shore.
+	for pool in pools:
+		if pool.has_point(p) and p.y > pool.position.y+2:
+			next_x = clampf(next_x,pool.position.x+Runner.HALF,pool.end.x-Runner.HALF)
 	var candidates := surfaces(p.x)
 	var h := hero.height()
 	for s: Platform in candidates:

@@ -141,7 +141,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			sliding = 2
 		if buffer > 0 and not diving and hit_stun <= 0 and not floor_set.head_blocked(pos,HEIGHT):
 			if swimming:
-				_launch(430.0,1,events)
+				_launch(518.0,1,events)
 			elif on_floor or grace > 0:
 				_launch(JUMP_SPEED,1,events)
 			elif jumping < 2:
@@ -171,8 +171,8 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			vel.y = minf(vel.y + GRAVITY*gravity*STEP, 182.0 if swimming else 970.0)
 			if swimming and down:
 				vel.y = 265
-			if swimming and up:
-				vel.y = move_toward(vel.y,-220,52)
+			if swimming and up and vel.y > -300:
+				vel.y = move_toward(vel.y,-300,65)
 			if env.has("wind"):
 				vel.y = move_toward(vel.y,env.wind, 78)
 				jumping = 1

@@ -181,6 +181,12 @@ func step(axis: float, held: int) -> void:
 	_enemies()
 	if boss and boss.active and not boss.dead:
 		_guardian()
+	# A broken seal releases a healing spark. Phase changes are also a short respite.
+	if boss and boss.transition == 67 and hero.hp > 0:
+		hero.hp = mini(Runner.MAX_HP,hero.hp+1)
+		hero.haste = 310
+		events.append(["heal",hero.pos])
+		say("Sceau brisé • Une étincelle te soigne !",96)
 	if hero.hp <= 0 or stage.fell(hero.pos):
 		_fall()
 		return

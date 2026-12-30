@@ -1,0 +1,802 @@
+[
+  {
+    "name": "Le réveil des moulins",
+    "par": 40,
+    "hint": "Saute une seconde fois en l’air pour atteindre les hauteurs.",
+    "length": 7381,
+    "coins": 57,
+    "shards": 2
+  },
+  {
+    "name": "Les tournesols voyageurs",
+    "par": 60,
+    "hint": "Une traînée de pièces indique souvent la courbe d’un saut.",
+    "length": 10592,
+    "coins": 66,
+    "shards": 4
+  },
+  {
+    "name": "Le verger suspendu",
+    "par": 70,
+    "hint": "Passe par les branches pour éviter les créatures des sous-bois.",
+    "length": 12041,
+    "coins": 71,
+    "shards": 4
+  },
+  {
+    "name": "L’atelier des abeilles",
+    "par": 75,
+    "hint": "Maintiens le bouton de flamme pour tirer en continu.",
+    "length": 12384,
+    "coins": 66,
+    "shards": 7
+  },
+  {
+    "name": "Le tunnel des taupes",
+    "par": 75,
+    "hint": "Au sol, appuie sur Bas pour filer sous les racines.",
+    "length": 12842,
+    "coins": 77,
+    "shards": 5
+  },
+  {
+    "name": "Les pierres à carillon",
+    "par": 90,
+    "hint": "Active les leviers près des portes, puis suis les notes dorées.",
+    "length": 14564,
+    "coins": 81,
+    "shards": 7
+  },
+  {
+    "name": "À dos de roseau",
+    "par": 85,
+    "hint": "Une plateforme qui tangue te transporte tant que tu gardes les pieds dessus.",
+    "length": 14479,
+    "coins": 71,
+    "shards": 7
+  },
+  {
+    "name": "Le pont des moissons",
+    "par": 90,
+    "hint": "Allume les deux vasques, même si elles sont perchées.",
+    "length": 14991,
+    "coins": 88,
+    "shards": 7
+  },
+  {
+    "name": "La course au crépuscule",
+    "par": 95,
+    "hint": "Ramasse les bottes pour accélérer dans la dernière ligne droite.",
+    "length": 15732,
+    "coins": 97,
+    "shards": 8
+  },
+  {
+    "name": "Les spores royales",
+    "par": 80,
+    "hint": "Quand le sceau devient doré, crache du feu dans sa direction.",
+    "length": 6868,
+    "coins": 34,
+    "shards": 4
+  },
+  {
+    "name": "Le rideau de feuilles",
+    "par": 75,
+    "hint": "Maintiens Haut au pied d’une liane pour grimper.",
+    "length": 12590,
+    "coins": 95,
+    "shards": 6
+  },
+  {
+    "name": "Les tam-tams de bois",
+    "par": 85,
+    "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
+    "length": 14779,
+    "coins": 81,
+    "shards": 4
+  },
+  {
+    "name": "Les sources cachées",
+    "par": 85,
+    "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
+    "length": 13681,
+    "coins": 92,
+    "shards": 6
+  },
+  {
+    "name": "Fruits de braise",
+    "par": 90,
+    "hint": "Utilise Action devant l’orbe et dépose-la sur son socle.",
+    "length": 14773,
+    "coins": 80,
+    "shards": 8
+  },
+  {
+    "name": "La ronde des lianes",
+    "par": 95,
+    "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
+    "length": 15799,
+    "coins": 96,
+    "shards": 7
+  },
+  {
+    "name": "Des feuilles pour radeaux",
+    "par": 105,
+    "hint": "Les radeaux oscillent au-dessus du vide. Garde un saut de réserve.",
+    "length": 16863,
+    "coins": 92,
+    "shards": 6
+  },
+  {
+    "name": "Le temple enfoui",
+    "par": 110,
+    "hint": "Les deux runes gravées se lisent de droite à gauche.",
+    "length": 18392,
+    "coins": 76,
+    "shards": 11
+  },
+  {
+    "name": "Le nid des ronces",
+    "par": 100,
+    "hint": "Une attaque plongée brise même la défense des ennemis à piquants.",
+    "length": 16776,
+    "coins": 112,
+    "shards": 5
+  },
+  {
+    "name": "La cime écarlate",
+    "par": 125,
+    "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
+    "length": 20271,
+    "coins": 139,
+    "shards": 7
+  },
+  {
+    "name": "La cour du roi",
+    "par": 85,
+    "hint": "Surveille le sol. Les racines surgissent sous tes pieds.",
+    "length": 7896,
+    "coins": 34,
+    "shards": 4
+  },
+  {
+    "name": "La dune qui s’effondre",
+    "par": 80,
+    "hint": "Le sable vibre avant de céder. Saute avant qu’il ne tombe.",
+    "length": 14119,
+    "coins": 56,
+    "shards": 4
+  },
+  {
+    "name": "Les portes de grès",
+    "par": 100,
+    "hint": "Une rune allumée révèle l’ordre des suivantes.",
+    "length": 16602,
+    "coins": 80,
+    "shards": 6
+  },
+  {
+    "name": "Le saut du scarabée",
+    "par": 85,
+    "hint": "Les dalles dorées te propulsent. Garde une direction enfoncée.",
+    "length": 14722,
+    "coins": 87,
+    "shards": 5
+  },
+  {
+    "name": "Le marché fantôme",
+    "par": 110,
+    "hint": "Un nuage de sable cache l’entrée d’une chambre oubliée.",
+    "length": 18841,
+    "coins": 102,
+    "shards": 6
+  },
+  {
+    "name": "La piste des soleils",
+    "par": 115,
+    "hint": "Les vasques hautes s’allument si tu tires d’assez près.",
+    "length": 19166,
+    "coins": 84,
+    "shards": 9
+  },
+  {
+    "name": "Sous les pyramides",
+    "par": 110,
+    "hint": "Cherche le plafond bas qui protège un scarabée.",
+    "length": 17731,
+    "coins": 79,
+    "shards": 6
+  },
+  {
+    "name": "Les colonnes englouties",
+    "par": 105,
+    "hint": "Traverse la salle avant que les dalles ne s’effritent.",
+    "length": 17751,
+    "coins": 85,
+    "shards": 2
+  },
+  {
+    "name": "Un ciel de cuivre",
+    "par": 110,
+    "hint": "Transporte l’orbe jusque de l’autre côté du précipice.",
+    "length": 19263,
+    "coins": 75,
+    "shards": 9
+  },
+  {
+    "name": "L’ombre du cadran",
+    "par": 135,
+    "hint": "Trois runes ouvrent la porte du cadran. Lis les chiffres sur les bornes.",
+    "length": 21562,
+    "coins": 100,
+    "shards": 5
+  },
+  {
+    "name": "La sentinelle des dunes",
+    "par": 85,
+    "hint": "Évite la roulade. Le médaillon du golem brille quand il s’arrête.",
+    "length": 7722,
+    "coins": 22,
+    "shards": 3
+  },
+  {
+    "name": "La passerelle de verre",
+    "par": 90,
+    "hint": "Les plateformes pâlissent avant de disparaître. Elles reviennent toujours.",
+    "length": 15235,
+    "coins": 57,
+    "shards": 9
+  },
+  {
+    "name": "L’écho des lucioles",
+    "par": 100,
+    "hint": "Deux leviers alimentent la porte, même s’ils sont à des hauteurs différentes.",
+    "length": 16747,
+    "coins": 81,
+    "shards": 6
+  },
+  {
+    "name": "Le puits de quartz",
+    "par": 105,
+    "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
+    "length": 16806,
+    "coins": 86,
+    "shards": 9
+  },
+  {
+    "name": "La mine inversée",
+    "par": 105,
+    "hint": "Les surfaces violettes réduisent la gravité. Relâche Saut pour redescendre plus tôt.",
+    "length": 17644,
+    "coins": 91,
+    "shards": 8
+  },
+  {
+    "name": "Le chant des prismes",
+    "par": 110,
+    "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
+    "length": 17732,
+    "coins": 70,
+    "shards": 7
+  },
+  {
+    "name": "Les deux versants",
+    "par": 115,
+    "hint": "Les portes jumelles relient des cavernes très éloignées.",
+    "length": 20075,
+    "coins": 101,
+    "shards": 6
+  },
+  {
+    "name": "Le lac de saphir",
+    "par": 115,
+    "hint": "Explore le fond du lac avant d’emprunter la passerelle.",
+    "length": 19190,
+    "coins": 94,
+    "shards": 13
+  },
+  {
+    "name": "Les chemins d’améthyste",
+    "par": 125,
+    "hint": "Un pont turquoise reste actif quelques secondes après avoir touché sa borne.",
+    "length": 21618,
+    "coins": 98,
+    "shards": 8
+  },
+  {
+    "name": "Le dernier reflet",
+    "par": 150,
+    "hint": "Les voûtes cachent une relique au-dessus du chemin principal.",
+    "length": 25943,
+    "coins": 116,
+    "shards": 8
+  },
+  {
+    "name": "La carapace de cristal",
+    "par": 90,
+    "hint": "Quand les éclats rebondissent, vise le prisme allumé.",
+    "length": 8355,
+    "coins": 33,
+    "shards": 3
+  },
+  {
+    "name": "Les marches du lagon",
+    "par": 90,
+    "hint": "Dans l’eau, maintiens Haut pour nager et Bas pour plonger.",
+    "length": 15256,
+    "coins": 87,
+    "shards": 9
+  },
+  {
+    "name": "La forêt de corail",
+    "par": 100,
+    "hint": "Les courants modifient ta vitesse. Les perles marquent les sorties.",
+    "length": 16781,
+    "coins": 107,
+    "shards": 9
+  },
+  {
+    "name": "L’épave aux secrets",
+    "par": 105,
+    "hint": "Les planches cèdent sous une flamme. Regarde sous la coque.",
+    "length": 17524,
+    "coins": 86,
+    "shards": 10
+  },
+  {
+    "name": "Le palais des bulles",
+    "par": 100,
+    "hint": "Le courant ascendant te pousse vers les coupoles hautes.",
+    "length": 16101,
+    "coins": 102,
+    "shards": 8
+  },
+  {
+    "name": "La faille aux raies",
+    "par": 110,
+    "hint": "Attends que les raies s’éloignent pour remonter.",
+    "length": 18432,
+    "coins": 105,
+    "shards": 11
+  },
+  {
+    "name": "Les sept courants",
+    "par": 110,
+    "hint": "Les raccourcis passent parfois derrière une nappe d’écume.",
+    "length": 18532,
+    "coins": 110,
+    "shards": 10
+  },
+  {
+    "name": "Le phare éteint",
+    "par": 120,
+    "hint": "Rallume les trois lanternes du phare. Garde une flamme pour la plus haute.",
+    "length": 18990,
+    "coins": 86,
+    "shards": 10
+  },
+  {
+    "name": "Les jardins flottants",
+    "par": 125,
+    "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
+    "length": 20595,
+    "coins": 89,
+    "shards": 11
+  },
+  {
+    "name": "La cité des abysses",
+    "par": 140,
+    "hint": "Active les sceaux au fond des bassins, puis remonte jusqu’au portail.",
+    "length": 23462,
+    "coins": 114,
+    "shards": 12
+  },
+  {
+    "name": "Le siphon noir",
+    "par": 90,
+    "hint": "Change de hauteur pour échapper aux bulles d’encre qui te suivent.",
+    "length": 8094,
+    "coins": 40,
+    "shards": 5
+  },
+  {
+    "name": "Première neige",
+    "par": 80,
+    "hint": "Sur la glace, commence à freiner avant le bord.",
+    "length": 13907,
+    "coins": 72,
+    "shards": 4
+  },
+  {
+    "name": "La combe du givre",
+    "par": 110,
+    "hint": "Les zones bleutées ralentissent tes pas sur la neige.",
+    "length": 18873,
+    "coins": 106,
+    "shards": 4
+  },
+  {
+    "name": "Le refuge des lucioles",
+    "par": 105,
+    "hint": "Cherche la clef cachée sur les corniches du refuge.",
+    "length": 18414,
+    "coins": 101,
+    "shards": 5
+  },
+  {
+    "name": "La rivière gelée",
+    "par": 115,
+    "hint": "Les blocs de glace fissurés disparaissent après ton passage.",
+    "length": 19196,
+    "coins": 86,
+    "shards": 9
+  },
+  {
+    "name": "Le téléphérique",
+    "par": 115,
+    "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
+    "length": 19700,
+    "coins": 85,
+    "shards": 7
+  },
+  {
+    "name": "Sous les stalactites",
+    "par": 110,
+    "hint": "Les colonnes d’air annoncent la chute des glaçons.",
+    "length": 18777,
+    "coins": 98,
+    "shards": 4
+  },
+  {
+    "name": "Les cascades de brume",
+    "par": 100,
+    "hint": "Une liane permet d’atteindre la source derrière la chute.",
+    "length": 16696,
+    "coins": 94,
+    "shards": 9
+  },
+  {
+    "name": "Le col des bourrasques",
+    "par": 105,
+    "hint": "Utilise les vents pour franchir les failles de la crête.",
+    "length": 18326,
+    "coins": 110,
+    "shards": 6
+  },
+  {
+    "name": "Au-dessus du blizzard",
+    "par": 130,
+    "hint": "Les plus petites corniches offrent un abri entre deux rafales.",
+    "length": 22950,
+    "coins": 120,
+    "shards": 7
+  },
+  {
+    "name": "Le palais du titan",
+    "par": 85,
+    "hint": "Le titan glisse vers toi avant de revenir au fond de la salle.",
+    "length": 7636,
+    "coins": 43,
+    "shards": 3
+  },
+  {
+    "name": "Le moulin des nuages",
+    "par": 90,
+    "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
+    "length": 15014,
+    "coins": 112,
+    "shards": 6
+  },
+  {
+    "name": "Les cerfs-volants",
+    "par": 90,
+    "hint": "Attends la fin d’une rafale pour prendre ton élan.",
+    "length": 15024,
+    "coins": 87,
+    "shards": 3
+  },
+  {
+    "name": "L’escalier du levant",
+    "par": 85,
+    "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
+    "length": 14159,
+    "coins": 65,
+    "shards": 6
+  },
+  {
+    "name": "Les îles vagabondes",
+    "par": 110,
+    "hint": "Les ascenseurs se croisent. Vise le centre des nacelles.",
+    "length": 18754,
+    "coins": 92,
+    "shards": 7
+  },
+  {
+    "name": "La danse de l’orage",
+    "par": 90,
+    "hint": "Entre deux éclairs, profite du courant ascendant.",
+    "length": 15329,
+    "coins": 88,
+    "shards": 1
+  },
+  {
+    "name": "Le sanctuaire du vent",
+    "par": 120,
+    "hint": "Lis les runes avant d’ouvrir le passage de la spirale.",
+    "length": 19622,
+    "coins": 103,
+    "shards": 4
+  },
+  {
+    "name": "Les voiles de nacre",
+    "par": 125,
+    "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
+    "length": 21852,
+    "coins": 91,
+    "shards": 12
+  },
+  {
+    "name": "Plus haut que le ciel",
+    "par": 115,
+    "hint": "Les cristaux violets allègent tes pas dans les courants d’altitude.",
+    "length": 19794,
+    "coins": 114,
+    "shards": 5
+  },
+  {
+    "name": "La spirale des vents",
+    "par": 120,
+    "hint": "Combine les impulsions des fleurs avec le vent ascendant.",
+    "length": 20311,
+    "coins": 117,
+    "shards": 3
+  },
+  {
+    "name": "Le nid des tempêtes",
+    "par": 85,
+    "hint": "Entre les rayons, cherche le sceau qui suit la tête du dragon.",
+    "length": 7833,
+    "coins": 42,
+    "shards": 2
+  },
+  {
+    "name": "Les tapis de cuivre",
+    "par": 90,
+    "hint": "Les tapis roulants changent ta vitesse, même quand tu restes immobile.",
+    "length": 15631,
+    "coins": 70,
+    "shards": 2
+  },
+  {
+    "name": "La fabrique à vapeur",
+    "par": 105,
+    "hint": "Un nuage de vapeur précède chaque jet brûlant.",
+    "length": 17610,
+    "coins": 103,
+    "shards": 4
+  },
+  {
+    "name": "Les dents de l’horloge",
+    "par": 100,
+    "hint": "Saute par-dessus les scies et glisse sous les poutres.",
+    "length": 16933,
+    "coins": 105,
+    "shards": 2
+  },
+  {
+    "name": "La ligne d’assemblage",
+    "par": 120,
+    "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
+    "length": 20887,
+    "coins": 73,
+    "shards": 10
+  },
+  {
+    "name": "Au rythme des pistons",
+    "par": 105,
+    "hint": "La vapeur et les barres rouges alternent selon un rythme fixe.",
+    "length": 17752,
+    "coins": 100,
+    "shards": 3
+  },
+  {
+    "name": "La tour à remontage",
+    "par": 125,
+    "hint": "Suis les chiffres des bornes au sommet de chaque escalier.",
+    "length": 20019,
+    "coins": 87,
+    "shards": 5
+  },
+  {
+    "name": "La chambre des lasers",
+    "par": 100,
+    "hint": "Certains faisceaux laissent juste assez de place pour glisser.",
+    "length": 16974,
+    "coins": 86,
+    "shards": 2
+  },
+  {
+    "name": "Le train des rouages",
+    "par": 135,
+    "hint": "Le pont de lumière s’éteint vite. Prends les bottes avant de partir.",
+    "length": 23232,
+    "coins": 118,
+    "shards": 5
+  },
+  {
+    "name": "Minuit moins une",
+    "par": 150,
+    "hint": "Les leviers, les runes et les vasques commandent des portes indépendantes.",
+    "length": 24394,
+    "coins": 113,
+    "shards": 2
+  },
+  {
+    "name": "Le cœur de cuivre",
+    "par": 80,
+    "hint": "Glisse sous le rayon bas et saute par-dessus les engrenages.",
+    "length": 6623,
+    "coins": 40,
+    "shards": 2
+  },
+  {
+    "name": "Le sentier des braises",
+    "par": 70,
+    "hint": "Les braises blessent au contact. Conserve une impulsion pour le second bassin.",
+    "length": 12493,
+    "coins": 83,
+    "shards": 3
+  },
+  {
+    "name": "Les bouches du volcan",
+    "par": 85,
+    "hint": "Repère les étincelles juste avant l’éruption de chaque geyser.",
+    "length": 14700,
+    "coins": 98,
+    "shards": 3
+  },
+  {
+    "name": "Les pierres de basalte",
+    "par": 100,
+    "hint": "N’attends pas sur les roches fendues.",
+    "length": 15997,
+    "coins": 74,
+    "shards": 5
+  },
+  {
+    "name": "La forge du soleil",
+    "par": 110,
+    "hint": "Allume les fourneaux puis écrase les plaques de la forge.",
+    "length": 17533,
+    "coins": 98,
+    "shards": 5
+  },
+  {
+    "name": "La grotte des étincelles",
+    "par": 115,
+    "hint": "Certaines galeries se terminent par un portail caché dans la fumée.",
+    "length": 19330,
+    "coins": 101,
+    "shards": 5
+  },
+  {
+    "name": "Les rivières de feu",
+    "par": 110,
+    "hint": "Va chercher l’orbe par-delà les failles de lave.",
+    "length": 18773,
+    "coins": 87,
+    "shards": 7
+  },
+  {
+    "name": "La pluie de cendres",
+    "par": 100,
+    "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
+    "length": 16771,
+    "coins": 93,
+    "shards": 4
+  },
+  {
+    "name": "La montée du magma",
+    "par": 95,
+    "hint": "Utilise les fleurs et les cheminées pour rejoindre le chemin haut.",
+    "length": 15624,
+    "coins": 108,
+    "shards": 5
+  },
+  {
+    "name": "Au bord du cratère",
+    "par": 135,
+    "hint": "Les ponts, la vapeur et les coulées se succèdent sans répit.",
+    "length": 22583,
+    "coins": 120,
+    "shards": 6
+  },
+  {
+    "name": "Le taureau de feu",
+    "par": 75,
+    "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
+    "length": 6329,
+    "coins": 35,
+    "shards": 3
+  },
+  {
+    "name": "La poussière d’étoiles",
+    "par": 100,
+    "hint": "Les zones mauves prolongent tes sauts. Vise les pièces en suspension.",
+    "length": 16998,
+    "coins": 100,
+    "shards": 5
+  },
+  {
+    "name": "Le miroir du temps",
+    "par": 140,
+    "hint": "Les portails déplacent aussi la caméra. Repère la sortie avant de repartir.",
+    "length": 24929,
+    "coins": 109,
+    "shards": 8
+  },
+  {
+    "name": "La ronde des planètes",
+    "par": 110,
+    "hint": "Une faible pesanteur et des îles mobiles changent ton point de chute.",
+    "length": 18786,
+    "coins": 104,
+    "shards": 2
+  },
+  {
+    "name": "La gravité capricieuse",
+    "par": 100,
+    "hint": "Les sauts redeviennent courts dès que la brume se dissipe.",
+    "length": 17814,
+    "coins": 117,
+    "shards": 3
+  },
+  {
+    "name": "Les codes du vide",
+    "par": 140,
+    "hint": "Retrouve la séquence de chaque constellation avant d’entrer dans la suivante.",
+    "length": 22727,
+    "coins": 102,
+    "shards": 6
+  },
+  {
+    "name": "Les anneaux brisés",
+    "par": 125,
+    "hint": "Les anneaux de lumière disparaissent, même si tu ne les touches pas.",
+    "length": 21456,
+    "coins": 123,
+    "shards": 2
+  },
+  {
+    "name": "L’ultime cargaison",
+    "par": 130,
+    "hint": "Le feu reste utilisable quand tu portes une orbe.",
+    "length": 22576,
+    "coins": 96,
+    "shards": 11
+  },
+  {
+    "name": "Dix mondes en éclats",
+    "par": 150,
+    "hint": "Retrouve un geste appris dans chacun des mondes traversés.",
+    "length": 25042,
+    "coins": 143,
+    "shards": 2
+  },
+  {
+    "name": "La dernière constellation",
+    "par": 155,
+    "hint": "Lis les signaux des trois circuits avant le grand portail.",
+    "length": 26196,
+    "coins": 141,
+    "shards": 3
+  },
+  {
+    "name": "L’aube retrouvée",
+    "par": 85,
+    "hint": "Esquive les éclipses. Les trois couronnes cachent le même sceau fragile.",
+    "length": 7629,
+    "coins": 43,
+    "shards": 2
+  }
+]
