@@ -2,7 +2,7 @@
 
 [Retour au jeu](../README.md) · [Planche actuelle](../assets/hero/chochodile.png) · [Animations](../assets/hero/animations.json) · [Lecteur d’animations](../game/visual/animator.gd)
 
-La version 1.0.0 utilise 24 poses adaptées de la planche de référence fournie pour le projet. Le dessin du personnage, les accessoires et la physique sont séparés. Une pose peut donc changer de taille sans modifier les sauts ou la taille des passages.
+Le jeu utilise 24 poses adaptées de la planche de référence fournie pour le projet. Le dessin du personnage, les accessoires et la physique sont séparés. Une pose peut donc changer de taille sans modifier les sauts ou la taille des passages.
 
 ## Remplacer le dessin
 

@@ -12,14 +12,16 @@ Jeu de plateforme et d’aventure **natif**, en français, pour un joueur en mod
 
 ## Installer et jouer
 
-| Appareil | Version 1.0.0 | Installation |
+| Appareil | Version 1.0.1 | Installation |
 | --- | --- | --- |
-| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.0/SuperChochodileBros-1.0.0-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
-| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.0/SuperChochodileBros-1.0.0-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
-| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.0/SuperChochodileBros-1.0.0-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
-| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.0/SuperChochodileBros-1.0.0-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
+| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.1/SuperChochodileBros-1.0.1-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
+| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.1/SuperChochodileBros-1.0.1-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
+| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.1/SuperChochodileBros-1.0.1-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
+| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.1/SuperChochodileBros-1.0.1-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
 
-Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.0/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
+**Mise à jour Android** — Si la version 1.0.0 est déjà installée, ouvre le nouvel APK directement et choisis **Mettre à jour**. Garde l’application installée pour conserver ta sauvegarde.
+
+Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v1.0.1/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
 
 Lance **Commencer → Jouer → En route !** pour entrer dans la prairie. **Mondes** affiche l’itinéraire et donne accès aux niveaux déjà ouverts. **Guide** présente les gestes, les pièges et les mécanismes. Le jeu utilise le moteur natif Godot et se distribue par GitHub Releases. Il n’existe aucune cible navigateur, PWA ou GitHub Pages.
 
@@ -110,7 +112,8 @@ godot --path .
 | Tests logiques et campagne | `bash scripts/test.sh logic` |
 | Menus, atelier, rendu et campagne continue au toucher | `bash scripts/test.sh display` |
 | Vérifier les détours et les pièces | `bash scripts/test.sh coins` |
-| Tout vérifier avec un écran disponible | `bash scripts/test.sh` |
+| Rejouer la campagne au clavier, à la croix puis au stick simulés | `bash scripts/test.sh devices` |
+| Exécuter la suite de la CI avec un écran disponible | `bash scripts/test.sh` |
 | Exporter une cible | `bash scripts/export.sh Linux` ou `Windows`, `Android`, `iOS` |
 | Signer et valider l’APK | `bash scripts/sign_android.sh` avec les [variables privées](docs/Compilation.md#signature-android) |
 | Assembler les quatre paquets après signature | `python3 scripts/package.py` |
@@ -138,7 +141,7 @@ Les [notes techniques](docs/Architecture.md) présentent la simulation, les coll
 
 ### Validation
 
-Le [workflow GitHub Actions](.github/workflows/native.yml) importe les sources, teste la simulation, joue les 100 niveaux, reprend la partie depuis les 325 drapeaux et vérifie les détours. Un second parcours enchaîne les 100 niveaux depuis le menu au moyen de contacts simulés et relit les sauvegardes sur disque. Le workflow contrôle aussi l’interface sous trois formats, les changements de monde, l’éditeur et les paquets exportés. Il exécute les binaires Linux et Windows, compile le projet pour iPhone et pour simulateur, puis lance le jeu sur iPhone simulé. Le certificat Android de contrôle est éphémère. La version publique est signée à part.
+Le [workflow GitHub Actions](.github/workflows/native.yml) importe les sources, teste la simulation, joue les 100 niveaux, reprend la partie depuis les 325 drapeaux et vérifie les détours. Il contrôle aussi les collisions sur 2 125 parcours supplémentaires à commandes irrégulières. Un second parcours enchaîne les 100 niveaux depuis le menu au moyen de contacts simulés et relit les sauvegardes sur disque. Le workflow contrôle aussi l’interface sous trois formats, les changements de monde, l’éditeur et les paquets exportés. Il exécute les binaires Linux et Windows, compile le projet pour iPhone et pour simulateur, puis lance le jeu sur iPhone simulé. Le certificat Android de contrôle est éphémère. La version publique est signée à part.
 
 Les [résultats et limites des contrôles](docs/Validation.md) distinguent les parcours automatiques, les essais d’installation et les contrôles à effectuer sur appareils physiques. Pour signaler une anomalie, indiquer dans une [issue](https://github.com/FrancoisBasset/SuperChochodileBros/issues) la version, l’appareil, le niveau, la dernière action et, si possible, une capture.
 
@@ -151,4 +154,4 @@ Décors, éléments graphiques et illustrations créés ou adaptés avec OpenAI 
 - [Godot Engine, licence MIT](notices/Godot-LICENSE.txt) et [composants tiers du moteur](notices/Godot-COPYRIGHT.txt).
 - [Fredoka](assets/fonts/Fredoka-OFL.txt) et [Nunito](assets/fonts/Nunito-OFL.txt), SIL Open Font License 1.1.
 
-[Notes de version 1.0.0](docs/versions/1.0.0.md)
+[Notes de version 1.0.1](docs/versions/1.0.1.md) · [Version initiale 1.0.0](docs/versions/1.0.0.md)

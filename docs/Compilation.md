@@ -66,9 +66,9 @@ Le script utilise une configuration Godot séparée dans `build/godot-config/` s
 
 ## Signature Android
 
-L’application publiée porte l’identifiant `io.github.francoisbasset.superchochodilebros`. **Une mise à jour de la version 1.0.0 doit conserver cet identifiant et sa clé de signature.** La clé privée et son mot de passe restent en dehors du dépôt, des journaux, des archives et des artefacts GitHub Actions. Conserver une sauvegarde privée indépendante de chacun des deux fichiers.
+L’application publiée porte l’identifiant `io.github.francoisbasset.superchochodilebros`. **Toute mise à jour Android doit conserver cet identifiant et sa clé de signature.** La clé privée et son mot de passe restent en dehors du dépôt, des journaux, des archives et des artefacts GitHub Actions. Conserver une sauvegarde privée indépendante de chacun des deux fichiers.
 
-Empreinte SHA-256 du certificat public de la version 1.0.0, à distinguer de l’empreinte du fichier APK.
+Empreinte SHA-256 du certificat public des versions 1.0.0 et 1.0.1, à distinguer de l’empreinte du fichier APK.
 
 ```text
 064a8987c95388409298358128410f8d21ea42deae49f8689c65c0093d358131
@@ -134,13 +134,13 @@ python3 scripts/package.py
 (cd dist && sha256sum --check SHA256SUMS.txt)
 ```
 
-[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. La vidéo de présentation est jointe séparément. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
+[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. La vidéo de présentation reste disponible avec la version 1.0.0. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
 
 L’export [iOS](iOS.md) contient le projet Xcode, le paquet Godot, la déclaration de confidentialité et les bibliothèques pour appareil et simulateur. Le paramètre de signature Apple est laissé vide. Les certificats de distribution Windows et Apple sont à gérer séparément si une publication en boutique est prévue.
 
 ## Préparer une mise à jour
 
-1. Augmenter `config/version` dans [project.godot](../project.godot) ainsi que `version/code` pour Android, les versions Windows et les deux numéros Apple dans [export_presets.cfg](../export_presets.cfg). Actualiser les mentions de version de l’interface et les notes destinées aux joueurs.
+1. Augmenter `config/version` dans [project.godot](../project.godot) ainsi que `version/code` pour Android, les versions Windows et les deux numéros Apple dans [export_presets.cfg](../export_presets.cfg). Le titre et les crédits lisent la version du projet. Mettre à jour les liens de téléchargement et les notes destinées aux joueurs.
 2. Incrémenter `rev` pour chaque parcours dont les indices ou la géométrie ont changé. Conserver le format du profil ou prévoir sa migration.
 3. Vérifier les changements depuis un profil neuf et un profil existant. Lancer les [tests](Validation.md) et contrôler les quatre sorties.
 4. Pousser les sources et attendre les trois tâches de [GitHub Actions](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml). La CI utilise `contents: read`, un certificat Android temporaire et deux compilations Xcode sans identité de signature.

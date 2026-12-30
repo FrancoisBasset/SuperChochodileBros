@@ -15,7 +15,9 @@ Le projet utilise Godot 4.7.2 Standard, GDScript et le moteur de rendu Compatibi
 
 ## Collisions et repères
 
-[Runner](../game/sim/runner.gd) stocke la position aux pieds. Le corps mesure 34 × 57 unités, ou 34 × 29 pendant une glissade. La marche atteint 195 unités/s et la course 375. Le premier saut part à 730 unités/s vers le haut et le second à 695. Relâcher tôt raccourcit le saut. Une fenêtre de six pas permet de sauter juste après le bord et un tampon de huit pas conserve un saut anticipé avant l’atterrissage.
+[Runner](../game/sim/runner.gd) stocke la position aux pieds. Le corps mesure 34 × 57 unités, ou 34 × 29 pendant une glissade. Avant de se redresser, même au dernier pas de la glissade ou après un coup, le personnage vérifie la place disponible pour le corps debout sur toute sa largeur. Un obstacle au-dessus d’une épaule suffit à le maintenir en position basse.
+
+La marche atteint 195 unités/s et la course 375. Le premier saut part à 730 unités/s vers le haut et le second à 695. Relâcher tôt raccourcit le saut. Une fenêtre de six pas permet de sauter juste après le bord et un tampon de huit pas conserve un saut anticipé avant l’atterrissage.
 
 [Terrain](../game/sim/terrain.gd) regroupe les surfaces, les objets et les zones proches dans des cellules horizontales de 480 unités. Les cellules tiennent compte de l’amplitude des plateaux. Le déplacement balaie les deux axes séparément. Les faces pleines arrêtent le corps sur les côtés et à la tête. Une face supérieure accepte l’atterrissage si les pieds franchissent le dessus depuis la position du pas précédent. La position précédente du plateau empêche une plateforme ascendante de capturer le héros par le côté.
 
