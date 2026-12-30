@@ -1,0 +1,45 @@
+class_name CameraRig
+extends RefCounted
+
+var position := Vector2.ZERO
+var offset := Vector2.ZERO
+var base := 0.0
+var ahead := 0.0
+var snap := true
+var size := Vector2.ZERO
+var lock_height := false
+
+func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
+	var p:=g.hero.pos
+	var h:=g.hero
+	var cut:=snap or g.camera_cut or screen!=size
+	var arena:=g.boss and g.boss.active and not g.boss.dead
+	var center := screen.y*0.67
+	if h.climbing or h.swimming or h.fx.has("wind"):
+		center = screen.y*0.56
+	if cut or h.ground or h.climbing or h.swimming or h.fx.has("wind"):
+		base=p.y
+	else:
+		var under:=g.stage.floor_y(p)
+		if under!=INF and under<base+300 and under>base-240 and not h.diving:
+			base = lerpf(base,under,0.044)
+		base=clampf(base,p.y-167,p.y+screen.y*0.31)
+	if h.vel.y>470 and not h.ground:
+		base=maxf(base,p.y-36)
+	ahead = lerpf(ahead,clampf(h.vel.x*0.15,-61,89),1-exp(-4.3*dt))
+	var desired := Vector2(p.x-screen.x*0.39+ahead,base-center)
+	desired.x=maxf(-8,desired.x)
+	if arena:
+		desired.x=g.boss.anchor.x-319-screen.x*0.5
+		desired.y=g.boss.floor_y-screen.y*0.739
+	if cut:
+		position=desired
+	else:
+		position.x=lerpf(position.x,desired.x,1-exp(-dt*(6.6 if arena else 8.7)))
+		position.y=lerpf(position.y,desired.y,1-exp(-dt*(7.6 if arena else 6.3)))
+		position.y=clampf(position.y,p.y-screen.y*0.84,p.y-screen.y*0.19)
+	offset=position
+	if shake > 0.1:
+		offset += Vector2(sin(g.t*4.34),cos(g.t*1.72))*shake
+	size=screen
+	snap=false

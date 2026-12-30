@@ -1,0 +1,300 @@
+class_name Interface
+extends Ink
+
+signal command(action: String)
+
+const SKY_BLUE := Color("1fa9e8")
+const CORAL := Color("ff6051")
+const GOLD := Color("ffcc39")
+const TEAL := Color("20cdaf")
+const PAPER := Color("fffcf0")
+const ICE := Color("d2eeff")
+const MUTED := Color("b0cfe9")
+const PLATE := Color("182e55ef")
+const ORANGE := Color("ff842c")
+const SURF := Color("203c68")
+const SHADOW := Color(0.038,0.071,0.18,0.42)
+
+var screen := "title"
+var screen_time := 0.0
+var safe := Rect2(0,0,1280,720)
+var box := Rect2(0,0,1280,720)
+var center := Vector2.ZERO
+var hits := {}
+var focus := ""
+var default_focus := ""
+var hover := ""
+var holding := {}
+var sliding := {}
+var keyboard := false
+var journal: Journal
+var pad: Controls
+var game: Tour
+var routes: Array
+var world := 0
+var index := 0
+var page := 0
+var result := {}
+var previous := {}
+var new_costume := -1
+var notice := ""
+var notice_for := 0.0
+var switch_alpha := 0.0
+var loading_name := ""
+var paused_from := false
+var costume_view := Animator.new()
+var guided := false
+var preview_only := false
+
+func setup(bank: ArtBank,storage: Journal,controls: Controls,levels: Array) -> void:
+	art=bank
+	journal=storage
+	pad=controls
+	routes=levels
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	resize()
+
+func resize() -> void:
+	box = get_viewport_rect()
+	safe = box
+	if OS.has_feature("mobile"):
+		var real:=Vector2(DisplayServer.window_get_size())
+		var usable:=Rect2(DisplayServer.get_display_safe_area())
+		if usable.has_area() and real.x>0 and real.y>0:
+			var ratio := box.size/real
+			safe = box.intersection(Rect2(usable.position*ratio,usable.size*ratio))
+	safe=safe.grow(-13)
+	center=safe.get_center()
+	pad.layout(safe,journal.prefs,game!=null and game.near>=0)
+	queue_redraw()
+
+func show_screen(target: String) -> void:
+	screen=target
+	screen_time=0.0
+	notice_for=0
+	holding.clear()
+	sliding.clear()
+	focus=""
+	default_focus=""
+	hover=""
+	hits.clear()
+	page=0
+	queue_redraw()
+
+func tick(dt: float) -> void:
+	clock+=dt
+	screen_time+=dt
+	notice_for=maxf(0,notice_for-dt)
+	pad.layout(safe,journal.prefs,game!=null and game.near>=0)
+	queue_redraw()
+
+func toast(text: String,seconds := 2.0) -> void:
+	notice=text
+	notice_for=seconds
+
+func hit(point: Vector2) -> String:
+	for name in hits:
+		if hits[name].has_point(point):
+			return name
+	return ""
+
+func finger(id: int,p: Vector2,down: bool,drag := false) -> bool:
+	keyboard=false
+	if drag:
+		if id == -1:
+			hover=hit(p)
+		if sliding.has(id):
+			_send_slider(sliding[id],p.x)
+			return true
+		return holding.has(id)
+	if down:
+		var action:=hit(p)
+		if not action and screen=="title":
+			action="begin"
+		if action:
+			holding[id]=action
+			if action.begins_with("volume_"):
+				sliding[id]=action
+				_send_slider(action,p.x)
+			return true
+	elif holding.has(id):
+		var action: String=holding[id]
+		holding.erase(id)
+		if sliding.has(id):
+			_send_slider(action,p.x)
+			sliding.erase(id)
+			command.emit("save_prefs")
+		elif action==hit(p) or (action=="begin" and screen=="title"):
+			command.emit(action)
+		return true
+	return false
+
+func _send_slider(key: String,x: float) -> void:
+	if not hits.has(key):
+		return
+	var r: Rect2=hits[key]
+	var value:=roundi(clampf((x-r.position.x)/r.size.x,0,1)*100)
+	command.emit("volume/%s/%d"%[key.trim_prefix("volume_"),value])
+
+func navigate(key: String) -> void:
+	if not key:
+		return
+	keyboard=true
+	if screen=="title":
+		command.emit("begin")
+		return
+	if key=="back" or key=="pause":
+		command.emit("back")
+		return
+	if screen=="play":
+		if key=="guide":
+			command.emit("guide")
+		return
+	if not hits.has(focus):
+		focus=default_focus if hits.has(default_focus) else (str(hits.keys()[0]) if hits else "")
+	if key in ["jump","enter","use"] and focus:
+		if not focus.begins_with("volume_"):
+			command.emit(focus)
+		return
+	if key=="guide":
+		if screen=="guide":command.emit("back")
+		elif hits.has("guide"):command.emit("guide")
+		return
+	if key=="fire":
+		command.emit("back")
+		return
+	if key not in Controls.DIR or not hits.has(focus):return
+	var vector: Vector2={"left":Vector2.LEFT,"right":Vector2.RIGHT,"up":Vector2.UP,"down":Vector2.DOWN}[key]
+	if focus.begins_with("volume_") and vector.x!=0:
+		var field:=focus.trim_prefix("volume_")
+		var value:=clampi(int(journal.prefs[field]+10*vector.x),0,100)
+		command.emit("volume/%s/%d"%[field,value])
+		command.emit("save_prefs")
+		return
+	var best:=INF
+	var found:=focus
+	for name in hits:
+		var diff: Vector2=hits[name].get_center()-hits[focus].get_center()
+		if diff.dot(vector)<12:continue
+		var distance:=diff.length()+2.1*absf(diff.dot(vector.orthogonal()))
+		if distance<best:
+			best=distance
+			found=name
+	focus=found
+
+func register(name: String,b: Rect2,main := false) -> bool:
+	hits[name]=b
+	if main:
+		default_focus=name
+		if focus=="":focus=name
+	return holding.values().has(name)
+
+func hot(name: String) -> bool:
+	return (keyboard and focus==name) or (not keyboard and hover==name) or holding.values().has(name)
+
+func button(name: String,p: Vector2,w: float,h: float,label: String,base := GOLD,symbol := "",main := false,font_size := 28) -> void:
+	var r:=Rect2(p-Vector2(w,h)*0.5,Vector2(w,h))
+	var down:=register(name,r.grow(3),main)
+	var selected:=hot(name)
+	var dark_words:=base in [GOLD,PAPER,TEAL,MINT]
+	var fore := NAVY if dark_words else WHITE
+	var col:=base.lightened(0.13) if selected else base
+	var bottom:=base.darkened(0.29)
+	var bevel:=5 if h<67 else 7
+	var radius:=minf(h*0.49,25 if h<70 else 34)
+	if not down:
+		rounded(Rect2(r.position+Vector2(-2,bevel+3),r.size+Vector2(4,4)),SHADOW,radius+4)
+	if selected and keyboard:
+		rounded(r.grow(9),WHITE,radius+9)
+	if down:r.position.y+=bevel
+	else:
+		rounded(Rect2(r.position+Vector2(-3,bevel-3),r.size+Vector2(6,6)),DARK,radius+3)
+		rounded(Rect2(r.position+Vector2(0,bevel),r.size),bottom,radius)
+	rounded(r.grow(3),DARK,radius+3)
+	rounded(r,col,radius,col.lightened(0.39),3)
+	var b:=r.get_center()
+	var text_offset:=0.0
+	if symbol:
+		var size:=minf(h*0.42,33)
+		var total:=text_width(label,font_size)+size*1.71
+		var left:=b.x-minf(total*0.5,w*0.42)
+		Glyph.draw(self,symbol,Vector2(left+size*0.72,b.y),size,fore if symbol not in Ink.TYPE else WHITE)
+		text_offset=size*0.79
+	txt(label,b+Vector2(text_offset,-1),font_size,fore,true,0,NAVY,w-text_offset*2-18)
+	if h>=76:
+		draw_line(r.position+Vector2(35,8),r.position+Vector2(63,8),Color(1,1,1,0.47),3,true)
+
+func circle_button(name: String,at: Vector2,r: float,symbol: String,base := PLATE,main := false) -> void:
+	var size:=Vector2.ONE*r*2
+	var pressed:=register(name,Rect2(at-size*0.5,size).grow(4),main)
+	var selected:=hot(name)
+	var mid:=at+Vector2(0,3) if pressed else at
+	draw_circle(at+Vector2(0,5),r+1,SHADOW,true,-1,true)
+	draw_circle(mid,r+2,GOLD if selected else Color("ffffffcc"),true,-1,true)
+	draw_circle(mid,r,base.lightened(0.13) if selected else base,true,-1,true)
+	Glyph.draw(self,symbol,mid,r,WHITE if not base==GOLD else NAVY)
+
+func badge(p: Vector2,symbol: String,s: String,w:=120.0,h:=48.0,base:=PLATE) -> void:
+	pill(p,Vector2(w,h),base,h/2,Color("ffffff55"),2)
+	icon(symbol,p+Vector2(-w*0.5+h*0.49,0),h*0.79)
+	txt(s,p+Vector2(h*0.33,0),roundi(h*0.54),WHITE,true,0,DARK,w-h*1.08)
+
+func card(p: Vector2,size: Vector2,color:=PLATE,r:=35) -> void:
+	pill(p+Vector2(0,10),size+Vector2(9,7),SHADOW,r+7)
+	pill(p,size+Vector2(8,8),DARK,r+4)
+	pill(p,size,color,r,Color("87c2ed"),3)
+	draw_line(p-Vector2(size.x*0.5-46,size.y*0.5-8),p-Vector2(size.x*0.5-94,size.y*0.5-8),Color("ffffff48"),3,true)
+
+func header(title: String,kicker := "",back := "back") -> void:
+	circle_button(back,Vector2(safe.position.x+54,safe.position.y+50),31,"back")
+	var x:=center.x
+	var y:=safe.position.y
+	if kicker:
+		txt(kicker.to_upper(),Vector2(x,y+21),17,GOLD,false,5,NAVY)
+	txt(title,Vector2(x,y+(59 if kicker else 44)),44,WHITE,true,9,NAVY,safe.size.x-410)
+
+func sky(world_specific := false) -> void:
+	var source: Texture2D=art.image_for(world) if world_specific else art.textures.get("chart",art.textures.title)
+	cover(source,box,WHITE,Vector2(0.5+0.29*sin(0.08*clock),0.50),1.035)
+	draw_rect(box,Color(0.04,0.08,0.23,0.34 if world_specific else 0.14))
+	draw_texture_rect(art.shade,box,false,Color(0.06,0.08,0.24,0.37))
+	draw_texture_rect(art.edge,box,false,Color(0.06,0.08,0.24,0.49))
+	motes()
+
+func motes() -> void:
+	for i in (12 if journal.prefs.power else 34):
+		var p := Vector2(fposmod(831.5*i+clock*7,box.size.x),fposmod(147.9*i-clock*11,box.size.y))
+		var k:=0.6+0.39*sin(i+clock*1.78)
+		starlet(p,2+5*k,Color(1,1,1,k*0.8),i*0.9)
+
+func pager(maximum: int,dy: float) -> void:
+	var y := center.y+dy
+	var r:=38.0
+	circle_button("prev_page",Vector2(center.x-118,y),26,"left")
+	circle_button("next_page",Vector2(center.x+118,y),26,"right")
+	for i in maximum:
+		var p := Vector2(center.x+(i-(maximum-1)*0.5)*minf(24,151.0/maximum),y)
+		var hitbox:=Rect2(p-Vector2(10,18),Vector2(20,36))
+		register("page/%d"%i,hitbox)
+		draw_circle(p,8 if i==page else 5,GOLD if i==page else MUTED,true,-1,true)
+
+func screen_top() -> void:
+	if notice_for>0:
+		var sz:=minf(safe.size.x-100,text_width(notice,22,false)+72)
+		var at:=Vector2(center.x,safe.end.y-62)
+		pill(at,Vector2(sz,61),DARK,25,TEAL,2)
+		txt(notice,at,22,WHITE,false,0,DARK,sz-36)
+	if journal.failed:
+		var pos:=Vector2(center.x,safe.position.y+99)
+		pill(pos,Vector2(474,36),Color("a7213e"),19)
+		txt("Échec de sauvegarde • Vérifie l’espace libre",pos,18)
+	if switch_alpha>0.0:
+		draw_rect(box,Color(DARK,switch_alpha))
+		if loading_name and switch_alpha>0.92:
+			var load_p := center-Vector2(0,70)
+			var shift := int(clock*14)%6
+			sprite(art.sheet.atlas,6+shift,load_p,109)
+			txt(loading_name,center+Vector2(0,37),37,MILK)
+			var amount:=maxf(0.04,art.progress())
+			pill(center+Vector2(0,99),Vector2(360,12),SURF,6)
+			pill(center+Vector2((amount-1)*180,99),Vector2(360*amount,12),TEAL,6)

@@ -1,0 +1,244 @@
+class_name Interactions
+extends RefCounted
+
+const HARDWARE := {"portal":4,"warp":5,"sign":6,"checkpoint":7,"lever":8,"torch":9,"socket":10,"orb":11,"plate":12,"gong":15}
+const SIZES := {"portal":107,"warp":96,"sign":64,"checkpoint":133,"lever":68,"torch":58,"socket":72,"orb":55,"plate":69,"gong":61}
+const NAMES := {"lever":"ACTION","socket":"ACTION","orb":"ACTION","portal":"ACTION","warp":"ACTION","plate":"BAS","torch":"FEU","gong":"BAS","switch":"ACTION","rune":"ACTION"}
+const KEEP := ["lever","socket","torch","plate","gong","rune"]
+var g: Tour
+var accent: Color
+
+func _init(game: Tour) -> void:
+	g = game
+	accent = Atlas.palette(g.world)[5]
+
+func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
+	var visible_rect := Rect2(o,view).grow(90)
+	for f in g.data.fields:
+		var b := Fields.bounds(f,g.t)
+		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
+			continue
+		var foreground: bool = f.type in ["mist","veil","water","current","frost"]
+		if foreground != front:
+			continue
+		b.position -= o
+		var p := b.get_center()
+		var t:=c.clock
+		match f.type:
+			"water","current":
+				_water(c,b,int(f.get("force",0)))
+			"vine":
+				_vine(c,b)
+			"wind","well":
+				_wind(c,b,f.get("a",0)==1,signf(f.get("force",1)))
+			"mist","veil":
+				var amount := clampf((p.distance_to(g.hero.center()-o)-38)/132,0.06,0.96)
+				for i in 4:
+					var v := p+Vector2(43*sin(t+i*1.7),19*cos(t*0.83+2*i))
+					c.glow(v,b.size.x*0.72,Color("d4fbff",amount),0.72)
+				var cover := 1 if f.type=="veil" else 2
+				c.sprite("garden_"+ArtBank.family(g.world),g.world%5*3+cover,Vector2(p.x,b.end.y),b.size.x*1.15,Color(0.82,0.94,1,amount),true)
+				c.starlet(p+Vector2(30,-24+sin(c.clock*2)*5),4+absf(sin(t))*7,Color(1,1,1,amount))
+			"gravity","frost":
+				var color:=Color("c08bff") if f.type=="gravity" else Color("83ddff")
+				c.draw_rect(b,Color(color,0.14))
+				for i in range(0,int(b.size.x),61):
+					var a:=b.position+Vector2(i+22, fposmod((i*17)-(t*34),b.size.y))
+					c.starlet(a,8,Color(color.lightened(0.4),0.83),0.28*t)
+				c.draw_line(b.position,Vector2(b.position.x,b.end.y),Color(color,0.58),3)
+				c.draw_line(b.end,Vector2(b.end.x,b.position.y),Color(color,0.58),3)
+			"saw":
+				c.sprite("mechanisms",14,p,b.size.x+8,Color.WHITE,false,t*6)
+				c.glow(p,b.size.x*0.57,Color("ff2f473c"))
+			"thorn","spikes":
+				_spikes(c,b,f.type=="thorn")
+			"lava":
+				c.rounded(b.grow(4),Color("713145"),9)
+				c.rounded(b,Color("e93829"),8)
+				for j in range(0,int(b.size.x),9):
+					c.draw_circle(b.position+Vector2(j,8+4*sin(0.1*j+t*6)),7,Color("ffca4c"),true,-1,true)
+				c.glow(p,b.size.x,Color("ff823f85"),0.56)
+			_:
+				_timed(c,f,b)
+
+func _water(c: Ink,b: Rect2,flow: int) -> void:
+	b.size.y -= 25
+	c.rounded(b,Color("1181ce56"),15)
+	c.draw_texture_rect(c.art.edge,b,false,Color("065cba7a"))
+	var points:=PackedVector2Array()
+	for i in range(0,int(b.size.x),10):
+		points.append(b.position+Vector2(i,6*sin(i*0.038+c.clock*3)+cos(c.clock*4-i*0.023)*2))
+	c.draw_polyline(points,Color("bfffffa4"),8,true)
+	c.draw_polyline(points,Color("f7fffff2"),2,true)
+	for j in range(ceili(b.size.x/25)):
+		var p:=b.position+Vector2(fposmod(j*123+c.clock*flow,b.size.x),fposmod(j*32-c.clock*51,b.size.y))
+		c.draw_arc(p,3.8+j%5,0,TAU,13,Color("e6ffffa9"),1.8,true)
+		if flow and j%5==1:
+			var dir:=signf(flow)
+			c.line_strip([p+Vector2(0,-11),p+Vector2(14*dir,0),p+Vector2(0,11)],Color("ecffffcc"),4)
+
+func _vine(c: Ink,b: Rect2) -> void:
+	var x:=b.get_center().x
+	var branches:=PackedVector2Array()
+	for i in range(0,int(b.size.y),6):
+		var p:=Vector2(x+sin(i*0.048+c.clock)*6,b.position.y+i)
+		branches.append(p)
+		if i%30==0:
+			var side:=1 if i%60==0 else -1
+			c.ellipse(p+Vector2(18*side,-6),17,8,Color("256442"),side*-0.41)
+			c.ellipse(p+Vector2(17*side,-9),16,7,Color("8fd94c"),side*-0.37)
+	c.draw_polyline(branches,Color("154433"),17,true)
+	c.draw_polyline(branches,Color("70b940"),11,true)
+	c.draw_polyline(branches,Color("d3f061"),3,true)
+
+func _wind(c: Ink,b: Rect2,horizontal: bool,dir: float) -> void:
+	c.draw_rect(b,Color("acfffb30"))
+	for i in 13:
+		var width:=b.size.x if horizontal else b.size.y
+		var height:=b.size.y if horizontal else b.size.x
+		var a:=fposmod(101*i+c.clock*191*dir,width)
+		var d:=fposmod(47*i+14*sin(c.clock*3+i),height)
+		var p:=b.position+(Vector2(a,d) if horizontal else Vector2(d,a))
+		var v:=Vector2(dir,0) if horizontal else Vector2(0,dir)
+		var color:=Color(1,1,1,sin(a*PI/width)*0.92)
+		c.draw_line(p,p-v*36,color,3,true)
+		c.line_strip([p-v*8+v.orthogonal()*7,p,p-v*8-v.orthogonal()*7],color,3)
+	if not horizontal:
+		c.glow(Vector2(b.get_center().x,b.end.y),132,Color("82ffea93"),0.62)
+
+func _spikes(c: Ink,b: Rect2,organic: bool) -> void:
+	var n:=ceilf(b.size.x/31.0)
+	var w:=b.size.x/n
+	c.rounded(Rect2(b.position+Vector2(0,b.size.y-11),Vector2(b.size.x,14)),Color("402143"),5)
+	for i in int(n):
+		var a:=b.position+Vector2(w*i,b.size.y-6)
+		var h: float =b.size.y+(4*sin(c.clock*4+i) if organic else 0)
+		var top:=a+Vector2(w*0.53,-h)
+		c.triangle(a,top,a+Vector2(w,0),Color("422346"))
+		c.triangle(a+Vector2(3,-2),top+Vector2(0,5),a+Vector2(w-3,-2),Color("ea497f") if organic else Color("acbcdb"))
+		c.triangle(a+Vector2(4,-3),top+Vector2(0,5),a+Vector2(w*0.47,-3),Color("ffb849") if organic else Ink.WHITE)
+
+func _timed(c: Ink,f: Dictionary,b: Rect2) -> void:
+	var active:=Fields.active(f,g.t)
+	var warn:=Fields.warning(f,g.t)
+	var color:=Color("ff5f55") if f.type not in ["storm","steam"] else Color("89edff")
+	var base:=Vector2(b.get_center().x,b.end.y)
+	if f.type=="meteor":
+		base.y = f.y + f.get("travel",400) + (b.position.y-Fields.bounds(f,g.t).position.y) + b.size.y
+	var w:=b.size.x
+	c.pill(base,Vector2(w+14,18),Ink.NAVY,7,color,3)
+	c.pill(base,Vector2((w-3)*Fields.phase(f,g.t),7),color,4)
+	if not active:
+		if warn:
+			c.draw_rect(Rect2(Vector2(b.position.x,b.position.y),Vector2(w,base.y-b.position.y)),Color(color,0.22))
+			c.txt("!",base-Vector2(0,40+sin(c.clock*24)*4),41,Ink.HONEY,true,7,Ink.DARK)
+		return
+	if f.type=="meteor":
+		c.sprite("treasures",18,b.get_center(),63,Color.WHITE,false,c.clock*3)
+		c.glow(b.get_center(),72,Color(color,0.54))
+		return
+	if f.type=="laser":
+		c.pill(b.get_center(),b.size,color,10)
+		c.pill(b.get_center(),b.size-Vector2(7,12),Ink.WHITE,5)
+		c.glow(b.get_center(),w,Color(color,0.4),0.36)
+		return
+	c.rounded(b,Color(color,0.48),11)
+	var pieces := floori(b.size.x/14)
+	for j in pieces:
+		var h:=b.size.y*(0.78+0.22*sin(c.clock*24+j))
+		var x:=(j+0.5)*w/pieces
+		c.pill(base+Vector2(x-w/2,-h*0.5),Vector2(15,h),Color(color,0.85),7)
+		c.pill(base+Vector2(x-w/2,-h*0.38),Vector2(5,h*0.71),Color("fff5d6a5"),4)
+
+func draw_objects(c: Ink,o: Vector2,view: Vector2) -> void:
+	var window := Rect2(o,view).grow(178)
+	var first:=g.stage.start-o
+	var last:=g.stage.goal-o
+	if window.has_point(g.stage.start):
+		c.sprite("mechanisms",6,first+Vector2(55,0),52,Ink.WHITE,true)
+	if window.has_point(g.stage.goal):
+		c.shadow(last,101)
+		c.glow(last-Vector2(0,90),169,Color("fff17ba5"))
+		c.sprite("mechanisms",4,last+Vector2(0,2),182,Ink.WHITE,true)
+		c.icon("star",last+Vector2(0,-80+sin(c.clock*3)*6),62,Ink.WHITE,sin(c.clock)*0.15)
+		for j in 9:
+			c.starlet(last+Vector2(76*cos(c.clock+j*7.7),-fposmod(c.clock*38+j*59,196)),6)
+	for i in g.data.items.size():
+		var item: Dictionary = g.data.items[i]
+		var at:=Route.point(item)
+		if not window.has_point(at):
+			continue
+		var p:=at-o
+		var k: String = item.type
+		var taken := g.taken.has(i)
+		if taken and k not in KEEP:
+			continue
+		var sway:=sin(c.clock*3.2+at.x*0.012)
+		if k in HARDWARE:
+			_machine(c,k,p,i,taken,sway)
+		elif k in ["rune","switch"]:
+			var on:=taken or g.switches.has(item.link)
+			var color:=Ink.MINT if on else Ink.HONEY
+			c.sprite("mechanisms",10,p+Vector2(0,44),58)
+			c.draw_circle(p-Vector2(0,16),26,Ink.NAVY,true,-1,true)
+			c.draw_arc(p-Vector2(0,16),24,0,TAU,39,color,4,true)
+			if k=="rune":
+				c.txt(str(int(item.value)),p-Vector2(0,16),30,color)
+			else:
+				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
+				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
+		elif k=="coin":
+			c.glow(p,28,Color("ffe23b78"))
+			c.sprite("treasures",0,p+Vector2(0,3*sway),32,Ink.WHITE,false,0,Vector2(0.80+0.20*cos(3*c.clock+at.x*0.004),1))
+		elif k=="flower":
+			c.sprite("garden_"+ArtBank.family(g.world),g.world%5*3+2,p+Vector2(0,18),68,Ink.WHITE,true,sway*0.092)
+		elif k=="star" or k=="secret":
+			var q:=p+Vector2(0,5*sway)
+			c.glow(q,70+6*sway,Color("ffe038ce" if k=="star" else "9feedab3"))
+			c.sprite("treasures",2 if k=="star" else g.world+10,q,56 if k=="star" else 51,Ink.WHITE,false,sway*0.115)
+			c.starlet(q+Vector2(-19,-18),5.6+4.4*cos(6*c.clock))
+		elif k in Ink.TYPE:
+			var size := 34 if k=="shard" else 47
+			c.glow(p,45,Color("beffef94"))
+			c.icon(k,p+Vector2(0,5*sway),size,Ink.WHITE,sway*0.09)
+		if not taken and k in NAMES and absf(p.x+o.x-g.hero.pos.x)<284 and g.near!=i:
+			var pos:=p-Vector2(0,98 if k in ["portal","warp"] else 75)
+			c.pill(pos,Vector2(78,26),Color(Ink.DARK,0.8),11)
+			c.txt(NAMES[k],pos,14,Ink.MILK,false)
+
+func _machine(c: Ink,k: String,p: Vector2,i: int,on: bool,sway: float) -> void:
+	var size: float = SIZES[k]
+	var base := p
+	base.y += 39
+	match k:
+		"checkpoint":
+			base = p
+			on = g.flag==i
+			c.shadow(p,65)
+		"warp","portal":
+			base.y+=6
+			c.glow(p,93,Color("7841efa1" if k=="warp" else "48e4ffbd"))
+		"plate":
+			base.y -= 31
+			size *= 0.79 if on else 1.0
+		"gong":
+			base.y -= 13
+		"orb":
+			base.y -= 11+4*sway
+			c.glow(p,65,Color("51fbffb0"))
+		"socket":
+			if on:
+				c.sprite("mechanisms",11,p-Vector2(0,28),50)
+		"torch":
+			if on:
+				c.glow(p-Vector2(0,31),71,Color("ff812aaf"))
+				c.icon("fire",p-Vector2(0,32),48+sway*5)
+	var tint:=Color("b9ebee") if on else Ink.WHITE
+	if k=="checkpoint":
+		tint = Color.WHITE if on else Color("a6c1e9")
+	if k=="lever" and on:
+		c.sprite("mechanisms",8,base,size,tint,true,0,Vector2(-1,1))
+	else:
+		c.sprite("mechanisms",HARDWARE[k],base,size,tint,true,sway*0.043 if k=="checkpoint" else 0)
+	if on and k not in ["torch","plate","socket"]:
+		c.starlet(base-Vector2(0,size+9),10,Ink.MINT,c.clock)

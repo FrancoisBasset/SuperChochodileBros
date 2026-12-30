@@ -1,0 +1,197 @@
+class_name AtlasUI
+extends RefCounted
+
+static func _word(c: Interface,s: String,mid: Vector2,size: int,color: Color,stroke: int,shadow: Color,width: float) -> void:
+	var w:=c.text_width(s,size)
+	if w>width:
+		size=floori(size*width/w)
+		w=c.text_width(s,size)
+	var p:=mid+Vector2(-w*0.5,size*0.33)
+	var face:=c.art.large
+	for i in [3,0]:
+		c.draw_string_outline(face,p+Vector2(0,stroke*0.66+i),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,stroke+8,Ink.NAVY)
+	c.draw_string_outline(face,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,stroke+8,Ink.NAVY)
+	c.draw_string_outline(face,p,s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,stroke,Ink.MILK)
+	c.draw_string_outline(face,p+Vector2(0,5),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,shadow)
+	c.draw_string(face,p+Vector2(0,3),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,shadow)
+	c.draw_string(face,p-Vector2(0,1),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+
+static func _logo(c: Interface,p: Vector2,scale: float) -> void:
+	c.draw_set_transform(p,-0.064,Vector2.ONE*scale)
+	_word(c,"SUPER",Vector2(-26,-74),77,Color("ffcc2c"),10,Color("e7771b"),394)
+	_word(c,"CHOCHODILE",Vector2(0,4),105,Color("ff513a"),11,Color("aa2638"),646)
+	_word(c,"BROS",Vector2(16,87),88,Color("22bdeb"),10,Color("0259a9"),355)
+	c.starlet(Vector2(162,-67),19,Ink.MILK,0.23)
+	c.starlet(Vector2(-154,81),16,Ink.MILK,0.0)
+	c.starlet(Vector2(-182,64),9,Ink.HONEY,-0.1)
+	c.draw_set_transform_matrix(Transform2D.IDENTITY)
+	c.icon("star",p+Vector2(-202,-55)*scale,62*scale,Ink.WHITE,-0.33+0.08*sin(c.clock*2))
+	c.icon("fire",p+Vector2(149,66)*scale,55*scale,Ink.WHITE,0.39+0.08*sin(c.clock*2.7))
+
+static func title(c: Interface) -> void:
+	var size:=c.safe.size
+	var s:=minf(1.0,size.y/690)
+	var menu:=c.screen=="menu"
+	# Anchor the key art to the right, with a slow pan of the sky at launch.
+	c.cover(c.art.textures.title,c.box,Ink.WHITE,Vector2(0.75,0.39+0.1*sin(c.clock*0.22)),1.02+0.006*cos(c.clock*0.23))
+	c.draw_texture_rect(c.art.edge,c.box,false,Color("1028595a"))
+	c.motes()
+	var x:=c.safe.position.x+size.x*0.273
+	var y:=c.center.y
+	var bounce:=sin(c.clock*1.9)*5
+	if not menu:
+		var factor:=0.97+0.075*sin(PI*clampf(c.screen_time*2.8,0,1))
+		_logo(c,Vector2(x,y-90*s+bounce),minf(size.x*0.00080,1.08)*s*factor)
+		var pos:=Vector2(x,y+145*s)
+		c.button("begin",pos,359,78,"Commencer",Interface.GOLD,"play",true,36)
+		for j in 3:
+			c.starlet(pos+Vector2(193+j*10,-15-j*14),8+3*sin(j+c.clock*4),Ink.WHITE,c.clock*0.16)
+		c.txt("SUPER CHOCHODILE BROS   •   1.0",Vector2(x,c.safe.end.y-20),14,Ink.MILK,false,4,Ink.NAVY)
+		return
+	_logo(c,Vector2(x,y-186*s+bounce),0.81*s)
+	var id:int=c.journal.unlocked()
+	var save:=c.journal.checkpoint
+	var play_text:="Jouer"
+	if not save.is_empty():
+		id=int(save.id)
+		play_text="Reprendre"
+	elif id>0:
+		play_text="Continuer"
+	var py:=y+12*s
+	c.button("play",Vector2(x,py),392,77,play_text,Interface.GOLD,"play",true,37)
+	var sub: String="Départ  •  Monde 1" if play_text=="Jouer" else Atlas.label(id)+"   "+c.routes[id].name
+	c.txt(sub,Vector2(x,py+69),22,Ink.MILK,true,6,Ink.NAVY,449)
+	c.button("worlds",Vector2(x-121,y+158*s),227,62,"Mondes",Interface.SKY_BLUE,"compass",false,26)
+	c.button("collection",Vector2(x+120,y+158*s),230,62,"Collection",Interface.CORAL,"bag",false,26)
+	var yy:=y+260*s
+	for j in 3:
+		var mid:=Vector2(x+(j-1)*144,yy)
+		c.circle_button(["stats","guide","credits"][j],mid,29,["stats","help","info"][j])
+		c.txt(["Statistiques","Guide","Crédits"][j],mid+Vector2(0,49),17,Ink.WHITE,false,5,Ink.NAVY)
+	var row:=c.safe.position.y+42
+	c.circle_button("settings",Vector2(c.safe.end.x-48,row),31,"settings")
+	c.badge(Vector2(c.safe.end.x-158,row),"star",str(c.journal.stats.stars),123)
+	c.badge(Vector2(c.safe.end.x-295,row),"shard",str(c.journal.stats.shards),123)
+
+static func worlds(c: Interface) -> void:
+	c.sky()
+	c.header("Les dix mondes","La constellation des Brasiers")
+	c.badge(Vector2(c.safe.end.x-86,c.safe.position.y+45),"crown","%d / 10"%c.journal.stats.seals,149)
+	var pts: Array[Vector2]=[]
+	var stride:=minf(245,c.safe.size.x/5.15)
+	var size:=minf(201,stride*0.86)
+	var base:=c.center
+	for i in 10:
+		var row:=i/5
+		var column:=i%5 if row==0 else 4-i%5
+		var dy:=(row*2-1)*129.0
+		var bob:=5*sin(i+c.clock*1.55)
+		pts.append(base+Vector2((column-2)*stride,dy+bob-19+(19 if column%2==1 else 0)))
+	_path(c,pts,10)
+	for i in 10:
+		var p:=pts[i]
+		var open:=c.journal.open(i*10)
+		var chosen:=c.world==i
+		var name:="world/%d"%i
+		c.register(name,Rect2(p-Vector2(size*0.53,87),Vector2(size*1.06,197)),chosen)
+		if chosen or c.hot(name):
+			c.glow(p,155,Color("ffed818f"),0.84)
+		c.shadow(p+Vector2(0,70),88,0.39)
+		var scale:=1.09 if c.hot(name) else 1.0
+		c.sprite("islands",i,p,size*scale,Ink.WHITE if open else Color("adbbdc"))
+		var at:=p+Vector2(0,82)
+		var label:="%d   %s"%[i+1,Atlas.SHORT[i]]
+		var width:=minf(stride-6,c.text_width(label,23)+48)
+		c.pill(at,Vector2(width,42),Interface.GOLD if chosen else Interface.PLATE,20,Ink.WHITE if c.hot(name) else Ink.NAVY,2)
+		c.txt(label,at,22,Ink.NAVY if chosen else Ink.WHITE,true,0,Ink.NAVY,width-23)
+		if not open:
+			c.icon("lock",p,49)
+		elif c.journal.open(i*10+9) and c.journal.levels.has(str(i*10+9)):
+			c.icon("crown",p-Vector2(0,72),56)
+		else:
+			c.icon("star",p-Vector2(0,72),38)
+	c.txt("Choisis un monde",Vector2(base.x,c.safe.end.y-29),21,Ink.MILK,false,5,Ink.NAVY)
+
+static func _path(c: Interface,pts: Array[Vector2],step:int) -> void:
+	for i in range(1,pts.size()):
+		var end:=pts[i]
+		var start:=pts[i-1]
+		var open:=c.journal.open((i*step if step==10 else c.world*10+i))
+		var count:=maxi(2,roundi(end.distance_to(start)/23))
+		for j in range(1,count):
+			var k:=float(j)/count
+			var p:=start.lerp(end,k)
+			p.y+=13*sin(k*PI)*(1 if i%2==0 else -1)
+			c.draw_circle(p,5.1,Interface.SHADOW,true,-1,true)
+			c.draw_circle(p-Vector2(0,2),4,Ink.HONEY if open else Color("eeeefe9a"),true,-1,true)
+
+static func levels(c: Interface) -> void:
+	c.sky(true)
+	c.header(Atlas.WORLDS[c.world],"Monde %02d"%[c.world+1])
+	c.circle_button("home",Vector2(c.safe.end.x-48,c.safe.position.y+50),31,"home")
+	var x:=c.center.x
+	var y:=c.center.y
+	var bottom:=c.safe.end.y
+	var w:=minf(1190,c.safe.size.x-14)
+	var pts:Array[Vector2]=[]
+	for i in 10:
+		var row:=i/5
+		var col:=i%5 if row==0 else 4-i%5
+		var at:=Vector2(x+w*(col-2)*0.181,y-171+row*176+sin(col*2.13)*31)
+		pts.append(at)
+	_path(c,pts,1)
+	for i in 10:
+		var id:=c.world*10+i
+		var name:="select/%d"%id
+		var p:=pts[i]
+		var open:=c.journal.open(id)
+		var done:=c.journal.levels.has(str(id))
+		var current:=id==c.index
+		c.register(name,Rect2(p-Vector2(64,57),Vector2(128,133)))
+		var r:=46.0 if current or c.hot(name) else 39.0
+		if current or c.hot(name):
+			c.glow(p,102,Color("ffe480aa"))
+			c.draw_circle(p,r+10,Ink.WHITE,true,-1,true)
+		c.draw_circle(p+Vector2(0,6),r+6,Ink.NAVY,true,-1,true)
+		c.draw_circle(p,r+5,Ink.NAVY,true,-1,true)
+		var color:=Interface.TEAL if done else (Interface.GOLD if open else Interface.SURF)
+		c.draw_circle(p,r+2,color.lightened(0.45),true,-1,true)
+		c.draw_circle(p,r-2,color,true,-1,true)
+		if i==9:
+			if open and c.art.textures.has(ArtBank.boss_family(c.world)):
+				c.sprite(ArtBank.boss_family(c.world),c.world%6,p-Vector2(0,7),95)
+			else:c.icon("crown",p,61)
+		elif open:c.txt(str(i+1),p,43,Ink.NAVY)
+		else:
+			c.icon("lock",p,42)
+			c.txt(str(i+1),p+Vector2(31,-29),19,Ink.MILK,true,4)
+		if open:
+			c.pill(p+Vector2(0,r+11),Vector2(104,35),Ink.NAVY,15)
+			c.stars(p+Vector2(0,r+9),int(c.journal.record(id).stars),28)
+			if c.journal.record(id).secret:
+				c.sprite("treasures",c.world+10,p+Vector2(36,-31),33)
+		if current:
+			var a:=p-Vector2(0,r+24+sin(c.clock*4)*4)
+			c.triangle(a-Vector2(12,9),a+Vector2(12,-9),a+Vector2(0,8),Ink.HONEY)
+	var stripe:=Rect2(x-w/2,bottom-173,w,157)
+	c.card(stripe.get_center(),stripe.size,Interface.PLATE,32)
+	var id:=c.index
+	var rec:=c.journal.record(id)
+	var icon_center:=stripe.position+Vector2(90,78)
+	c.sprite("islands",c.world,icon_center,133)
+	var l:=stripe.position.x+180
+	var yy:=stripe.position.y
+	c.txt("NIVEAU   "+Atlas.label(id),Vector2(l,yy+29),18,Ink.HONEY,false,0,Ink.NAVY,180,1)
+	c.txt(c.routes[id].name,Vector2(l,yy+69),35,Ink.WHITE,true,0,Ink.NAVY,w-532,1)
+	var record:="Objectif   "+Atlas.clock(int(c.routes[id].par)*60)
+	if rec.time>0:record="Record   %s      •      %d pts"%[Atlas.clock(int(rec.time),true),rec.score]
+	if id%10==9 and not rec.time:record=Atlas.BOSSES[c.world]
+	if not c.journal.open(id):record="Termine le niveau "+Atlas.label(id-1)+" pour continuer."
+	c.txt(record,Vector2(l,yy+116),21,Interface.ICE,false,0,Ink.NAVY,w-518,1)
+	var at:=Vector2(stripe.end.x-167,yy+76)
+	if c.journal.open(id):
+		c.button("level",at,272,73,"Rejouer" if rec.time else "Jouer",Interface.GOLD,"play",true,34)
+	else:
+		c.icon("lock",at,62)
+	c.circle_button("prev_world",Vector2(c.safe.position.x+30,y-64),26,"left")
+	c.circle_button("next_world",Vector2(c.safe.end.x-30,y-64),26,"right")

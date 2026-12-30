@@ -1,0 +1,186 @@
+extends SceneTree
+
+## Exercise the same hit regions and event path as a mobile device, with a temporary profile.
+## Pass an optional directory after -- to keep captures for visual inspection.
+var app:Adventure
+var menu:Presentation
+var out:=""
+var problems:=0
+var checks:=0
+
+func _init() -> void:
+	_start.call_deferred()
+
+func _start() -> void:
+	var args:=OS.get_cmdline_user_args()
+	if args:out=args[0].trim_suffix("/")+"/"
+	if out:DirAccess.make_dir_recursive_absolute(out)
+	app=load("res://game/main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	menu=app.ui
+	while not app.bank.poll():await process_frame
+	await frame()
+	print("UI viewport ",app.get_viewport_rect().size," render ",root.size)
+	check(app.bank.problems.is_empty(),"assets")
+	await capture("title")
+	await click("begin","menu")
+	await capture("menu")
+	for screen in ["stats","credits","guide","settings","collection","worlds"]:
+		await click(screen,screen)
+		await capture(screen)
+		match screen:
+			"guide":
+				await click("prev_page",screen)
+				check(menu.page==Cabinet.MANUAL.size()-1,"pager wrap")
+				await click("next_page",screen)
+				check(menu.page==0,"pager next")
+			"settings":
+				var value:int=app.journal.prefs.music
+				await click("more/music",screen)
+				check(app.journal.prefs.music==value+10,"music")
+				await click("less/music",screen)
+				swipe_volume()
+				for key in ["power","shake","hints","rumble","lefty"]:
+					var old:bool=app.journal.prefs[key]
+					await click("toggle/"+key,screen)
+					check(app.journal.prefs[key]!=old,key+" toggle")
+					await click("toggle/"+key,screen)
+				await click("toggle/touch",screen)
+				check(app.pad.visible,"touch enabled")
+			"collection":
+				await click("suit/2",screen)
+				check(app.journal.costume==0,"no unearned suit")
+				await click("page/1",screen)
+				await capture("relics")
+				await click("page/2",screen)
+				await capture("seals")
+			"worlds":
+				await click("world/9","levels")
+				await click("select/99","levels")
+				check(not menu.hits.has("level"),"locked route")
+				await capture("locked")
+				await click("back","worlds")
+				break
+		if menu.screen!="worlds":await click("back","menu")
+	await click("world/0","levels")
+	await capture("levels")
+	await click("level","intro")
+	menu.screen_time=1.0
+	await capture("intro")
+	await click("depart","play")
+	await capture("play")
+	var pos:=app.adventure.hero.pos
+	for key in ["right","jump","fire"]:
+		touch(["right","jump","fire"].find(key),app.pad.coords[key],true)
+	check(app.pad.pointers.size()==3,"multitouch owns three fingers")
+	await physics_frame
+	await physics_frame
+	check(app.adventure.hero.pos.x>pos.x and app.adventure.hero.pos.y<pos.y,"movement+jump")
+	check(app.adventure.shots.size()>0,"simultaneous attack")
+	touch(1,app.pad.coords.jump,false)
+	check(app.pad.has("right") and not app.pad.has("jump"),"independent release")
+	await click("pause","pause")
+	check(app.pad.pointers.is_empty(),"cleared pointers")
+	await capture("pause")
+	var tick:=app.adventure.t
+	await click("guide","guide")
+	await click("back","pause")
+	await click("settings","settings")
+	await click("back","pause")
+	check(tick==app.adventure.t,"pause freezes sim")
+	await click("resume","play")
+	app._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(menu.screen=="pause" and app.mixer.suspended,"focus out")
+	app._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await frame()
+	check(not app.mixer.suspended,"focus in")
+	await click("retry","play")
+	app.set_physics_process(false)
+	var g:=app.adventure
+	var p:=CampaignPilot.new(g,Route.load_file("res://tests/routes.json")["0"])
+	while g.state==Tour.State.PLAY and not p.error and p.idx<p.plan.size() and g.time<13000:
+		p.update()
+	check(g.state==Tour.State.WON,"completed opening level")
+	app.playfield.camera.snap=true
+	app._win()
+	menu.screen_time=1
+	await capture("victory")
+	check(app.journal.unlocked()==1 and app.journal.stats.stars==3,"first record")
+	await click("next","play")
+	check(app.adventure.id==1,"next level")
+	g=app.adventure
+	g.hero.lives=1
+	g.hero.hp=0
+	for i in 55:app._physics_process(1.0/60)
+	check(menu.screen=="lost","last life")
+	await capture("lost")
+	await click("map","levels")
+	await click("home","menu")
+	await click("play","play")
+	check(app.adventure.id==1,"continue")
+	await click("pause","pause")
+	await click("map","levels")
+	await click("select/0","levels")
+	await click("level","play")
+	check(app.adventure.id==0,"replay")
+	app.pad.last_finger=false
+	app.journal.prefs.touch=2
+	await capture("desktop")
+	app._show("epilogue")
+	await capture("epilogue")
+	await click("home","menu")
+	check(app.bank.problems.is_empty(),"all requested data loaded")
+	app.mixer.silence()
+	await create_timer(0.12).timeout
+	print("INTERFACE ",checks," checks, ",problems," problems")
+	quit(1 if problems else 0)
+
+func check(ok:bool,label:String) -> void:
+	checks+=1
+	if not ok:
+		printerr("FAIL ",label," @ ",menu.screen)
+		problems+=1
+
+func frame() -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+
+func capture(key:String) -> void:
+	await frame()
+	if not out:return
+	var path:=out+key+".png"
+	check(root.get_texture().get_image().save_png(path)==OK,key+" capture")
+	print(key)
+
+func touch(finger:int,pos:Vector2,down:bool) -> void:
+	var event:=InputEventScreenTouch.new()
+	event.index=finger
+	event.position=pos
+	event.pressed=down
+	app._input(event)
+
+func swipe_volume() -> void:
+	var bar:Rect2=menu.hits.volume_sound
+	touch(0,bar.get_center(),true)
+	var drag:=InputEventScreenDrag.new()
+	drag.index=0
+	drag.position=bar.end
+	app._input(drag)
+	check(app.journal.prefs.sound==100,"slider drag")
+	touch(0,bar.get_center(),false)
+	check(app.journal.prefs.sound==50 and menu.sliding.is_empty(),"slider release")
+
+func click(key:String,to:String) -> void:
+	if not menu.hits.has(key):
+		check(false,"missing button "+key)
+		quit(1)
+		await process_frame
+		return
+	var point:Vector2=menu.hits[key].get_center()
+	touch(7,point,true)
+	touch(7,point,false)
+	await frame()
+	var timeout:=Time.get_ticks_msec()+12000
+	while app.fading and Time.get_ticks_msec()<timeout:await frame()
+	check(menu.screen==to,"button "+key+" -> "+to)

@@ -1,0 +1,215 @@
+class_name Cabinet
+extends RefCounted
+
+const MANUAL := [
+	["Le premier pas","Course et saut",[
+		["Se déplacer","Gauche ou Droite","Flèches • Q/D ou A/D • Stick"],
+		["Marcher","Petites pressions","Maj + direction • Stick léger"],
+		["Sauter","Saut • Maintenir pour monter","Espace • A"],
+		["Double saut","Saut en l’air","Relâche puis saute encore"],
+		["Grimper ou nager","Haut et Bas","Flèches • Z/S ou W/S • Stick"]
+	]],
+	["Étincelles","Techniques de combat",[
+		["Lancer une flamme","Feu • Maintenir pour répéter","F ou X • X ou RB"],
+		["Glisser","Bas au sol","Bas • S • LB"],
+		["Plonger","Bas en l’air","Bas • S • LB"],
+		["Rebondir","Atterris sur une créature","Plonge sur les piquants"],
+		["Vaincre un gardien","Survis à ses attaques","Vise le sceau doré"]
+	]],
+	["Exploration","Mécanismes et secrets",[
+		["Interagir","Action à proximité","E ou C • Y"],
+		["Déposer une orbe","Action près du socle","Traverse en la portant"],
+		["Déverrouiller","Active leviers et runes","Allume les vasques avec Feu"],
+		["Dalle ou gong","Plonge sur la dalle","Glisse vers le gong"],
+		["Passage secret","Cherche la brume brillante","Explore les portails violets"]
+	]],
+	["Constellation","Progression et sauvegarde",[
+		["Drapeau vert","Reviens ici après une chute","Sauvegarde sur l’appareil"],
+		["Étoiles et reliques","Termine le niveau pour valider","Rejoue pour compléter"],
+		["50 pièces","Une vie supplémentaire","Le compteur repart au départ"],
+		["Mode pause","Pause en haut à droite","Échap • P • Start"],
+		["Dans les menus","Flèches puis touche Entrée","A pour choisir • B pour revenir"]
+	]]
+]
+const ARTISTS := [
+	["Création et direction","FrancoisBasset"],
+	["Chochodile","Adaptation de la planche fournie"],
+	["Illustrations","Créées pour le jeu avec OpenAI Images"],
+	["Musiques","Douze compositions originales avec Sound"],
+	["Typographies","Fredoka et Nunito  •  SIL OFL 1.1"],
+	["Moteur natif","Godot 4.7.2  •  Licence MIT"]
+]
+const SCORE_TITLES := ["Niveaux","Étoiles","Sceaux","Reliques","Fragments","Pièces"]
+const SUITS := ["stars","shards","secrets","seals"]
+
+static func settings(c: Interface) -> void:
+	if c.paused_from:
+		c.draw_rect(c.box,Color("141932b0"))
+	else:c.sky()
+	c.header("Paramètres")
+	var mid:=c.center+Vector2(0,39)
+	c.card(mid,Vector2(995,514))
+	var prefs:=c.journal.prefs
+	for i in 2:
+		var y:=mid.y-186+81*i
+		var field: String=["music","sound"][i]
+		var name: String=["Musique","Effets et ambiance"][i]
+		var val:int=prefs[field]
+		var pos:=Vector2(mid.x-423,y)
+		c.txt(name,pos,25,Ink.MILK,true,0,Ink.DARK,237,1)
+		var bar:=Vector2(mid.x+100,y)
+		var amt:=val/100.0
+		var width:=435
+		c.circle_button("less/"+field,bar-Vector2(271,0),25,"minus",Interface.SURF)
+		c.circle_button("more/"+field,bar+Vector2(273,0),25,"plus",Interface.SURF)
+		var key:="volume_"+field
+		c.register(key,Rect2(bar-Vector2(width/2.0,28),Vector2(width,56)),i==0)
+		c.pill(bar,Vector2(width,16),Ink.DARK,8)
+		if val>0:c.pill(bar+Vector2((amt-1)*width/2.0,0),Vector2(width*amt,15),Interface.TEAL,7)
+		var point:=bar+Vector2((amt-0.5)*width,0)
+		c.draw_circle(point,19,Ink.HONEY if c.hot(key) else Ink.MILK,true,-1,true)
+		c.draw_circle(point,9,Interface.SKY_BLUE,true,-1,true)
+		c.txt("%d%%"%val,mid+Vector2(439,y-mid.y),21,Ink.SKY,false)
+	c.draw_line(mid+Vector2(-442,-56),mid+Vector2(442,-56),Color("668ab4"),1.8,true)
+	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"]]
+	for i in toggles.size():
+		var pair:Array=toggles[i]
+		var key:String=pair[0]
+		var p:=mid+Vector2(-224+448*(i%2),-4+77*(i/2))
+		var name:="toggle/"+key
+		c.register(name,Rect2(p-Vector2(210,30),Vector2(420,60)))
+		c.pill(p,Vector2(418,60),Interface.SURF.lightened(0.13) if c.hot(name) else Interface.SURF,19,Ink.HONEY if c.hot(name) else Ink.NAVY,2)
+		c.txt(pair[1],p-Vector2(188,1),22,Ink.MILK,false,0,Ink.DARK,248,1)
+		if key=="touch":
+			c.txt(["Auto","Oui","Non"][int(prefs.touch)],p+Vector2(138,0),24,Ink.HONEY)
+		else:
+			var button:=p+Vector2(146,0)
+			c.pill(button,Vector2(74,38),Interface.TEAL if prefs[key] else Ink.DARK,19)
+			c.draw_circle(button+Vector2(17 if prefs[key] else -17,0),14,Ink.WHITE,true,-1,true)
+	c.txt("Modifications enregistrées automatiquement",mid+Vector2(0,212),18,Interface.MUTED,false)
+
+static func guide(c: Interface) -> void:
+	if c.paused_from:c.draw_rect(c.box,Color("141932ba"))
+	else:c.sky()
+	var sheet: Array=MANUAL[c.page]
+	c.header(sheet[1],"GUIDE    •    %d / %d"%[c.page+1,MANUAL.size()])
+	var p:=c.center
+	c.card(p,Vector2(1102,429))
+	for i in 5:
+		var row:Array=sheet[2][i]
+		var row_at:=p+Vector2(0,(i-2)*78)
+		if i%2==0:c.pill(row_at,Vector2(1056,69),Interface.SURF,19)
+		c.txt(row[0],row_at-Vector2(493,0),24,Ink.HONEY,true,0,Ink.NAVY,260,1)
+		c.txt(row[1],row_at-Vector2(43,0),21,Ink.WHITE,false,0,Ink.NAVY,351)
+		c.txt(row[2],row_at+Vector2(319,0),21,Interface.ICE,false,0,Ink.NAVY,350)
+	c.pager(MANUAL.size(),264)
+	c.txt("Clavier et manette  •  Les boutons tactiles peuvent être déplacés en mode gaucher.",c.center+Vector2(0,313),17,Ink.MILK,false,4,Ink.NAVY,980)
+
+static func collection(c: Interface) -> void:
+	c.sky()
+	c.header("Collection")
+	var mid:=c.center
+	var j:=c.journal
+	for i in 3:
+		c.button("page/%d"%i,mid+Vector2((i-1)*247,-208),223,53,["Costumes","Reliques","Sceaux"][i],Interface.GOLD if i==c.page else Interface.SURF,["bag","star","crown"][i],false,22)
+	if c.page==0:
+		_suits(c)
+	else:
+		var seals:=c.page==2
+		for i in 10:
+			var s:=j.record(i*10+9)
+			var count:=0
+			for level in 10:
+				count+=int(bool(j.record(i*10+level).secret))
+			var open: bool=s.time>0 if seals else count>0
+			var p:=mid+Vector2((i%5-2)*216,(i/5)*218-42)
+			var label:String=Atlas.SEALS[i] if seals else Atlas.RELICS[i].capitalize()
+			var unlocked: String="Obtenu" if s.time else "À conquérir"
+			c.card(p,Vector2(187,181),Interface.PLATE,24)
+			c.sprite("treasures",10+i,p-Vector2(0,29),81,Ink.WHITE if open else Color("556088"))
+			if not open:c.icon("lock",p-Vector2(0,29),39)
+			if open and seals:c.icon("crown",p+Vector2(33,-58),41)
+			c.txt(label,p+Vector2(0,33),24,Ink.MILK,true,0,Ink.NAVY,171)
+			c.txt(unlocked if seals else "%d / 10"%count,p+Vector2(0,65),19,Ink.HONEY if open else Interface.MUTED,false)
+		var total: int=j.stats.seals if seals else j.stats.secrets
+		c.txt("%d sur %d • %s"%( [total,10 if seals else 100,"Vaincs les gardiens pour reformer la constellation." if seals else "Il existe une relique cachée dans chaque niveau."] ),mid+Vector2(0,310),18,Ink.WHITE,false,4)
+
+static func _suits(c: Interface) -> void:
+	for i in Atlas.COSTUMES.size():
+		var entry:Dictionary=Atlas.COSTUMES[i]
+		var owned:=c.journal.owns(i)
+		var selected:=i==c.journal.costume
+		var place:=i if i<4 else i-4
+		var p:=c.center+Vector2((place-(1.5 if i<4 else 1.0))*266,-49 if i<4 else 173)
+		var name:="suit/%d"%i
+		c.register(name,Rect2(p-Vector2(124,97),Vector2(248,194)),selected)
+		var base:=Interface.SURF if c.hot(name) else Interface.PLATE
+		c.card(p,Vector2(242,190),base,26)
+		if selected:
+			c.pill(p,Vector2(244,192),Color.TRANSPARENT,26,Interface.GOLD,4)
+			var a:=p+Vector2(85,-62)
+			c.draw_circle(a,18,Interface.TEAL,true,-1,true)
+			Glyph.draw(c,"check",a,18)
+		var feet:=p+Vector2(0,16)
+		c.shadow(feet,67)
+		c.costume_view.paint(c,feet,roundi(c.clock*60)+i*13,i,1.0,1.10,Ink.WHITE if owned else Color("c2d5ee"))
+		c.txt(entry.name,p+Vector2(0,39),25,Ink.MILK)
+		if not owned:c.icon("lock",p+Vector2(-88,-63),32)
+		var label:="Équipé" if selected else ("Équiper" if owned else "%d %s"%[entry.need,Atlas.MEASURES[entry.what]])
+		c.txt(label,p+Vector2(0,69),20,Ink.HONEY if selected else (Ink.MINT if owned else Interface.MUTED),false)
+	c.txt("Choisis un costume débloqué pour le porter.",c.center+Vector2(0,312),18,Ink.WHITE,false,5)
+
+static func statistics(c: Interface) -> void:
+	c.sky()
+	c.header("Carnet de voyage","Statistiques et records")
+	var p:=c.center+Vector2(0,25)
+	var j:=c.journal
+	var lines:=[str(j.levels.size())+" / 100",str(j.stats.stars)+" / 300",str(j.stats.seals)+" / 10",str(j.stats.secrets)+" / 100",str(j.stats.shards),str(j.stats.coins)]
+	var symbols:=["compass","star","crown","bag","shard","coin"]
+	for i in 6:
+		var pos:=p+Vector2((i%3-1)*346,(i/3)*147-159)
+		c.card(pos,Vector2(313,122),Interface.PLATE,25)
+		c.icon(symbols[i],pos+Vector2(-96,1),71)
+		c.txt(SCORE_TITLES[i],pos+Vector2(40,-22),21,Interface.ICE,false)
+		c.txt(lines[i],pos+Vector2(40,18),33,Ink.MILK)
+	c.card(p+Vector2(0,158),Vector2(1011,161),Interface.PLATE,24)
+	var labels:=["Score cumulé","Victoires","Vies perdues","Temps de jeu"]
+	var numbers:=[str(j.stats.score),str(j.wins),str(j.deaths),Atlas.clock(j.played)]
+	for i in 4:
+		var at:=p+Vector2((i-1.5)*245,133)
+		c.txt(numbers[i],at,32,Ink.HONEY)
+		c.txt(labels[i],at+Vector2(0,45),20,Ink.WHITE,false)
+	c.txt("Les totaux de pièces et de fragments additionnent tes meilleurs résultats par niveau.",p+Vector2(0,282),18,Ink.MILK,false,4)
+
+static func credits(c: Interface) -> void:
+	c.sky()
+	c.header("Crédits","Super Chochodile Bros   •   1.0")
+	var p:=c.center
+	c.card(p+Vector2(0,14),Vector2(958,442))
+	for i in ARTISTS.size():
+		var row:Array=ARTISTS[i]
+		var y:=p.y-152+65*i
+		c.txt(row[0],Vector2(p.x-112,y),23,Ink.HONEY,true,0,Ink.NAVY,316,-1)
+		c.txt(row[1],Vector2(p.x-66,y),22,Ink.WHITE,false,0,Ink.NAVY,510,1)
+	c.txt("Jeu de fans indépendant • Sans affiliation officielle.",p+Vector2(0,271),20,Ink.MILK,false,5)
+	c.txt("Godot Engine © 2014–2026 Godot Engine contributors • godotengine.org/license",p+Vector2(0,307),16,Interface.ICE,false,4)
+
+static func epilogue(c: Interface) -> void:
+	c.sky()
+	var p:=c.center
+	c.glow(p,568,Color("ffe67861"))
+	for i in 10:
+		var angle:=i*TAU/10-PI/2+c.clock*0.026
+		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)
+		var b:=p+Vector2(cos(angle+TAU/10)*484,sin(angle+TAU/10)*265)
+		c.draw_line(a,b,Color("ffefb59a"),3.2,true)
+	for i in 10:
+		var angle:=i*TAU/10-PI/2+c.clock*0.026
+		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)
+		c.glow(a,68,Ink.HONEY)
+		c.sprite("treasures",10+i,a,76)
+	c.costume_view.state="win"
+	c.costume_view.paint(c,p-Vector2(0,47),int(c.clock*60),c.journal.costume,1.0,1.6)
+	c.txt("La constellation renaît !",p+Vector2(0,9),48,Ink.MILK,true,8)
+	c.txt("Dix sceaux brillent dans le ciel. Merci, Chochodile !",p+Vector2(0,71),24,Ink.WHITE,false,5)
+	c.button("home",p+Vector2(0,161),312,68,"Menu principal",Interface.GOLD,"home",true,26)

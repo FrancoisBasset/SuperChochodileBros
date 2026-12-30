@@ -1,0 +1,341 @@
+class_name Adventure
+extends Node2D
+
+## Application coordinator. Gameplay, art, input and persistence have independent lifetimes.
+## Levels change only behind an opaque curtain, after the requested textures are ready.
+var adventure:Tour
+var bank:ArtBank
+var ui:Presentation
+var playfield:Playfield
+var journal:Journal
+var pad:=Controls.new()
+var mixer:Soundscape
+var profile_path:="user://voyage.save"
+var playtest:={}
+var pending:={}
+var snapshot:={}
+var fading:=0
+var active:=true
+var return_from_intro:="menu"
+var catalog:Array
+var awaiting_focus:=false
+var boss_music:=false
+
+func _ready() -> void:
+	var args:=OS.get_cmdline_user_args()
+	if OS.has_feature("editor") and args.has("--playtest"):
+		var position:=args.find("--playtest")+1
+		if position<args.size():
+			playtest=Route.load_file(args[position])
+		var problems:=Route.validate(playtest,false)
+		if problems:
+			push_error("\n".join(problems))
+			get_tree().quit(2)
+			return
+		profile_path=""
+	catalog=JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
+	journal=Journal.new(profile_path)
+	var saved:=int(journal.checkpoint.get("id",-1))
+	if not journal.open(saved) or int(journal.checkpoint.get("flag",-1))<0:
+		journal.checkpoint.clear()
+	bank=ArtBank.new()
+	playfield=Playfield.new()
+	add_child(playfield)
+	mixer=Soundscape.new()
+	add_child(mixer)
+	mixer.setup(journal.prefs)
+	ui=Presentation.new()
+	add_child(ui)
+	ui.setup(bank,journal,pad,catalog)
+	ui.preview_only=not playtest.is_empty()
+	ui.command.connect(_command)
+	get_viewport().size_changed.connect(_resize)
+	Input.joy_connection_changed.connect(_controller)
+	_apply_settings()
+	_show("title")
+	if playtest:
+		_start(int(playtest.id),false,false)
+
+func _resize() -> void:
+	ui.resize()
+	if playfield.visible:
+		playfield.advance(0,get_viewport_rect().size)
+
+func _controller(device:int,connected:bool) -> void:
+	if not connected and pad.joystick==device:
+		pad.joystick=-1
+		pad.clear()
+		if ui.screen=="play":_pause()
+	elif connected:
+		pad.joystick=device
+
+func _notification(what:int) -> void:
+	if not ui or not is_node_ready():return
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT:
+			active=false
+			mixer.suspend(true)
+			pad.clear()
+			ui.holding.clear()
+			ui.sliding.clear()
+			if ui.screen=="play":_pause()
+			else:journal.save()
+			if fading>0:awaiting_focus=true
+		NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN:
+			active=true
+			mixer.suspend(false)
+			ui.resize()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_command("back")
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			journal.save()
+
+func _input(event:InputEvent) -> void:
+	if not ui or not active or fading!=0:return
+	if event is InputEventScreenTouch:
+		pad.last_finger=true
+		if event.canceled:
+			pad.pointers.erase(event.index)
+			ui.holding.erase(event.index)
+			ui.sliding.erase(event.index)
+			return
+		_point(event.index,event.position,event.pressed)
+	elif event is InputEventScreenDrag:
+		_point(event.index,event.position,true,true)
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		_point(-1,event.position,event.pressed)
+	elif event is InputEventMouseMotion:
+		_point(-1,event.position,bool(event.button_mask&MOUSE_BUTTON_MASK_LEFT),true)
+	else:
+		var action:=pad.handle(event)
+		if action:ui.navigate(action)
+
+func _point(id:int,pos:Vector2,down:bool,drag:=false) -> void:
+	if pad.pointers.has(id):
+		pad.finger(id,pos,down,drag)
+		return
+	if ui.finger(id,pos,down,drag):return
+	if ui.screen=="play":
+		if id>=0 and down and not pad.visible:pad.layout(ui.safe,journal.prefs,adventure.near>=0)
+		pad.finger(id,pos,down,drag)
+
+func _process(dt:float) -> void:
+	if not ui:return
+	var ready:=bank.poll()
+	if not active:return
+	ui.tick(dt)
+	if fading>0:
+		ui.switch_alpha=minf(1,ui.switch_alpha+dt*5.4)
+		if ready and ui.switch_alpha==1.0:
+			_install()
+	elif fading<0:
+		ui.switch_alpha=maxf(0,ui.switch_alpha-dt*4.86)
+		if ui.switch_alpha==0.0:fading=0
+	if playfield.visible and ui.screen in ["play","victory"]:
+		playfield.advance(dt,get_viewport_rect().size)
+
+func _physics_process(_dt:float) -> void:
+	if not active or not ui or ui.screen!="play" or fading!=0:return
+	var g:=adventure
+	var input:=pad.sample()
+	if g.state==Tour.State.PLAY:journal.played+=1
+	var water:=g.hero.swimming
+	g.step(input.x,int(input.y))
+	playfield.motion()
+	if water!=g.hero.swimming:mixer.effect("splash",1.14 if water else 1.0)
+	mixer.react(g,pad)
+	if g.boss:
+		var fighting:=g.boss.active and not g.boss.dead
+		if fighting!=boss_music:
+			boss_music=fighting
+			mixer.set_scene(g.world,fighting)
+	for event in g.events:
+		match event[0]:
+			"checkpoint":
+				journal.checkpoint=g.last_save.duplicate(true)
+				journal.save()
+			"fall":
+				journal.deaths+=1
+				if g.flag>=0:
+					journal.checkpoint=g.last_save.duplicate(true) if g.hero.lives>0 else {}
+				journal.save()
+	if g.state==Tour.State.WON:
+		_win()
+	elif g.state==Tour.State.LOST:
+		if int(journal.checkpoint.get("id",-1))==g.id:
+			journal.checkpoint={}
+		journal.save()
+		mixer.set_scene(g.world)
+		_show("lost")
+
+func _show(target:String) -> void:
+	pad.clear()
+	ui.show_screen(target)
+	if target in ["title","menu","levels","worlds","collection","stats","intro","credits","epilogue"]:
+		playfield.visible=false
+		ui.paused_from=false
+		if target in ["menu","title","worlds","epilogue"]:
+			mixer.set_scene(0)
+	if target=="worlds":
+		ui.world=journal.unlocked()/10
+	if target=="collection":ui.costume_view.state="idle"
+	mixer.ducked=target in ["pause","lost"] or ui.paused_from
+
+func _world(number:int) -> void:
+	ui.world=posmod(number,10)
+	ui.index=clampi(journal.unlocked(),ui.world*10,ui.world*10+9)
+	bank.prepare(ui.world)
+	mixer.set_scene(ui.world)
+	_show("levels")
+
+func _start(id:int,resuming:=false,intro:=true) -> void:
+	if not playtest and not journal.open(id):
+		ui.toast("Termine d’abord le niveau "+Atlas.label(id-1))
+		return
+	var route:Dictionary=playtest if playtest else Route.read(id)
+	if Route.validate(route,not ui.preview_only):
+		ui.toast("Impossible de lire ce niveau.")
+		return
+	ui.world=id/10
+	ui.index=id
+	bank.prepare(ui.world)
+	if intro and id%10==0 and not resuming and not journal.levels.has(str(id)):
+		return_from_intro="levels" if ui.screen!="menu" else "menu"
+		mixer.set_scene(ui.world)
+		_show("intro")
+		return
+	pending=route
+	snapshot=journal.checkpoint.duplicate(true) if resuming else {}
+	ui.loading_name=Atlas.label(id)+"   •   "+route.name
+	ui.switch_alpha=0.01
+	awaiting_focus=false
+	fading=1
+	pad.clear()
+
+func _install() -> void:
+	fading=-1
+	var id:=int(pending.id)
+	if not snapshot and int(journal.checkpoint.get("id",-1))==id:
+		journal.checkpoint={}
+		journal.save()
+	adventure=Tour.new(pending,snapshot)
+	pending={}
+	snapshot={}
+	ui.game=adventure
+	ui.loading_name=""
+	ui.paused_from=false
+	boss_music=false
+	mixer.set_scene(adventure.world)
+	playfield.bind(adventure,bank,journal,get_viewport_rect().size)
+	_show("play")
+	if awaiting_focus:_pause()
+
+func _pause() -> void:
+	if adventure:
+		_show("pause")
+		journal.save()
+
+func _win() -> void:
+	ui.result=adventure.result()
+	ui.new_costume=-1
+	var before:=journal.stats.duplicate()
+	ui.previous=journal.finish(adventure.id,ui.result)
+	for i in Atlas.COSTUMES.size():
+		var entry:Dictionary=Atlas.COSTUMES[i]
+		if before[entry.what]<entry.need and journal.owns(i):ui.new_costume=i
+	_show("victory")
+
+func _back() -> void:
+	match ui.screen:
+		"play":_pause()
+		"pause":_show("play")
+		"levels":_show("worlds")
+		"victory","lost":_to_map()
+		"intro":
+			if return_from_intro=="levels":_world(ui.world)
+			else:_show("menu")
+		"menu":_show("title")
+		"title":
+			journal.save()
+			if not OS.has_feature("ios"):get_tree().quit()
+		_:
+			if ui.paused_from:
+				ui.paused_from=false
+				_show("pause")
+			else:_show("menu")
+
+func _to_map() -> void:
+	if ui.preview_only:
+		get_tree().quit()
+		return
+	journal.save()
+	var id:=adventure.id
+	_world(id/10)
+	ui.index=id
+
+func _command(action:String) -> void:
+	if not action or fading!=0:return
+	var split:=action.split("/")
+	var what:=split[0]
+	var arg:=split[1] if split.size()>1 else ""
+	var n:=arg.to_int()
+	if not what in ["volume","save_prefs"]:
+		mixer.effect("tap",0.9 if what=="back" else 1.0)
+	match what:
+		"back":_back()
+		"begin","home":_show("menu")
+		"worlds","stats","credits","collection":_show(what)
+		"play":
+			var save:=journal.checkpoint
+			_start(int(save.get("id",journal.unlocked())),not save.is_empty())
+		"level":_start(ui.index)
+		"depart":_start(ui.index,false,false)
+		"world":_world(n)
+		"prev_world":_world(ui.world-1)
+		"next_world":_world(ui.world+1)
+		"select":
+			if ui.index==n and journal.open(n):_start(n)
+			else:
+				ui.index=n
+				ui.focus=action
+		"settings","guide":
+			ui.paused_from=ui.screen in ["play","pause"]
+			if ui.paused_from:journal.save()
+			_show(what)
+		"page":ui.page=n
+		"prev_page":ui.page=posmod(ui.page-1,Cabinet.MANUAL.size())
+		"next_page":ui.page=posmod(ui.page+1,Cabinet.MANUAL.size())
+		"suit":
+			var suit:Dictionary=Atlas.COSTUMES[n]
+			if journal.owns(n):
+				journal.costume=n
+				journal.save()
+				ui.toast(suit.name+" équipé")
+			else:
+				ui.toast("Encore %d %s pour débloquer ce costume"%[suit.need-journal.stats[suit.what],Atlas.MEASURES[suit.what]])
+		"pause":_pause()
+		"resume":_show("play")
+		"retry":_start(adventure.id,false,false)
+		"next":
+			if ui.preview_only:_to_map()
+			elif adventure.id==99:_show("epilogue")
+			else:_start(adventure.id+1)
+		"map":_to_map()
+		"less","more","volume":
+			var value:=int(journal.prefs[arg])+(10 if what=="more" else -10)
+			if what=="volume":value=int(split[2])
+			journal.prefs[arg]=clampi(value,0,100)
+			if what!="volume":journal.save()
+		"save_prefs":journal.save()
+		"toggle":
+			if arg=="touch":
+				journal.prefs.touch=(int(journal.prefs.touch)+1)%3
+			else:
+				journal.prefs[arg]=not journal.prefs[arg]
+			if arg=="rumble":pad.rumble("switch",journal.prefs.rumble)
+			_apply_settings()
+			journal.save()
+
+func _apply_settings() -> void:
+	Engine.max_fps=30 if journal.prefs.power else 60
+	ui.resize()

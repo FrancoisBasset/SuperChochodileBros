@@ -1,0 +1,26 @@
+class_name Depth
+extends ColorRect
+
+const LIGHT := preload("res://game/visual/depth.gdshader")
+var shader := ShaderMaterial.new()
+
+func _init() -> void:
+	shader.shader = LIGHT
+	material = shader
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func update(c: Ink, view: Vector2, camera: Vector2, glow_at: Vector2, power: bool, world: int) -> void:
+	size = view
+	if power:
+		visible = false
+		return
+	visible = true
+	var noon := world not in [3,7,8,9]
+	shader.set_shader_parameter("phase",c.clock)
+	shader.set_shader_parameter("aspect",view.x/view.y)
+	shader.set_shader_parameter("energy",0.17 if noon else 0.13)
+	shader.set_shader_parameter("source",Vector2(0.13+0.14*sin(camera.x*0.00042),-0.18))
+	shader.set_shader_parameter("sunlight",Color("fff9d2") if noon else Color("8ba7ff"))
+	shader.set_shader_parameter("shafts",noon)
+	shader.set_shader_parameter("parallax",fmod(camera.x,48000)*0.000028)
+	shader.set_shader_parameter("flare",glow_at/view)
