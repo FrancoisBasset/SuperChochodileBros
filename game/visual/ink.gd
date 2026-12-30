@@ -107,6 +107,8 @@ func shadow(p: Vector2, radius: float, opacity := 0.48) -> void:
 	glow(p,radius,Color(0.044,0.022,0.12,opacity),0.22)
 
 func starlet(p: Vector2, size: float, color := WHITE, angle := 0.0) -> void:
+	# Subpixel ray tips collapse onto one another as a particle fades.
+	if size<0.7 or color.a<0.01:return
 	var points := PackedVector2Array()
 	for i in 8:
 		points.append(p+Vector2.from_angle(angle+i*PI*0.25)*size*(1 if i%2==0 else 0.27))
@@ -130,4 +132,5 @@ func line_strip(points: Array, color: Color, thickness := 3.0) -> void:
 	draw_polyline(PackedVector2Array(points),color,thickness,true)
 
 func triangle(a: Vector2,b: Vector2,c: Vector2,color: Color) -> void:
+	if absf((b-a).cross(c-a))<0.25:return
 	draw_colored_polygon(PackedVector2Array([a,b,c]),color)

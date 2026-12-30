@@ -134,9 +134,12 @@ static func pause(c: Interface) -> void:
 	c.txt(label,mid+Vector2(0,214),20,Interface.MUTED,false)
 
 static func victory(c: Interface) -> void:
-	c.draw_rect(c.box,Color("0b15399d"))
+	# Let the victory animation and the shower of sparks play before the tally.
+	var opening:=clampf((c.screen_time-Interface.CELEBRATE)*4.5,0,1)
+	if opening<=0:return
+	c.draw_rect(c.box,Color("0b1539",opening*0.62))
 	c.motes()
-	var mid:=c.center
+	var mid:=c.center+Vector2(0,218*pow(1.0-opening,3))
 	var r:=c.result
 	var bonus:=c.game.id%10==9
 	var final:=c.game.id==99
@@ -146,7 +149,7 @@ static func victory(c: Interface) -> void:
 	c.txt(title,mid+Vector2(0,-229),54,Ink.MILK,true,6)
 	var mask:=0
 	for i in 3:
-		if c.screen_time>0.15*(i+1):mask |= r.stars & (1<<i)
+		if c.screen_time>Interface.CELEBRATE+0.12*(i+1):mask |= r.stars & (1<<i)
 	c.stars(mid+Vector2(0,-132),mask,92,true)
 	c.txt(c.game.data.name,mid+Vector2(0,-45),29,Ink.WHITE,true,0,Ink.DARK,741)
 	c.badge(mid+Vector2(-211,18),"coin",str(int(r.coins)),130,46,Ink.DARK)

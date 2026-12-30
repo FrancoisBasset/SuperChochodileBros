@@ -18,7 +18,7 @@ const MANUAL := [
 	]],
 	["Exploration","Mécanismes et secrets",[
 		["Interagir","Action à proximité","E ou C • Y"],
-		["Déposer une orbe","Action près du socle","Traverse en la portant"],
+		["Déposer un orbe","Action près du socle","Traverse en le portant"],
 		["Déverrouiller","Active leviers et runes","Allume les vasques avec Feu"],
 		["Dalle ou gong","Plonge sur la dalle","Glisse vers le gong"],
 		["Passage secret","Cherche la brume brillante","Explore les portails violets"]
@@ -32,7 +32,7 @@ const MANUAL := [
 	]]
 ]
 const ARTISTS := [
-	["Création et direction","FrancoisBasset"],
+	["Projet","François Basset"],
 	["Chochodile","Adaptation de la planche fournie"],
 	["Illustrations","Créées pour le jeu avec OpenAI Images"],
 	["Musiques","Douze compositions originales avec Sound"],

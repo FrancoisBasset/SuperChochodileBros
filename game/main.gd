@@ -20,8 +20,10 @@ var return_from_intro:="menu"
 var catalog:Array
 var awaiting_focus:=false
 var boss_music:=false
+var exiting:=false
 
 func _ready() -> void:
+	get_tree().auto_accept_quit=false
 	var args:=OS.get_cmdline_user_args()
 	if OS.has_feature("editor") and args.has("--playtest"):
 		var position:=args.find("--playtest")+1
@@ -36,7 +38,7 @@ func _ready() -> void:
 	catalog=JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
 	journal=Journal.new(profile_path)
 	var saved:=int(journal.checkpoint.get("id",-1))
-	if not journal.open(saved) or int(journal.checkpoint.get("flag",-1))<0:
+	if not journal.open(saved) or not Tour.accepts(Route.read(saved),journal.checkpoint):
 		journal.checkpoint.clear()
 	bank=ArtBank.new()
 	playfield=Playfield.new()
@@ -53,6 +55,8 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(_controller)
 	_apply_settings()
 	_show("title")
+	if journal.recovered:
+		ui.toast("La copie de secours de ta partie a été restaurée.",3.5)
 	if playtest:
 		_start(int(playtest.id),false,false)
 
@@ -70,7 +74,7 @@ func _controller(device:int,connected:bool) -> void:
 		pad.joystick=device
 
 func _notification(what:int) -> void:
-	if not ui or not is_node_ready():return
+	if not ui or not is_node_ready() or exiting:return
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT:
 			active=false
@@ -88,7 +92,19 @@ func _notification(what:int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			_command("back")
 		NOTIFICATION_WM_CLOSE_REQUEST:
-			journal.save()
+			_request_exit()
+
+func _request_exit() -> void:
+	if exiting:return
+	exiting=true
+	active=false
+	journal.save()
+	mixer.silence()
+	while not bank.poll():
+		await get_tree().process_frame
+	# Allow the audio server to release the final stream before tearing down the scene.
+	await get_tree().create_timer(0.13).timeout
+	get_tree().quit()
 
 func _input(event:InputEvent) -> void:
 	if not ui or not active or fading!=0:return
@@ -256,8 +272,7 @@ func _back() -> void:
 			else:_show("menu")
 		"menu":_show("title")
 		"title":
-			journal.save()
-			if not OS.has_feature("ios"):get_tree().quit()
+			if not OS.has_feature("ios"):_request_exit()
 		_:
 			if ui.paused_from:
 				ui.paused_from=false
@@ -266,7 +281,7 @@ func _back() -> void:
 
 func _to_map() -> void:
 	if ui.preview_only:
-		get_tree().quit()
+		_request_exit()
 		return
 	journal.save()
 	var id:=adventure.id

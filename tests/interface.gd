@@ -7,6 +7,7 @@ var menu:Presentation
 var out:=""
 var problems:=0
 var checks:=0
+var visited:={}
 
 func _init() -> void:
 	_start.call_deferred()
@@ -136,6 +137,35 @@ func _start() -> void:
 	print("INTERFACE ",checks," checks, ",problems," problems")
 	quit(1 if problems else 0)
 
+func navigation() -> void:
+	# Check the actual focus graph, excluding redundant +/- buttons next to the
+	# arrow-adjustable volume bars. Back is always bound on both devices.
+	if menu.screen in ["play","title"] or not menu.hits:return
+	var tag:=menu.screen+str(menu.page)+str(menu.hits.size())
+	if visited.has(tag):return
+	visited[tag]=true
+	var old_focus:=menu.focus
+	var old_device:=menu.keyboard
+	var origin:=menu.default_focus if menu.hits.has(menu.default_focus) else str(menu.hits.keys()[0])
+	var seen:={}
+	var search:=[origin]
+	while search:
+		var current:String=search.pop_front()
+		if seen.has(current):continue
+		seen[current]=true
+		for arrow in Controls.DIR:
+			if current.begins_with("volume_") and arrow in ["left","right"]:continue
+			menu.focus=current
+			menu.navigate(arrow)
+			if not seen.has(menu.focus):search.append(menu.focus)
+	for id in menu.hits:
+		if id=="back" or id.get_slice("/",0) in ["less","more"]:continue
+		check(seen.has(id),"directional focus "+id+" from "+origin)
+		var rect:Rect2=menu.hits[id]
+		check(menu.box.encloses(rect),"safe area "+id)
+	menu.focus=old_focus
+	menu.keyboard=old_device
+
 func check(ok:bool,label:String) -> void:
 	checks+=1
 	if not ok:
@@ -145,6 +175,7 @@ func check(ok:bool,label:String) -> void:
 func frame() -> void:
 	await process_frame
 	await RenderingServer.frame_post_draw
+	navigation()
 
 func capture(key:String) -> void:
 	await frame()

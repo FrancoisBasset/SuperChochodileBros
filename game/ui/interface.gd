@@ -14,6 +14,7 @@ const PLATE := Color("182e55ef")
 const ORANGE := Color("ff842c")
 const SURF := Color("203c68")
 const SHADOW := Color(0.038,0.071,0.18,0.42)
+const CELEBRATE := 0.62
 
 var screen := "title"
 var screen_time := 0.0
@@ -100,6 +101,9 @@ func hit(point: Vector2) -> String:
 
 func finger(id: int,p: Vector2,down: bool,drag := false) -> bool:
 	keyboard=false
+	if down and not drag and screen=="victory" and screen_time<CELEBRATE+0.22:
+		screen_time=CELEBRATE+0.23
+		return true
 	if drag:
 		if id == -1:
 			hover=hit(p)
@@ -140,11 +144,14 @@ func navigate(key: String) -> void:
 	if not key:
 		return
 	keyboard=true
-	if screen=="title":
-		command.emit("begin")
+	if screen=="victory" and screen_time<CELEBRATE+0.22:
+		screen_time=CELEBRATE+0.23
 		return
 	if key=="back" or key=="pause":
 		command.emit("back")
+		return
+	if screen=="title":
+		command.emit("begin")
 		return
 	if screen=="play":
 		if key=="guide":

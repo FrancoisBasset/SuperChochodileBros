@@ -15,6 +15,7 @@ var low:=false
 var prefs: Dictionary
 var size:=Vector2(1280,720)
 var victory_time:=0
+var _victory_elapsed:=0.0
 var sparkle := 0
 
 func _init() -> void:
@@ -35,6 +36,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	interaction=Interactions.new(g)
 	actors=Encounter.new(g)
 	victory_time=0
+	_victory_elapsed=0
 	sparkle=0
 	size=screen
 	camera.follow(g,screen,0,0)
@@ -69,7 +71,8 @@ func advance(dt: float,screen: Vector2) -> void:
 	trails.step(dt)
 	var won:=g.state==Tour.State.WON
 	if won:
-		victory_time+=1
+		_victory_elapsed+=dt
+		victory_time=floori(_victory_elapsed*60)
 	camera.follow(g,size,dt,trails.shake if prefs.shake else 0)
 	animator.update(g.hero,g.time+victory_time,won,g.state in [Tour.State.FALL,Tour.State.LOST])
 	var flare:=Vector2(-1000,-1000)
