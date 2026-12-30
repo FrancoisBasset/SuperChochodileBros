@@ -2,7 +2,7 @@
   "id": 82,
   "name": "Les pierres de basalte",
   "hint": "N’attends pas sur les roches fendues.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 578, "h": 404},
@@ -128,7 +128,7 @@
     {"type": "coin", "x": 7400, "y": -271},
     {"type": "coin", "x": 7447, "y": -259},
     {"type": "coin", "x": 7494, "y": -245},
-    {"type": "coin", "x": 8136, "y": -412},
+    {"type": "coin", "x": 8087, "y": -439},
     {"type": "shard", "x": 8141, "y": -407},
     {"type": "checkpoint", "x": 8524, "y": -362},
     {"type": "flower", "x": 8427, "y": -378},

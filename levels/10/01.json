@@ -2,7 +2,7 @@
   "id": 90,
   "name": "La poussière d’étoiles",
   "hint": "Les zones mauves prolongent tes sauts. Vise les pièces en suspension.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 600, "h": 404},
@@ -174,7 +174,7 @@
     {"type": "coin", "x": 15792, "y": 346},
     {"type": "coin", "x": 15840, "y": 346},
     {"type": "key", "x": 16109, "y": 26, "link": "E"},
-    {"type": "shard", "x": 16144, "y": 27},
+    {"type": "shard", "x": 16166, "y": 27},
     {"type": "coin", "x": 16764, "y": 343},
     {"type": "coin", "x": 16814, "y": 311},
     {"type": "coin", "x": 16864, "y": 311},

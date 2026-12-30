@@ -2,7 +2,7 @@
   "id": 73,
   "name": "La ligne d’assemblage",
   "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 647, "h": 404},
@@ -83,7 +83,7 @@
     {"type": "coin", "x": 1815, "y": 468},
     {"type": "coin", "x": 1886, "y": 368},
     {"type": "coin", "x": 1957, "y": 368},
-    {"type": "coin", "x": 2028, "y": 468},
+    {"type": "coin", "x": 2028, "y": 412},
     {"type": "socket", "x": 2390, "y": 423, "link": "A"},
     {"type": "shard", "x": 2554, "y": 410},
     {"type": "star", "x": 2882, "y": 417, "value": 0},

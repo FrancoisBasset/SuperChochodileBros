@@ -2,7 +2,7 @@
   "id": 86,
   "name": "La pluie de cendres",
   "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 664, "h": 404},
@@ -81,7 +81,7 @@
     {"type": "coin", "x": 1761, "y": 363},
     {"type": "coin", "x": 1805, "y": 333},
     {"type": "coin", "x": 1849, "y": 363},
-    {"type": "coin", "x": 2362, "y": 285},
+    {"type": "coin", "x": 2313, "y": 258},
     {"type": "shard", "x": 2367, "y": 290},
     {"type": "star", "x": 2422, "y": 294, "value": 0},
     {"type": "checkpoint", "x": 2773, "y": 335},

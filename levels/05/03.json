@@ -2,7 +2,7 @@
   "id": 42,
   "name": "L’épave aux secrets",
   "hint": "Les planches cèdent sous une flamme. Regarde sous la coque.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 618, "h": 404},
@@ -78,7 +78,7 @@
     {"type": "coin", "x": 1473, "y": 480},
     {"type": "coin", "x": 1512, "y": 480},
     {"type": "coin", "x": 1551, "y": 480},
-    {"type": "coin", "x": 2007, "y": 285},
+    {"type": "coin", "x": 1958, "y": 258},
     {"type": "shard", "x": 2012, "y": 290},
     {"type": "star", "x": 2067, "y": 294, "value": 0},
     {"type": "coin", "x": 2750, "y": 268},

@@ -2,7 +2,7 @@
   "id": 11,
   "name": "Les tam-tams de bois",
   "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 589, "h": 404},
@@ -142,7 +142,7 @@
     {"type": "coin", "x": 13251, "y": 334},
     {"type": "coin", "x": 13323, "y": 234},
     {"type": "coin", "x": 13395, "y": 234},
-    {"type": "coin", "x": 13467, "y": 334},
+    {"type": "coin", "x": 13467, "y": 278},
     {"type": "coin", "x": 13850, "y": 274},
     {"type": "coin", "x": 13898, "y": 274},
     {"type": "coin", "x": 13946, "y": 274},

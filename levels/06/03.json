@@ -2,7 +2,7 @@
   "id": 52,
   "name": "Le refuge des lucioles",
   "hint": "Cherche la clef cachée sur les corniches du refuge.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 608, "h": 404},
@@ -74,7 +74,7 @@
     {"type": "coin", "x": 1361, "y": 457},
     {"type": "coin", "x": 1409, "y": 457},
     {"type": "key", "x": 1678, "y": 137, "link": "B"},
-    {"type": "shard", "x": 1713, "y": 138},
+    {"type": "shard", "x": 1735, "y": 138},
     {"type": "star", "x": 2153, "y": 459, "value": 0},
     {"type": "coin", "x": 2530, "y": 480},
     {"type": "coin", "x": 2583, "y": 480},

@@ -2,7 +2,7 @@
   "id": 70,
   "name": "Les tapis de cuivre",
   "hint": "Les tapis roulants changent ta vitesse, même quand tu restes immobile.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 620, "h": 404},
@@ -62,7 +62,7 @@
     {"type": "coin", "x": 1514, "y": 468},
     {"type": "coin", "x": 1589, "y": 368},
     {"type": "coin", "x": 1664, "y": 368},
-    {"type": "coin", "x": 1739, "y": 468},
+    {"type": "coin", "x": 1739, "y": 412},
     {"type": "coin", "x": 2201, "y": 438},
     {"type": "coin", "x": 2254, "y": 438},
     {"type": "coin", "x": 2307, "y": 438},

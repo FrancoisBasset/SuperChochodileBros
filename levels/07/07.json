@@ -2,7 +2,7 @@
   "id": 66,
   "name": "Les voiles de nacre",
   "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 684, "h": 404},
@@ -145,7 +145,7 @@
     {"type": "coin", "x": 12264, "y": -250},
     {"type": "coin", "x": 12338, "y": -350},
     {"type": "coin", "x": 12412, "y": -350},
-    {"type": "coin", "x": 12486, "y": -250},
+    {"type": "coin", "x": 12486, "y": -306},
     {"type": "socket", "x": 12929, "y": -295, "link": "D"},
     {"type": "shard", "x": 13093, "y": -308},
     {"type": "star", "x": 13421, "y": -301, "value": 1},

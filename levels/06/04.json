@@ -2,7 +2,7 @@
   "id": 53,
   "name": "La rivière gelée",
   "hint": "Les blocs de glace fissurés disparaissent après ton passage.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 667, "h": 404},
@@ -101,7 +101,7 @@
     {"type": "coin", "x": 5652, "y": 552},
     {"type": "coin", "x": 5720, "y": 452},
     {"type": "coin", "x": 5788, "y": 452},
-    {"type": "coin", "x": 5856, "y": 552},
+    {"type": "coin", "x": 5856, "y": 496},
     {"type": "socket", "x": 6240, "y": 507, "link": "D"},
     {"type": "shard", "x": 6404, "y": 494},
     {"type": "checkpoint", "x": 7063, "y": 542},

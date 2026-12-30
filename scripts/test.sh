@@ -17,7 +17,7 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(CORE |CAMPAIGN |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |ASSETS )' "$log" || true
+    grep -E '^(CORE |CAMPAIGN |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |ASSETS )' "$log" || true
 }
 
 case "${1:-all}" in

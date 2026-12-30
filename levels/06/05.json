@@ -2,7 +2,7 @@
   "id": 54,
   "name": "Le téléphérique",
   "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 576, "h": 404},
@@ -74,7 +74,7 @@
     {"type": "coin", "x": 1412, "y": 444},
     {"type": "coin", "x": 1482, "y": 344},
     {"type": "coin", "x": 1552, "y": 344},
-    {"type": "coin", "x": 1622, "y": 444},
+    {"type": "coin", "x": 1622, "y": 388},
     {"type": "star", "x": 2608, "y": 393, "value": 0},
     {"type": "switch", "x": 2937, "y": 392, "link": "A", "value": 368},
     {"type": "coin", "x": 3304, "y": 338},

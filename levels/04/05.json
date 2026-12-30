@@ -2,7 +2,7 @@
   "id": 34,
   "name": "Le chant des prismes",
   "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 596, "h": 404},
@@ -125,7 +125,7 @@
     {"type": "coin", "x": 9560, "y": 389},
     {"type": "coin", "x": 10107, "y": 155},
     {"type": "coin", "x": 10155, "y": 155},
-    {"type": "coin", "x": 10203, "y": 155},
+    {"type": "coin", "x": 10287, "y": 155},
     {"type": "coin", "x": 10082, "y": 366},
     {"type": "coin", "x": 10144, "y": 366},
     {"type": "coin", "x": 10206, "y": 366},

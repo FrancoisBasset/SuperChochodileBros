@@ -2,7 +2,7 @@
   "id": 10,
   "name": "Le rideau de feuilles",
   "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 680, "h": 404},
@@ -143,7 +143,7 @@
     {"type": "coin", "x": 10563, "y": 370},
     {"type": "coin", "x": 10806, "y": 262},
     {"type": "coin", "x": 10854, "y": 262},
-    {"type": "coin", "x": 10902, "y": 262},
+    {"type": "coin", "x": 10986, "y": 262},
     {"type": "coin", "x": 10781, "y": 374},
     {"type": "coin", "x": 10843, "y": 374},
     {"type": "coin", "x": 10905, "y": 374},

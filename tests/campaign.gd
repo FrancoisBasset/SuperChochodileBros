@@ -10,6 +10,10 @@ var option := 0
 var resume := false
 var restarted := 0
 var expected := 0
+var crystals := 0
+var lives := 0
+var stars := 0
+var secrets := 0
 var catalog: Array
 
 func _init() -> void:
@@ -52,6 +56,8 @@ func _init() -> void:
 		print("RESUME %d/%d checkpoints" % [restarted,expected])
 		if restarted!=expected:
 			errors += 1
+	if not list.has("format"):
+		print("TREASURE %d stars, %d relics, %d shards, %d extra lives"%[stars,secrets,crystals,lives])
 	print("CAMPAIGN %d/%d won, %d perfect, %d ticks, %d problems" % [wins,ids.size(),full,steps,errors])
 	quit(1 if errors else 0)
 
@@ -74,12 +80,16 @@ func run(id: int,d: Dictionary) -> void:
 		errors += 1
 		return
 	wins += 1
-	if g.stars!=7 or not g.secret:
-		var lost := []
-		for i in d.items.size():
-			var it: Dictionary = d.items[i]
-			if it.type in ["secret","star"] and not g.taken.has(i):
-				lost.append([it.type,it.x,it.y])
+	var lost := []
+	crystals+=g.shards
+	stars+=Journal.count(g.stars)
+	secrets+=int(g.secret)
+	for i in d.items.size():
+		var it: Dictionary = d.items[i]
+		if it.type not in ["secret","star","shard","life","magnet","haste","shield"]:continue
+		if not g.taken.has(i):lost.append([it.type,it.x,it.y])
+		elif it.type=="life":lives+=1
+	if g.stars!=7 or not g.secret or lost:
 		print("MISS %02d %s" % [id,lost])
 		errors += 1
 		return

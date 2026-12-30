@@ -2,7 +2,7 @@
   "id": 47,
   "name": "Les jardins flottants",
   "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 613, "h": 404},
@@ -95,7 +95,7 @@
     {"type": "coin", "x": 3292, "y": 104},
     {"type": "coin", "x": 3362, "y": 4},
     {"type": "coin", "x": 3432, "y": 4},
-    {"type": "coin", "x": 3502, "y": 104},
+    {"type": "coin", "x": 3502, "y": 48},
     {"type": "socket", "x": 3895, "y": 59, "link": "A"},
     {"type": "shard", "x": 4059, "y": 46},
     {"type": "checkpoint", "x": 4718, "y": 94},

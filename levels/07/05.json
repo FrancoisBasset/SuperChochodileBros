@@ -2,7 +2,7 @@
   "id": 64,
   "name": "La danse de l’orage",
   "hint": "Entre deux éclairs, profite du courant ascendant.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 566, "h": 404},
@@ -93,7 +93,7 @@
     {"type": "coin", "x": 3668, "y": 65},
     {"type": "coin", "x": 3740, "y": -35},
     {"type": "coin", "x": 3812, "y": -35},
-    {"type": "coin", "x": 3884, "y": 65},
+    {"type": "coin", "x": 3884, "y": 9},
     {"type": "coin", "x": 4323, "y": 12},
     {"type": "coin", "x": 4851, "y": -37},
     {"type": "coin", "x": 4908, "y": -117},

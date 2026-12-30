@@ -2,7 +2,7 @@
   "id": 7,
   "name": "Le pont des moissons",
   "hint": "Allume les deux vasques, même si elles sont perchées.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 653, "h": 404},
@@ -62,7 +62,7 @@
     {"type": "torch", "x": 867, "y": 449, "link": "B"},
     {"type": "shard", "x": 917, "y": 458},
     {"type": "torch", "x": 1217, "y": 404, "link": "C"},
-    {"type": "coin", "x": 2074, "y": 285},
+    {"type": "coin", "x": 2025, "y": 258},
     {"type": "shard", "x": 2079, "y": 290},
     {"type": "star", "x": 2134, "y": 294, "value": 0},
     {"type": "coin", "x": 2435, "y": 198},

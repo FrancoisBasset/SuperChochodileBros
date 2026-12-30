@@ -2,7 +2,7 @@
   "id": 80,
   "name": "Le sentier des braises",
   "hint": "Les braises blessent au contact. Conserve une impulsion pour le second bassin.",
-  "rev": 1,
+  "rev": 2,
   "start": {"x": 142, "y": 500},
   "surfaces": [
     {"type": "land", "x": 0, "y": 500, "w": 610, "h": 404},
@@ -76,7 +76,7 @@
     {"type": "coin", "x": 2869, "y": 228},
     {"type": "coin", "x": 2926, "y": 228},
     {"type": "coin", "x": 2983, "y": 308},
-    {"type": "coin", "x": 3440, "y": 185},
+    {"type": "coin", "x": 3391, "y": 158},
     {"type": "shard", "x": 3445, "y": 190},
     {"type": "coin", "x": 3694, "y": 143},
     {"type": "coin", "x": 3751, "y": 63},

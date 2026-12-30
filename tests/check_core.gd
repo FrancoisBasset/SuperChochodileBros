@@ -520,6 +520,25 @@ func test_campaign() -> void:
 			stars+=int(item.type=="star")
 			secrets+=int(item.type=="secret")
 			checkpoints+=int(item.type=="checkpoint")
+		check(visible_pickups(d),"legible collectibles "+str(i))
 	check(guardians==10 and stars==300 and secrets==100 and checkpoints>=100,"campaign totals")
 	check(panels.size()>=16 and items.size()>=20 and enemies.size()>=8 and environments.size()>=17,"variety")
 	print("KINDS %d surfaces, %d fields, %d items, %d motions"%[panels.size(),environments.size(),items.size(),enemies.size()])
+
+func visible_pickups(d:Dictionary) -> bool:
+	var visible:=["coin","shard","life","magnet","haste","secret","star","key","heal","shield"]
+	var terrain:=Terrain.new(d)
+	for i in d.items.size():
+		var item:Dictionary=d.items[i]
+		if item.type not in visible:continue
+		var at:=Route.point(item)
+		for s:Platform in terrain.surfaces(at.x):
+			if s.kind in ["land","ledge","ceiling","gate","stone"] and s.rect.has_point(at):
+				return false
+		for j in terrain.items(at.x):
+			if j==i:continue
+			var other:Dictionary=d.items[j]
+			if other.type=="beacon":continue
+			var distance:=34 if item.type=="coin" and other.type=="coin" else 47
+			if at.distance_to(Route.point(other))<distance:return false
+	return true
