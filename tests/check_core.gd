@@ -15,6 +15,7 @@ func _init() -> void:
 	test_water()
 	test_guardians()
 	test_controls()
+	test_camera()
 	test_save()
 	test_editor()
 	test_campaign()
@@ -379,6 +380,29 @@ func test_controls() -> void:
 	ctrl.clear()
 	check(ctrl.sample()==Vector2.ZERO,"reset")
 
+
+func test_camera() -> void:
+	var g:=Tour.new(Route.read(0))
+	var ctrl:=Controls.new()
+	var prefs:=Journal.DEFAULTS.duplicate()
+	prefs.touch=1
+	for format in [
+		[Vector2(1280,720),Rect2(13,13,1254,694)],
+		[Vector2(1565,720),Rect2(124,13,1317,658)],
+		[Vector2(1280,960),Rect2(35,21,1210,904)],
+		[Vector2(1440,720),Rect2(13,13,1414,694)]
+	]:
+		var rig:=CameraRig.new()
+		rig.follow(g,format[0],Runner.STEP,0)
+		var actor:=g.hero.center()-rig.offset
+		for mode in [false,true]:
+			prefs.lefty=mode
+			ctrl.layout(format[1],prefs,true)
+			check(format[1].grow(-48).has_point(actor),"hero inside the safe area")
+			for key in ctrl.zones:
+				check(actor.distance_to(ctrl.coords[key])>ctrl.zones[key]+42,"hero clear of "+key)
+				var r:float=ctrl.zones[key]
+				check(format[1].encloses(Rect2(ctrl.coords[key]-Vector2.ONE*r,Vector2.ONE*r*2)),"touch zone "+key)
 
 func test_save() -> void:
 	var path:=temp+"voyage.save"

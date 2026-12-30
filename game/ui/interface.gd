@@ -31,6 +31,7 @@ var keyboard := false
 var journal: Journal
 var pad: Controls
 var game: Tour
+var field: Playfield
 var routes: Array
 var world := 0
 var index := 0

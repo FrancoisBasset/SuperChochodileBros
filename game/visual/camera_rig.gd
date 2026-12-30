@@ -28,7 +28,9 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 		base=maxf(base,p.y-36)
 	ahead = lerpf(ahead,clampf(h.vel.x*0.15,-61,89),1-exp(-4.3*dt))
 	var desired := Vector2(p.x-screen.x*0.39+ahead,base-center)
-	desired.x=maxf(-8,desired.x)
+	# Leave the launch bank in view and keep the hero clear of both thumb
+	# clusters. The landscape behind the starting edge has no collision.
+	desired.x=maxf(-screen.x*0.25,desired.x)
 	if arena:
 		desired.x=g.boss.anchor.x-319-screen.x*0.5
 		desired.y=g.boss.floor_y-screen.y*0.739

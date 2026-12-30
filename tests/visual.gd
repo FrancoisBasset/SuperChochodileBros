@@ -49,6 +49,7 @@ func _start() -> void:
 	root.add_child(scene)
 	root.add_child(menu)
 	menu.setup(bank,book,pad,JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG)))
+	menu.field=scene
 	await process_frame
 	scene_size=root.get_visible_rect().size
 	if sweep:

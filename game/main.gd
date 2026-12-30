@@ -52,6 +52,7 @@ func _ready() -> void:
 	ui=Presentation.new()
 	add_child(ui)
 	ui.setup(bank,journal,pad,catalog)
+	ui.field=playfield
 	ui.preview_only=not playtest.is_empty()
 	ui.command.connect(_command)
 	get_viewport().size_changed.connect(_resize)

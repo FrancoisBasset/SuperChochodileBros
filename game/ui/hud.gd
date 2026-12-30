@@ -85,6 +85,7 @@ static func _hint(c: Interface,label: String,dy: float,color: Color,title := fal
 	c.txt(label,Vector2(c.center.x,y-1),27 if title else 21,color,title,0,Ink.DARK,amount-24)
 
 static func _touch(c: Interface) -> void:
+	var actor:=c.game.hero.center()-c.field.camera.offset if c.field else Vector2(-1000,-1000)
 	for name in c.pad.coords:
 		if name=="use" and not c.pad.accessible:continue
 		var p:Vector2=c.pad.coords[name]
@@ -93,15 +94,20 @@ static func _touch(c: Interface) -> void:
 		var held:=c.pad.has(name)
 		var r := radius*(0.84 if held else 0.94)
 		var middle:=p+(Vector2(0,5) if held else Vector2.ZERO)
-		c.draw_circle(p+Vector2(0,7),r+1,Color("0d183d77"),true,-1,true)
-		c.draw_circle(middle,r+1.5,Color("ffffffca"),true,-1,true)
-		c.draw_circle(middle,r-2,color.lightened(0.35) if held else color,true,-1,true)
+		# A stroke leaves the centre translucent. The hero remains visible
+		# behind the controls when retreating to the edge of a boss arena.
+		var opacity:=clampf((middle.distance_to(actor)-r-12)/67.0,0.22,1.0)
+		var shade:=color.lightened(0.34) if held else color
+		shade.a*=opacity*(0.78 if not held else 0.91)
+		c.draw_arc(middle+Vector2(0,5),r-1,0,TAU,55,Color(Ink.DARK,0.44*opacity),7,true)
+		c.draw_circle(middle,r,shade,true,-1,true)
+		c.draw_arc(middle,r,0,TAU,58,Color(Ink.WHITE,0.90*opacity),3.2,true)
 		if name=="fire":
-			c.icon("fire",middle,r*1.35)
+			c.icon("fire",middle,r*1.35,Color(Ink.WHITE,opacity))
 		else:
-			Glyph.draw(c,name,middle,r*0.94,Ink.NAVY if name=="use" else Ink.WHITE)
+			Glyph.draw(c,name,middle,r*0.94,Color(Ink.NAVY if name=="use" else Ink.WHITE,opacity))
 		if name in ["jump","use","fire"] and c.game.t<350 and c.journal.prefs.hints:
-			c.txt(Controls.NAMES[name],middle-Vector2(0,r+18),19,Ink.WHITE,true,4)
+			if opacity>0.85:c.txt(Controls.NAMES[name],middle-Vector2(0,r+18),19,Ink.WHITE,true,4)
 
 static func _boss(c: Interface,x: float,y: float) -> void:
 	var b:=c.game.boss
