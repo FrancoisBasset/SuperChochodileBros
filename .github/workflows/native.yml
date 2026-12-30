@@ -39,6 +39,11 @@ jobs:
         run: xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh
       - name: Compiler les quatre cibles
         run: bash scripts/export.sh
+      - name: Exécuter le jeu assemblé pour Linux
+        run: |
+          timeout 45s build/linux/SuperChochodileBros.x86_64 --headless -- --verify-installation 2>&1 | tee build/logs/check-linux.log
+          grep -q '^INSTALLATION OK' build/logs/check-linux.log
+          ! grep -Eq 'ERROR:|leaked at exit' build/logs/check-linux.log
       - name: Vérifier l’APK avec un certificat éphémère
         run: bash scripts/check_ci_signature.sh
       - name: Conserver les journaux
@@ -56,11 +61,42 @@ jobs:
           path: build/ios/
           if-no-files-found: error
           retention-days: 1
+      - name: Transmettre le jeu Windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: build/windows/
+          if-no-files-found: error
+          retention-days: 1
+
+  windows:
+    name: Exécution sur Windows
+    needs: native
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: build/windows
+      - name: Contrôler le contenu depuis le binaire
+        working-directory: build/windows
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'jeu.log'
+          $flags = @('--headless', '--log-file', $log, '--', '--verify-installation')
+          $game = Start-Process -FilePath '.\SuperChochodileBros.exe' -ArgumentList $flags -PassThru
+          if (!$game.WaitForExit(60000)) { throw "Délai dépassé" }
+          $result = Get-Content -Raw -Path $log
+          Write-Output $result
+          if ($game.ExitCode -ne 0 -or $result -notmatch 'INSTALLATION OK' -or $result -match 'ERROR:|leaked at exit') {
+            throw "Échec de la validation de l’exécutable"
+          }
 
   ios:
-    name: Compilation pour le simulateur iOS
+    name: Compilation iPhone et lancement sur simulateur iOS
     needs: native
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -71,7 +107,34 @@ jobs:
         working-directory: build/ios
         run: |
           plutil -lint SuperChochodileBros.xcodeproj/project.pbxproj
-          xcodebuild -project SuperChochodileBros.xcodeproj -scheme SuperChochodileBros \
-            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+          xcodebuild -quiet -project SuperChochodileBros.xcodeproj -scheme SuperChochodileBros \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/SCB" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          test -d "$RUNNER_TEMP/SCB/Build/Products/Release-iphoneos/SuperChochodileBros.app"
+          xcodebuild -quiet -project SuperChochodileBros.xcodeproj -scheme SuperChochodileBros \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/SCB" ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           test -d "$RUNNER_TEMP/SCB/Build/Products/Release-iphonesimulator/SuperChochodileBros.app"
+      - name: Démarrer le jeu sur iPhone simulé
+        run: |
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for r in sorted(devices,reverse=True) if ".iOS-" in r
+                     for d in devices[r] if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$device" -b
+          app=io.github.francoisbasset.superchochodilebros
+          xcrun simctl install "$device" "$RUNNER_TEMP/SCB/Build/Products/Release-iphonesimulator/SuperChochodileBros.app"
+          xcrun simctl launch "$device" "$app"
+          sleep 14
+          xcrun simctl io "$device" screenshot iphone.png
+          xcrun simctl terminate "$device" "$app"
+          xcrun simctl shutdown "$device"
+      - name: Conserver la capture du simulateur
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulateur
+          path: iphone.png
+          if-no-files-found: warn
+          retention-days: 7
