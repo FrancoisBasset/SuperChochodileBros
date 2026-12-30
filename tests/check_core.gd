@@ -276,6 +276,13 @@ func test_mechanisms() -> void:
 	g.hero.hp=0
 	play(g,60)
 	check(g.hero.lives==3,"each death still costs one life")
+	data=base()
+	data.items=[{"type":"coin","x":120,"y":408},{"type":"coin","x":120,"y":395}]
+	g=Tour.new(data)
+	g.step(0,0)
+	check(g.coins==1 and g.taken.has(0),"crest picks up only the nearer coin")
+	g.step(0,Drive.JUMP)
+	check(g.coins==2,"jump for higher coin")
 
 func test_water() -> void:
 	var data:=base()

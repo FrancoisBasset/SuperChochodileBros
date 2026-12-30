@@ -309,6 +309,11 @@ func _fields_and_pickups() -> void:
 			"coin","shard":
 				if hero.magnet:
 					r = 205
+				elif at.y<p.y:
+					# Accept contact along the upper body, including the crest. A
+					# coin that brushes the head should not require another jump.
+					var top:=hero.pos.y-hero.height()
+					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
 			"secret":
 				r = 45
 			"heal":
