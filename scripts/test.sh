@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Native test runner. For the graphics suite use a local display or xvfb-run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+engine=${GODOT:-godot}
+mkdir -p build/logs
+touch build/.gdignore
+
+run_test() {
+    local label=$1 expected=$2 log result=0
+    shift 2
+    log="build/logs/$label.log"
+    printf '→ %s\n' "$label"
+    "$engine" "$@" >"$log" 2>&1 || result=$?
+    if (( result != 0 )) || grep -Eq 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL |^RESUME FAIL |leaked at exit' "$log" ||
+       { [[ -n $expected ]] && ! grep -Fq "$expected" "$log"; }; then
+        cat "$log" >&2
+        exit 1
+    fi
+    grep -E '^(CORE |CAMPAIGN |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |ASSETS )' "$log" || true
+}
+
+case "${1:-all}" in
+    all|logic|display) ;;
+    *) echo "Usage: $0 [all|logic|display]" >&2; exit 2 ;;
+esac
+run_test import "" --headless --import
+if [[ ${1:-all} != display ]]; then
+    run_test core " checks, 0 problems" --headless -s tests/check_core.gd
+    run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
+    grep -q '^RESUME ' build/logs/campaign.log
+fi
+if [[ ${1:-all} != logic ]]; then
+    for size in 1280x720 1640x720 1024x768; do
+        run_test "ui-$size" " checks, 0 problems" --audio-driver Dummy --resolution "$size" -s tests/interface.gd
+    done
+    run_test workshop "WORKSHOP OK" --audio-driver Dummy --resolution 1280x720 -s editor/workshop.gd -- --level 99 --smoke
+fi
