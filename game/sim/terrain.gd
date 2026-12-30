@@ -1,0 +1,137 @@
+class_name Terrain
+extends RefCounted
+
+## Panels have a one-way top unless explicitly marked solid. A broad phase indexed
+## along X bounds the per-tick work even on the longest routes.
+const CELL := 480
+var all: Array[Platform] = []
+var moving: Array[Platform] = []
+var _cells := {}
+var _fields := {}
+var _items := {}
+var voids := {}
+var left: float
+var right: float
+var goal: Vector2
+var start: Vector2
+var world: int
+
+func _init(level: Dictionary) -> void:
+	start = Route.point(level.start)
+	goal = Route.point(level.goal)
+	left = start.x - 110
+	right = goal.x + 168
+	world = floori(level.id / 10.0)
+	for o in level.surfaces:
+		var s := Platform.new(o,all.size())
+		all.append(s)
+		if s.dynamic:
+			moving.append(s)
+		var a := s.rect.position.x - absf(s.motion.x)
+		var b := s.rect.end.x + absf(s.motion.x)
+		_store(_cells, a-80,b+80,s)
+		if s.kind not in ["gate","ceiling","stone","crate","glass","melt"]:
+			for j in range(cell(a-230),cell(b+230)+1):
+				voids[j] = maxf(voids.get(j,-INF), s.rect.position.y + absf(s.motion.y) + 375)
+	for i in level.fields.size():
+		var f: Dictionary = level.fields[i]
+		var margin := absf(f.get("dx",0)) + 70
+		_store(_fields,f.x-margin,f.x+f.w+margin,i)
+		if f.type in ["water","vine","wind","well","current"]:
+			for j in range(cell(f.x),cell(f.x+f.w)+1):
+				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
+	for i in level.items.size():
+		var o: Dictionary = level.items[i]
+		_store(_items,o.x-290,o.x+290,i)
+
+func _store(grid: Dictionary, a: float, b: float, value: Variant) -> void:
+	for i in range(cell(a),cell(b)+1):
+		if not grid.has(i):
+			grid[i] = []
+		grid[i].append(value)
+
+static func cell(x: float) -> int:
+	return floori(x/CELL)
+
+func surfaces(x: float) -> Array:
+	return _cells.get(cell(x),[])
+
+func fields(x: float) -> Array:
+	return _fields.get(cell(x),[])
+
+func items(x: float) -> Array:
+	return _items.get(cell(x),[])
+
+func tick(time: int, switches: Dictionary) -> void:
+	for s in moving:
+		s.tick(time,switches)
+
+func fell(p: Vector2) -> bool:
+	return p.y > voids.get(cell(p.x), start.y+500)
+
+func head_blocked(p: Vector2, height: float) -> bool:
+	var top := Rect2(p.x-16,p.y-height,32,height-1)
+	for s: Platform in surfaces(p.x):
+		if s.enabled and s.solid and s.rect.intersects(top):
+			return true
+	return false
+
+func on_surface(p: Vector2) -> Platform:
+	for s: Platform in surfaces(p.x):
+		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and absf(p.y - s.rect.position.y) <= 2:
+			return s
+	return null
+
+func floor_y(p: Vector2) -> float:
+	var y := INF
+	for s: Platform in surfaces(p.x):
+		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and p.y <= s.rect.position.y+2:
+			y = minf(y, s.rect.position.y)
+	return y
+
+## Sweep in two axes. A descending character must have been above the *previous*
+## top of a moving deck. This excludes catching the player from the side.
+func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
+	var p := hero.pos
+	var vx := hero.vel.x + belt
+	var next_x := clampf(p.x + vx*dt,left,right)
+	var candidates := surfaces(p.x)
+	var h := hero.height()
+	for s: Platform in candidates:
+		if not s.enabled or not s.solid:
+			continue
+		var b := s.rect
+		if p.y <= b.position.y+0.01 or p.y-h >= b.end.y-0.01:
+			continue
+		if vx > 0 and p.x + Runner.HALF <= b.position.x + 0.01 and next_x + Runner.HALF > b.position.x:
+			next_x = b.position.x - Runner.HALF
+			hero.vel.x = 0
+		elif vx < 0 and p.x - Runner.HALF >= b.end.x - 0.01 and next_x - Runner.HALF < b.end.x:
+			next_x = b.end.x + Runner.HALF
+			hero.vel.x = 0
+	p.x = next_x
+	var next_y := p.y + hero.vel.y*dt
+	var landing: Platform
+	var previous := hero.ground
+	hero.ground = null
+	for s: Platform in candidates:
+		if not s.enabled or p.x+Runner.HALF <= s.rect.position.x or p.x-Runner.HALF >= s.rect.end.x:
+			continue
+		if hero.vel.y < 0 and s.solid and p.y-h >= s.rect.end.y - 0.01 and next_y-h < s.rect.end.y:
+			next_y = s.rect.end.y+h
+			hero.vel.y = 0
+			continue
+		var dy := s.delta.y if s != previous else 0.0
+		if p.y > s.rect.position.y - dy + 0.15 or next_y < s.rect.position.y or hero.vel.y < 0:
+			continue
+		if hero.diving and s.kind in ["crust","crate","glass"]:
+			s.smash()
+			triggers.append(["break",s.rect.get_center()])
+			continue
+		if s == hero.ignore:
+			continue
+		next_y = s.rect.position.y
+		landing = s
+	hero.pos = Vector2(p.x, next_y)
+	if landing:
+		hero.land(landing,triggers)

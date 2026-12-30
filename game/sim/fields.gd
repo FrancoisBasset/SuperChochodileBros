@@ -1,0 +1,67 @@
+class_name Fields
+extends RefCounted
+
+## Rendering and collision use the same shapes and timeline, including the warning phase.
+const TIMED := ["jet","laser","storm","geyser","steam","meteor"]
+const HARM := ["spikes","lava","jet","saw","laser","storm","geyser","thorn","steam","meteor"]
+
+static func phase(f: Dictionary, t: int) -> float:
+	var p := int(f.get("period",180))
+	return float((t+int(f.get("phase",0)))%p)/p
+
+static func active(f: Dictionary, t: int) -> bool:
+	return f.type not in TIMED or phase(f,t) >= 0.62
+
+static func warning(f: Dictionary, t: int) -> bool:
+	return f.type in TIMED and phase(f,t) >= 0.44 and phase(f,t)<0.62
+
+static func bounds(f: Dictionary, t: int) -> Rect2:
+	var r := Route.box(f)
+	if f.has("dx") or f.has("dy"):
+		r.position += Vector2(f.get("dx",0),f.get("dy",0))*sin(phase(f,t)*TAU)
+	if f.type == "meteor":
+		r.position.y += clampf((phase(f,t)-0.62)/0.38,0,1)*f.get("travel",400)
+	return r
+
+static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int, switches: Dictionary) -> Dictionary:
+	var env := {}
+	for index in stage.fields(player.pos.x):
+		var f: Dictionary = data.fields[index]
+		if switches.has(f.get("link","")):
+			continue
+		var b := bounds(f,t)
+		if not b.intersects(player.body()):
+			continue
+		match f.type:
+			"vine":
+				env.vine = b.get_center().x
+			"water","current":
+				if b.has_point(player.center()):
+					env.water = true
+					env.flow = f.get("force",0)
+			"gravity":
+				env.gravity = f.get("force",0.48)
+			"wind","well":
+				if f.get("a",0) == 1:
+					env.flow = f.get("force",120)
+				else:
+					env.wind = f.get("force",-400)
+			"frost":
+				env.frost = true
+			"mist","veil":
+				env.veil = true
+	return env
+
+static func hurt(stage: Terrain, data: Dictionary, player: Runner, t: int, switches: Dictionary, events: Array) -> void:
+	var body := player.body().grow(-2.0)
+	for index in stage.fields(player.pos.x):
+		var f: Dictionary = data.fields[index]
+		if f.type not in HARM or switches.has(f.get("link","")) or not active(f,t):
+			continue
+		var b := bounds(f,t).grow(-2.0)
+		if not b.intersects(body):
+			continue
+		if f.type in ["saw","meteor"]:
+			if b.get_center().distance_to(body.get_center()) > b.size.x*0.46+17:
+				continue
+		player.hurt(b.get_center(), events)

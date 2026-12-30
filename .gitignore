@@ -1,0 +1,15 @@
+.godot/
+build/
+android/
+dist/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env*
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.log
+*.tmp

@@ -1,0 +1,140 @@
+class_name Journal
+extends RefCounted
+
+## A complete run is committed at the exit. A separate snapshot checkpoints a run in progress.
+## One previous generation is retained if the app stops in the middle of a write.
+const VERSION := 1
+const DEFAULTS := {
+	"music": 65, "sound": 85, "rumble": true, "touch": 0, "power": false, "shake": true,
+	"lefty": false, "hints": true
+}
+var path: String
+var levels := {}
+var prefs := DEFAULTS.duplicate()
+var checkpoint := {}
+var costume := 0
+var deaths := 0
+var played := 0
+var wins := 0
+var failed := false
+var stats := {}
+
+func _init(location := "user://voyage.save") -> void:
+	path = location
+	if not path.is_empty():
+		for suffix in ["", ".bak", ".new"]:
+			if _read(path + suffix):
+				break
+	refresh()
+
+func _read(file_name: String) -> bool:
+	if not FileAccess.file_exists(file_name):
+		return false
+	var outer := JSON.new()
+	if outer.parse(FileAccess.get_file_as_string(file_name)) != OK or typeof(outer.data) != TYPE_DICTIONARY:
+		return false
+	var text: Variant = outer.data.get("contents")
+	if typeof(text) != TYPE_STRING or text.sha256_text() != outer.data.get("check"):
+		return false
+	var parsed := JSON.new()
+	if parsed.parse(text) != OK or typeof(parsed.data) != TYPE_DICTIONARY:
+		return false
+	var d: Dictionary = parsed.data
+	if d.get("format") != VERSION or not d.get("levels") is Dictionary:
+		return false
+	for key in d.levels:
+		if not str(key).is_valid_int() or int(key) < 0 or int(key) >= 100:
+			return false
+		var record: Variant = d.levels[key]
+		if not record is Dictionary or not record.has_all(["stars","secret","coins","shards","score","time"]):
+			return false
+	levels = d.levels
+	if d.get("prefs") is Dictionary:
+		for key in DEFAULTS:
+			var value: Variant = d.prefs.get(key, DEFAULTS[key])
+			if typeof(DEFAULTS[key]) == TYPE_BOOL:
+				prefs[key] = bool(value)
+			elif typeof(value) in [TYPE_INT, TYPE_FLOAT]:
+				prefs[key] = clampi(int(value), 0, 2 if key == "touch" else 100)
+	checkpoint = d.checkpoint if d.get("checkpoint") is Dictionary else {}
+	costume = clampi(int(d.get("costume", 0)), 0, Atlas.COSTUMES.size() - 1)
+	deaths = maxi(int(d.get("deaths", 0)), 0)
+	played = maxi(int(d.get("played", 0)), 0)
+	wins = maxi(int(d.get("wins", levels.size())), 0)
+	return true
+
+func save() -> bool:
+	if path.is_empty():
+		return true
+	var payload := JSON.stringify({
+		"format":VERSION,"prefs":prefs,"levels":levels,"costume":costume,"deaths":deaths,
+		"checkpoint":checkpoint,"played":played,"wins":wins
+	})
+	var tmp := path + ".new"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	failed = true
+	if f == null:
+		return false
+	f.store_string(JSON.stringify({"contents":payload,"check":payload.sha256_text()}))
+	f.flush()
+	var ok := f.get_error() == OK
+	f.close()
+	if not ok:
+		return false
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(path + ".bak"):
+			if DirAccess.remove_absolute(path + ".bak") != OK:
+				return false
+		if DirAccess.rename_absolute(path, path + ".bak") != OK:
+			return false
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		return false
+	failed = false
+	return true
+
+static func count(mask: int) -> int:
+	return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
+
+func refresh() -> void:
+	stats = {"stars":0,"secrets":0,"coins":0,"shards":0,"score":0,"seals":0}
+	for key in levels:
+		var s: Dictionary = levels[key]
+		stats.stars += count(int(s.stars))
+		stats.secrets += int(bool(s.secret))
+		for item in ["coins","shards","score"]:
+			stats[item] += int(s[item])
+		stats.seals += int(int(key) % 10 == 9)
+	if not owns(costume):
+		costume = 0
+
+func owns(index: int) -> bool:
+	var suit: Dictionary = Atlas.COSTUMES[index]
+	return stats[suit.what] >= suit.need
+
+func open(id: int) -> bool:
+	return id >= 0 and id < 100 and (id == 0 or levels.has(str(id-1)) or levels.has(str(id)))
+
+func unlocked() -> int:
+	for i in 100:
+		if not levels.has(str(i)):
+			return i
+	return 99
+
+func record(id: int) -> Dictionary:
+	return levels.get(str(id), {"stars":0,"secret":false,"time":0,"score":0,"coins":0,"shards":0})
+
+func finish(id: int, result: Dictionary) -> Dictionary:
+	var old := record(id)
+	var best: Dictionary = old.duplicate()
+	best.stars = int(best.stars) | int(result.stars)
+	best.secret = best.secret or result.secret
+	for field in ["coins","score","shards"]:
+		best[field] = maxi(int(best[field]), int(result[field]))
+	best.time = int(result.time) if not best.time else mini(int(best.time), int(result.time))
+	levels[str(id)] = best
+	wins += 1
+	if int(checkpoint.get("id",-1)) == id:
+		checkpoint = {}
+	refresh()
+	save()
+	return old
