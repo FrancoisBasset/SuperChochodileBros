@@ -239,6 +239,7 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
 				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
 		elif k=="ring":
+			if not volume:c.draw_arc(p,40,0,TAU,32,Ink.MINT,8,true)
 			if int(g.rings.get(i,0))<=g.t:
 				c.glow(p,64,Color("61fff655"))
 				for j in [-1,1]:

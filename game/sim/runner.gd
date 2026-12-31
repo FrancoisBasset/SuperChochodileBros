@@ -41,6 +41,7 @@ var wall_coyote := 0
 var recoil := 0
 var spring := 0
 var boost := 0
+var momentum:=0.0
 var hits := 0
 var invul := 0
 var hit_stun := 0
@@ -91,6 +92,7 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	recoil = 0
 	spring = 0
 	boost = 0
+	momentum=0.0
 	buffer = 0
 	hit_stun = 0
 	hp = MAX_HP
@@ -117,6 +119,10 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	if ignore and (pos.y > ignore.rect.position.y+6 or vel.y <= 0):
 		ignore = null
 	forward_time()
+	if ground and ground.rise and ground.grade()*face>0.04 and (absf(pad.axis)>0.42 or sliding):
+		momentum=move_toward(momentum,1.0,0.062 if sliding else 0.028)
+	elif absf(pad.axis)<0.1 and not sliding:momentum=move_toward(momentum,0,0.093)
+	else:momentum=move_toward(momentum,0,0.025 if ground else 0.008)
 	# Check the actual position after the last slide step, including both
 	# shoulders. It is still possible to enter the tunnel on that last step.
 	if sliding > 0:
@@ -128,6 +134,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	if absf(ax) > 0.13 and not sliding:
 		if face != signf(ax):
 			run_ticks = 0
+			momentum=0.0
 		face = signf(ax)
 		run_ticks += 1
 		idle = 0
@@ -221,6 +228,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 		else:
 			if not sliding and hit_stun <= 0 and not recoil:
 				var speed := RUN_SPEED if run_ticks > 9 else WALK_SPEED
+				speed+=momentum*151.0
 				if haste > 0:
 					speed *= 1.24
 				if swimming:
@@ -232,7 +240,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 					accel = 710.0 if ax else 300.0
 				vel.x = move_toward(vel.x, ax*speed, accel*STEP)
 			elif sliding > 0 and not hit_stun:
-				vel.x = face * 445.0
+				vel.x = face * (445.0+momentum*142.0)
 			if pad.released & Drive.JUMP and vel.y < -280 and jumping_age < 19:
 				vel.y *= 0.56
 			var gravity := 0.31 if swimming else float(env.get("gravity",1.0))
@@ -351,6 +359,7 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		return
 	hp -= 1
 	hits += 1
+	momentum=0.0
 	charge=0
 	queued=0
 	dash=0

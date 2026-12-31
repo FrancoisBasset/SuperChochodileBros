@@ -191,6 +191,17 @@ func _platforms()->void:
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x
+		if s.kind=="slope":
+			if x+width<0 or x>view.x:continue
+			var n:=maxi(1,roundi(width/WIDTH))
+			var span:=width/n
+			for i in n:
+				_piece("ground%d"%((i+s.id)%3),x+span*i,y+s.rise*i/n,0,Vector3(span/WIDTH,1,1),SOIL)
+				var slope:=pieces[active-1]
+				var tr:=slope.transform
+				tr.basis.x.y=-s.rise/n/WIDTH/cos(ANGLE)
+				slope.transform=tr
+			continue
 		if s.kind=="wheel":
 			var pivot:=s.original.position+Vector2(width/2,28)-o
 			var segment:=s.rect.position-s.original.position

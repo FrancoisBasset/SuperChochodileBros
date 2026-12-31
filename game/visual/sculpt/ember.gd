@@ -361,6 +361,11 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		jaw=0.26+0.42*a
 		offset-=a*6
 		lean-=a*0.14
+	if h.ground and h.ground.rise:
+		lean+=atan(h.ground.grade()*d)*0.46
+		neck-=atan(h.ground.grade()*d)*0.35
+		for i in 2:
+			kick[i]-=step[i]*h.ground.grade()*d
 	if h.charge>12 and not h.dash:
 		var burn:=float(h.charge)/Runner.CHARGE_TICKS
 		neck-=0.11*burn

@@ -33,7 +33,7 @@ func _init(level: Dictionary) -> void:
 		_store(_cells, a-80,b+80,s)
 		if s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache"]:
 			for j in range(cell(a-230),cell(b+230)+1):
-				voids[j] = maxf(voids.get(j,-INF), s.rect.position.y + absf(s.motion.y) + 375)
+				voids[j] = maxf(voids.get(j,-INF), maxf(s.rect.position.y,s.rect.position.y+s.rise) + absf(s.motion.y) + 375)
 	for i in level.fields.size():
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
@@ -83,15 +83,15 @@ func head_blocked(p: Vector2, height: float) -> bool:
 
 func on_surface(p: Vector2) -> Platform:
 	for s: Platform in surfaces(p.x):
-		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and absf(p.y - s.rect.position.y) <= 2:
+		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and absf(p.y - s.top(p.x)) <= 2:
 			return s
 	return null
 
 func floor_y(p: Vector2) -> float:
 	var y := INF
 	for s: Platform in surfaces(p.x):
-		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and p.y <= s.rect.position.y+2:
-			y = minf(y, s.rect.position.y)
+		if s.enabled and p.x >= s.rect.position.x and p.x <= s.rect.end.x and p.y <= s.top(p.x)+2:
+			y = minf(y, s.top(p.x))
 	return y
 
 ## Sweep in two axes. A descending character must have been above the *previous*
@@ -141,15 +141,28 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 			hero.vel.y = 0
 			continue
 		var dy := s.delta.y if s != previous else 0.0
-		if p.y > s.rect.position.y - dy + 0.15 or next_y < s.rect.position.y or hero.vel.y < 0:
+		var floor_now:=s.top(next_x)
+		var floor_before:=s.top(hero.pos.x)-dy
+		var following:=false
+		if previous and (previous.rise or s.rise) and hero.vel.y>=0.0:
+			# Allow the feet to follow the tangent across adjoining
+			# ramps, without snapping down to a different ledge.
+			var tangent:=maxf(absf(s.grade()),absf(previous.grade()))
+			following=absf(p.y-floor_now)<=0.25+absf(next_x-hero.pos.x)*tangent
+			if not s.rise and previous.rise and previous.rect.position.x<next_x and previous.rect.end.x>next_x:
+				continue
+			if s.rise and (next_x<s.rect.position.x or next_x>s.rect.end.x) and not following:continue
+		if not following and (p.y > floor_before+0.15 or next_y < floor_now or hero.vel.y < 0):
 			continue
+		if landing and next_y<floor_now and not following:continue
 		if hero.diving and s.kind in ["crust","crate","glass"]:
 			s.smash()
 			triggers.append(["break",s.rect.get_center()])
 			continue
 		if s == hero.ignore:
 			continue
-		next_y = s.rect.position.y
+		if s.rise and (next_x<s.rect.position.x or next_x>s.rect.end.x) and landing:continue
+		next_y=floor_now
 		landing = s
 	hero.pos = Vector2(p.x, next_y)
 	if landing:

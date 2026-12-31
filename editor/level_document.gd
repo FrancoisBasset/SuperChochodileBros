@@ -108,6 +108,10 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			match kind:
 				"land","sand":data.h=404
 				"crate","crust","glass","melt","stone","cache":data.w=60
+				"slope":
+					data.w=426
+					data.h=402
+					data.dy=163
 				"wall","amber":
 					data.w=68
 					data.h=276

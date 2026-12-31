@@ -78,6 +78,11 @@ func magnify(at:Vector2,factor:float) -> void:
 	coordinates.emit(world,zoom)
 
 func _rect(group:String,item:Dictionary) -> Rect2:
+	if group=="surfaces" and item.type=="slope":
+		var b:=Route.box(item)
+		b.position.y+=minf(0,item.get("dy",0))
+		b.size.y+=absf(item.get("dy",0))
+		return b
 	if group in ["fields","surfaces"]:return Route.box(item)
 	var at:=Route.point(item)
 	if group=="boss":return Rect2(at-Vector2(101,193),Vector2(202,193))
@@ -197,7 +202,13 @@ func _paint() -> void:
 		ink.draw_circle(pin,5/zoom,Color("fff37d"))
 		if selected.get("dx",0) or selected.get("dy",0):
 			var travel:=Vector2(selected.get("dx",0),selected.get("dy",0))
-			ink.draw_dashed_line(rect.get_center()-travel,rect.get_center()+travel,Color.WHITE,2/zoom,10/zoom)
+			if selected.get("type")=="slope":
+				ink.draw_line(pin,pin+Vector2(rect.size.x,travel.y),Ink.HONEY,4/zoom,true)
+			elif selected.get("type")=="wheel":
+				ink.ellipse(rect.get_center(),absf(travel.x),absf(travel.y),Color(Ink.HONEY,0.19))
+			else:
+				var start:=rect.get_center() if selected.get("type") in ["cart","lift","recoil"] else rect.get_center()-travel
+				ink.draw_dashed_line(start,rect.get_center()+travel,Color.WHITE,2/zoom,10/zoom)
 	if insert_group:
 		var cursor:=doc.snap_point(pointer)-camera
 		ink.draw_circle(cursor,24/zoom,Color(PALETTE[insert_group],0.5))

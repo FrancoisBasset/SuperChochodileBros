@@ -7,6 +7,7 @@ var original: Rect2
 var rect: Rect2
 var delta := Vector2.ZERO
 var motion := Vector2.ZERO
+var rise:=0.0
 var period: int
 var phase: int
 var link: String
@@ -30,11 +31,21 @@ func _init(data: Dictionary, index: int) -> void:
 	solid = kind in ["gate","stone","ceiling","crate","glass","crust","melt","wall","amber","cache"]
 	motion = Vector2(data.get("dx",0),data.get("dy",0))
 	direction = -1.0 if data.get("speed",1)<0 else 1.0
+	if kind=="slope":
+		rise=float(data.get("dy",0))
+		motion=Vector2.ZERO
 	period = int(data.get("period",210))
 	phase = int(data.get("phase",0))
 	link = data.get("link","")
 	speed = float(data.get("speed",135))
 	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart"]
+
+func top(x:float)->float:
+	if not rise:return rect.position.y
+	return rect.position.y+rise*clampf((x-rect.position.x)/rect.size.x,0.0,1.0)
+
+func grade()->float:
+	return rise/rect.size.x
 
 func tick(t: int, switches: Dictionary) -> void:
 	elapsed = (t + phase) % period

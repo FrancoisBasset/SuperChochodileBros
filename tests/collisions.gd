@@ -79,7 +79,7 @@ func verify(game:Tour) -> bool:
 		return problem(game,"stage bounds")
 	if h.ground:
 		supports+=1
-		var distance:=absf(h.ground.rect.position.y-h.pos.y)
+		var distance:=absf(h.ground.top(h.pos.x)-h.pos.y)
 		max_gap=maxf(distance,max_gap)
 		if distance>0.25:return problem(game,"support height")
 	# One-way platforms allow passage from below. Only closed solids count.

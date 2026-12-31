@@ -720,3 +720,19 @@ func test_advanced() -> void:
 	g=Tour.new(scene)
 	play(g,33,1)
 	check(g.hero.hp==3,"walking into energy hurts")
+
+	scene=base()
+	scene.surfaces=[{"type":"land","x":0,"y":500,"w":251,"h":400},{"type":"land","x":728,"y":651,"w":900,"h":400},
+		{"type":"slope","x":251,"y":500,"w":477,"dy":151,"h":400}]
+	g=Tour.new(scene)
+	var landed:=true
+	var fast:=false
+	for i in 114:
+		g.step(1,0)
+		if not g.hero.ground:landed=false
+		if g.hero.vel.x>485:fast=true
+	check(fast and landed and g.hero.pos.y==651,"carry speed over downhill seam")
+	for i in 182:
+		g.step(-1,0)
+		if not g.hero.ground:landed=false
+	check(landed and g.hero.pos.y==500,"reverse over uphill seam")

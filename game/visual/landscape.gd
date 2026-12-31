@@ -68,7 +68,17 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		var x := box.get_center().x
 		var y := box.position.y
 		var w := box.size.x
+		if s.kind=="slope":
+			if not volume:
+				var p:=box.position
+				var q:=p+Vector2(w,s.rise)
+				c.draw_colored_polygon(PackedVector2Array([p,q,q+Vector2(0,box.size.y),p+Vector2(0,box.size.y)]),colors[4])
+				c.draw_line(p,q,colors[1],20,true)
+			continue
 		if s.kind in ["wall","amber","cache"]:
+			if not volume:
+				c.rounded(box,{"wall":Ink.MINT,"cache":Ink.HONEY,"amber":Ink.RED}[s.kind],5,Ink.NAVY,3)
+				c.txt({"wall":"↑","cache":"•","amber":"◆"}[s.kind],box.get_center(),24,Ink.NAVY)
 			if s.kind=="cache" and not s.used:
 				var mark:=box.get_center()
 				if s.link in ["shield","heart"]:c.icon(s.link,mark,28)
@@ -102,6 +112,9 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 						c.draw_circle(p,4.14,Color("483a568e"))
 						c.draw_circle(p,2.4,Ink.MILK)
 			if not s.enabled:continue
+			if not volume:
+				c.pill(Vector2(x,y+14),Vector2(w,33),Ink.HONEY,7,Ink.NAVY,3)
+				if s.kind=="wheel":c.draw_line(hub,Vector2(x,y+14),Ink.NAVY,8)
 			var p:=Vector2(x,y+33)
 			if s.warning>0:
 				c.pill(p,Vector2(70,9),Ink.NAVY,4)

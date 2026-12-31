@@ -2,7 +2,7 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield"]
@@ -85,6 +85,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"surfaces":
 					if not SURFACES.has(obj.type):
 						errors.append("Plateforme inconnue " + obj.type)
+					if obj.type=="slope" and (absf(obj.get("dy",0))>0.72*obj.w or not obj.get("dy",0)):
+						errors.append("Pente manquante ou trop raide")
 					if obj.type in ["gate","bridge"]:
 						gates.append(obj.get("link",""))
 				"items":
