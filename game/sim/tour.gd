@@ -235,13 +235,16 @@ func step(axis: float, held: int) -> void:
 				env.use=true
 				break
 	hero.tick(t,control,stage,env,events)
+	var jumped:=false
 	for e in events:
+		if e[0] in ["jump","double"]:jumped=true
 		if e[0] in ["fire","nova"]:
 			_breathe(e[1],e[2],e[0]=="nova")
 		if e[0]=="cache":
 			_reward(e[1],e[2])
 		if e[0] == "impact":
 			_shock(e[1])
+	if jumped:_flip()
 	_fields_and_pickups()
 	_projectiles()
 	_enemies()
@@ -493,6 +496,24 @@ func _roll()->void:
 			if not enemy.dead and point.distance_to(enemy.pos-Vector2(0,22))<radius+15:
 				enemy.strike(2,events)
 
+## Each visible circuit changes once per real launch. A second press thus
+## restores the initial colour. Leaving a ledge or bouncing does not flip it.
+func _flip()->void:
+	var groups:={}
+	for panel in stage.moving:
+		if panel.kind!="prism" or groups.has(panel.link):continue
+		if panel.rect.grow_individual(525,434,395,449).has_point(hero.pos):
+			groups[panel.link]=true
+	if not groups:return
+	for channel in groups:
+		if switches.has(channel):switches.erase(channel)
+		else:switches[channel]=true
+	for panel in stage.moving:
+		if panel.kind=="prism" and groups.has(panel.link):
+			panel.tick(t,switches)
+			if panel.enabled and absf(hero.pos.x-panel.rect.get_center().x)<576:
+				events.append(["flip",Vector2(panel.rect.get_center().x,panel.rect.position.y),panel.phase%2])
+
 func _activate(i: int) -> void:
 	var item: Dictionary = data.items[i]
 	var required: String = item.get("requires","")
@@ -643,6 +664,15 @@ func _projectiles() -> void:
 			continue
 		for i in stage.items(s.pos.x):
 			var item: Dictionary = data.items[i]
+			if item.type=="mirror" and s.mirror!=i and s.pos.distance_squared_to(Route.point(item))<=32*32:
+				s.mirror=i
+				var slope:float=-1.0 if item.get("a",1)>=0 else 1.0
+				s.vel=Vector2(s.vel.y,s.vel.x)*slope
+				s.pos=Route.point(item)+s.vel.normalized()*19.0
+				s.prev=s.pos
+				s.time=mini(154,s.time+31)
+				events.append(["reflect",s.pos])
+				break
 			if item.type == "torch" and not taken.has(i) and s.pos.distance_to(Route.point(item)) < 36:
 				_activate(i)
 				s.dead = true

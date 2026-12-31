@@ -773,3 +773,24 @@ func test_advanced() -> void:
 	play(g,65,1,Drive.JUMP)
 	check(g.hero.hp==4 and g.hero.pos.x>998,"runner keeps a lead")
 
+
+	scene=base()
+	scene.surfaces.append({"type":"prism","link":"iris","phase":0,"x":254,"y":435,"w":110,"h":45})
+	scene.surfaces.append({"type":"prism","link":"iris","phase":1,"x":453,"y":467,"w":110,"h":45})
+	scene.surfaces.append({"type":"prism","link":"far","phase":0,"x":1694,"y":490,"w":110,"h":45})
+	g=Tour.new(scene)
+	check(g.stage.all[1].enabled and not g.stage.all[2].enabled,"initial lights")
+	play(g,18,1,Drive.JUMP)
+	check(not g.stage.all[1].enabled and g.stage.all[2].enabled and g.stage.all[3].enabled,"a sustained press flips one group once")
+	g.step(1,0)
+	g.step(1,Drive.JUMP)
+	check(g.stage.all[1].enabled and not g.stage.all[2].enabled and has_event(g,"flip"),"double jump restores the colour")
+	scene=base()
+	scene.items=[{"type":"mirror","x":351,"y":465},{"type":"mirror","x":351,"y":263},{"type":"torch","x":515,"y":263,"link":"pair"}]
+	g=Tour.new(scene)
+	g.step(0,Drive.FIRE)
+	play(g,22)
+	check(g.shots.size()==1 and g.shots[0].vel.y< -600,"mirror turns shot upwards")
+	play(g,39)
+	check(g.switches.has("pair") and g.shots.is_empty(),"two reflections activate a remote torch")
+

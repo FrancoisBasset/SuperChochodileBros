@@ -227,6 +227,9 @@ func _platforms()->void:
 				var sy:=height/count
 				_piece(key,x+width/2,y+sy*i+tap,85,Vector3(width/(72 if s.kind=="wall" else 64),sy/unit,0.82),METAL)
 			continue
+		if s.kind=="prism":
+			_piece("deck%d"%(0 if s.phase%2==0 else 1),x+width/2,y,87,Vector3(width/LEDGE,1.0,0.86),METAL)
+			continue
 		if s.kind in EXTRAS:
 			var scale:=1.0-0.21*s.warning
 			_piece(EXTRAS[s.kind],x+width/2,y,87,Vector3(width/LEDGE,scale,0.86),METAL)

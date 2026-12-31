@@ -92,6 +92,22 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		if s.kind == "ceiling":
 			_arch(c,box)
 			continue
+		if s.kind=="prism":
+			var next_color:=Color("d478ff") if s.phase%2 else Color("32fff1")
+			var center:=Vector2(x,y+21)
+			if not volume or not s.enabled:
+				var backing:=Color(next_color,0.96 if s.enabled else 0.13)
+				c.pill(center,Vector2(w,42),backing,12)
+				for k in [-1,1]:
+					c.draw_dashed_line(center+Vector2(-w*0.49,k*18),center+Vector2(w*0.49,k*18),next_color,3.8,11)
+			var mark:=Ink.WHITE if s.enabled else next_color
+			for i in [-1,1] if s.phase%2 else [0]:
+				var point:=center+Vector2(i*12,0)
+				c.draw_line(point-Vector2(0,7),point+Vector2(0,7),Ink.NAVY,9,true)
+				c.draw_line(point-Vector2(0,7),point+Vector2(0,7),mark,4.2,true)
+			if s.enabled:
+				c.glow(center-Vector2(0,14),w*0.7,Color(next_color,0.42),0.18)
+			continue
 		if s.kind == "bridge":
 			if volume and s.enabled:continue
 			c.pill(Vector2(x,y+11),Vector2(w,24),Color("0d486fb0"),12)

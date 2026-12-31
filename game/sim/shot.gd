@@ -21,6 +21,7 @@ var rebounds := 0
 var homing := 0.0
 var accel := Vector2.ZERO
 var tint := 0
+var mirror := -1
 
 func _init(type: String, p: Vector2, v: Vector2, r := 13.0, life := 210, delay := 0) -> void:
 	pos = p

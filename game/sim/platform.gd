@@ -38,7 +38,7 @@ func _init(data: Dictionary, index: int) -> void:
 	phase = int(data.get("phase",0))
 	link = data.get("link","")
 	speed = float(data.get("speed",135))
-	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart"]
+	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart","prism"]
 
 func top(x:float)->float:
 	if not rise:return rect.position.y
@@ -54,6 +54,8 @@ func tick(t: int, switches: Dictionary) -> void:
 		enabled = false
 		return
 	match kind:
+		"prism":
+			enabled=switches.has(link)==bool(phase%2)
 		"wheel":
 			var angle:=TAU*elapsed/period*direction
 			rect.position=original.position+Vector2(cos(angle)*motion.x,sin(angle)*motion.y)

@@ -241,82 +241,82 @@
   },
   {
     "name": "La passerelle de verre",
-    "par": 90,
+    "par": 115,
     "hint": "Les plateformes pâlissent avant de disparaître. Elles reviennent toujours.",
-    "length": 15235,
-    "coins": 57,
-    "shards": 9
+    "length": 19470,
+    "coins": 67,
+    "shards": 11
   },
   {
     "name": "L’écho des lucioles",
-    "par": 100,
+    "par": 125,
     "hint": "Deux leviers alimentent la porte, même s’ils sont à des hauteurs différentes.",
-    "length": 16747,
-    "coins": 81,
-    "shards": 6
+    "length": 21153,
+    "coins": 88,
+    "shards": 7
   },
   {
     "name": "Le puits de quartz",
-    "par": 105,
+    "par": 135,
     "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
-    "length": 16806,
-    "coins": 86,
-    "shards": 9
+    "length": 21480,
+    "coins": 103,
+    "shards": 11
   },
   {
     "name": "La mine inversée",
-    "par": 105,
+    "par": 130,
     "hint": "Les surfaces violettes réduisent la gravité. Relâche Saut pour redescendre plus tôt.",
-    "length": 17644,
-    "coins": 91,
+    "length": 23158,
+    "coins": 103,
     "shards": 8
   },
   {
     "name": "Le chant des prismes",
-    "par": 110,
+    "par": 135,
     "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
-    "length": 17732,
-    "coins": 70,
-    "shards": 7
+    "length": 21614,
+    "coins": 83,
+    "shards": 8
   },
   {
     "name": "Les deux versants",
-    "par": 115,
+    "par": 145,
     "hint": "Les portes jumelles relient des cavernes très éloignées.",
-    "length": 20075,
-    "coins": 101,
-    "shards": 6
+    "length": 24524,
+    "coins": 116,
+    "shards": 7
   },
   {
     "name": "Le lac de saphir",
-    "par": 115,
+    "par": 135,
     "hint": "Explore le fond du lac avant d’emprunter la passerelle.",
-    "length": 19190,
-    "coins": 94,
-    "shards": 13
+    "length": 23607,
+    "coins": 109,
+    "shards": 14
   },
   {
     "name": "Les chemins d’améthyste",
-    "par": 125,
+    "par": 150,
     "hint": "Un pont turquoise reste actif quelques secondes après avoir touché sa borne.",
-    "length": 21618,
-    "coins": 98,
-    "shards": 8
+    "length": 26181,
+    "coins": 106,
+    "shards": 9
   },
   {
     "name": "Le dernier reflet",
-    "par": 150,
+    "par": 185,
     "hint": "Les voûtes cachent une relique au-dessus du chemin principal.",
-    "length": 25943,
-    "coins": 116,
-    "shards": 8
+    "length": 32321,
+    "coins": 133,
+    "shards": 10
   },
   {
     "name": "La carapace de cristal",
-    "par": 90,
+    "par": 100,
     "hint": "Quand les éclats rebondissent, vise le prisme allumé.",
-    "length": 8499,
-    "coins": 33,
+    "length": 9874,
+    "coins": 35,
     "shards": 3
   },
   {

@@ -122,6 +122,17 @@ func update() -> void:
 				var tx:=s.original.get_center().x+s.motion.x*cos(aimed)
 				horizontal=_aim(tx-h.pos.x)
 				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"drill":
+			buttons=0
+			if ready:
+				next()
+			elif launch<0:
+				if h.ground and absf(dx)<15 and absf(h.vel.x)<22:launch=game.t
+			else:
+				var ticks:=game.t-launch
+				if ticks<10:buttons=Drive.JUMP
+				elif ticks==11:buttons=Drive.DOWN
+				elif ticks>23 and h.ground and h.pos.y<at.y:launch=-1
 		"grip":
 			buttons=0
 			var vine:Dictionary=game.data.fields[int(target.vine)]

@@ -267,6 +267,17 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			else:
 				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
 				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
+		elif k=="mirror":
+			var a:=Vector2(24,-24 if item.get("a",1)>=0 else 24)
+			c.glow(p,64,Color("d9b2ffaa"))
+			c.draw_circle(p,32,Color("352056c5"),true,-1,true)
+			c.draw_arc(p,30,0,TAU,33,Color("e498ff"),3,true)
+			c.draw_line(p-a,p+a,Color("ac65ff"),14,true)
+			c.draw_line(p-a,p+a,Ink.MILK,6,true)
+			for s in [-1,1]:
+				c.draw_circle(p+a*s,9,Ink.NAVY,true,-1,true)
+				c.draw_circle(p+a*s,6,Ink.HONEY,true,-1,true)
+			c.starlet(p+a*sway*0.7,8,Ink.WHITE,c.clock*0.8)
 		elif k=="ring":
 			if not volume:c.draw_arc(p,40,0,TAU,32,Ink.MINT,8,true)
 			if int(g.rings.get(i,0))<=g.t:

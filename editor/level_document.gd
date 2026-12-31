@@ -112,6 +112,11 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.w=426
 					data.h=402
 					data.dy=163
+				"prism":
+					data.w=186
+					data.h=42
+					data.phase=1
+					data.link="lumiere"
 				"wall","amber":
 					data.w=68
 					data.h=276
@@ -187,6 +192,8 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				data.phase=0
 		"items":
 			match kind:
+				"mirror":
+					data.a=1
 				"star":
 					data.value=0
 					for i in 3:
