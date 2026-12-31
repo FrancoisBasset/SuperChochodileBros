@@ -20,6 +20,7 @@ var files := {}
 var total := 0
 var problems := []
 var region := -1
+var with_guardian:=false
 var _retired := []
 var _last_load_frame := 0
 
@@ -90,8 +91,10 @@ func _request(key: String, file := "") -> void:
 	else:
 		problems.append(file)
 
-func prepare(world: int) -> void:
+func prepare(world: int,guarded:=false) -> void:
 	region = world
+	with_guardian=guarded
+	if guarded:_request("lord%d"%world,"res://assets/models/lord%d.res"%world)
 	_request("zone%d"%world,"res://assets/models/zone%d.res"%world)
 	_request(vista(world),"res://assets/worlds/%d.png" % (world+1))
 	_request("fauna_"+family(world))
@@ -102,7 +105,7 @@ func prepare(world: int) -> void:
 
 func _prune() -> void:
 	for key in textures.keys():
-		if (key.begins_with("zone") and key!="zone%d"%region) or (key.begins_with("vista") and key != vista(region)) or (key.begins_with("garden") and key != "garden_"+family(region)) or (key.begins_with("fauna") and key != "fauna_"+family(region)) or (key.begins_with("guardians") and key != boss_family(region)):
+		if (key.begins_with("lord") and (not with_guardian or key!="lord%d"%region)) or (key.begins_with("zone") and key!="zone%d"%region) or (key.begins_with("vista") and key != vista(region)) or (key.begins_with("garden") and key != "garden_"+family(region)) or (key.begins_with("fauna") and key != "fauna_"+family(region)) or (key.begins_with("guardians") and key != boss_family(region)):
 			# A retained CanvasItem may redraw the last frame until its new scenery
 			# is ready. Don't recycle the underlying RID while that frame is live.
 			_retired.append(textures[key])

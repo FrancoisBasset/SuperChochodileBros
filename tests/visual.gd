@@ -74,7 +74,7 @@ func _start() -> void:
 
 func open_stage(id:int) -> CampaignPilot:
 	visited[id]=true
-	bank.prepare(id/10)
+	bank.prepare(id/10,id%10==9)
 	while not bank.poll():await process_frame
 	var g:=Tour.new(Route.read(id))
 	scene.bind(g,bank,book,scene_size)

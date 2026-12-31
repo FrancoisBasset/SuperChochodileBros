@@ -6,7 +6,7 @@ extends Node
 const POOL := 12
 const EVENTS := {
 	"shatter":"break","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
-	"burst":"impact","attach":"switch","switch_line":"switch","surge":"splash","feather":"magnet","ice":"break","reflect":"shard","flip":"switch","sling":"double","grip":"tap","vault":"double","dash":"slide","prize":"star","kick":"jump",
+	"burst":"impact","attach":"switch","switch_line":"switch","surge":"splash","feather":"heal","ice":"break","reflect":"shard","flip":"switch","sling":"double","grip":"tap","vault":"double","dash":"slide","prize":"star","kick":"jump",
 	"jump":"jump","double":"double","fire":"fire","slide":"slide","dive":"slide","land":"land",
 	"coin":"coin","shard":"shard","star":"star","heal":"heal","hurt":"hurt","break":"break",
 	"impact":"impact","poof":"poof","switch":"switch","warp":"warp","checkpoint":"checkpoint",

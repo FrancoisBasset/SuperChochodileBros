@@ -24,7 +24,7 @@ func _start() -> void:
 		var id:=params[0].to_int()
 		var marker:=params[1].to_int() if params.size()>1 else 0
 		var cycles:=params[2].to_int() if params.size()>2 else 0
-		bank.prepare(floori(id/10.0))
+		bank.prepare(floori(id/10.0),id%10==9)
 		while not bank.poll():await process_frame
 		var game:=Tour.new(Route.read(id))
 		var pilot:=CampaignPilot.new(game,Route.load_file("res://tests/routes.json")[str(id)])

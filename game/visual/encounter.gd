@@ -51,7 +51,7 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				c.draw_circle(dot,4.4,Ink.RED,true,-1,true)
 				c.draw_circle(dot-Vector2(1.3,1.3),1.85,Ink.MILK,true,-1,true)
 
-func guardian(c: Ink,o: Vector2) -> void:
+func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 	var b:=g.boss
 	if not b:
 		return
@@ -63,7 +63,7 @@ func guardian(c: Ink,o: Vector2) -> void:
 	if b.dead:
 		if b.tail < 89:
 			var k:=1.0-b.tail/89.0
-			c.sprite(art,frame,p,232*k,Color(1,1,1,k),true,b.tail*0.06)
+			if not volume:c.sprite(art,frame,p,232*k,Color(1,1,1,k),true,b.tail*0.06)
 			c.glow(p-Vector2(0,86),299*k,Color(Ink.HONEY,k))
 			c.icon("crown",p-Vector2(0,220+27*sin(k*PI)),82,Color(1,1,1,k))
 		return
@@ -84,7 +84,7 @@ func guardian(c: Ink,o: Vector2) -> void:
 	var size:=244.0 if g.world<9 else 258.0+b.phase*27
 	var squeeze:=Vector2(-b.facing*(1-b.pulse),1+b.pulse)
 	var hop := sin(c.clock*4.6)*(7 if g.world in [0,1,3,4,6,9] else 2)
-	c.sprite(art,frame,p-Vector2(0,absf(hop)),size,blend,true,b.tilt,squeeze)
+	if not volume:c.sprite(art,frame,p-Vector2(0,absf(hop)),size,blend,true,b.tilt,squeeze)
 	if not b.active:
 		return
 	var seal:=b.weak()-o

@@ -40,6 +40,8 @@ var fog:=Color("8effff")
 var seed_id:=0
 var turns:={}
 var previous_tick:=-1
+var animator:=Sovereign.new()
+var sovereign:Sculpture
 
 func _init()->void:
 	name="Diorama"
@@ -157,6 +159,9 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_spoils(g)
 	_devices(g)
 	_critters(g)
+	sovereign=art.textures.get("lord%d"%g.world) if g.boss else null
+	if sovereign and Rect2(o,view).grow(356).has_point(g.boss.pos):
+		animator.draw(self,sovereign,g.boss,g.boss.pos-o)
 	if g.hero.gliding and g.state==Tour.State.PLAY:
 		var p:=g.hero.pos-o
 		_piece("glider",p.x,p.y-75,279,Vector3.ONE,LOOT,Vector3(-0.15,time*0.93,g.hero.face*0.104+sin(time*4.3)*0.041))
@@ -175,6 +180,14 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	render_target_update_mode=UPDATE_ONCE
 
 func _piece(key:String,x:float,y:float,z:float,s:Vector3,mat:int,rot:=Vector3.ZERO)->void:
+	var mesh:Mesh=zone.meshes.get(key) if zone.meshes.has(key) else common.meshes[key]
+	var part:=spawn(mesh,mat)
+	part.transform=Transform3D(Basis.from_euler(rot).scaled_local(s),project(x,y,z))
+
+func project(x:float,y:float,z:float)->Vector3:
+	return Vector3(x-view.x/2,(view.y/2-y+z*sin(ANGLE))/cos(ANGLE),z)
+
+func spawn(mesh:Mesh,mat:int)->MeshInstance3D:
 	var part:MeshInstance3D
 	if active==pieces.size():
 		part=MeshInstance3D.new()
@@ -184,12 +197,10 @@ func _piece(key:String,x:float,y:float,z:float,s:Vector3,mat:int,rot:=Vector3.ZE
 	else:
 		part=pieces[active]
 	active+=1
-	var mesh:Mesh=zone.meshes.get(key) if zone.meshes.has(key) else common.meshes[key]
 	if part.mesh!=mesh:part.mesh=mesh
 	if part.material_override!=paint[mat]:part.material_override=paint[mat]
 	if not part.visible:part.visible=true
-	var position:=Vector3(x-view.x/2,(view.y/2-y+z*sin(ANGLE))/cos(ANGLE),z)
-	part.transform=Transform3D(Basis.from_euler(rot).scaled_local(s),position)
+	return part
 
 func _critters(g:Tour)->void:
 	var region:=Rect2(o,view).grow(122)

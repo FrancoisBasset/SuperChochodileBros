@@ -243,7 +243,7 @@ func _start(id:int,resuming:=false,intro:=true) -> void:
 		return
 	ui.world=id/10
 	ui.index=id
-	bank.prepare(ui.world)
+	bank.prepare(ui.world,route.has("boss"))
 	if intro and id%10==0 and not resuming and not journal.levels.has(str(id)):
 		return_from_intro="levels" if ui.screen!="menu" else "menu"
 		mixer.set_scene(ui.world)

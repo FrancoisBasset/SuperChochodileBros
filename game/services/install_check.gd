@@ -55,11 +55,57 @@ func inspect_hero(bank:ArtBank) -> void:
 		verify(pin.size()==2 and is_finite(pin[0]) and is_finite(pin[1]),"costume anchor")
 	verify(bank.pose("missing",37)==bank.pose("idle",37),"fallback to idle")
 
+func inspect_models(bank:ArtBank,w:int)->void:
+	var region:="zone%d"%w
+	var master:="lord%d"%w
+	var groups:=[region,master]
+	if w==0:groups.append("works")
+	for key:String in groups:
+		var lib:Sculpture=bank.textures.get(key)
+		if not verify(lib is Sculpture,"models "+key):continue
+		for prefix:String in ["ground","grass","beast","face"]:
+			if key==region:
+				for n in 3:
+					if prefix=="face" and w==7 and n==1:continue
+					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
+		if key==region:
+			for n in 3:
+				for s in [-1,1]:
+					verify(lib.meshes.has("limb%d_%d"%[n,s]),"limb "+region)
+			for n in 2:
+				for prefix in ["grove","bush","ledge"]:
+					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
+		if key=="works":
+			var expected:=["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis"]
+			expected.append_array(Diorama.EXTRAS.values())
+			expected.append_array(Diorama.BLOCKS.values())
+			expected.append_array(["block4","planet0","planet1","planet2"])
+			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
+		if key==master:
+			verify(lib.forms.size()==(3 if w==9 else 1),"forms "+master)
+			for j in lib.forms.size():
+				var skeleton:Array=lib.forms[j]
+				var names:={}
+				for i in skeleton.size():
+					var joint:Array=skeleton[i]
+					var name:String=joint[0]
+					verify(not names.has(name) and lib.meshes.has(str(j)+name),"joint %s/%d/%s"%[master,j,name])
+					names[name]=true
+					verify((i==0 and joint[1]==-1 and name=="body") or (joint[1]>=0 and joint[1]<i),"parent "+name)
+					verify(joint[2] is Vector3 and joint[2].is_finite(),"pivot "+name)
+				verify(skeleton.size()>=8,"rig "+master)
+		for name in lib.meshes:
+			var model:ArrayMesh=lib.meshes[name]
+			var tag:="%s/%s"%[key,name]
+			if not verify(model and model.get_surface_count()==1,"mesh "+tag):continue
+			verify(model.get_aabb().has_volume() and model.get_aabb().is_finite(),"bounds "+tag)
+			verify(model.surface_get_array_index_len(0)>=3 and model.surface_get_array_len(0)>=3,"geometry "+tag)
+
 func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 	print("Installation • ",OS.get_name()," • ",ProjectSettings.get_setting("application/config/version"))
 	var pending:=TILES.duplicate()
 	for w in 10:
-		bank.prepare(w)
+		bank.prepare(w,true)
 		var deadline:=Time.get_ticks_msec()+30000
 		while not bank.poll() and Time.get_ticks_msec()<deadline:
 			await tree.process_frame
@@ -69,6 +115,7 @@ func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 			if bank.textures.has(key):
 				inspect_tiles(bank,key,pending[key])
 				pending.erase(key)
+		inspect_models(bank,w)
 		if w==0:inspect_hero(bank)
 		if w==9:print("Atlas • ",atlas_count,"   Mondes • ",w+1)
 		await tree.process_frame
