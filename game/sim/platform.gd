@@ -22,6 +22,7 @@ var elapsed := 0
 var used:=false
 var bump:=0
 var direction:=1.0
+var unlocked:=-100
 
 func _init(data: Dictionary, index: int) -> void:
 	id = index
@@ -98,6 +99,7 @@ func tick(t: int, switches: Dictionary) -> void:
 			var on := true
 			for channel in link.split("+"):
 				on = on and switches.has(channel)
+			if kind=="gate" and enabled and on:unlocked=t
 			enabled = (kind == "bridge") == on
 		"basalt":
 			if trigger>=0:

@@ -18,7 +18,7 @@ const METAL:=5
 const LOOT:=6
 const BEAST:=7
 const HURT:=8
-const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt"}
+const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
 var paint:Array[ShaderMaterial]=[]
@@ -340,10 +340,13 @@ func _ground()->void:
 func _platforms()->void:
 	var centers:={}
 	for s in current.all:
-		if s.broken or not s.enabled or s.kind in ["land","gate","ceiling"]:continue
+		if s.broken or s.kind=="land" or (not s.enabled and s.kind!="gate"):continue
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x
+		if s.kind in ["ceiling","gate"]:
+			if x+width>-66 and x<view.x+66 and y+s.rect.size.y>-33 and y<view.y+66:_structure(s,x+width/2,y)
+			continue
 		if s.kind=="slope":
 			if x+width<0 or x>view.x:continue
 			var n:=maxi(1,roundi(width/WIDTH))
@@ -385,7 +388,8 @@ func _platforms()->void:
 			continue
 		if s.kind in EXTRAS:
 			var scale:=1.0-0.21*s.warning
-			_piece(EXTRAS[s.kind],x+width/2,y,87,Vector3(width/LEDGE,scale,0.86),METAL)
+			var dx:=sin(time*37)*s.warning*3 if s.kind in ["sand","crumble","cloud"] else 0.0
+			_piece(EXTRAS[s.kind],x+width/2+dx,y,87,Vector3(width/LEDGE,scale,0.86),METAL)
 			continue
 		if s.kind in BLOCKS:
 			_piece(BLOCKS[s.kind],x+width/2,y,62,Vector3(width/64,s.rect.size.y/64,1),METAL)
@@ -395,6 +399,32 @@ func _platforms()->void:
 		for i in n:
 			var shake:=sin(time*37)*s.warning*3
 			_piece("ledge%d"%(s.id%2),x+i*step+shake,y,94,Vector3(step/LEDGE,0.85,0.71),SOIL)
+
+func _structure(s:Platform,x:float,y:float)->void:
+	var width:=s.rect.size.x
+	var height:=s.rect.size.y
+	if s.kind=="ceiling":
+		var rows:=maxi(1,roundi(height/108))
+		var tall:=(height-14)/rows
+		for i in rows:
+			var mid:=y+(i+0.5)*tall
+			if mid+tall/2>=-9 and mid-tall/2<=view.y+20:
+				_piece("vault",x,mid,78,Vector3(width/185,tall/106,1),METAL)
+		# The slanted front face stops just above the physical underside.
+		_piece("lintel",x,y+height-8,102,Vector3(width/185,1,1),METAL)
+		return
+	var floor_y:=y+height
+	var age:=ticks-s.unlocked
+	var amount:=1.0 if s.enabled else 1.0-smoothstep(0,14,age)
+	_piece("bar",x,floor_y,86,Vector3.ONE,METAL)
+	if amount<=0.0:return
+	var n:=ceili(height/115.0)
+	var unit:=height/n
+	for j in n:
+		var middle:=floor_y-(j+0.5)*unit*amount
+		if middle<-71 or middle>view.y+71:continue
+		_piece("portcullis",x,middle,92,Vector3(width/46,amount*unit/110,1),METAL)
+	_piece("latch",x,floor_y-108*amount,146,Vector3.ONE*amount,LOOT,Vector3(-ANGLE,0,(1-amount)*1.31))
 
 func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
@@ -472,7 +502,7 @@ func _parallax()->void:
 				_piece("sails",x,y-202*scale,-911,Vector3.ONE*scale,MIDDLE,Vector3(-ANGLE,0,time*0.54+i*0.95+0.69))
 			elif not arena:
 				_piece("hill",x,y+172,-902,Vector3.ONE*1.52,MIDDLE)
-				_piece("grove0",x,y+28,-704,Vector3.ONE*1.03,MIDDLE)
+				_piece("grove0",x,y+5,-704,Vector3.ONE*1.03,MIDDLE)
 			if not sparse:
 				_piece("balloon",x+455+61*sin(time*0.31+i),top-290+26*sin(time*0.71+i),-1552,Vector3.ONE*0.44,MIDDLE,Vector3(0,time*0.24,0.14*sin(time*1.28)))
 		elif world==7 and not arena:

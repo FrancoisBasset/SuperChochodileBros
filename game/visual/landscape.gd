@@ -61,7 +61,7 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		var box := s.rect
 		box.position -= offset
 		if s.kind == "gate":
-			_gate(c,s,box,g)
+			_gate(c,s,box,g,volume)
 			continue
 		if s.broken:
 			continue
@@ -90,7 +90,7 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 			c.paint("mechanisms",BLOCKS[s.kind],box.grow(2))
 			continue
 		if s.kind == "ceiling":
-			_arch(c,box)
+			if not volume:_arch(c,box)
 			continue
 		if s.kind=="basalt":
 			var center:=Vector2(x,y)
@@ -207,11 +207,12 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				var mid := Vector2(box.position.x+20+fposmod(38*i+g.t*s.speed/60,w-40),y+24)
 				c.line_strip([mid+Vector2(-dx*5,-5),mid+Vector2(dx*4,0),mid+Vector2(-dx*5,5)],Ink.NAVY,4.0)
 		if s.kind in ["crumble","sand","cloud"]:
-			var n:=floori(w/49)
+			var n:=floori(w/49) if not volume else 0
 			for i in n:
 				var v:=Vector2(x-w*0.5+27+48*i,y+1)
 				c.line_strip([v,v+Vector2(-5,9),v+Vector2(5,14),v+Vector2(-1,height*0.66)],Color("3b1a3b91"),2.6)
 			if s.warning>0:
+				if volume:_breakaway(c,s,x,y,w)
 				var point := Vector2(x,y-15)
 				c.pill(point,Vector2(w*0.43,6),Ink.NAVY,4)
 				c.pill(point,Vector2(w*0.43*(1-s.warning),5),Ink.RED,4)
@@ -256,15 +257,28 @@ func _arch(c: Ink,r: Rect2) -> void:
 	for i in [-12,9]:
 		c.line_strip([p+Vector2(i-8,-7),p+Vector2(i,6),p+Vector2(i+8,-7)],Ink.HONEY,5)
 
-func _gate(c: Ink,s: Platform,box: Rect2,g: Tour) -> void:
+func _gate(c: Ink,s: Platform,box: Rect2,g: Tour,volume:bool) -> void:
 	var base := Vector2(box.get_center().x,box.end.y)
 	var tint := Ink.RED if s.enabled else Ink.MINT
-	c.pill(base,Vector2(106,18),Ink.NAVY,8,tint,3)
+	if volume:
+		c.pill(base+Vector2(0,9),Vector2(80,6),tint,3)
+		var age:=g.t-s.unlocked
+		if not s.enabled and age<27:
+			var progress:=clampf(age/27.0,0,1.0)
+			c.glow(base-Vector2(0,74),170,Color(tint,1.0-progress))
+			for j in 9:
+				var p:=base-Vector2(sin(j*2.41)*progress*85,104+(j%4)*19-124*progress*progress)
+				c.starlet(p,13*(1-progress),Ink.MILK,progress*PI)
+	else:
+		c.pill(base,Vector2(106,18),Ink.NAVY,8,tint,3)
 	if not s.enabled:
 		for j in 3:
 			c.starlet(base+Vector2(14*j-16,-11-fposmod(c.clock*46+49*j,120)),6,tint)
 		return
 	var links := s.link.split("+")
+	if volume:
+		_lamps(c,links,base,g)
+		return
 	var width := box.size.x
 	c.draw_rect(box,Color("be3d578f"))
 	c.draw_line(base,base-Vector2(0,box.size.y),Color("feeaffb0"),width*0.6)
@@ -277,7 +291,20 @@ func _gate(c: Ink,s: Platform,box: Rect2,g: Tour) -> void:
 		c.line_strip([p-Vector2(14,-6),p-Vector2(0,5),p+Vector2(14,6)],Ink.MILK,4)
 	c.draw_circle(base-Vector2(0,108),44,Ink.NAVY,true,-1,true)
 	c.icon("lock",base-Vector2(0,108),59)
+	_lamps(c,links,base,g)
+
+func _lamps(c:Ink,links:PackedStringArray,base:Vector2,g:Tour)->void:
 	for j in links.size():
 		var p:=base-Vector2(0,176+27*j)
 		c.draw_circle(p,12,Ink.NAVY,true,-1,true)
 		c.draw_circle(p,8,Ink.MINT if g.switches.has(links[j]) else Ink.RED,true,-1,true)
+
+func _breakaway(c:Ink,s:Platform,x:float,y:float,w:float)->void:
+	var t:=c.clock
+	var color:=Color("d66a42") if s.kind=="crumble" else (Ink.HONEY if s.kind=="sand" else Ink.MILK)
+	for j in (5 if low else 10):
+		var q:=fposmod(t*1.83+j*1.417,1.0)
+		var p:=Vector2(x+sin(j*3.79)*w*.45,y+41+q*q*92)
+		var r:=s.warning*(1-q)*(6+j%4)
+		if r>0.73:
+			c.ellipse(p,r,r*(1.0 if s.kind=="cloud" else .62),Color(color,0.9-q*.3),j*3.81+t)

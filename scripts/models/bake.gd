@@ -1,12 +1,16 @@
 extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
+const Structures:=preload("res://scripts/models/structures.gd")
 const Relief:=preload("res://scripts/models/relief.gd")
 const Fauna:=preload("res://scripts/models/fauna.gd")
 const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
 	var craft:=Works.new()
 	var common:=Sculpture.new()
+	var builder:=Structures.new()
+	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar"]:
+		common.meshes[key]=builder.call(key)
 	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin","roulon","target"]:
 		common.meshes[key]=craft.call(key)
 	for j in 3:common.meshes["planet%d"%j]=craft.planet(j)
