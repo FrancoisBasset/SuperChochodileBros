@@ -24,7 +24,11 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 		if under!=INF and under<base+300 and under>base-240 and not h.diving:
 			base = lerpf(base,under,0.044)
 		base=clampf(base,p.y-167,p.y+screen.y*0.31)
-	if h.vel.y>470 and not h.ground:
+	if h.rail>=0:
+		var track:Dictionary=h.fx.track
+		base=track.y+track.h*0.5
+		center=screen.y*0.58
+	elif h.vel.y>470 and not h.ground:
 		base=maxf(base,p.y-36)
 	ahead = lerpf(ahead,clampf(h.vel.x*0.15,-61,89),1-exp(-4.3*dt))
 	var desired := Vector2(p.x-screen.x*0.39+ahead,base-center)

@@ -143,6 +143,14 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"rail":
+					data.w=1450
+					data.h=218
+					data.speed=550
+				"press":
+					data.w=140
+					data.h=420
+					data.period=153
 				"lagoon":
 					data.w=823
 					data.h=398

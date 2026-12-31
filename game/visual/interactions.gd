@@ -31,6 +31,11 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 					c.ellipse(foot,r.size.x*0.71,10,Color("ed346eab"))
 					c.txt("!",foot-Vector2(0,51+6*sin(0.31*age)),34,Ink.HONEY,true,6)
 			continue
+		if f.type=="press" and not front and Route.box(f).intersects(visible_rect) and not g.switches.has(f.get("link","")):
+			var h:=Fields.bounds(f,g.t)
+			h.position-=o
+			_press(c,h,Vector2(h.get_center().x,f.y+f.h-o.y),Fields.phase(f,g.t))
+			continue
 		var b := Fields.bounds(f,g.t)
 		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
 			continue
@@ -41,8 +46,19 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 		var p := b.get_center()
 		var t:=c.clock
 		match f.type:
-			"boulder":
+			"boulder","press":
 				continue
+			"rail":
+				for y in [b.position.y,b.end.y]:
+					if not has_volume:c.draw_line(Vector2(b.position.x,y),Vector2(b.end.x,y),Color("354975"),16,true)
+					for j in range(0,int(b.size.x),117):
+						var q:=Vector2(b.position.x+fposmod(j+t*81,b.size.x),y-6)
+						c.line_strip([q+Vector2(-6,-6),q,q+Vector2(-6,6)],Ink.MILK,3.8)
+				for x in [b.position.x,b.end.x]:
+					for y in [b.position.y,b.end.y]:
+						c.draw_circle(Vector2(x,y),18,Ink.NAVY,true,-1,true)
+						c.draw_circle(Vector2(x,y),13,Ink.MINT,true,-1,true)
+						c.starlet(Vector2(x,y),9,Ink.WHITE,t)
 			"bubbles","cross":
 				_stream(c,b,f.type=="bubbles",f.get("force",-1))
 			"water","current","lagoon":
@@ -115,6 +131,20 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				_lava(c,b)
 			_:
 				_timed(c,f,b)
+
+func _press(c:Ink,h:Rect2,foot:Vector2,phase:float)->void:
+	var head:=Vector2(foot.x,h.end.y)
+	var danger:=phase>=0.33 and phase<0.76
+	var color:=Color("ff2f48") if danger else Color("21ebcc")
+	if not has_volume:c.rounded(h,Color("3c4664"),11)
+	c.pill(foot,Vector2(h.size.x,11),Ink.NAVY,6)
+	c.pill(foot,Vector2(h.size.x*0.91,6),color,4)
+	if danger:
+		c.glow(head,color.a*h.size.x,Color(color,0.44))
+		if foot.y>head.y+50:
+			for i in 3:
+				var p:=foot-Vector2(0,30+26*i+cos(c.clock*21)*7)
+				c.line_strip([p+Vector2(-17,-10),p,p+Vector2(17,-10)],color,6)
 
 func _lava(c:Ink,b:Rect2) -> void:
 	var p:=b.get_center()

@@ -190,6 +190,13 @@ func _player(o: Vector2) -> void:
 	if h.pulse:
 		var k:=h.pulse/13.0
 		draw_arc(foot,162*(1-k)+13,PI,TAU,32,Color(HONEY,k),7,true)
+	if h.rail>=0:
+		pill(foot-Vector2(0,4),Vector2(83,12),NAVY,6)
+		pill(foot-Vector2(0,6),Vector2(82,6),HONEY,4)
+		for j in 11:
+			var q:=fposmod(g.t*0.089+j*0.409,1.0)
+			var p:=foot-Vector2(27+118*q,4+q*(32+sin(j*3.0)*29))
+			draw_line(p,p+Vector2(12*q,2),Color(MINT,1.0-q),4,true)
 	if h.surge:
 		var dir:=h.jet.normalized()
 		for j in 7:

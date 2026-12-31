@@ -77,6 +77,30 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"rail":
+			buttons=0
+			if ready:
+				next()
+			elif h.rail>=0:
+				launch=game.t
+				var high:=false
+				for point in target.changes:
+					if h.pos.x-target.edge>=point:high=not high
+				if h.high_line!=high:buttons=Drive.JUMP
+			elif launch>=0:
+				if game.t-launch>=38 and dx>117:buttons=Drive.JUMP
+		"press":
+			buttons=0
+			if ready:next()
+			elif launch<0:
+				var wait:=float(target.edge)
+				horizontal=_aim(wait-h.pos.x)
+				var piston:Dictionary=game.data.fields[int(target.field)]
+				var phase:=Fields.phase(piston,game.t)
+				if absf(wait-h.pos.x)<15 and (phase>0.853 or phase<0.064):
+					launch=game.t
+			elif game.t-launch==6 and target.get("slide",false):
+				buttons=Drive.DOWN
 		"clutch":
 			buttons=0
 			if launch<0:

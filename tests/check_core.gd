@@ -858,3 +858,26 @@ func test_advanced() -> void:
 	play(g,71,1)
 	check(g.hero.ground and not g.hero.feather,"feather release on landing")
 
+
+	scene=base()
+	scene.fields=[{"type":"rail","x":228,"y":302,"h":198,"w":1440,"speed":540}]
+	g=Tour.new(scene)
+	play(g,25,1)
+	check(g.hero.rail==0 and not g.hero.high_line,"slide onto lower rail")
+	play(g,35,0,Drive.JUMP)
+	check(g.hero.high_line and g.hero.pos.y==302,"pressing once switches lanes, holding does not")
+	g.step(0,0)
+	play(g,15,0,Drive.DOWN)
+	check(g.hero.rail==0 and g.hero.pos.y==500 and not g.hero.diving,"release and use down to return")
+	g.hero.hurt(g.hero.pos,[],g.stage)
+	play(g,35,0)
+	check(g.hero.hp==3 and g.hero.rail==0,"a hit on a rail can be survived")
+	play(g,83,0)
+	check(g.hero.rail==-1 and g.hero.pos.x>1668,"a rail launches the hero at its far end")
+	scene.fields=[{"type":"press","x":57,"y":155,"w":132,"h":345,"period":150}]
+	g=Tour.new(scene)
+	play(g,76)
+	check(g.hero.hp==4,"there is time to clear a raised press")
+	play(g,14)
+	check(g.hero.hp==3 and Fields.bounds(scene.fields[0],90).end.y==500,"press collision follows the head")
+

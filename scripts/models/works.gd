@@ -372,3 +372,41 @@ func feather()->ArrayMesh:
 	c.ball(Vector3(0,28,0),Vector3(7,12,4),Color("fff799"))
 	return c.bake()
 
+
+func rail()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.63
+	c.box(Vector3(0,-11,0),Vector3(240,15,38),3,Color("224268"),Vector3.ZERO,1)
+	c.box(Vector3(0,-7,16),Vector3(240,10,14),3,Color("23bcca"),Vector3.ZERO,1)
+	c.box(Vector3(0,0,9),Vector3(240,10,29),3,Color("ffe381"),Vector3.ZERO,1)
+	for i in [-1,1]:
+		var x:int=i*60
+		c.box(Vector3(x,-15,2),Vector3(24,18,57),5,Color("d97119"),Vector3.ZERO,1)
+		c.cylinder(Vector3(x,-14,31),7.2,7.2,7.0,Color("264677"),Vector3(PI*0.5,0,0),1.2,8)
+	c.emit=0.75
+	c.box(Vector3(0,-6,26),Vector3(240,3,3),1,Color("68ffff"),Vector3.ZERO,1)
+	return c.bake()
+
+func piston()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.53
+	c.box(Vector3(0,39,0),Vector3(123,63,74),12,Color("253960"))
+	c.box(Vector3(0,39,0),Vector3(132,31,86),6,Color("f69818"))
+	for i in 5:
+		c.box(Vector3(-49+24*i,39,44),Vector3(14,32,4),2,Color("382d45"),Vector3(0,0,-0.36),1)
+	c.box(Vector3(0,68,0),Vector3(115,17,89),5,Color("5d86ad"))
+	c.box(Vector3(0,12,0),Vector3(134,22,93),6,Color("d8343d"))
+	for i in [-1,1]:
+		c.ball(Vector3(i*53,12,45),Vector3(6,6,3),Color("fffaae"),Vector3.ZERO,8,4)
+	c.emit=0.73
+	c.box(Vector3(0,11,45),Vector3(79,7,5),2,Color("ffb64f"))
+	return c.bake()
+
+func rod()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.64
+	c.cylinder(Vector3(0,-52,0),33,33,105,Color("71849f"),Vector3.ZERO,2)
+	c.cylinder(Vector3(0,-23,0),44,44,43,Color("3b4060"),Vector3.ZERO,3)
+	c.cylinder(Vector3(0,-46,0),40,40,9,Color("fb9528"),Vector3.ZERO,2)
+	return c.bake()
+

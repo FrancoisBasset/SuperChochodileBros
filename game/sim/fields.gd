@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Rendering and collision use the same shapes and timeline, including the warning phase.
 const TIMED := ["jet","laser","storm","geyser","steam","meteor"]
-const HARM := ["spikes","lava","jet","saw","laser","storm","geyser","thorn","steam","meteor","chain","spark","tide"]
+const HARM := ["spikes","lava","jet","saw","laser","storm","geyser","thorn","steam","meteor","chain","spark","tide","press"]
 
 static func phase(f: Dictionary, t: int) -> float:
 	var p := int(f.get("period",180))
@@ -25,6 +25,10 @@ static func swing_end(f:Dictionary,t:int)->Vector2:
 
 static func bounds(f: Dictionary, t: int) -> Rect2:
 	var r := Route.box(f)
+	if f.type=="press":
+		var cycle:=phase(f,t)
+		r.size.y*=0.21+0.79*(smoothstep(0.52,0.59,cycle)-smoothstep(0.76,1.0,cycle))
+		return r
 	if f.type=="lagoon":
 		var h:float=minf(absf(f.get("dy",69)),r.size.y*0.68)*sin(phase(f,t)*TAU)
 		r.position.y+=h
@@ -50,6 +54,11 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 	for index in stage.fields(player.pos.x):
 		var f: Dictionary = data.fields[index]
 		if switches.has(f.get("link","")):
+			continue
+		if f.type=="rail":
+			if player.rail==index or (player.rail<0 and absf(player.pos.x-f.x)<43 and absf(player.pos.y-f.y-f.h)<96):
+				env.rail=index
+				env.track=f
 			continue
 		if f.type=="swing":
 			var tip:=swing_end(f,t)

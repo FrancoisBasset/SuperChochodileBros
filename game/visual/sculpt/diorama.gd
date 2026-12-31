@@ -146,7 +146,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_ground()
 	_platforms()
 	_spoils(g)
-	_ice(g)
+	_devices(g)
 	if g.hero.gliding and g.state==Tour.State.PLAY:
 		var p:=g.hero.pos-o
 		_piece("glider",p.x,p.y-75,279,Vector3.ONE,LOOT,Vector3(-0.15,time*0.93,g.hero.face*0.104+sin(time*4.3)*0.041))
@@ -250,9 +250,25 @@ func _platforms()->void:
 			var shake:=sin(time*37)*s.warning*3
 			_piece("ledge%d"%(s.id%2),x+i*step+shake,y,94,Vector3(step/LEDGE,0.85,0.71),SOIL)
 
-func _ice(g:Tour)->void:
+func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type=="rail" and f.x<o.x+view.x+120 and f.x+f.w>o.x-120:
+			var n:=ceili(f.w/240.0)
+			var dx:float=f.w/n
+			for i in n:
+				var x:float=f.x+(i+0.5)*dx-o.x
+				if x<-130 or x>view.x+130:continue
+				for y in [f.y,f.y+f.h]:
+					_piece("rail",x,y-o.y,122,Vector3(dx/240.0,1.0,1.0),METAL)
+			continue
+		if f.type=="press" and not g.switches.has(f.get("link","")):
+			var box:=Fields.bounds(f,ticks)
+			if not Rect2(o,view).grow(90).intersects(box):continue
+			var x:=box.get_center().x-o.x
+			_piece("piston",x,box.end.y-o.y,102,Vector3(box.size.x/134.0,minf(1.0,box.size.y/78.0),1),METAL)
+			_piece("rod",x,box.position.y-o.y,82,Vector3(box.size.x/134.0,maxf(0.13,(box.size.y-59)/100),1.0),METAL)
+			continue
 		if f.type!="icicle" or g.drops.get(index,0)==-1:continue
 		if f.x<o.x-120 or f.x>o.x+view.x+120:continue
 		var b:=Fields.frost_tip(f,g.t-int(g.drops.get(index,g.t+1)))

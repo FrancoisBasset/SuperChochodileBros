@@ -561,82 +561,82 @@
   },
   {
     "name": "Les tapis de cuivre",
-    "par": 90,
+    "par": 120,
     "hint": "Les tapis roulants changent ta vitesse, même quand tu restes immobile.",
-    "length": 15631,
-    "coins": 70,
+    "length": 22584,
+    "coins": 93,
     "shards": 2
   },
   {
     "name": "La fabrique à vapeur",
-    "par": 105,
-    "hint": "Un nuage de vapeur précède chaque jet brûlant.",
-    "length": 17610,
-    "coins": 103,
-    "shards": 4
-  },
-  {
-    "name": "Les dents de l’horloge",
-    "par": 100,
-    "hint": "Saute par-dessus les scies et glisse sous les poutres.",
-    "length": 16933,
-    "coins": 105,
-    "shards": 2
-  },
-  {
-    "name": "La ligne d’assemblage",
-    "par": 120,
-    "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
-    "length": 20887,
-    "coins": 73,
-    "shards": 10
-  },
-  {
-    "name": "Au rythme des pistons",
-    "par": 105,
-    "hint": "La vapeur et les barres rouges alternent selon un rythme fixe.",
-    "length": 17752,
-    "coins": 100,
-    "shards": 3
-  },
-  {
-    "name": "La tour à remontage",
-    "par": 125,
-    "hint": "Suis les chiffres des bornes au sommet de chaque escalier.",
-    "length": 20019,
-    "coins": 87,
-    "shards": 5
-  },
-  {
-    "name": "La chambre des lasers",
-    "par": 100,
-    "hint": "Certains faisceaux laissent juste assez de place pour glisser.",
-    "length": 16974,
-    "coins": 86,
-    "shards": 2
-  },
-  {
-    "name": "Le train des rouages",
     "par": 135,
-    "hint": "Le pont de lumière s’éteint vite. Prends les bottes avant de partir.",
-    "length": 23232,
+    "hint": "Un nuage de vapeur précède chaque jet brûlant.",
+    "length": 23026,
     "coins": 118,
     "shards": 5
   },
   {
+    "name": "Les dents de l’horloge",
+    "par": 135,
+    "hint": "Saute par-dessus les scies et glisse sous les poutres.",
+    "length": 24071,
+    "coins": 131,
+    "shards": 3
+  },
+  {
+    "name": "La ligne d’assemblage",
+    "par": 155,
+    "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
+    "length": 28024,
+    "coins": 90,
+    "shards": 11
+  },
+  {
+    "name": "Au rythme des pistons",
+    "par": 140,
+    "hint": "La vapeur et les barres rouges alternent selon un rythme fixe.",
+    "length": 24824,
+    "coins": 120,
+    "shards": 4
+  },
+  {
+    "name": "La tour à remontage",
+    "par": 155,
+    "hint": "Suis les chiffres des bornes au sommet de chaque escalier.",
+    "length": 27220,
+    "coins": 104,
+    "shards": 5
+  },
+  {
+    "name": "La chambre des lasers",
+    "par": 130,
+    "hint": "Certains faisceaux laissent juste assez de place pour glisser.",
+    "length": 23934,
+    "coins": 111,
+    "shards": 3
+  },
+  {
+    "name": "Le train des rouages",
+    "par": 180,
+    "hint": "Le pont de lumière s’éteint vite. Prends les bottes avant de partir.",
+    "length": 33172,
+    "coins": 155,
+    "shards": 6
+  },
+  {
     "name": "Minuit moins une",
-    "par": 150,
+    "par": 205,
     "hint": "Les leviers, les runes et les vasques commandent des portes indépendantes.",
-    "length": 24394,
-    "coins": 113,
-    "shards": 2
+    "length": 36703,
+    "coins": 162,
+    "shards": 3
   },
   {
     "name": "Le cœur de cuivre",
-    "par": 80,
+    "par": 95,
     "hint": "Glisse sous le rayon bas et saute par-dessus les engrenages.",
-    "length": 6767,
-    "coins": 40,
+    "length": 10538,
+    "coins": 56,
     "shards": 2
   },
   {

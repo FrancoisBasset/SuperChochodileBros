@@ -47,7 +47,7 @@ func _init(level: Dictionary) -> void:
 		if f.type in ["water","current","lagoon"]:
 			var pool := Route.box(f)
 			pools.append(pool.grow_individual(-40,-36,-40,0))
-		if f.type in ["water","vine","wind","well","current","lagoon"]:
+		if f.type in ["water","vine","wind","well","current","lagoon","rail"]:
 			for j in range(cell(f.x),cell(f.x+f.w)+1):
 				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
 	for i in level.items.size():

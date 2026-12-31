@@ -30,6 +30,10 @@ var dive_age := 0
 var diving := false
 var sliding := 0
 var climbing := false
+var rail:=-1
+var high_line:=false
+var track_y:=0.0
+var latch:=0
 var swing:=-1
 var grip_age:=0
 var released:=0
@@ -84,6 +88,9 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	sliding = 0
 	diving = false
 	climbing = false
+	rail=-1
+	latch=0
+	high_line=false
 	swing=-1
 	grip_age=0
 	released=0
@@ -167,6 +174,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 		events.append(["wake",center()])
 	swimming=wet
 	surge_time=maxi(surge_time-1,0)
+	if _ride(pad,env,floor_set,events):return
 	if _swim_burst(pad,env,floor_set,events):return
 	if _swing(pad,env,floor_set,events):return
 	if not env.has("vine") or hit_stun > 0 or (on_floor and down):
@@ -286,6 +294,58 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	belt += float(env.get("flow",0))
 	floor_set.move(self, STEP, belt, events)
 	_breath(pad,events)
+
+## Twin rails catch the rider at the lower end. A tap changes lines.
+## Recoverable hits on a long track preserve the attachment, not the heart.
+func _ride(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	if not env.has("rail") or swimming:
+		rail=-1
+		return false
+	var track:Dictionary=env.track
+	if rail<0:
+		if climbing or swing>=0 or hit_stun:return false
+		rail=env.rail
+		_reset_motion()
+		high_line=false
+		track_y=track.y+track.h
+		latch=4
+		events.append(["attach",pos])
+	if latch>0:latch-=1
+	if latch==0 and not hit_stun and (pad.pressed & Drive.JUMP or pad.pressed & Drive.DOWN and high_line or pad.pressed & Drive.UP and not high_line):
+		high_line=not high_line
+		latch=12
+		events.append(["switch_line",pos])
+	track_y=move_toward(track_y,track.y if high_line else track.y+track.h,track.h/12.0)
+	var speed:=clampf(track.get("speed",557.0),357.0,816.0)
+	var dest:=Vector2(pos.x+speed*STEP,track_y)
+	if terrain.head_blocked(dest,HEIGHT):
+		rail=-1
+		vel=Vector2.ZERO
+		return false
+	vel=Vector2(speed,0)
+	face=1
+	pos=dest
+	ground=null
+	buffer=0
+	grace=0
+	jumping=1
+	dashes=1
+	if pos.x>=track.x+track.w:
+		rail=-1
+		bounce(605.0)
+		momentum=1.0
+		events.append(["sling",pos])
+	_breath(pad,events)
+	return true
+
+func _reset_motion()->void:
+	wall=0
+	wall_coyote=0
+	dash=0
+	spin=0
+	diving=false
+	sliding=0
+	recoil=0
 
 func _swim_burst(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 	if not swimming:
