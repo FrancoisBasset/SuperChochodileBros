@@ -491,15 +491,14 @@ func battle() -> void:
 	if not b.active:
 		horizontal = 1
 		return
+	if b.locked():
+		boss_timer=0
+		ritual(b,b.ward)
+		return
 	if verbose and (b.stagger==19 or h.hit_stun==15 or b.transition==67 or b.timer==1):
 		print("BOSS ", game.t," ", b.action," ", b.hp, " hp=",h.hp, " angle=",h.face, " pos ",h.pos)
-	var distance := 588 if b.world in [8,9] else 372
-	if b.world==6:
-		distance=348
-	if b.world==9:
-		distance=429
-	if b.world==7:distance=420
-	if b.world==8:distance=462
+	var distance:int=[372,372,372,372,372,372,444,420,558,621][b.world]
+	if b.world==9 and not game.fresh:distance=717
 	var target := b.anchor.x - (distance+variant*24)
 	# Judge the lead from a visible position and the wind-up. Keep the
 	# charge until a flash can actually reach the exposed seal.
@@ -534,3 +533,89 @@ func battle() -> void:
 	if boss_timer > 0:
 		buttons |= Drive.JUMP
 		boss_timer -= 1
+
+func ritual(b:Guardian,w:Ritual)->void:
+	var dx:=w.at.x-h.pos.x
+	var range_x:=absf(dx)
+	var rise:=b.floor_y-h.pos.y
+	var dist_y:=h.center().y-w.at.y
+	var aim:=signf(dx) if dx else 1.0
+	var high:=h.ground and rise>77
+	var jump_held:=bool(game.control.held&Drive.JUMP)
+	var fire_held:=bool(game.control.held&Drive.FIRE)
+	var can_use:=not (game.control.held&Drive.USE)
+	horizontal=_aim(dx)
+	buttons=0
+	if verbose and (w.beat==1 or w.beat%24==0):
+		print("WARD ",w.kind," #",w.index," ",w.beat," hp",h.hp," ",h.pos-b.anchor," ->",w.at-b.anchor," dist ",Vector2(dx,dist_y)," v",h.vel," rest ",h.ground!=null," slide ",h.sliding," surge ",h.surge)
+	match w.kind:
+		"cap":
+			if h.ground and range_x<131 and not jump_held and not h.sliding:
+				buttons=Drive.JUMP
+			elif h.vel.y< -122 and jump_held and not h.sliding:buttons=Drive.JUMP
+			elif h.pos.y>w.at.y-22 and not h.ground and h.jumping<2 and h.vel.y> -138 and h.vel.y<170 and not jump_held:buttons=Drive.JUMP
+		"slab","fuse":
+			if high:
+				horizontal=1 if h.pos.x<b.anchor.x-438 else -1
+				if h.ground.kind=="ledge":buttons=Drive.DOWN|Drive.JUMP
+			elif h.ground and range_x<64 and not jump_held and not h.sliding:
+				buttons=Drive.JUMP
+			elif not h.ground and range_x<44 and not (game.control.held&Drive.DOWN) and rise>=36:
+				buttons=Drive.DOWN
+			elif jump_held and h.vel.y < -250:buttons=Drive.JUMP
+		"gear":
+			if high:horizontal=1 if h.pos.x<b.anchor.x-438 else -1
+			elif h.ground and not h.sliding and can_use and range_x<=195:
+				horizontal=aim
+				buttons=Drive.USE
+		"bud","lens","cage":
+			var from_left:=w.at.x>b.anchor.x-420
+			var back:=w.at.x+(-208 if from_left else 212)
+			horizontal=_aim(back-h.pos.x)
+			if high and w.kind!="bud":
+				horizontal=-1 if h.pos.x>b.anchor.x-443 else 1
+			if w.kind=="bud":
+				if h.ground and range_x<360 and dist_y>55 and not jump_held:buttons|=Drive.JUMP
+				elif h.vel.y< -20 and jump_held:buttons|=Drive.JUMP
+				elif not h.ground and h.jumping<2 and dist_y>51 and not jump_held and h.vel.y>0:buttons|=Drive.JUMP
+			var aligned:=absf(dist_y)<(46 if w.kind=="bud" else 61)
+			if aligned and range_x<464:
+				horizontal=aim if h.face!=aim else 0
+				if w.kind=="cage":
+					if h.charge<Runner.CHARGE_TICKS:buttons|=Drive.FIRE
+				elif not fire_held:buttons|=Drive.FIRE
+			elif w.kind=="cage":buttons|=Drive.FIRE
+			if w.kind=="cage" and range_x<65:horizontal=_aim(back-h.pos.x)
+		"wind":
+			var back:=w.at.x+(-153 if w.at.x>b.anchor.x-465 else 153)
+			if h.ground and range_x>220:
+				horizontal=_aim(back-h.pos.x)
+			elif range_x<233:
+				if absf(dist_y)<44 and h.dashes and not h.ground and can_use:
+					horizontal=aim
+					buttons=Drive.USE
+				elif not h.dash:
+					horizontal=_aim(back-h.pos.x)
+					if dist_y>65:
+						if h.ground and not jump_held:buttons=Drive.JUMP
+						elif h.vel.y< -10 and jump_held:buttons=Drive.JUMP
+						elif h.jumping<2 and not jump_held and h.vel.y>=0:buttons=Drive.JUMP
+					elif high:horizontal=-1 if h.pos.x>b.anchor.x-409 else 1
+			else:horizontal=aim
+		"pearl":
+			horizontal=aim
+			if h.swimming:
+				if dist_y< -31:buttons|=Drive.DOWN
+				if can_use and not h.surge_time and range_x<=213:buttons|=Drive.USE
+		"return":
+			var dest:=b.anchor.x-502
+			horizontal=_aim(dest-h.pos.x)
+			if range_x<161:horizontal=-1
+			for s in game.shots:
+				if s.kind=="meteorite" and not s.ally and s.pos.x>h.pos.x:
+					var pixels:=s.pos.x-h.pos.x
+					if h.ground and pixels<194 and pixels>132 and not jump_held:
+						buttons=Drive.JUMP
+					elif not h.ground and pixels<194 and pixels>34 and can_use and h.dashes:
+						horizontal=1
+						buttons=Drive.USE

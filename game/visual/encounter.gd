@@ -116,6 +116,7 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 	if not volume:c.sprite(art,frame,p-Vector2(0,absf(hop)),size,blend,true,b.tilt,squeeze)
 	if not b.active:
 		return
+	if b.ward:_ritual(c,b,o)
 	var seal:=b.weak()-o
 	var color:=(Color("ff9865") if b.tough() else Ink.HONEY) if b.open else Color("72dffa")
 	c.glow(seal,85,Color(color,0.64))
@@ -123,7 +124,7 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 	if b.open:
 		c.icon("star",seal,43+4*sin(8*c.clock),Ink.WHITE,0.1*sin(c.clock))
 	else:
-		c.icon("shield",seal,46)
+		c.icon("lock" if b.locked() else "shield",seal,46)
 		if b.seal_time>0 and not b.transition:
 			c.draw_arc(seal,42,-PI/2,-PI/2+TAU*(1-float(b.seal_time)/b.opening_tick()),38,Ink.HONEY,4,true)
 	if b.timer>0 and b.timer<36 and not b.transition:
@@ -131,6 +132,87 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 			var marked:=Vector2(b.aimed.x,b.floor_y)-o
 			c.ellipse(marked,79,16,Color("fa665aae"))
 			c.txt("!",marked-Vector2(0,26),34,Color.WHITE,true,4,Ink.RED)
+
+func _ritual(c:Ink,b:Guardian,o:Vector2)->void:
+	var w:=b.ward
+	var right:=b.weak()-o
+	if w.burst:
+		var t:=1-w.burst/35.0
+		var point:=(w.last-o).lerp(right,t)
+		point.y-=99*sin(t*PI)
+		if w.reflected:
+			for j in range(6,0,-1):
+				var u:=maxf(0,t-j*0.024)
+				var tail:=(w.last-o).lerp(right,u)-Vector2(0,99*sin(u*PI))
+				c.draw_circle(tail,22-2*j,Color(Ink.MINT,0.64-0.09*j),true,-1,true)
+			_meteor(c,point)
+		else:
+			c.glow(point,75,Color("ffd851f0"))
+			c.starlet(point,20+6*sin(PI*t),Ink.MILK,1.36*t)
+	if not w.kind:return
+	var spot:=w.at-o
+	var at:=w.focus()-o
+	var tint:=Color("ffe077")
+	var time:=w.beat/60.0
+	if w.kind=="return":
+		var charge:=clampf((w.beat%108)/29.0,0.0,1.0)
+		if charge<1:
+			c.glow(spot,81*charge,Color("82ffecda"))
+			c.draw_arc(spot,27*charge,0,TAU,33,Ink.MILK,4,true)
+		return
+	if w.kind=="lens":
+		c.draw_dashed_line(spot-Vector2(0,41),at+Vector2(0,38),Color("bcf5ffbd"),3.6,12)
+		for i in 3:
+			var p:=spot-Vector2(0,56+fposmod(time*81+38*i,111))
+			Glyph.draw(c,"up",p,18,Ink.MINT)
+	elif w.kind=="bud":
+		var top:=Vector2(w.center.x+w.route[w.index][1]-o.x,b.floor_y-o.y-313)
+		var prev:=top
+		var leaf:=Color("45c785")
+		for i in range(1,13):
+			var t:=i/12.0
+			var p:=top.lerp(at,t)
+			p.x+=14*sin(PI*t)
+			if p.distance_to(at)<34:break
+			c.draw_line(prev,p,Ink.NAVY,9,true)
+			c.draw_line(prev,p,leaf,5.5,true)
+			if i in [3,7]:
+				c.ellipse(p+Vector2(9,0),15,7,leaf,0.51)
+				c.ellipse(p+Vector2(-12,10),14,6,leaf,-0.41)
+			prev=p
+		c.ellipse(top,28,8,Ink.NAVY)
+		c.ellipse(top,26,6,leaf)
+	elif w.kind=="fuse" and w.age%243>113:
+		c.draw_dashed_line(w.lava.position-o-Vector2(0,99-w.lava.size.y),Vector2(w.lava.end.x-o.x,b.floor_y-99-o.y),Color("ff693ab5"),2.8,20)
+		for j in 17:
+			var heat:=Vector2(right.x-777+j*56,b.floor_y-o.y)
+			heat.y-=fposmod(time*88+j*73,88)
+			c.starlet(heat,5.53,Ink.HONEY,-0.2)
+	# A broken golden arc links the actual mechanism to its padlock. The
+	# head travels from the goal to the seal to indicate which is the source.
+	var control:=at.lerp(right,0.55)-Vector2(0,136)
+	for i in 26:
+		var t:float=fposmod(i*0.039+time*0.234,1)
+		var p:=at.lerp(control,t).lerp(control.lerp(right,t),t)
+		if p.distance_to(at)<66 or p.distance_to(right)<38:continue
+		c.draw_circle(p,3.6,Color("33164883"),true,-1,true)
+		c.draw_circle(p,2.4,tint,true,-1,true)
+	var cursor:=spot-Vector2(0,84+6*sin(time*8))
+	if w.kind=="cap":cursor.y+=41
+	if w.kind=="bud":cursor.y-=11
+	if w.kind=="fuse" and w.lava.has_area():cursor.y-=78
+	for j in 2:
+		var p:=cursor-Vector2(0,j*15)
+		var v:=[p+Vector2(-12,-7),p+Vector2(0,2),p+Vector2(12,-7)]
+		c.line_strip(v,Ink.NAVY,10)
+		c.line_strip(v,tint if not j else Ink.WHITE,5)
+	if w.kind in ["lens","bud","cage"]:c.icon("fire",cursor-Vector2(0,43),39)
+	if w.kind in ["wind","pearl"]:
+		for j in 2:
+			var positive:=g.hero.pos.x<w.at.x
+			var pos:=spot+Vector2((j-0.5)*22+sin(time*7)*4,0)
+			Glyph.draw(c,"right" if positive else "left",pos,37,Ink.NAVY)
+			Glyph.draw(c,"right" if positive else "left",pos,29,Ink.WHITE)
 
 func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 	for s in g.shots:
@@ -157,6 +239,9 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 				for k in 5:c.starlet(p+Vector2.from_angle(k*TAU/5+c.clock*8)*31,8,Ink.HONEY,-c.clock*5)
 			c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
 			continue
+		if s.kind=="meteorite":
+			_meteor(c,p)
+			continue
 		if s.kind=="return":
 			c.draw_circle(p,15,Color("a9113a"),true,-1,true)
 			c.draw_circle(p,11,Ink.RED,true,-1,true)
@@ -178,6 +263,14 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 			c.draw_arc(p,s.radius*1.21,angle-0.98,angle+0.98,13,Color("fff3dc"),2.2,true)
 			if g.hero.dash:
 				c.draw_circle(p,s.radius*1.27,Ink.MINT,false,3,true)
+
+func _meteor(c:Ink,p:Vector2)->void:
+	c.glow(p,97,Color("90efffe0"))
+	c.draw_circle(p,24,Ink.NAVY,true,-1,true)
+	c.draw_circle(p,21,Ink.MILK,true,-1,true)
+	c.draw_circle(p,15,Ink.MINT,true,-1,true)
+	c.starlet(p,24,Ink.WHITE,c.clock*3)
+	c.draw_arc(p,33,c.clock*6,c.clock*6+5.33,26,Ink.WHITE,3.8,true)
 
 func _area(c:Ink,s:Shot,r:Rect2) -> void:
 	var center:=r.get_center()

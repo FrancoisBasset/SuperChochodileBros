@@ -2,6 +2,7 @@ extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
 const Waymarks:=preload("res://scripts/models/waymarks.gd")
+const Altars:=preload("res://scripts/models/altars.gd")
 const Structures:=preload("res://scripts/models/structures.gd")
 const Relief:=preload("res://scripts/models/relief.gd")
 const Fauna:=preload("res://scripts/models/fauna.gd")
@@ -16,6 +17,11 @@ func _init()->void:
 	for i in 2:
 		common.meshes["pennant%d"%i]=marker.pennant(bool(i))
 		common.meshes["flag%d"%i]=marker.flag(bool(i))
+	var wards:=Altars.new()
+	for key in ["cap","lens","gear","bud","pearl","cage"]:
+		common.meshes["ward_"+key]=wards.call(key)
+	common.meshes.ward_fuse=wards.slab(true)
+	common.meshes.ward_slab=wards.slab(false)
 	var builder:=Structures.new()
 	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain"]:
 		common.meshes[key]=builder.call(key)

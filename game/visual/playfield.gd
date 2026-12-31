@@ -153,30 +153,38 @@ func _basins()->void:
 		if (not hot and f.type not in ["water","current","lagoon"]) or g.switches.has(f.get("link","")):continue
 		var b:=g.lava_rect(i) if hot else Fields.bounds(f,g.t)
 		if not area.intersects(b):continue
-		if n==waters.size():
-			var layer:=ColorRect.new()
-			layer.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			var mat:=ShaderMaterial.new()
-			mat.shader=WATER
-			layer.material=mat
-			add_child(layer)
-			move_child(layer,0)
-			waters.append(layer)
-		var water:=waters[n]
-		n+=1
-		water.visible=true
-		water.position=b.position-camera.offset-Vector2(0,12)
-		water.size=Vector2(b.size.x,maxf(22,b.size.y+(12 if hot else -20)))
-		var fluid:=LAVA if hot else WATER
-		if water.material.shader!=fluid:water.material.shader=fluid
-		water.material.set_shader_parameter("phase",clock)
-		if not hot:
-			water.material.set_shader_parameter("flow",float(f.get("force",0)))
-			water.material.set_shader_parameter("hero",g.hero.center()-b.position+Vector2(0,12))
-		water.material.set_shader_parameter("extent",water.size)
-		water.material.set_shader_parameter("origin",b.position)
-		water.material.set_shader_parameter("cheap",low)
+		n=_pool(n,b,hot,float(f.get("force",0)))
+	if g.boss and g.boss.locked():
+		var w:=g.boss.ward
+		if w.water.has_area():n=_pool(n,w.water,false,-52*sin(w.age*0.031))
+		if w.lava.has_area():n=_pool(n,w.lava.grow_individual(0,0,0,23),true,0.0)
 	for j in range(n,waters.size()):waters[j].visible=false
+
+func _pool(n:int,b:Rect2,hot:bool,flow:float)->int:
+	if n==waters.size():
+		var layer:=ColorRect.new()
+		layer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		var mat:=ShaderMaterial.new()
+		mat.shader=WATER
+		layer.material=mat
+		add_child(layer)
+		move_child(layer,0)
+		waters.append(layer)
+	var water:=waters[n]
+	n+=1
+	water.visible=true
+	water.position=b.position-camera.offset-Vector2(0,12)
+	water.size=Vector2(b.size.x,maxf(22,b.size.y+(12 if hot else -20)))
+	var fluid:=LAVA if hot else WATER
+	if water.material.shader!=fluid:water.material.shader=fluid
+	water.material.set_shader_parameter("phase",clock)
+	if not hot:
+		water.material.set_shader_parameter("flow",flow)
+		water.material.set_shader_parameter("hero",g.hero.center()-b.position+Vector2(0,12))
+	water.material.set_shader_parameter("extent",water.size)
+	water.material.set_shader_parameter("origin",b.position)
+	water.material.set_shader_parameter("cheap",low)
+	return n
 
 func _draw() -> void:
 	if not g:

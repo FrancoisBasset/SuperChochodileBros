@@ -78,6 +78,8 @@ func inspect_models(bank:ArtBank,w:int)->void:
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key=="works":
 			var expected:=["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin","roulon","target"]
+			for ritual in ["cap","slab","gear","fuse","pearl","bud","lens","cage"]:
+				expected.append("ward_"+ritual)
 			expected.append_array(Diorama.EXTRAS.values())
 			expected.append_array(Diorama.BLOCKS.values())
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])

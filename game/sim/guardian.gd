@@ -55,15 +55,20 @@ var fx := Vector2.ZERO
 var tail := 0
 var seal_time:=0
 var floor_y: float
+var ward:Ritual
 
-func _init(world_index: int, origin: Vector2) -> void:
+func _init(world_index: int, origin: Vector2,arena:=false) -> void:
 	world = world_index
 	pos = origin
 	anchor = origin
 	floor_y = origin.y
-	max_hp = [5,6,7,8,9,10,11,12,13,16][world]
+	if arena:ward=Ritual.new(world,origin)
+	max_hp = [7,9,10,12,13,14,15,16,17,20][world]
 	hp = max_hp
 	action = PATTERNS[world][0]
+
+func locked()->bool:
+	return ward and not ward.kind.is_empty()
 
 func weak() -> Vector2:
 	return pos + Vector2(facing*(73+7*cos(age*0.05)), -WEAK[world][phase]+6*sin(age*0.09))
@@ -91,9 +96,23 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	age += 1
 	stagger = maxi(0, stagger-1)
 	fx = Vector2.ZERO
+	if ward:ward.tick(hero,shots,events)
 	if transition > 0:
 		transition -= 1
 		open = false
+		if not transition and ward:
+			ward.begin(phase)
+			if ward.kind:events.append(["guard",ward.at])
+		return
+	if locked():
+		# The guardian remains in its den. Attacks follow the seal's rhythm
+		# until the arena manoeuvre is completed, then the regular cycle resumes.
+		pos=anchor
+		facing=signf(hero.pos.x-pos.x) if absf(hero.pos.x-pos.x)>41 else facing
+		seal_time=0
+		pulse=sin(0.096*age)*0.043
+		tilt=cos(0.069*age)*0.041
+		open=false
 		return
 	var diff := hero.pos.x - pos.x
 	if absf(diff)>42:
@@ -256,7 +275,7 @@ func tough()->bool:
 	return (world==7 and phase==2) or (world==8 and phase==1) or (world==9 and phase>0)
 
 func hit(point: Vector2, strength: int, shots: Array[Shot], events: Array) -> bool:
-	if not active or dead or not open or stagger>0 or point.distance_to(weak()) > weak_radius()+15:
+	if not active or dead or locked() or not open or stagger>0 or point.distance_to(weak()) > weak_radius()+15:
 		return false
 	if tough() and strength<2:
 		events.append(["clang",point])
@@ -273,6 +292,8 @@ func hit(point: Vector2, strength: int, shots: Array[Shot], events: Array) -> bo
 	var next := mini(2,floori(3.0*(max_hp-hp)/max_hp))
 	if next != phase:
 		phase = next
+		seal_time=0
+		tilt=0
 		transition = 67
 		timer = 0
 		cycle = 0

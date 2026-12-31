@@ -170,6 +170,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	sovereign=art.textures.get("lord%d"%g.world) if g.boss else null
 	if sovereign and Rect2(o,view).grow(356).has_point(g.boss.pos):
 		animator.draw(self,sovereign,g.boss,g.boss.pos-o)
+	if g.boss and g.boss.locked():_ward(g.boss.ward)
 	if g.hero.gliding and g.state==Tour.State.PLAY:
 		var p:=g.hero.pos-o
 		_piece("glider",p.x,p.y-75,279,Vector3.ONE,LOOT,Vector3(-0.15,time*0.93,g.hero.face*0.104+sin(time*4.3)*0.041))
@@ -186,6 +187,26 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 		pieces[k].visible=false
 		pieces[k].mesh=null
 	render_target_update_mode=UPDATE_ONCE
+
+func _ward(w:Ritual)->void:
+	var p:=w.at-o
+	var u:=float(w.beat)
+	var speed:=smoothstep(0,12,u)
+	var scale:=Vector3.ONE*(0.78+0.22*speed+0.08*sin(PI*speed))
+	if w.kind=="return":return
+	if w.kind=="wind":
+		_piece("ring",p.x,p.y,205,Vector3.ONE*1.17,LOOT,Vector3(-ANGLE,0,time*1.3))
+		return
+	var angle:=Vector3.ZERO
+	match w.kind:
+		"gear":angle=Vector3(-ANGLE,0,u*0.046)
+		"cap":scale.y*=1+0.061*sin(0.18*u)
+		"pearl","bud":angle=Vector3(-0.15,0.12*sin(2*time),0.17*cos(3*time))
+		"cage":angle=Vector3(-0.07,0.18*sin(time*2),0)
+		"lens":
+			angle.y=0.16*cos(u*0.08)
+			_piece("shard",p.x,p.y-205,188,Vector3.ONE*1.7,LOOT,Vector3(-ANGLE,time*2,0))
+	_piece("ward_"+w.kind,p.x,p.y,213,scale,LOOT,angle)
 
 func _piece(key:String,x:float,y:float,z:float,s:Vector3,mat:int,rot:=Vector3.ZERO)->void:
 	var mesh:Mesh=zone.meshes.get(key) if zone.meshes.has(key) else common.meshes[key]

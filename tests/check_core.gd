@@ -16,6 +16,7 @@ func _init() -> void:
 	test_mechanisms()
 	test_water()
 	test_guardians()
+	test_wards()
 	test_controls()
 	test_camera()
 	test_save()
@@ -381,6 +382,92 @@ func test_guardians() -> void:
 				check(b.hit(b.weak(),2 if b.tough() else 1,threats,signals),"seal exposed")
 				check(not b.hit(b.weak(),1,threats,signals),"no repeat hit in stun")
 		check(b.dead and b.hp==0 and phases.size()==3 and threats.is_empty(),"3 phase victory "+str(world))
+
+func test_wards()->void:
+	var g:=Tour.new(base())
+	var h:=g.hero
+	var seen:={}
+	for world in 10:
+		var b:=Guardian.new(world,Vector2(1050,500),true)
+		b.active=true
+		var w:=b.ward
+		for part in 3:
+			b.phase=part
+			w.begin(part)
+			check(b.locked()==bool(w.route.size()),"arena set-up")
+			for i in w.route.size():
+				var kind:=w.kind
+				var events:=[]
+				var shots:Array[Shot]=[]
+				var a:=w.at
+				check(w.index==i and Ritual.CLUE.has(kind) and Ritual.LABEL.has(kind),"target localized")
+				seen[kind]=true
+				b.open=true
+				check(not b.hit(b.weak(),2,shots,events),"lock holds against charged shots")
+				b.open=false
+				h.spawn(Vector2(a.x,500),g.stage)
+				w.contact(h,h.pos,g.stage,events)
+				check(w.index==i,"standing still is never enough")
+				match kind:
+					"cap":
+						h.pos=a
+						h.vel.y=35
+						w.contact(h,a-Vector2(0,2),g.stage,events)
+						check(h.vel.y< -700,"golden bounce")
+					"gear":
+						h.sliding=4
+						w.contact(h,h.pos,g.stage,events)
+					"wind":
+						h.dash=1
+						h.dashes=0
+						h.pos=a
+						w.contact(h,h.pos,g.stage,events)
+						check(h.dashes==1,"ring refreshes dash")
+					"slab","fuse":
+						if kind=="fuse":
+							w.age=181
+							w.tick(h,shots,events)
+							check(w.lava.size.y>92,"rising lava")
+							w.age=239
+							w.tick(h,shots,events)
+							check(not w.lava.has_area(),"falling lava")
+						h.pulse=1
+						w.contact(h,h.pos,g.stage,events)
+						check(h.spring==14,"boost after impact")
+					"pearl":
+						var env:={}
+						w.terrain(env,h)
+						check(env.get("water",false),"flooded arena")
+						h.surge=1
+						w.contact(h,h.pos,g.stage,events)
+						check(not w.water.has_area() or w.kind=="pearl","arena drains")
+					"lens","bud","cage":
+						var s:=Shot.new("fire",a,Vector2(700,0))
+						check(w.absorb(s,events),"flame reaches target")
+						if kind=="cage":
+							check(s.dead and b.locked() and w.index==i,"ice resists simple fire")
+							s=Shot.new("fire",a,Vector2(700,0))
+							s.power=2
+							w.absorb(s,events)
+						elif kind=="lens":
+							check(s.ritual_mirror and s.vel.y<0 and w.index==i,"mirror redirects before opening")
+							for step in 24:
+								s.update(h.center())
+								if w.absorb(s,events):break
+							check(s.dead,"reflected flame reaches prism")
+					"return":
+						for step in 138:w.tick(h,shots,events)
+						check(shots.size()==2 and b.locked(),"repeated meteor after miss")
+						g.boss=b
+						g.at_rest=false
+						g.shots=[shots.back()]
+						g.shots[0].pos=h.center()
+						h.dash=5
+						g._projectiles()
+						check(w.reflected and w.last.distance_to(h.center())<8 and has_event(g,"parry"),"meteor launch point")
+				check(w.burst==35 and w.index==i+1,"ritual step "+kind)
+			check(not b.locked(),"arena unlocked")
+	check(seen.size()==Ritual.CLUE.size(),"every ward used")
 
 func test_controls() -> void:
 	var ctrl:=Controls.new()

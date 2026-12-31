@@ -176,14 +176,24 @@ static func _advice(c:Interface,boss:bool)->void:
 		title=g.data.name
 		text=g.data.hint
 		life=152-g.t
+	if boss and g.boss.locked():
+		call=true
+		title=""
+		text=Ritual.CLUE[g.boss.ward.kind] if hints else ""
+		if not touch:
+			text=text.replace("Action","Y" if gamepad else "E").replace("Feu","X" if gamepad else "F")
+		life=100
+		if g.boss.ward.kind=="fuse" and g.boss.ward.age%243>113:
+			text="Le magma monte ! Prends de la hauteur."
+			call=false
 	if hints and g.id==0 and not touch and g.hero.pos.x<730 and not call:
 		text="Stick gauche   •   A   Saut   •   X   Flamme   •   Y   Action" if gamepad else "Flèches    •    Espace   Saut    •    F   Flamme    •    E   Action"
 		life=100
 	if not text and not title:return
 	var actor:=g.hero.center()-c.field.camera.offset if c.field else Vector2(-1000,-1000)
 	var fade:=smoothstep(0,14,life)
-	var width:=minf(w,maxf(c.text_width(text,21,false)+50,c.text_width(title,27)+40))
-	var lines:=1 if c.text_width(text,21,false)<width-29 else 2
+	var width:=minf(w,maxf(c.text_width(text,21,call)+50,c.text_width(title,27)+40))
+	var lines:=1 if c.text_width(text,21,call)<width-21 else 2
 	var height:=48.0 if lines==1 else 74.0
 	if lines>1:pos.y-=11
 	pos.y+=19*(1-fade)
@@ -226,6 +236,7 @@ static func _boss(c:Interface,x:float,y:float)->void:
 	var state:="Sceau ouvert" if b.open else "Protection"
 	if b.tough():state="Feu chargé" if b.open else "Charge Feu"
 	if b.transition:state="Transformation"
+	if b.locked():state="%s   %d/%d"%[Ritual.LABEL[b.ward.kind],b.ward.index+1,b.ward.route.size()]
 	c.txt("PHASE %d    •    %s"%[b.phase+1,state],Vector2(x,y+40),17,Ink.HONEY if b.open else Ink.SKY,false,0,Ink.DARK,size-15)
 
 static func pause(c: Interface) -> void:

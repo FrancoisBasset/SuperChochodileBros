@@ -98,7 +98,15 @@ func take(id:int,mark:String,delay:int,label:String) -> void:
 	var g:=pilot.game
 	var ready:=false
 	while g.state==Tour.State.PLAY and not pilot.error and pilot.idx<pilot.plan.size() and g.time<30000:
-		if mark in ["form","defeat","telegraph"]:
+		if mark in Ritual.CLUE:
+			if g.boss.locked() and g.boss.ward.kind==mark and g.boss.ward.beat>=delay:
+				ready=true
+				break
+		elif mark=="reflected":
+			if g.boss.ward.reflected and g.boss.ward.burst==35-delay:
+				ready=true
+				break
+		elif mark in ["form","defeat","telegraph"]:
 			var b:=g.boss
 			if b and b.active:
 				if mark=="form" and b.phase==delay and b.transition==34:ready=true

@@ -87,7 +87,7 @@ func _create_stage() -> void:
 	for i in data.enemies.size():
 		enemies.append(Critter.new(data.enemies[i],world,i))
 	if data.has("boss"):
-		boss = Guardian.new(world,Route.point(data.boss))
+		boss = Guardian.new(world,Route.point(data.boss),true)
 	shots.clear()
 	stage.tick(0,{})
 
@@ -236,6 +236,7 @@ func step(axis: float, held: int) -> void:
 			stage.left = boss.anchor.x-830
 			stage.right = boss.anchor.x+165
 			env.flow = boss.fx.x
+			if boss.locked():boss.ward.terrain(env,hero)
 			if boss.fx.y and hero.pos.x > boss.pos.x-145:
 				env.wind = boss.fx.y
 		else:
@@ -247,7 +248,10 @@ func step(axis: float, held: int) -> void:
 			if item.type in USE_ITEMS and not taken.has(index) and hero.center().distance_to(Route.point(item))<116:
 				env.use=true
 				break
+	var previous:=hero.pos
 	hero.tick(t,control,stage,env,events)
+	if boss and boss.locked():
+		boss.ward.contact(hero,previous,stage,events)
 	var jumped:=false
 	for e in events:
 		if e[0] in ["jump","double"]:jumped=true
@@ -263,6 +267,9 @@ func step(axis: float, held: int) -> void:
 	_enemies()
 	if boss and boss.active and not boss.dead:
 		_guardian()
+		# Projectiles emitted by the defence close with it. An already
+		# parried meteor flies back on the ritual arc from the interception.
+		if boss.ward and boss.ward.burst==35:shots.clear()
 	# A broken seal releases a healing spark. Phase changes are also a short respite.
 	if boss and boss.transition == 67 and hero.hp > 0:
 		hero.hp = mini(Runner.MAX_HP,hero.hp+1)
@@ -349,7 +356,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","liberate":
 				add+=1
 	if add:
 		combo+=add
@@ -362,10 +369,13 @@ func _chain()->void:
 
 func _breathe(p: Vector2, d: float,charged:bool) -> void:
 	var v := Vector2(d*692,0)
-	if boss and boss.active and not boss.dead and (boss.weak().x-p.x)*d>0 and (p.distance_to(boss.weak())<ASSIST_RANGE or (charged and p.distance_to(boss.weak())<673.0)):
+	if boss and boss.active and not boss.dead and not boss.locked() and (boss.weak().x-p.x)*d>0 and (p.distance_to(boss.weak())<ASSIST_RANGE or (charged and p.distance_to(boss.weak())<673.0)):
 		v = p.direction_to(boss.weak())*706
 	else:
 		var best := 315.0
+		if boss and boss.locked() and boss.ward.kind in ["bud","cage","lens"]:
+			var dest:=boss.ward.at-p
+			if dest.x*d>0 and absf(dest.y)<(53 if boss.ward.kind=="bud" else 86) and absf(dest.x)<552:v=dest.normalized()*692
 		for i in stage.items(p.x):
 			var item: Dictionary = data.items[i]
 			if item.type != "torch" or taken.has(i):
@@ -751,6 +761,11 @@ func _projectiles() -> void:
 						s.kind="fire"
 						s.age=0
 					elif boss and boss.active and not boss.dead:
+						if boss.locked() and boss.ward.kind=="return" and s.kind=="meteorite":
+							boss.ward.activate(events,s.pos)
+							s.dead=true
+							events.append(["parry",s.pos])
+							continue
 						s.ally=true
 						s.kind="fire"
 						s.power=2
@@ -770,6 +785,7 @@ func _projectiles() -> void:
 				if s.area==Vector2.ZERO:
 					s.dead = true
 			continue
+		if boss and boss.locked() and boss.ward.absorb(s,events):continue
 		for index in stage.fields(s.pos.x):
 			var f:Dictionary=data.fields[index]
 			if f.type!="icicle" or drops.get(index,0)==-1:continue
