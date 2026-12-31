@@ -41,6 +41,14 @@ func verify(level:Dictionary,plan:Array,paths:Array) -> void:
 		errors+=1
 		return
 	var found:=g.taken.duplicate()
+	for panel in g.stage.all:
+		if panel.kind!="cache":continue
+		if not panel.used:
+			printerr("FAIL unopened cache ",level.id," at ",panel.original.position)
+			errors+=1
+		if panel.link not in ["heart","shield"]:
+			count+=5
+			if panel.used:reached+=5
 	ticks+=g.time
 	for path in paths:
 		var branch:=Tour.new(level)

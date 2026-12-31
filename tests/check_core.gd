@@ -906,3 +906,29 @@ func test_advanced() -> void:
 	play(g,4,0,Drive.JUMP)
 	check(g.hero.jumping==2,"can jump after launch")
 
+
+	scene=base()
+	scene.fields=[{"type":"planet","x":141,"y":302,"w":220,"h":220,"speed":351}]
+	g=Tour.new(scene)
+	g.hero.ground=null
+	g.hero.pos=Vector2(251,302)
+	play(g,4,1)
+	var radius:=g.hero.center().distance_to(Vector2(251,412))
+	check(g.hero.planet==0 and absf(radius-138.5)<0.2,"attach on approach and stand on a moon")
+	play(g,70,1)
+	check(g.hero.center().y>542 and absf(g.hero.angle)>2.8,"orbit below the planet")
+	var normal:=Vector2.UP.rotated(g.hero.angle)
+	g.step(1,Drive.JUMP)
+	check(g.hero.planet<0 and g.hero.vel.dot(normal)>735 and g.hero.vel.y>552,"jump away from the southern hemisphere")
+	g.step(1,0)
+	g.step(1,Drive.JUMP)
+	check(g.hero.vel.y< -615 and g.hero.jumping==2 and g.hero.planet<0,"escape retains a mid-air jump")
+	scene.fields=[{"type":"nebula","x":5,"y":-122,"w":930,"h":672}]
+	g=Tour.new(scene)
+	play(g,30,1,Drive.JUMP)
+	check(g.hero.pos.y<347 and g.hero.fx.has("space"),"hold jump to climb in zero gravity")
+	play(g,34,1,Drive.DOWN)
+	check(g.hero.vel.y>140 and not g.hero.diving,"downward thrust can reverse an ascent")
+	g.step(1,Drive.USE|Drive.JUMP)
+	check(g.hero.dash and g.hero.vel.y< -300 and g.hero.vel.x>300,"angled impulse")
+

@@ -77,6 +77,35 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"planet":
+			buttons=0
+			var start=int(target.get("from",-1))
+			var aim=int(target.get("to",-1))
+			if ready or (h.planet>=0 and h.planet==aim):
+				next()
+			elif h.planet>=0 and h.planet==start:
+				if launch<0:launch=game.t
+				horizontal=1
+				if h.angle>2.65:twice=true
+				if (twice or target.get("short",false)) and h.angle>=target.get("turn",0.48) and h.angle<1.09:
+					buttons=Drive.JUMP
+					launch=game.t
+			elif launch<0:
+				if h.ground and h.pos.x>=target.get("edge",0)-9:launch=game.t
+			if launch>=0 and h.planet<0:
+				var ticks:=game.t-launch
+				if ticks<23 or ticks>=target.get("again",26):buttons=Drive.JUMP
+				if ticks==target.get("dash",-1):buttons|=Drive.USE
+		"fly":
+			buttons=0
+			horizontal=1
+			if h.ground:
+				if h.pos.x>target.edge-9:buttons=Drive.JUMP
+			else:
+				var diff:=dy-h.vel.y*absf(h.vel.y)/2280.0
+				if diff<-7:buttons=Drive.JUMP
+				if diff>7 and h.fx.has("space"):buttons=Drive.DOWN
+			if dx<4:next()
 		"launch":
 			buttons=0
 			if ready:
@@ -422,7 +451,7 @@ func battle() -> void:
 	if b.world==6:
 		distance=348
 	if b.world==9:
-		distance=468
+		distance=429
 	if b.world==7:distance=420
 	if b.world==8:distance=462
 	var target := b.anchor.x - (distance+variant*24)

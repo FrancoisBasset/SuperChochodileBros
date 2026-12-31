@@ -180,7 +180,7 @@ func _player(o: Vector2) -> void:
 	var foot:=h.pos-o
 	var center:=h.center()-o
 	var support:=g.stage.floor_y(h.pos)
-	if support < h.pos.y+270:
+	if support < h.pos.y+270 and h.planet<0:
 		var diff := clampf((support-h.pos.y)/270,0,1)
 		var landing:=Vector2(foot.x,support-o.y+2)
 		shadow(landing,56-22*diff,0.83-0.44*diff)
@@ -208,6 +208,20 @@ func _player(o: Vector2) -> void:
 			var q:=fposmod(g.t*0.089+j*0.409,1.0)
 			var p:=foot-Vector2(27+118*q,4+q*(32+sin(j*3.0)*29))
 			draw_line(p,p+Vector2(12*q,2),Color(MINT,1.0-q),4,true)
+	if h.planet>=0:
+		var normal:=Vector2.UP.rotated(h.angle)
+		var touch:=center-normal*Runner.HEIGHT*0.5
+		ellipse(touch,31,5,Color("22183260"),h.angle)
+		if prefs.guide:
+			var dir:=(normal*831+normal.orthogonal()*h.orbit_speed*0.57).normalized()
+			for j in 3:
+				var p:=center+dir*(64+18*j+5*sin(clock*8))
+				line_strip([p+dir.orthogonal()*7,p+dir*6,p-dir.orthogonal()*7],Color("f3ffff",0.86-0.23*j),4)
+	elif h.trail or h.fx.has("space"):
+		glow(center,76,Color("72eaff5b"))
+		for i in 7:
+			var t:=fposmod(g.t*0.06+i*0.47,1.0)
+			starlet(center-h.vel*t*0.23+Vector2(12*cos(i*83),19*sin(i*8)),6,Color(MINT,1.0-t),clock)
 	if h.surge:
 		var dir:=h.jet.normalized()
 		for j in 7:
@@ -248,12 +262,18 @@ func _player(o: Vector2) -> void:
 		if h.diving:pivot.y-=2
 		if h.dash:pivot.y-=6
 		if suit==5:glow(center,84,Color("d4a9ff83"))
+		if h.planet>=0:
+			pivot=center+Vector2.UP.rotated(h.angle)*(Ember.CENTER*ratio-Runner.HEIGHT*0.5-2)
+			angle=h.angle*h.face
 		draw_set_transform(pivot,angle*h.face)
 		draw_texture_rect(figure.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,alpha))
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		if animator.state=="sleep":
 			txt("Z",pivot+Vector2(48,-6+sin(clock*3)*3),21,WHITE,true,4)
 	else:
+		if h.planet>=0:
+			angle=h.angle*h.face
+			foot=center+Vector2(0,10)+Vector2.UP.rotated(h.angle)*10+Vector2(0,Runner.HEIGHT*0.5)
 		animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1.16,Color(1,1,1,alpha),angle)
 	if h.carrying:
 		sprite("mechanisms",11,center+Vector2(37*h.face,1),44,WHITE)

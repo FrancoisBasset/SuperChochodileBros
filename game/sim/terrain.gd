@@ -37,6 +37,7 @@ func _init(level: Dictionary) -> void:
 	for i in level.fields.size():
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
+		if f.type=="planet":margin+=119
 		if f.type=="chain":margin+=absf(f.get("travel",114))
 		if f.type=="icicle":margin+=absf(f.get("travel",235))
 		if f.type=="swing":
@@ -47,7 +48,7 @@ func _init(level: Dictionary) -> void:
 		if f.type in ["water","current","lagoon"]:
 			var pool := Route.box(f)
 			pools.append(pool.grow_individual(-40,-36,-40,0))
-		if f.type in ["water","vine","wind","well","current","lagoon","rail"]:
+		if f.type in ["water","vine","wind","well","current","lagoon","rail","planet","nebula"]:
 			for j in range(cell(f.x),cell(f.x+f.w)+1):
 				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
 	for i in level.items.size():

@@ -30,6 +30,11 @@ var dive_age := 0
 var diving := false
 var sliding := 0
 var climbing := false
+var planet:=-1
+var angle:=0.0
+var orbit_speed:=0.0
+var repel:=0
+var trail:=0
 var rail:=-1
 var high_line:=false
 var track_y:=0.0
@@ -88,6 +93,11 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	sliding = 0
 	diving = false
 	climbing = false
+	planet=-1
+	angle=0
+	orbit_speed=0
+	repel=0
+	trail=0
 	rail=-1
 	latch=0
 	high_line=false
@@ -174,7 +184,11 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 		events.append(["wake",center()])
 	swimming=wet
 	surge_time=maxi(surge_time-1,0)
+	repel=maxi(0,repel-1)
+	trail=maxi(0,trail-1)
+	if _orbit(pad,env,floor_set,events):return
 	if _ride(pad,env,floor_set,events):return
+	if _space(pad,env,floor_set,events):return
 	if _swim_burst(pad,env,floor_set,events):return
 	if _swing(pad,env,floor_set,events):return
 	if not env.has("vine") or hit_stun > 0 or (on_floor and down):
@@ -294,6 +308,78 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	belt += float(env.get("flow",0))
 	floor_set.move(self, STEP, belt, events)
 	_breath(pad,events)
+
+## The normal points from the planetoid to the player's centre. The
+## projection in Playfield follows this angle, so the body remains centred
+## on the same position for hazards and pickups, even upside down.
+func _orbit(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	if not env.has("planet") or swimming or hit_stun or rail>=0 or swing>=0 or repel:
+		planet=-1
+		return false
+	var origin:Vector2=env.orbit_center
+	var distance:float=env.radius+HEIGHT*0.5
+	if planet<0:
+		if ground or climbing:return false
+		angle=origin.direction_to(center()).angle()+PI*0.5
+		orbit_speed=pad.axis*env.tempo
+		planet=env.planet
+		_reset_motion()
+		buffer=0
+		latch=6
+		events.append(["attach",center()])
+	latch=maxi(0,latch-1)
+	orbit_speed=move_toward(orbit_speed,pad.axis*env.tempo,44.0)
+	angle=wrapf(angle+orbit_speed*STEP/distance,-PI,PI)
+	var radial:=Vector2.UP.rotated(angle)
+	var tangent:=Vector2.RIGHT.rotated(angle)
+	var target:=origin+distance*radial+Vector2(0,HEIGHT*0.5)
+	if target.x<terrain.left or target.x>terrain.right or terrain.head_blocked(target,HEIGHT):
+		planet=-1
+		repel=24
+		return false
+	pos=target
+	ground=null
+	vel=tangent*orbit_speed
+	grace=0
+	jumping=0
+	dashes=1
+	if buffer and not latch:
+		planet=-1
+		repel=26
+		buffer=0
+		jumping=1
+		jumping_age=23
+		vel=radial*831.0+tangent*orbit_speed*0.57
+		momentum=clampf(absf(vel.x)/680,0.0,1.04)
+		trail=29
+		events.append(["sling",center()])
+		terrain.move(self,STEP,0.0,events)
+	_breath(pad,events)
+	return true
+
+## In a nebula the hero is weightless and conserves momentum. Jump and
+## Down are opposing thrusters. Action boosts in the direction of travel.
+func _space(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	if not env.has("space") or swimming or hit_stun or climbing or swing>=0 or ground or diving or sliding:return false
+	var y:=int(bool(pad.held & Drive.DOWN))-int(bool(pad.held & (Drive.JUMP|Drive.UP)))
+	var thrust:=Vector2(pad.axis,y).limit_length()
+	if not dash and dashes>0 and (pad.pressed & Drive.USE) and not env.has("use"):
+		dashes=0
+		dash=FLASH_TICKS
+		jet=(thrust.normalized() if thrust else Vector2(face,0))*FLASH_SPEED
+		events.append(["dash",center(),face])
+	if dash:
+		vel=jet
+	else:
+		vel=(vel+thrust*24.0).limit_length(414.0)
+		if not y:vel.y=move_toward(vel.y,0,9.0)
+		if not pad.axis:vel.x=move_toward(vel.x,0,8.0)
+	buffer=0
+	grace=0
+	jumping=1
+	terrain.move(self,STEP,0.0,events)
+	_breath(pad,events)
+	return true
 
 ## Twin rails catch the rider at the lower end. A tap changes lines.
 ## Recoverable hits on a long track preserve the attachment, not the heart.
@@ -439,7 +525,7 @@ func _breath(pad:Drive,events:Array)->void:
 		queued=0
 		attack=24 if release else (13 if haste else 20)
 		idle=0
-		var point:=center()+Vector2(face*24,-6 if not sliding else 0)
+		var point:=center()+Vector2(face*24,-6 if not sliding else 0).rotated(angle if planet>=0 else 0.0)
 		events.append(["nova" if release else "fire",point,face])
 
 func cling(side:float)->void:
@@ -480,6 +566,9 @@ func _launch(force: float, count: int, events: Array) -> void:
 	events.append(["double" if count == 2 else "jump",pos])
 
 func bounce(force: float) -> void:
+	if planet>=0:
+		planet=-1
+		repel=23
 	dashes=1
 	dash=0
 	wall_coyote=0
@@ -526,6 +615,8 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		events.append(["shield",center()])
 		return
 	hp -= 1
+	planet=-1
+	repel=19
 	hits += 1
 	gliding=false
 	surge=0

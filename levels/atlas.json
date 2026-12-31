@@ -721,82 +721,82 @@
   },
   {
     "name": "La poussière d’étoiles",
-    "par": 100,
+    "par": 125,
     "hint": "Les zones mauves prolongent tes sauts. Vise les pièces en suspension.",
-    "length": 16998,
-    "coins": 100,
+    "length": 22442,
+    "coins": 123,
     "shards": 5
   },
   {
     "name": "Le miroir du temps",
-    "par": 140,
+    "par": 170,
     "hint": "Les portails déplacent aussi la caméra. Repère la sortie avant de repartir.",
-    "length": 24929,
-    "coins": 109,
-    "shards": 8
+    "length": 30366,
+    "coins": 120,
+    "shards": 9
   },
   {
     "name": "La ronde des planètes",
-    "par": 110,
+    "par": 140,
     "hint": "Une faible pesanteur et des îles mobiles changent ton point de chute.",
-    "length": 18786,
-    "coins": 104,
-    "shards": 2
+    "length": 24991,
+    "coins": 137,
+    "shards": 3
   },
   {
     "name": "La gravité capricieuse",
-    "par": 100,
+    "par": 130,
     "hint": "Les sauts redeviennent courts dès que la brume se dissipe.",
-    "length": 17814,
-    "coins": 117,
-    "shards": 3
+    "length": 24390,
+    "coins": 144,
+    "shards": 4
   },
   {
     "name": "Les codes du vide",
-    "par": 140,
+    "par": 170,
     "hint": "Retrouve la séquence de chaque constellation avant d’entrer dans la suivante.",
-    "length": 22727,
-    "coins": 102,
-    "shards": 6
+    "length": 27847,
+    "coins": 117,
+    "shards": 7
   },
   {
     "name": "Les anneaux brisés",
-    "par": 125,
+    "par": 170,
     "hint": "Les anneaux de lumière disparaissent, même si tu ne les touches pas.",
-    "length": 21456,
-    "coins": 123,
-    "shards": 2
-  },
-  {
-    "name": "L’ultime cargaison",
-    "par": 130,
-    "hint": "Le feu reste utilisable quand tu portes un orbe.",
-    "length": 22576,
-    "coins": 96,
-    "shards": 11
-  },
-  {
-    "name": "Dix mondes en éclats",
-    "par": 150,
-    "hint": "Retrouve un geste appris dans chacun des mondes traversés.",
-    "length": 25042,
-    "coins": 143,
-    "shards": 2
-  },
-  {
-    "name": "La dernière constellation",
-    "par": 155,
-    "hint": "Lis les signaux des trois circuits avant le grand portail.",
-    "length": 26196,
-    "coins": 141,
+    "length": 29680,
+    "coins": 150,
     "shards": 3
   },
   {
+    "name": "L’ultime cargaison",
+    "par": 165,
+    "hint": "Le feu reste utilisable quand tu portes un orbe.",
+    "length": 30083,
+    "coins": 123,
+    "shards": 12
+  },
+  {
+    "name": "Dix mondes en éclats",
+    "par": 215,
+    "hint": "Retrouve un geste appris dans chacun des mondes traversés.",
+    "length": 38052,
+    "coins": 210,
+    "shards": 5
+  },
+  {
+    "name": "La dernière constellation",
+    "par": 210,
+    "hint": "Lis les signaux des trois circuits avant le grand portail.",
+    "length": 36608,
+    "coins": 189,
+    "shards": 5
+  },
+  {
     "name": "L’aube retrouvée",
-    "par": 85,
+    "par": 100,
     "hint": "Esquive les éclipses. Les trois couronnes cachent le même sceau fragile.",
-    "length": 7773,
-    "coins": 43,
+    "length": 10779,
+    "coins": 50,
     "shards": 2
   }
 ]

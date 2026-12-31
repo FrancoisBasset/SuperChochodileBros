@@ -148,6 +148,13 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"planet":
+					data.w=242
+					data.h=242
+					data.speed=374
+				"nebula":
+					data.w=1406
+					data.h=601
 				"eruption":
 					data.w=1150
 					data.h=880

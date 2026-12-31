@@ -55,6 +55,15 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 		var f: Dictionary = data.fields[index]
 		if switches.has(f.get("link","")):
 			continue
+		if f.type=="planet":
+			var planet:=Route.box(f)
+			var radius:=planet.size.x*0.5
+			if player.planet==index or (player.planet<0 and planet.get_center().distance_to(player.center())<=radius+47):
+				env.planet=index
+				env.orbit_center=planet.get_center()
+				env.radius=radius
+				env.tempo=clampf(f.get("speed",354.0),210,555)
+			continue
 		if f.type=="rail":
 			if player.rail==index or (player.rail<0 and absf(player.pos.x-f.x)<43 and absf(player.pos.y-f.y-f.h)<96):
 				env.rail=index
@@ -92,6 +101,9 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 					env.wind=-float(f.get("force",482))*(0.6+0.4*wave)
 				else:
 					env.flow=float(f.get("speed",56))*(-wave)
+			"nebula":
+				env.space=true
+				env.gravity=0.17
 			"gravity":
 				env.gravity = f.get("force",0.48)
 			"wind","well":

@@ -77,6 +77,24 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				var cover := 1 if f.type=="veil" else 2
 				c.sprite("garden_"+ArtBank.family(g.world),g.world%5*3+cover,Vector2(p.x,b.end.y),b.size.x*1.15,Color(0.82,0.94,1,amount),true)
 				c.starlet(p+Vector2(30,-24+sin(c.clock*2)*5),4+absf(sin(t))*7,Color(1,1,1,amount))
+			"planet":
+				var r:=b.size.x*0.5
+				if not has_volume:c.draw_circle(p,r,Color("8246be"),true,-1,true)
+				c.draw_arc(p,r+1.5,0,TAU,79,Color("acfbffd2"),3.6,true)
+				for k in 6:
+					var alpha:=k*PI/3.0+t*0.26
+					c.draw_arc(p,r+6,alpha,alpha+0.27,11,Color("62ffe193"),4.6,true)
+					c.starlet(p+Vector2.from_angle(alpha+0.27)*(r+6),6,Ink.WHITE,alpha)
+			"nebula":
+				c.rounded(b,Color("83c3ff17"),36)
+				for j in range(0,int(b.size.x),133):
+					var q:=b.position+Vector2(j+54,b.size.y*0.5)
+					var r:=b.size.y*(0.296+sin(j*3.1+t*0.6)*0.18)
+					c.glow(q,r,Color("5640d955"),1.4)
+					for k in 5:
+						c.starlet(q+Vector2(cos(j+k*6.92+t)*65,r*cos(j+4.2*k)),5+2*cos(k+t*3),Ink.MILK,t*0.57)
+				for xx in [b.position.x,b.end.x]:
+					c.draw_dashed_line(Vector2(xx,b.position.y),Vector2(xx,b.end.y),Color("8affffae"),3,14)
 			"gravity","frost":
 				var color:=Color("c08bff") if f.type=="gravity" else Color("83ddff")
 				c.draw_rect(b,Color(color,0.14))

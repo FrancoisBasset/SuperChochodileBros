@@ -245,9 +245,10 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 	var d:=h.face
 	var z:=sin(t*0.105)
 	var w:=sin(t*0.228)
-	var walk:bool=h.ground and accel>0.08
+	if h.planet>=0:accel=clampf(absf(h.orbit_speed)/Runner.RUN_SPEED,0,1.24)
+	var walk:bool=(h.ground or h.planet>=0) and accel>0.08
 	if not cut and h.ground and not grounded:last_land=t
-	grounded=h.ground!=null
+	grounded=h.ground!=null or h.planet>=0
 	previous=t
 	var squash:=maxf(0,1-absf(t-last_land-2.0)/5.0)
 	var bounce:=maxf(0,1-absf(t-last_land-7.5)/4.5)
@@ -316,7 +317,15 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		arm=[-1.42,-1.42]
 		spread=-0.33
 		lean-=0.09
-	if h.rail>=0:
+	if h.fx.has("space") and not grounded:
+		lean=0.43+0.32*h.vel.y/414.0
+		neck=-lean*0.61
+		arm=[-1.6+w*0.41,1.57]
+		leg=[-0.64+z*0.35,0.82-z*0.18]
+		jaw=0.3
+		tilt=0.41*w
+		bend=-0.16
+	elif h.rail>=0:
 		lean=0.41+0.13*w
 		neck=-0.42
 		leg=[-0.65,0.84]

@@ -432,3 +432,39 @@ func basalt()->ArrayMesh:
 	c.cylinder(Vector3(0,3,0),10,10,5,Color("ffe908"),Vector3.ZERO,2)
 	return c.bake()
 
+
+func planet(id:int)->ArrayMesh:
+	var c:=Clay.new()
+	var deep:Color=[Color("43318d"),Color("133f7d"),Color("75265d")][id]
+	var light:Color=[Color("bb79ed"),Color("19c7e9"),Color("ff9763")][id]
+	var fringe:Color=[Color("65faea"),Color("ffbf64"),Color("f7cdef")][id]
+	c.gloss=0.36
+	c.ball(Vector3.ZERO,Vector3.ONE*124.6,deep,Vector3.ZERO,32,22)
+	c.emit=0.42
+	for j in 17:
+		var theta:=TAU*j/17
+		c.frame=Transform3D(Basis(Vector3.BACK,theta),Vector3.ZERO)
+		var hue:=light.lerp(deep,(j%4)*0.103)
+		c.box(Vector3(0,106,0),Vector3(45,42,49),11,hue,Vector3.ZERO,2)
+		c.ball(Vector3(0,118,0),Vector3(20,8.5,26),light,Vector3.ZERO,10,5)
+		c.ball(Vector3(0,101,47),Vector3(5,5,5),fringe,Vector3.ZERO,8,5)
+	c.gloss=0.55
+	c.emit=0.06
+	for i in 33:
+		var axis:=i*2.39996
+		var spin:=asin(1.0-(i+0.5)/33.0)
+		var radial:=Basis(Vector3.BACK,axis)*Basis(Vector3.RIGHT,spin)
+		c.frame=Transform3D(radial,Vector3.ZERO)
+		var r:=12.5+7.61*sin(i*11)
+		var hue:=deep.lerp(light,0.28+0.17*cos(i*9.73))
+		c.ball(Vector3(0,118,0),Vector3(1.93*r,17.1,1.66*r),hue,Vector3(0,i,0),10,6)
+		if i%2==0:
+			c.cylinder(Vector3(0,132,0),r*0.9,r*0.96,9,hue.lightened(0.13),Vector3.ZERO,3,11)
+			c.ball(Vector3(0,136,0),Vector3(r*0.74,2,r*0.74),deep,Vector3.ZERO,10,6)
+		if i%5==1:
+			c.emit=0.7
+			c.cylinder(Vector3(0,142,0),0,11,30,fringe,Vector3.ZERO,1,6)
+			c.emit=0.06
+	c.frame=Transform3D.IDENTITY
+	return c.bake()
+

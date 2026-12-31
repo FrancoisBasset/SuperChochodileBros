@@ -354,6 +354,7 @@ func _breathe(p: Vector2, d: float,charged:bool) -> void:
 				best = diff.length()
 	if control.held & Drive.UP and not hero.climbing:
 		v=Vector2(d*491,-497)
+	if hero.planet>=0:v=v.rotated(hero.angle)
 	var flame:=Shot.new("fire",p,v,12,44)
 	if charged:
 		flame.power=3

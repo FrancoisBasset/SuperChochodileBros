@@ -8,6 +8,7 @@ func _init()->void:
 	var common:=Sculpture.new()
 	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt"]:
 		common.meshes[key]=craft.call(key)
+	for j in 3:common.meshes["planet%d"%j]=craft.planet(j)
 	for j in 6:common.meshes["deck%d"%j]=craft.deck(j)
 	for j in 5:common.meshes["block%d"%j]=craft.block(j)
 	_save(common,"works")

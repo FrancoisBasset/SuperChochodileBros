@@ -253,6 +253,12 @@ func _platforms()->void:
 func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type=="planet":
+			var world_box:=Route.box(f)
+			if not Rect2(o,view).grow(70).intersects(world_box):continue
+			var w:=world_box.get_center()-o
+			_piece("planet%d"%int(posmod(index+seed_id,3)),w.x,w.y,54,Vector3.ONE*world_box.size.x/256.0,LOOT,Vector3(-ANGLE,0.035*sin(time),time*0.046))
+			continue
 		if f.type=="rail" and f.x<o.x+view.x+120 and f.x+f.w>o.x-120:
 			var n:=ceili(f.w/240.0)
 			var dx:float=f.w/n
