@@ -98,7 +98,14 @@ func take(id:int,mark:String,delay:int,label:String) -> void:
 	var g:=pilot.game
 	var ready:=false
 	while g.state==Tour.State.PLAY and not pilot.error and pilot.idx<pilot.plan.size() and g.time<30000:
-		if mark=="boss":
+		if mark in ["form","defeat","telegraph"]:
+			var b:=g.boss
+			if b and b.active:
+				if mark=="form" and b.phase==delay and b.transition==34:ready=true
+				if mark=="defeat" and b.dead and b.tail==delay:ready=true
+				if mark=="telegraph" and b.phase==delay and b.timer==33 and not b.transition:ready=true
+				if ready:break
+		elif mark=="boss":
 			var b:=g.boss
 			if b and b.phase==delay and b.active and not b.dead and not b.transition and b.timer>=54 and b.open and g.shots.size()>1:
 				ready=true

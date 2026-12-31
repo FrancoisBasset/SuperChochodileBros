@@ -66,6 +66,7 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 			if not volume:c.sprite(art,frame,p,232*k,Color(1,1,1,k),true,b.tail*0.06)
 			c.glow(p-Vector2(0,86),299*k,Color(Ink.HONEY,k))
 			c.icon("crown",p-Vector2(0,220+27*sin(k*PI)),82,Color(1,1,1,k))
+			_finale(c,b,p-Vector2(0,144),k)
 		return
 	var center:=p-Vector2(0,102)
 	var accent := palette[5]
@@ -73,12 +74,8 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 		var r:=float(b.transition)/67
 		c.glow(center,335,Color(accent,0.72))
 		c.draw_arc(center,100+(1-r)*327,0,TAU,73,Color(1,1,1,r),8,true)
-	if g.world==9:
-		for j in 15:
-			var a:=j*TAU/15+c.clock*(b.phase+1)*0.74
-			var mid:=center+Vector2.from_angle(a)*(158+18*sin(a*3+g.t*0.08))
-			c.starlet(mid,9+4*sin(c.clock*6+j),Ink.MINT if j%2==0 else Ink.HONEY,a)
-			if b.phase>0:c.draw_line(mid,center,Color("a084ed59"),2.8,true)
+	if b.active and not b.transition and b.timer>=1 and b.timer<36:
+		_windup(c,b,o)
 	c.shadow(Vector2(p.x,b.floor_y-o.y),159,0.71)
 	var blend:=Color(1.38,1.12,1.02) if b.stagger>4 else Ink.WHITE
 	var size:=244.0 if g.world<9 else 258.0+b.phase*27
@@ -89,22 +86,15 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 		return
 	var seal:=b.weak()-o
 	var color:=(Color("ff9865") if b.tough() else Ink.HONEY) if b.open else Color("72dffa")
-	c.glow(seal,98,Color(color,0.84))
-	c.draw_circle(seal,34,Color(Ink.NAVY,0.81),true,-1,true)
-	for j in 3:
-		var start:=c.clock*2+j*TAU/3
-		c.draw_arc(seal,32,start,start+1.79,19,color,4,true)
+	c.glow(seal,85,Color(color,0.64))
+	c.draw_circle(seal,b.weak_radius(),Color(Ink.DARK,0.83),true,-1,true)
 	if b.open:
-		c.icon("star",seal,48+6*sin(8*c.clock),Ink.WHITE,0.1*sin(c.clock))
+		c.icon("star",seal,43+4*sin(8*c.clock),Ink.WHITE,0.1*sin(c.clock))
 	else:
 		c.icon("shield",seal,46)
 		if b.seal_time>0 and not b.transition:
 			c.draw_arc(seal,42,-PI/2,-PI/2+TAU*(1-float(b.seal_time)/b.opening_tick()),38,Ink.HONEY,4,true)
-	if b.tough():
-		for j in 3:
-			c.icon("fire",seal+Vector2.from_angle(c.clock*1.35+TAU*j/3)*40,25)
 	if b.timer>0 and b.timer<36 and not b.transition:
-		c.txt("!",p-Vector2(0,size+28),44,Ink.HONEY,true,5)
 		if b.action in ["stomp","pounce","dash","roller","crater","vortex"]:
 			var marked:=Vector2(b.aimed.x,b.floor_y)-o
 			c.ellipse(marked,79,16,Color("fa665aae"))
@@ -143,6 +133,13 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 		var spin:=s.vel.angle()+PI if g.world==3 else c.clock*(3 if g.world!=7 else 8)
 		c.draw_circle(p,s.radius*1.17,Color("ff38558e"),false,2.4,true)
 		c.sprite("dangers",g.world,p,s.radius*2.49,Ink.WHITE,false,spin)
+		# A leading highlight on each round shot marks a returnable bolt.
+		if not s.wait and g.boss and g.boss.active and s.radius<29:
+			var angle:=s.vel.angle()
+			c.draw_arc(p,s.radius*1.21,angle-0.98,angle+0.98,13,Color("321736dd"),4.6,true)
+			c.draw_arc(p,s.radius*1.21,angle-0.98,angle+0.98,13,Color("fff3dc"),2.2,true)
+			if g.hero.dash:
+				c.draw_circle(p,s.radius*1.27,Ink.MINT,false,3,true)
 
 func _area(c:Ink,s:Shot,r:Rect2) -> void:
 	var center:=r.get_center()
@@ -182,3 +179,91 @@ func _area(c:Ink,s:Shot,r:Rect2) -> void:
 		c.rounded(r,Color("ff4274c7"),8)
 		c.rounded(r.grow(-6),Color("fff7c3ee"),8)
 		c.glow(center,s.area.x*0.97,Color("ff9454b4"),s.area.y/s.area.x)
+
+func _windup(c:Ink,b:Guardian,o:Vector2)->void:
+	var t:=b.timer/36.0
+	var p:=b.pos-o+Vector2(52*b.facing,-94)
+	var accent:Color=DANGER[g.world].lightened(0.25)
+	c.glow(p,35+54*t,Color(accent,0.59))
+	for i in 7:
+		var dir:=Vector2.from_angle(i*TAU/7+1.26*t)
+		var pin:=p+dir*(126-97*t)
+		c.draw_line(pin,pin+dir*(7+18*t),Color("2b174e98"),4,true)
+		c.draw_line(pin,pin+dir*(7+18*t),accent,2,true)
+		c.starlet(pin,5+t*4,Ink.MILK,t*3)
+
+## Keep the outline readable over a volley but leave any approaching shots
+## visible at the centre, where both collision tests take place.
+func outline(c:Ink,o:Vector2)->void:
+	var b:=g.boss
+	if not b or not b.active or b.dead or b.transition:return
+	var p:=b.weak()-o
+	var r:=b.weak_radius()+2.1
+	var angle:=g.t*0.031
+	var color:=Color("82efff") if not b.open else (Color("ff742a") if b.tough() else Color("ffcf15"))
+	for j in 3:
+		var a:=angle+TAU*j/3
+		c.draw_arc(p,r,a,a+1.82,18,Ink.DARK,7.2,true)
+		c.draw_arc(p,r,a,a+1.82,18,color,4.71,true)
+		c.draw_arc(p,r-1.6,a,a+1.82,18,Color(Ink.MILK,0.89),1.85,true)
+		if b.open:c.starlet(p+Vector2.from_angle(a)*r,5.6,Ink.WHITE,angle)
+	if b.tough():
+		var marker:=p+Vector2(27,-28)
+		c.draw_circle(marker,16,Color("512043"),true,-1,true)
+		c.icon("fire",marker,31)
+
+func _finale(c:Ink,b:Guardian,mid:Vector2,k:float)->void:
+	var size:float=(1.0-k)*338
+	var count:=10 if b.world==9 else 7
+	for i in count:
+		var a:=i*TAU/count+(1.0-k)*2.1
+		var p:=mid+Vector2.from_angle(a)*size
+		var color:=Atlas.palette(i)[5] if b.world==9 else palette[5]
+		c.draw_line(mid.lerp(p,0.72),p,Color(color,0.5*k),4*k,true)
+		c.starlet(p,22*k,Color(color,k),a)
+		if b.world==9:c.sprite("treasures",10+i,p,51*sqrt(k),Color(1,1,1,minf(1,2*k)),false,a)
+
+
+func arena(c:Ink,o:Vector2,extent:Vector2,eco:bool)->void:
+	var b:=g.boss
+	var light:=maxf(0,1.0-b.tail/92.0) if b.dead else minf(1,b.age/36.0)
+	if light<=0.01:return
+	var center:=b.pos-o-Vector2(0,127)
+	var current:=b.phase
+	var pulse:=sin(b.transition/67.0*PI)
+	var sky:=Rect2(Vector2.ZERO,extent)
+	var ambient:=palette[5]
+	if g.world==9:ambient=[Color("fad658"),Color("53edff"),Color("ff4141")][current]
+	var alpha:=light*(0.14+current*0.063+0.12*pulse)
+	c.draw_rect(sky,Color("22113d",alpha))
+	c.draw_texture_rect(c.art.edge,sky,false,Color(ambient,0.13*light))
+	var radius:=187+28*current+24*sin(g.t*0.016)
+	var intensity:float=light*(0.43+0.26*pulse)
+	c.glow(center,radius*1.72,Color(ambient,intensity))
+	if g.world!=9:
+		if eco or not b.transition:return
+		for i in 12:
+			var a:=TAU*i/12+c.clock
+			var p:=center+Vector2.from_angle(a)*radius
+			c.starlet(p,19*pulse,Color(ambient,0.78*pulse),a)
+		return
+	# On the last stage, a different constellation comes alive in every form.
+	var angle:=c.clock*(current+1)*0.14
+	var line:=Color(ambient,0.57*intensity)
+	c.draw_circle(center,radius*0.91,Color("261346",0.76*intensity),true,-1,true)
+	c.draw_circle(center,radius*0.93,line,false,3,true)
+	c.draw_circle(center,radius*0.98,line,false,1.6,true)
+	for j in 10:
+		var a:=j*TAU/10+angle
+		var point:=center+Vector2.from_angle(a)*radius
+		var next:=center+Vector2.from_angle(a+3*TAU/10)*radius
+		c.draw_line(point,next,line,2.1,true)
+		c.starlet(point,7+current*2,Color(ambient,0.67*light),a*2)
+		if eco:continue
+		c.draw_arc(center,radius*1.04,a,a+0.36,17,Color(ambient,intensity),3.4,true)
+		var spell:=Vector2.from_angle(a)
+		var arc:=Vector2.from_angle(a*2.7)
+		var ray:=point+spell*(45+151*pulse)
+		c.triangle(point+arc*9,point-arc*9,ray,Color(ambient,intensity*0.33))
+		if b.transition:c.sprite("treasures",10+j,ray,44,Color(1,1,1,pulse))
+

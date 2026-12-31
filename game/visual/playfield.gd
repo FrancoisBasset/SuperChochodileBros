@@ -161,6 +161,8 @@ func _draw() -> void:
 		return
 	var o:=camera.offset
 	horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x)
+	if g.boss and g.boss.active:
+		actors.arena(self,o,size,low)
 	if depth_stage:
 		draw_texture_rect(depth_stage.get_texture(),Rect2(Vector2.ZERO,size),false)
 	landscape.draw(self,o,size,g,depth_stage!=null)
@@ -170,6 +172,7 @@ func _draw() -> void:
 	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null)
 	_player(o)
 	actors.projectiles(self,o,size)
+	actors.outline(self,o)
 	interaction.draw_fields(self,o,size,true)
 	if not low:
 		horizon.near(self,o,size)
