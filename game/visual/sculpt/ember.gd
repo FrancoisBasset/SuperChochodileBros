@@ -346,6 +346,14 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		arm=[t*0.22,t*0.22+PI]
 		spread=0.96
 		tilt=0.43+w*0.18
+		if h.surge:
+			lean=1.48+Vector2(h.jet.x*h.face,h.jet.y).angle()
+			neck=-1.24
+			tilt=0.0
+			arm=[-0.8,-0.75]
+			leg=[-0.33,-0.4]
+			jaw=0.0
+			press=1.09
 	elif h.sliding:
 		lift=14.75
 		lean=1.32

@@ -34,6 +34,9 @@ var swing:=-1
 var grip_age:=0
 var released:=0
 var swimming := false
+var surge:=0
+var surge_time:=0
+var jet:=Vector2.ZERO
 var attack := 0
 var charge := 0
 var queued:=0
@@ -83,6 +86,9 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	grip_age=0
 	released=0
 	swimming = false
+	surge=0
+	surge_time=0
+	jet=Vector2.ZERO
 	fx = {}
 	carrying = ""
 	idle = 0
@@ -151,7 +157,12 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 		buffer = 8
 	var down := bool(pad.held & Drive.DOWN)
 	var up := bool(pad.held & Drive.UP)
-	swimming = env.has("water")
+	var wet:=env.has("water")
+	if wet!=swimming:
+		events.append(["wake",center()])
+	swimming=wet
+	surge_time=maxi(surge_time-1,0)
+	if _swim_burst(pad,env,floor_set,events):return
 	if _swing(pad,env,floor_set,events):return
 	if not env.has("vine") or hit_stun > 0 or (on_floor and down):
 		climbing = false
@@ -256,6 +267,9 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				vel.y = 265
 			if swimming and up and vel.y > -300:
 				vel.y = move_toward(vel.y,-300,65)
+			if swimming and env.has("bubbles") and not down:
+				vel.y=move_toward(vel.y,env.bubbles,73)
+				jumping=1
 			if env.has("wind"):
 				vel.y = move_toward(vel.y,env.wind, 78)
 				jumping = 1
@@ -263,6 +277,37 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	belt += float(env.get("flow",0))
 	floor_set.move(self, STEP, belt, events)
 	_breath(pad,events)
+
+func _swim_burst(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	if not swimming:
+		surge=0
+		return false
+	if not hit_stun and not env.has("use") and not surge_time and pad.pressed & Drive.USE:
+		var y:=int(bool(pad.held & Drive.DOWN))-int(bool(pad.held & Drive.UP))
+		var x:=pad.axis
+		if not y and absf(x)<0.11:x=face
+		jet=Vector2(x,y).normalized()*713.0
+		surge=17
+		surge_time=57
+		charge=0
+		dash=0
+		_cancel_aerial()
+		events.append(["surge",center()])
+	if not surge:return false
+	surge-=1
+	vel=jet
+	terrain.move(self,STEP,env.get("flow",0.0)*0.20,events)
+	if not surge:vel*=0.57
+	return true
+
+func _cancel_aerial()->void:
+	diving=false
+	climbing=false
+	sliding=0
+	spin=0
+	buffer=0
+	wall=0.0
+	wall_coyote=0
 
 func _swing(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 	released=maxi(released-1,0)
@@ -409,6 +454,7 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		return
 	hp -= 1
 	hits += 1
+	surge=0
 	swing=-1
 	released=23
 	momentum=0.0

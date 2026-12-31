@@ -139,6 +139,19 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"lagoon":
+					data.w=823
+					data.h=398
+					data.dy=55
+					data.period=271
+				"cross":
+					data.w=173
+					data.h=224
+					data.force=-324
+				"bubbles":
+					data.w=144
+					data.h=272
+					data.force=617
 				"water","current":
 					data.w=640
 					data.h=270

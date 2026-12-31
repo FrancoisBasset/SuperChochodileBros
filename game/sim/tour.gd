@@ -718,7 +718,7 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
-		if hero.dash and foe.kind!="bastion":
+		if (hero.dash or (hero.surge and not foe.armored())) and foe.kind!="bastion":
 			if foe.strike(2,events):defeated+=1
 			events.append(["parry",foe.pos])
 			continue

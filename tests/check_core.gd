@@ -794,3 +794,24 @@ func test_advanced() -> void:
 	play(g,39)
 	check(g.switches.has("pair") and g.shots.is_empty(),"two reflections activate a remote torch")
 
+
+	scene=base()
+	scene.fields=[{"type":"water","x":0,"y":206,"w":1030,"h":360},
+		{"type":"cross","x":196,"y":342,"w":123,"h":165,"force":-349}]
+	g=Tour.new(scene)
+	play(g,45,1)
+	check(g.hero.pos.x<215,"current resists paddling")
+	g.step(1,Drive.USE)
+	play(g,17,1)
+	check(g.hero.pos.x>350 and g.hero.surge_time>0,"swim burst cuts through the current")
+	g.step(1,Drive.USE)
+	check(not g.hero.surge and not has_event(g,"surge"),"swim burst cooldown")
+	scene.fields[1]={"type":"bubbles","x":68,"y":196,"w":129,"h":312,"force":653}
+	g=Tour.new(scene)
+	play(g,22,0,Drive.DOWN)
+	check(g.hero.ground and g.hero.swimming,"dive against ascending bubbles")
+	play(g,32)
+	check(g.hero.pos.y<225,"bubble column launches towards surface")
+	var wave:={"type":"lagoon","x":62,"y":390,"w":548,"h":302,"dy":78,"period":240}
+	check(Fields.bounds(wave,60).position.y==468 and Fields.bounds(wave,180).position.y==312 and Fields.bounds(wave,60).end==Fields.bounds(wave,180).end,"lagoon waterline changes and bed remains fixed")
+

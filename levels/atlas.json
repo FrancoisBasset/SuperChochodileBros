@@ -321,82 +321,82 @@
   },
   {
     "name": "Les marches du lagon",
-    "par": 90,
+    "par": 100,
     "hint": "Dans l’eau, maintiens Haut pour nager et Bas pour plonger.",
-    "length": 15256,
-    "coins": 87,
+    "length": 17123,
+    "coins": 96,
     "shards": 9
   },
   {
     "name": "La forêt de corail",
-    "par": 100,
+    "par": 130,
     "hint": "Les courants modifient ta vitesse. Les perles marquent les sorties.",
-    "length": 16781,
-    "coins": 107,
-    "shards": 9
+    "length": 20839,
+    "coins": 120,
+    "shards": 10
   },
   {
     "name": "L’épave aux secrets",
-    "par": 105,
+    "par": 135,
     "hint": "Les planches cèdent sous une flamme. Regarde sous la coque.",
-    "length": 17524,
-    "coins": 86,
-    "shards": 10
+    "length": 22236,
+    "coins": 101,
+    "shards": 11
   },
   {
     "name": "Le palais des bulles",
-    "par": 100,
+    "par": 120,
     "hint": "Le courant ascendant te pousse vers les coupoles hautes.",
-    "length": 16101,
-    "coins": 102,
-    "shards": 8
+    "length": 20204,
+    "coins": 118,
+    "shards": 10
   },
   {
     "name": "La faille aux raies",
-    "par": 110,
+    "par": 140,
     "hint": "Attends que les raies s’éloignent pour remonter.",
-    "length": 18432,
-    "coins": 105,
-    "shards": 11
+    "length": 23841,
+    "coins": 121,
+    "shards": 13
   },
   {
     "name": "Les sept courants",
-    "par": 110,
+    "par": 145,
     "hint": "Les raccourcis passent parfois derrière une nappe d’écume.",
-    "length": 18532,
-    "coins": 110,
-    "shards": 10
-  },
-  {
-    "name": "Le phare éteint",
-    "par": 120,
-    "hint": "Rallume les trois lanternes du phare. Garde une flamme pour la plus haute.",
-    "length": 18990,
-    "coins": 86,
-    "shards": 10
-  },
-  {
-    "name": "Les jardins flottants",
-    "par": 125,
-    "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
-    "length": 20595,
-    "coins": 89,
-    "shards": 11
-  },
-  {
-    "name": "La cité des abysses",
-    "par": 140,
-    "hint": "Active les sceaux au fond des bassins, puis remonte jusqu’au portail.",
-    "length": 23462,
-    "coins": 114,
+    "length": 24119,
+    "coins": 133,
     "shards": 12
   },
   {
+    "name": "Le phare éteint",
+    "par": 145,
+    "hint": "Rallume les trois lanternes du phare. Garde une flamme pour la plus haute.",
+    "length": 22926,
+    "coins": 103,
+    "shards": 11
+  },
+  {
+    "name": "Les jardins flottants",
+    "par": 145,
+    "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
+    "length": 24936,
+    "coins": 103,
+    "shards": 12
+  },
+  {
+    "name": "La cité des abysses",
+    "par": 180,
+    "hint": "Active les sceaux au fond des bassins, puis remonte jusqu’au portail.",
+    "length": 30090,
+    "coins": 128,
+    "shards": 13
+  },
+  {
     "name": "Le siphon noir",
-    "par": 90,
+    "par": 95,
     "hint": "Change de hauteur pour échapper aux bulles d’encre qui te suivent.",
-    "length": 8238,
-    "coins": 40,
+    "length": 9212,
+    "coins": 45,
     "shards": 5
   },
   {

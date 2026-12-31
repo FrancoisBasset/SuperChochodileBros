@@ -25,6 +25,11 @@ static func swing_end(f:Dictionary,t:int)->Vector2:
 
 static func bounds(f: Dictionary, t: int) -> Rect2:
 	var r := Route.box(f)
+	if f.type=="lagoon":
+		var h:float=minf(absf(f.get("dy",69)),r.size.y*0.68)*sin(phase(f,t)*TAU)
+		r.position.y+=h
+		r.size.y-=h
+		return r
 	if f.type=="swing":
 		return Rect2(pivot(f),Vector2.ZERO).expand(swing_end(f,t)).grow(50)
 	if f.type=="chain":
@@ -60,10 +65,18 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 		match f.type:
 			"vine":
 				env.vine = b.get_center().x
-			"water","current":
+			"water","current","lagoon":
 				if b.has_point(player.center()):
 					env.water = true
-					env.flow = f.get("force",0)
+					if not env.has("cross"):
+						env.flow=f.get("force",0)
+			"bubbles":
+				if b.has_point(player.center()):
+					env.bubbles=-absf(float(f.get("force",550)))
+			"cross":
+				if b.has_point(player.center()):
+					env.cross=true
+					env.flow=f.get("force",-362)
 			"vent":
 				var wave:=cos(phase(f,t)*TAU)
 				if wave>=0:

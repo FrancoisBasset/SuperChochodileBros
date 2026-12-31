@@ -6,6 +6,8 @@ const SIZES := {"portal":107,"warp":96,"sign":64,"checkpoint":133,"lever":68,"to
 const NAMES := {"lever":"ACTION","socket":"ACTION","orb":"ACTION","portal":"ACTION","warp":"ACTION","plate":"BAS","torch":"FEU","gong":"BAS","switch":"ACTION","rune":"ACTION"}
 const KEEP := ["lever","socket","torch","plate","gong","rune"]
 var g: Tour
+var water_overlay:=false
+var low:=false
 var accent: Color
 
 func _init(game: Tour) -> void:
@@ -18,7 +20,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 		var b := Fields.bounds(f,g.t)
 		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
 			continue
-		var foreground: bool = f.type in ["mist","veil","water","current","frost"]
+		var foreground: bool = f.type in ["mist","veil","water","current","lagoon","frost","bubbles","cross"]
 		if foreground != front:
 			continue
 		b.position -= o
@@ -27,8 +29,10 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 		match f.type:
 			"boulder":
 				continue
-			"water","current":
-				_water(c,b,int(f.get("force",0)))
+			"bubbles","cross":
+				_stream(c,b,f.type=="bubbles",f.get("force",-1))
+			"water","current","lagoon":
+				_water(c,b,int(f.get("force",0)),o)
 			"swing":
 				_swing(c,Fields.pivot(f)-o,Fields.swing_end(f,g.t)-o)
 			"vine":
@@ -111,21 +115,43 @@ func _lava(c:Ink,b:Rect2) -> void:
 		var point:=b.position+Vector2(5+fposmod(37*j+t*3+sin(t*1.6+j)*7,maxf(1,b.size.x-10)),9-amount*48)
 		c.ellipse(point,3.8-amount*2.1,4.4-amount,Color("ffda63",1-amount))
 
-func _water(c: Ink,b: Rect2,flow: int) -> void:
-	b.size.y -= 25
-	c.rounded(b,Color("1181ce37"),27)
-	c.draw_texture_rect(c.art.shade,b,false,Color("065cba82"))
-	var points:=PackedVector2Array()
-	for i in range(0,int(b.size.x),10):
-		points.append(b.position+Vector2(i,6*sin(i*0.038+c.clock*3)+cos(c.clock*4-i*0.023)*2))
-	c.draw_polyline(points,Color("bfffffa4"),8,true)
-	c.draw_polyline(points,Color("f7fffff2"),2,true)
-	for j in range(ceili(b.size.x/25)):
-		var p:=b.position+Vector2(fposmod(j*123+c.clock*flow,b.size.x),fposmod(j*32-c.clock*51,b.size.y))
-		c.draw_arc(p,3.8+j%5,0,TAU,13,Color("e6ffffa9"),1.8,true)
+func _water(c:Ink,b:Rect2,flow:int,_o:Vector2)->void:
+	b.size.y=maxf(20,b.size.y-32)
+	if not water_overlay:
+		c.rounded(b,Color("1181ce56"),22)
+		c.draw_line(b.position,b.position+Vector2(b.size.x,0),Color("caffffbc"),6.0,true)
+	for j in range(ceili(b.size.x/(57 if low else 38))):
+		var v:=fposmod(j*71-c.clock*(41+j%5*9),b.size.y)
+		var d:=Vector2(fposmod(j*123+c.clock*flow+9*sin(c.clock+j*1.3),b.size.x),v)
+		var p:=b.position+d
+		var tint:=Color("e6ffff",0.86*sin(v/b.size.y*PI))
+		var radius:=2.8+j%6
+		c.draw_arc(p,radius,0,TAU,13,tint,1.8,true)
+		c.draw_circle(p-Vector2(1,1)*radius*0.44,1.57,tint)
 		if flow and j%5==1:
 			var dir:=signf(flow)
-			c.line_strip([p+Vector2(0,-11),p+Vector2(14*dir,0),p+Vector2(0,11)],Color("ecffffcc"),4)
+			c.line_strip([p+Vector2(0,-11),p+Vector2(14*dir,0),p+Vector2(0,11)],tint,4)
+
+func _stream(c:Ink,b:Rect2,rise:bool,velocity:float)->void:
+	var time:=c.clock
+	var color:=Color("82ffea") if rise else Color("b497fa")
+	c.rounded(b,Color(color,0.27),29)
+	var length:=b.size.y if rise else b.size.x
+	var span:=b.size.x if rise else b.size.y
+	var flow:=Vector2.UP if rise else Vector2.RIGHT*signf(velocity)
+	var origin:=b.get_center()-flow*(length-34)*0.5
+	for i in range(3 if rise else 4):
+		var side:=flow.orthogonal()*(span*0.21*(i-1.5))
+		for p in range(3):
+			var alpha:=fposmod(time*(1.71 if rise else 1.24)+i*0.721+p/3.0,1.0)
+			var at:=origin+side+flow*(length-34)*alpha
+			var tint:=Color(Ink.MILK,sin(alpha*PI))
+			if i==1 or (not rise and i==2):
+				c.line_strip([at+flow.orthogonal()*11,at+flow*13,at-flow.orthogonal()*11],tint,5.2)
+			else:
+				var radius:=7.4+sin(i+p+time)*2.2
+				c.draw_arc(at,radius,0,TAU,15,tint,2.1,true)
+				c.draw_circle(at-Vector2(2.6,3),2.27,tint,true,-1,true)
 
 func _swing(c:Ink,p:Vector2,q:Vector2)->void:
 	var v:=q-p

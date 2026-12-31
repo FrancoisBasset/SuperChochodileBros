@@ -122,6 +122,18 @@ func update() -> void:
 				var tx:=s.original.get_center().x+s.motion.x*cos(aimed)
 				horizontal=_aim(tx-h.pos.x)
 				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"jet":
+			buttons=Drive.DOWN
+			horizontal=1
+			if dx<195 and not h.surge_time:
+				buttons=Drive.USE
+			if dx<21:
+				next()
+		"bubble":
+			buttons=0
+			if h.pos.y<at.y and h.vel.y<0:
+				next()
+			elif absf(dx)<42:horizontal=0.0
 		"drill":
 			buttons=0
 			if ready:

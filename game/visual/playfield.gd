@@ -1,6 +1,8 @@
 class_name Playfield
 extends Ink
 
+const WATER:=preload("res://game/visual/water.gdshader")
+var waters:Array[ColorRect]=[]
 var g: Tour
 var figure: Ember
 var depth_stage:Diorama
@@ -38,6 +40,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	horizon=Horizon.new(g.world,g.id)
 	landscape=Landscape.new(g.stage)
 	interaction=Interactions.new(g)
+	interaction.water_overlay=true
 	actors=Encounter.new(g)
 	victory_time=0
 	_victory_elapsed=0
@@ -77,6 +80,7 @@ func advance(dt: float,screen: Vector2) -> void:
 	clock += dt
 	low=prefs.power
 	landscape.low=low
+	interaction.low=low
 	trails.low=low
 	trails.step(dt)
 	var won:=g.state==Tour.State.WON
@@ -107,8 +111,39 @@ func advance(dt: float,screen: Vector2) -> void:
 			depth_stage=Diorama.new()
 			add_child(depth_stage)
 		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.9 if sparkle else 0.41)
+	_basins()
 	depths.update(self,size,camera.offset,flare,low,g.world)
 	queue_redraw()
+
+## Pool the translucent surfaces. CanvasItem.draw_mesh ignores the mesh
+## material on this renderer, so each visible waterline has a ColorRect.
+func _basins()->void:
+	var area:=Rect2(camera.offset,size).grow(18)
+	var n:=0
+	for f in g.data.fields:
+		if f.type not in ["water","current","lagoon"] or g.switches.has(f.get("link","")):continue
+		var b:=Fields.bounds(f,g.t)
+		if not area.intersects(b):continue
+		if n==waters.size():
+			var layer:=ColorRect.new()
+			layer.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			var mat:=ShaderMaterial.new()
+			mat.shader=WATER
+			layer.material=mat
+			add_child(layer)
+			move_child(layer,0)
+			waters.append(layer)
+		var water:=waters[n]
+		n+=1
+		water.visible=true
+		water.position=b.position-camera.offset-Vector2(0,12)
+		water.size=Vector2(b.size.x,maxf(30,b.size.y-20))
+		water.material.set_shader_parameter("phase",clock)
+		water.material.set_shader_parameter("flow",float(f.get("force",0)))
+		water.material.set_shader_parameter("extent",water.size)
+		water.material.set_shader_parameter("origin",b.position)
+		water.material.set_shader_parameter("cheap",low)
+	for j in range(n,waters.size()):waters[j].visible=false
 
 func _draw() -> void:
 	if not g:
@@ -155,6 +190,12 @@ func _player(o: Vector2) -> void:
 	if h.pulse:
 		var k:=h.pulse/13.0
 		draw_arc(foot,162*(1-k)+13,PI,TAU,32,Color(HONEY,k),7,true)
+	if h.surge:
+		var dir:=h.jet.normalized()
+		for j in 7:
+			var a:=center+dir.orthogonal()*(j-3.0)*6
+			draw_line(a,a-dir*(69+j%3*29),Color("83ffffac"),5.8,true)
+			draw_arc(a-dir*(88+j%3*29),4+j%2*4,0,TAU,11,Ink.MILK,1.6,true)
 	if h.dash:
 		var src:=center+Vector2(0,-6)
 		for j in 7:
