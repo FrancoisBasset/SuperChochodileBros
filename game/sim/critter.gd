@@ -5,6 +5,8 @@ extends RefCounted
 var home: Vector2
 var pos: Vector2
 var kind: String
+var channel: String
+var strummed := false
 var skin: int
 var face := -1.0
 var speed: float
@@ -27,11 +29,14 @@ func _init(data: Dictionary, region: int, index: int) -> void:
 	home = Route.point(data)
 	pos = home
 	kind = data.type
+	channel = data.get("link","")
 	skin = int(data.get("skin",0))
 	speed = float(data.get("speed",82+region*6))
 	travel = maxf(1.0,data.get("travel",80))
 	phase = int(data.get("phase",index*51+14))
-	if kind in ["guard","bastion"] or (world >= 7 and skin == 2):
+	if kind=="beat":
+		skin=1
+	elif kind in ["guard","bastion"] or (world >= 7 and skin == 2):
 		hp = 2
 
 func armored()->bool:
@@ -54,6 +59,10 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	telegraph = false
 	squash = 0.0
 	match kind:
+		"beat":
+			pos.x=home.x+sin(theta)*travel
+			pos.y=home.y+cos((timer+phase)*0.065)*4.0
+			squash=sin((18-hit)*PI/18)*0.4 if hit>0 else 0.0
 		"walk","guard","bastion":
 			pos.x = home.x + sin(theta)*travel
 		"shield":
@@ -121,7 +130,7 @@ func _fire(dir: Vector2, shots: Array[Shot], events: Array) -> void:
 	events.append(["seed",p])
 
 func strike(force: int, events: Array) -> bool:
-	if dead or hit > 0:
+	if dead or hit > 0 or kind=="beat":
 		return false
 	hp -= force
 	hit = 9

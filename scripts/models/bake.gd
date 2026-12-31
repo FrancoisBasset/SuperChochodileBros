@@ -7,7 +7,7 @@ const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
 	var craft:=Works.new()
 	var common:=Sculpture.new()
-	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis"]:
+	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin"]:
 		common.meshes[key]=craft.call(key)
 	for j in 3:common.meshes["planet%d"%j]=craft.planet(j)
 	for j in 6:common.meshes["deck%d"%j]=craft.deck(j)

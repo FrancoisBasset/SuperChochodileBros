@@ -88,7 +88,7 @@ func _start() -> void:
 		check(menu.screen=="menu" and app.journal.costume==6,"crown")
 		var disk:=Journal.new(profile)
 		check(not disk.recovered and disk.levels.size()==100 and disk.wins==100 and disk.stats.stars==300,"saved progress")
-		check(disk.stats.seals==10 and disk.stats.secrets==100 and disk.stats.shards==674,"saved treasures")
+		check(disk.stats.seals==10 and disk.stats.secrets==100 and disk.stats.shards==686,"saved treasures")
 		check(disk.checkpoint.is_empty() and disk.costume==6 and disk.played==steps,"saved settings")
 		check(app.bank.problems.is_empty(),"textures")
 		check(flags==325,"checkpoint count")

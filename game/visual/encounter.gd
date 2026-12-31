@@ -19,6 +19,19 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			continue
 		var at := foe.pos-o
 		var phase := (g.t+foe.phase)*0.16
+		if foe.kind=="beat":
+			var contact:=at-Vector2(0,42-foe.squash*34)
+			if not volume:
+				c.draw_circle(at-Vector2(0,16),25,Color("0db7b3"),true,-1,true)
+				c.draw_line(contact-Vector2(44,0),contact+Vector2(44,0),Ink.HONEY,12,true)
+			if foe.hit or (foe.channel and not foe.strummed):
+				c.glow(contact,73,Color("69ffd47e"))
+			for j in 2:
+				var tip:=contact+Vector2(0,-37+9*j-4*sin(phase))
+				var arrow:=PackedVector2Array([tip+Vector2(-10,6),tip,tip+Vector2(10,6)])
+				c.draw_polyline(arrow,Color("184d69"),8,true)
+				c.draw_polyline(arrow,Color("6dffdb") if j else Ink.WHITE,4,true)
+			continue
 		var hover := foe.skin==1
 		var n := g.world%5*3+foe.skin
 		var color := Ink.RED if foe.hit>0 else Ink.WHITE

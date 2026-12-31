@@ -77,6 +77,23 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"drumbeat":
+			buttons=0
+			if target.has("pad"):
+				var pad:Critter=game.enemies[int(target.pad)]
+				if pad.hit>=16:
+					next()
+					buttons=Drive.JUMP
+				elif not h.ground or h.pos.x>=target.edge-7:
+					buttons=Drive.JUMP
+					var drift:=pad.pos.x-h.pos.x
+					if drift>29:
+						horizontal=1
+					else:
+						horizontal=_aim(drift+12)
+				else:horizontal=1
+			elif ready:next()
+			else:buttons=Drive.JUMP
 		"planet":
 			buttons=0
 			var start=int(target.get("from",-1))

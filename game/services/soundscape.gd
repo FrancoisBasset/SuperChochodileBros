@@ -12,7 +12,7 @@ const EVENTS := {
 	"impact":"impact","poof":"poof","switch":"switch","warp":"warp","checkpoint":"checkpoint",
 	"roar":"roar","strike":"strike","seal":"seal","win":"win","lost":"lost","splash":"splash",
 	"warn":"warn","guardian":"roar","phase":"seal","clang":"warn","secret":"star","key":"shard",
-	"orb":"heal","sign":"tap","unlock":"checkpoint","bounce":"jump","spring":"double","life":"star",
+	"orb":"heal","sign":"tap","unlock":"checkpoint","bounce":"jump","chime":"double","spring":"double","life":"star",
 	"shield":"heal","magnet":"heal","haste":"heal","fall":"hurt","return":"warp","seed":"poof"
 }
 const EMPHASIS := {
@@ -129,6 +129,7 @@ func react(g:Tour,pad:Controls) -> void:
 			"roar","guardian":pitch=1.04-0.032*g.world
 			"fall","phase","seed":pitch=0.78
 			"spring","bounce":pitch=1.18
+			"chime":pitch=[0.89,1.0,1.12,1.33,1.49][mini(4,maxi(0,g.combo-1))]
 		effect(EVENTS[kind],pitch,clampf(1.0-(distance-410)/760,0.18,1))
 
 func silence() -> void:

@@ -25,11 +25,11 @@
   },
   {
     "name": "L’atelier des abeilles",
-    "par": 85,
+    "par": 90,
     "hint": "Garde Feu enfoncé, puis relâche à l’éclat pour briser les blocs ambrés.",
-    "length": 14429,
-    "coins": 68,
-    "shards": 7
+    "length": 15615,
+    "coins": 72,
+    "shards": 8
   },
   {
     "name": "Le tunnel des taupes",
@@ -81,11 +81,11 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 90,
+    "par": 100,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-    "length": 15458,
-    "coins": 111,
-    "shards": 6
+    "length": 16970,
+    "coins": 119,
+    "shards": 7
   },
   {
     "name": "Les tam-tams de bois",
@@ -129,11 +129,11 @@
   },
   {
     "name": "Le temple enfoui",
-    "par": 130,
+    "par": 140,
     "hint": "Les deux runes gravées se lisent de droite à gauche.",
-    "length": 21152,
-    "coins": 88,
-    "shards": 12
+    "length": 23025,
+    "coins": 100,
+    "shards": 13
   },
   {
     "name": "Le nid des ronces",
@@ -169,11 +169,11 @@
   },
   {
     "name": "Les portes de grès",
-    "par": 120,
+    "par": 130,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
-    "length": 20577,
-    "coins": 92,
-    "shards": 7
+    "length": 22380,
+    "coins": 104,
+    "shards": 8
   },
   {
     "name": "Le saut du scarabée",
@@ -257,11 +257,11 @@
   },
   {
     "name": "Le puits de quartz",
-    "par": 135,
+    "par": 145,
     "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
-    "length": 21480,
-    "coins": 103,
-    "shards": 11
+    "length": 23653,
+    "coins": 119,
+    "shards": 12
   },
   {
     "name": "La mine inversée",
@@ -329,11 +329,11 @@
   },
   {
     "name": "La forêt de corail",
-    "par": 130,
+    "par": 140,
     "hint": "Les courants modifient ta vitesse. Les perles marquent les sorties.",
-    "length": 20839,
-    "coins": 120,
-    "shards": 10
+    "length": 22994,
+    "coins": 136,
+    "shards": 11
   },
   {
     "name": "L’épave aux secrets",
@@ -409,11 +409,11 @@
   },
   {
     "name": "La combe du givre",
-    "par": 140,
+    "par": 155,
     "hint": "Les zones bleutées ralentissent tes pas sur la neige.",
-    "length": 24985,
-    "coins": 121,
-    "shards": 5
+    "length": 27467,
+    "coins": 141,
+    "shards": 6
   },
   {
     "name": "Le refuge des lucioles",
@@ -481,11 +481,11 @@
   },
   {
     "name": "Le moulin des nuages",
-    "par": 115,
+    "par": 130,
     "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
-    "length": 20199,
-    "coins": 130,
-    "shards": 8
+    "length": 22583,
+    "coins": 150,
+    "shards": 9
   },
   {
     "name": "Les cerfs-volants",
@@ -529,11 +529,11 @@
   },
   {
     "name": "Les voiles de nacre",
-    "par": 155,
+    "par": 170,
     "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
-    "length": 26933,
-    "coins": 112,
-    "shards": 13
+    "length": 29649,
+    "coins": 136,
+    "shards": 14
   },
   {
     "name": "Plus haut que le ciel",
@@ -577,11 +577,11 @@
   },
   {
     "name": "Les dents de l’horloge",
-    "par": 135,
+    "par": 150,
     "hint": "Saute par-dessus les scies et glisse sous les poutres.",
-    "length": 24071,
-    "coins": 131,
-    "shards": 3
+    "length": 26826,
+    "coins": 155,
+    "shards": 4
   },
   {
     "name": "La ligne d’assemblage",
@@ -689,11 +689,11 @@
   },
   {
     "name": "La pluie de cendres",
-    "par": 135,
+    "par": 150,
     "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
-    "length": 23393,
-    "coins": 118,
-    "shards": 5
+    "length": 26104,
+    "coins": 142,
+    "shards": 6
   },
   {
     "name": "La montée du magma",
@@ -785,11 +785,11 @@
   },
   {
     "name": "La dernière constellation",
-    "par": 210,
+    "par": 230,
     "hint": "Lis les signaux des trois circuits avant le grand portail.",
-    "length": 36608,
-    "coins": 189,
-    "shards": 5
+    "length": 39682,
+    "coins": 217,
+    "shards": 6
   },
   {
     "name": "L’aube retrouvée",

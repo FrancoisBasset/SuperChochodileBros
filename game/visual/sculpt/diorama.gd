@@ -219,6 +219,14 @@ func _critters(g:Tour)->void:
 ## A shared local transform keeps each pivot attached during turns, recoil
 ## and landing squash. Wing beats, strides and rotors use the simulation clock.
 func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
+	if foe.kind=="beat":
+		var lip:=-42.0+foe.squash*34
+		var speed:=sin((ticks+foe.phase)*0.32)*0.62
+		var deform:=Vector3(1+foe.squash*0.63,1-foe.squash,1)*magnify
+		_piece("beat",point.x,point.y+lip*magnify,368,deform,BEAST,Vector3(0,turn*0.22,0))
+		for s in [-1,1]:
+			_piece("fin",point.x+s*36*deform.x,point.y-23*deform.y,365,Vector3(s*magnify,magnify,magnify),BEAST,Vector3(0,0,s*speed))
+		return
 	var skin:=foe.skin
 	var aerial:=skin==1
 	var armored:=skin==2

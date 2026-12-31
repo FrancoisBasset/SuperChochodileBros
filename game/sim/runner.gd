@@ -212,6 +212,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	if not climbing:
 		if not on_floor and not diving and not swimming and not sliding and not hit_stun and not dash and dashes>0 and pad.pressed & Drive.USE and not env.has("use"):
 			dash = FLASH_TICKS
+			jet = Vector2(face*FLASH_SPEED,0)
 			dashes -= 1
 			wall = 0
 			wall_coyote = 0

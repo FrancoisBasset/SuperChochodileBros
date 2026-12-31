@@ -257,7 +257,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.to_y=data.y
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
-			data.skin=1 if kind in ["orbit","float","fly","dive","sniper"] else (2 if kind in ["guard","shoot","bastion"] else 0)
+			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)
 			data.travel=86
 	remember()
 	level[group].append(data)

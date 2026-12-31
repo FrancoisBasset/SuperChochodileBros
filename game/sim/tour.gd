@@ -327,7 +327,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime":
 				add+=1
 	if add:
 		combo+=add
@@ -769,7 +769,7 @@ func _projectiles() -> void:
 		if s.dead:
 			continue
 		for foe in enemies:
-			if not foe.dead and s.hits(foe.rect()):
+			if not foe.dead and foe.kind!="beat" and s.hits(foe.rect()):
 				if foe.armored() and s.power==1:
 					if foe.ricochet==0:
 						foe.ricochet=36
@@ -798,11 +798,29 @@ func _projectiles() -> void:
 			if shots[i].dead:
 				shots.remove_at(i)
 
+## A drum is harmless from below. Sweep the feet through the skin, even
+## during a dive. Its first note can energise a bridge and starts a combo.
+func _drum(foe:Critter)->void:
+	if hero.ground or hero.vel.y<=0 or absf(hero.pos.x-foe.pos.x)>60:return
+	var top:=foe.pos.y-42
+	if hero.pos.y<top or hero.pos.y-hero.vel.y*Runner.STEP>top+12:return
+	var power:=1130 if hero.diving else (914 if control.held & Drive.JUMP else 808)
+	hero.pos.y=top
+	hero.bounce(power)
+	hero.buffer=0
+	foe.hit=18
+	if foe.channel:switches[foe.channel]=true
+	events.append(["chime" if not foe.strummed else "bounce",hero.pos])
+	foe.strummed=true
+
 func _enemies() -> void:
 	for foe in enemies:
 		if foe.dead or absf(foe.home.x-hero.pos.x) > 1020:
 			continue
 		foe.step(hero,shots,events)
+		if foe.kind=="beat":
+			_drum(foe)
+			continue
 		var rect := foe.rect()
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue

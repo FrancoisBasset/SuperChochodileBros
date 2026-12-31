@@ -491,3 +491,34 @@ func aegis()->ArrayMesh:
 		c.box(Vector3(0,40,4),Vector3(10,10,7),1.9,Color("f6971c"),Vector3(0,0,PI*0.25),1)
 		c.box(Vector3(0,40,7),Vector3(7,7,5),1.5,Color("fffbe5"),Vector3(0,0,PI*0.25),1)
 	return c.bake()
+
+## Airborne tambourine, with a brass lip and a pair of articulated fins.
+func beat()->ArrayMesh:
+	var c:=Clay.new()
+	var navy:=Color("21446a")
+	var foam:=Color("e9ffe8")
+	var gold:=Color("ffb516")
+	c.gloss=0.28
+	c.ball(Vector3(0,-20,0),Vector3(37,23,29),Color("0a888d"))
+	c.ball(Vector3(0,-23,10),Vector3(31,18,24),Color("35edba"))
+	c.cylinder(Vector3(0,-10,0),45,43,12,navy,Vector3.ZERO,3.8,24)
+	c.cylinder(Vector3(0,-6,0),46,47,10,gold,Vector3.ZERO,4,24)
+	c.cylinder(Vector3(0,-2,0),39,41,9,Color("23ffd1"),Vector3.ZERO,3.3,24)
+	for s in [-1,1]:
+		c.ball(Vector3(12*s,-24,31),Vector3(5,9,3),navy)
+		c.ball(Vector3(12*s-1,-21,34),Vector3.ONE*2.08,foam)
+		c.ball(Vector3(23*s,-28,25),Vector3(5,3,2.4),Color("ff8b7b"))
+		c.box(Vector3(s*8,3.4,1),Vector3(25,2.3,8.0),1.01,foam,Vector3(0,-s*0.66,0))
+		c.ball(Vector3(s*23,-40,2),Vector3(10,6,9),gold)
+	c.ball(Vector3(0,-31,33),Vector3(3.9,3.8,2),Color("5c2542"))
+	for i in 10:
+		var a:=i*TAU/10
+		c.ball(Vector3(sin(a)*45,-7,cos(a)*45),Vector3.ONE*3.5,foam,Vector3.ZERO,9,6)
+	return c.bake()
+
+func fin()->ArrayMesh:
+	var c:=Clay.new()
+	for i in 3:
+		c.ball(Vector3(13-2*i,14-12*i,0),Vector3(21-i*2.3,7,5.3),Color("fffed4").darkened(i*0.069),Vector3(0,0,(1-i)*0.328),12,8)
+	c.ball(Vector3(-2,1,1),Vector3(8,9,8),Color("72fbef"))
+	return c.bake()

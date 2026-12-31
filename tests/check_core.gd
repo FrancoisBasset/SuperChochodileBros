@@ -932,3 +932,22 @@ func test_advanced() -> void:
 	g.step(1,Drive.USE|Drive.JUMP)
 	check(g.hero.dash and g.hero.vel.y< -300 and g.hero.vel.x>300,"angled impulse")
 
+	scene=base()
+	scene.enemies=[{"type":"beat","x":120,"y":470,"travel":1,"link":"tambour"}]
+	scene.surfaces.append({"type":"bridge","x":500,"y":258,"w":184,"h":50,"link":"tambour"})
+	g=Tour.new(scene)
+	play(g,12,0,Drive.JUMP)
+	check(not g.enemies[0].hit and g.hero.hp==Runner.MAX_HP,"pass through a drum from below")
+	while g.t<60 and not g.enemies[0].hit:g.step(0,Drive.JUMP)
+	check(g.hero.vel.y== -914 and g.switches.has("tambour") and has_event(g,"chime"),"held jump powers a drum and its channel")
+	g.step(0,0)
+	check(g.stage.all[1].enabled and g.hero.dashes>0 and g.hero.jumping==1,"drum recharges the air dash and powers a bridge")
+	g.step(0,Drive.DOWN)
+	while g.t<88 and not has_event(g,"bounce"):g.step(0,0)
+	check(not g.enemies[0].dead and not g.hero.diving and g.hero.vel.y== -1130 and g.combo==1,"drum stays reusable without farming combo")
+	scene=base()
+	scene.fields=[{"type":"nebula","x":182,"y":-122,"w":930,"h":672}]
+	g=Tour.new(scene)
+	g.step(1,Drive.JUMP)
+	play(g,8,1,Drive.USE)
+	check(g.hero.fx.has("space") and g.hero.vel.x==Runner.FLASH_SPEED,"entering space preserves a dash")

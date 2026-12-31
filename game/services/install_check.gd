@@ -76,7 +76,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 				for prefix in ["grove","bush","ledge"]:
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key=="works":
-			var expected:=["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis"]
+			var expected:=["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin"]
 			expected.append_array(Diorama.EXTRAS.values())
 			expected.append_array(Diorama.BLOCKS.values())
 			expected.append_array(["block4","planet0","planet1","planet2"])
