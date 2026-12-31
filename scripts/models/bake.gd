@@ -39,6 +39,12 @@ func _init()->void:
 
 func _save(bank:Sculpture,name:String)->void:
 	var file:="res://assets/models/"+name+".res"
+	for key in bank.meshes:
+		var mesh:Mesh=bank.meshes[key]
+		if not mesh or mesh.get_surface_count()==0:
+			push_error("Missing mesh %s in %s"%[key,file])
+			quit(1)
+			return
 	var err:=ResourceSaver.save(bank,file,ResourceSaver.FLAG_COMPRESS)
 	print(file," ",bank.meshes.size()," meshes ",error_string(err))
 	if err!=OK:

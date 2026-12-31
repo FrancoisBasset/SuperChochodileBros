@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Garden:=preload("res://scripts/models/garden.gd")
+const Bedrock:=preload("res://scripts/models/bedrock.gd")
+
 ## Authoring units are pixels at the gameplay plane. All turf cross-sections
 ## include a top at y=0, z=0. Adjacent runs tile at the ends of each section.
 const GROUND := 240.0
@@ -32,9 +35,20 @@ func _init(world:int)->void:
 func ground(id:int)->ArrayMesh:
 	rng.seed=(w+1)*17241+id+140
 	var c:=Clay.new()
+	var stone:=Bedrock.new(w,colors,rng)
 	var rock:=colors[5]
 	c.gloss=0.04
 	c.box(Vector3(GROUND/2,-238,-49),Vector3(GROUND+0.12,406,129),0,rock)
+	if not stone.shelf(c,id):_stones(c)
+	c.shade=0.22
+	c.box(Vector3(GROUND/2,-32,-20),Vector3(GROUND,31,135),0,colors[4])
+	c.shade=0
+	c.gloss=0.11
+	_trim(c,GROUND,false,false,id)
+	stone.rim(c,id)
+	return c.bake()
+
+func _stones(c:Clay)->void:
 	for row in 5:
 		var y:=-65.0-row*77
 		var amount:=3 if row%2==0 else 4
@@ -53,29 +67,6 @@ func ground(id:int)->ArrayMesh:
 			if row<3:
 				_etch(c,loc,width,hue)
 			x+=width
-	c.shade=0.22
-	c.box(Vector3(GROUND/2,-32,-20),Vector3(GROUND,31,135),0,colors[4])
-	c.shade=0
-	c.gloss=0.11
-	_trim(c,GROUND,false,false,id)
-	if w in [0,1,4,5]:
-		for i in 7:
-			var p:=Vector3(15+i*33+rng.randi_range(-4,4),-22-rng.randf_range(3,14),48)
-			var l:=rng.randf_range(10,22)
-			c.ball(p,Vector3(l+4,l,7),colors[2].lerp(colors[1],0.45),Vector3.ZERO,10,6)
-		var x:=rng.randf_range(32,208)
-		if w<2 or w==4:
-			for i in 5:
-				var p:=Vector3(x+sin(i*2.7)*12,-40-rng.randf_range(0,29),45)
-				c.ball(p,Vector3(7,14,4),colors[1].lerp(colors[2],rng.randf()),Vector3(rng.randf()*0.22,0,sin(i*2.7)*0.81),8,6)
-	elif w in [3,9]:
-		for i in 5:
-			var pt:=Vector3(22+i*45,-39,40)
-			c.box(pt,Vector3(23,23,11),3,colors[0].lerp(colors[2],0.27),Vector3(0,0,0.78),1)
-	if w==7:
-		for i in 4:
-			c.box(Vector3(29+i*60,-17,56),Vector3(27,24,7),2.1,colors[5],Vector3(0,0,0.51),1)
-	return c.bake()
 
 func _etch(c: Clay,loc:Vector3,width:float,hue:Color)->void:
 	var spot:=loc+Vector3(0,0,43)
@@ -107,7 +98,7 @@ func _trim(c:Clay,width:float,left:bool,right:bool,id:int)->void:
 		var end:=maxf(maxf(0,(22-x)/22) if left else 0,maxf(0,(x-width+22)/22) if right else 0)
 		var shift:=sin(PI*float(i)/steps)
 		var wave:=shift*(sin(x*0.054+phases)*4+sin(x*0.167+1.6*id)*3.1)
-		if w==7:wave=0
+		if w in [2,3,7,9]:wave*=0.23 if w!=7 else 0
 		for j in STRIP.size():
 			var p:Vector3=STRIP[j]
 			var upper:Vector3=STRIP[maxi(0,j-1)]
@@ -120,7 +111,7 @@ func _trim(c:Clay,width:float,left:bool,right:bool,id:int)->void:
 			var tone:Color=curve[j]
 			color_variation(c,p,n,tone,shift*(sin(x*0.051+id)+sin(x*0.1)*0.39))
 	c.grid(start,STRIP.size(),steps+1)
-	for i in int(width/12):
+	for i in (0 if w in [2,3,4,5,7,8,9] else int(width/12)):
 		var x:=rng.randf_range(9,width-9)
 		var z:=rng.randf_range(-80,35)
 		var t:=colors[0].lerp(colors[1],rng.randf_range(0.0,1.0))
@@ -149,21 +140,19 @@ func ledge(id:int)->ArrayMesh:
 	var c:=Clay.new()
 	c.gloss=0.12
 	var mid:=LEDGE/2
-	if w in [5,6]:
-		for j in 6:
-			c.ball(Vector3(17+27*j,-26,0),Vector3(19,23+rng.randf_range(0,17),53),colors[1].lerp(colors[2],rng.randf()),Vector3.ZERO,11,7)
-	else:
-		c.box(Vector3(mid,-28,-12),Vector3(LEDGE-9,44,114),20,colors[4],Vector3.ZERO)
-		for j in 4:
-			c.box(Vector3(28+40*j,-38,-14),Vector3(43,27+rng.randf_range(-2,8),97),12,colors[3].lerp(colors[4],rng.randf()),Vector3(0,0,rng.randf_range(-0.16,0.16)),1)
-		c.box(Vector3(mid,-43,0),Vector3(90,14,42),6,colors[5])
+	var stone:=Bedrock.new(w,colors,rng)
+	if stone.plinth(c,id):
+		_trim(c,LEDGE,true,true,id)
+		stone.rim(c,id,true)
+		return c.bake()
+	c.box(Vector3(mid,-28,-12),Vector3(LEDGE-9,44,114),20,colors[4],Vector3.ZERO)
+	for j in 4:
+		c.box(Vector3(28+40*j,-38,-14),Vector3(43,27+rng.randf_range(-2,8),97),12,colors[3].lerp(colors[4],rng.randf()),Vector3(0,0,rng.randf_range(-0.16,0.16)),1)
+	c.box(Vector3(mid,-43,0),Vector3(90,14,42),6,colors[5])
 	_trim(c,LEDGE,true,true,id)
 	for j in 4:
 		var p:=Vector3(32+j*38,-35,32)
-		if w==7 or w==9 or w==3:
-			c.box(p,Vector3(11,11,8),2.87,colors[6],Vector3(0,0,PI/4))
-		else:
-			c.ball(p,Vector3(9,5.36,5.63),colors[6].darkened(0.13),Vector3.ZERO,8,6)
+		c.ball(p,Vector3(9,5.36,5.63),colors[6].darkened(0.13),Vector3.ZERO,8,6)
 	return c.bake()
 
 
@@ -176,7 +165,8 @@ func grass(id:int)->ArrayMesh:
 		Color("fefcab"),Color("42f1ff"),Color("ffcb42"),Color("6de8ff")]
 	var stem:Color=stems[w]
 	c.gloss=0.16
-	if w in [0,1,2,4,6]:
+	if Garden.new(w,colors,rng).roots(c,id):return c.bake()
+	if w==0:
 		for i in 12:
 			var a:=i*TAU/12
 			var h:=rng.randf_range(7,15)
@@ -208,11 +198,11 @@ func grass(id:int)->ArrayMesh:
 func grove(id:int)->ArrayMesh:
 	rng.seed=w*231+id*8212+393
 	var c:=Clay.new()
+	if Garden.new(w,colors,rng).tree(c,id):return c.bake()
 	var base:=Vector3(0,-11,0)
 	match w:
-		0,1:
-			var a:=Color("8dc416") if w==0 else Color("38bd69")
-			if id==1:a=Color("31b745") if w==0 else Color("118a64")
+		0:
+			var a:=Color("8dc416") if id==0 else Color("31b745")
 			var brown:=Color("b26a38")
 			c.gloss=0.048
 			c.stroke([base,Vector3(0,12,0),Vector3(9,53,0),Vector3(-9,92,0),Vector3(0,155,0)],
@@ -227,7 +217,7 @@ func grove(id:int)->ArrayMesh:
 				var y:=169+53*sin(2.41*j)
 				var p:=Vector3(x,y,rng.randf_range(-6,35))
 				var r:=rng.randf_range(32,54)
-				var tint:=a.lerp(Color("d4f44b") if w==0 else Color("94e34b"),clampf((y-112)/173.0+rng.randf_range(-0.2,0.1),0,1))
+				var tint:=a.lerp(Color("d4f44b"),clampf((y-112)/173.0+rng.randf_range(-0.2,0.1),0,1))
 				c.ball(p,Vector3(r*1.11,r*1.13,r),tint,Vector3.ZERO,13,9)
 			c.contacts=[]
 			for i in 8:
@@ -251,13 +241,13 @@ func grove(id:int)->ArrayMesh:
 				var p:=Vector3(rng.randf_range(-64,64),rng.randf_range(8,81),rng.randf_range(-12,12))
 				var r:=rng.randf_range(6,16)
 				c.ball(p,Vector3(r,p.y*1.12,r),Color("ff587b") if j%2 else Color("ffab5d"),Vector3(0,0,-p.x/169),10,6)
-		5,6:
+		5:
 			c.cylinder(Vector3(0,34,0),13,18,89,Color("795048"))
 			for i in 3:
 				var y:=61+55*i
 				var r:=86-15*i
-				c.cylinder(Vector3(0,y+22,0),17,r,103,Color("318290") if w==5 else colors[4],Vector3.ZERO,9.7)
-				c.cylinder(Vector3(0,y+36,0),7,r*0.93,103,Color("cbe9ff") if w==5 else colors[1],Vector3.ZERO,9.7)
+				c.cylinder(Vector3(0,y+22,0),17,r,103,Color("318290"),Vector3.ZERO,9.7)
+				c.cylinder(Vector3(0,y+36,0),7,r*0.93,103,Color("cbe9ff"),Vector3.ZERO,9.7)
 			c.ball(Vector3(0,256,0),Vector3(9,11,9),colors[0])
 		7:
 			for j in 4:
@@ -281,6 +271,7 @@ func grove(id:int)->ArrayMesh:
 func bush(id:int)->ArrayMesh:
 	rng.seed=w+id*916
 	var c:=Clay.new()
+	if Garden.new(w,colors,rng).understory(c,id):return c.bake()
 	c.gloss=0.065
 	for j in 9:
 		var x:=-81.0+j*20.0

@@ -318,7 +318,13 @@ func _ground()->void:
 		for i in n:
 			var x:=rect.position.x+i*width-o.x
 			if x+width<0 or x>view.x:continue
-			if y>-496:_piece("ground%d"%posmod(i+int(rect.position.x),3),x,y,0,Vector3(width/WIDTH,1,1),SOIL)
+			var variant:=posmod(i+int(rect.position.x),3)
+			if y>-496:_piece("ground%d"%variant,x,y,0,Vector3(width/WIDTH,1,1),SOIL)
+			if world==7 and variant<2 and width>136 and not sparse and y>-231 and y<view.y+66:
+				for j in 2:
+					var ax:=x+(81+78*variant)*width/WIDTH
+					var factor:=minf(width/WIDTH,1.0)*.47
+					_piece("cog",ax,y+91+92*j,74,Vector3.ONE*factor,SOIL,Vector3(-ANGLE,0,time*(.76 if j else -.76)))
 			var depth:=405.0
 			if y< -791:depth+=maxf(0,floor((-y-depth)/396.0)*396)
 			while y+depth<view.y+66 and depth<rect.size.y:
