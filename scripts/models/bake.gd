@@ -2,11 +2,12 @@ extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
 const Relief:=preload("res://scripts/models/relief.gd")
+const Fauna:=preload("res://scripts/models/fauna.gd")
 const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
 	var craft:=Works.new()
 	var common:=Sculpture.new()
-	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt"]:
+	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis"]:
 		common.meshes[key]=craft.call(key)
 	for j in 3:common.meshes["planet%d"%j]=craft.planet(j)
 	for j in 6:common.meshes["deck%d"%j]=craft.deck(j)
@@ -22,6 +23,11 @@ func _init()->void:
 		for j in 3:
 			bank.meshes["ground%d"%j]=artist.ground(j)
 			bank.meshes["grass%d"%j]=artist.grass(j)
+			var species:=Fauna.new(w,j)
+			bank.meshes["beast%d"%j]=species.body()
+			if species.gaze:bank.meshes["face%d"%j]=species.gaze
+			for s in [-1,1]:
+				bank.meshes["limb%d_%d"%[j,s]]=species.limb(s)
 		for j in 2:
 			bank.meshes["grove%d"%j]=artist.grove(j)
 			bank.meshes["bush%d"%j]=artist.bush(j)

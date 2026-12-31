@@ -11,7 +11,7 @@ func _init(game: Tour) -> void:
 	g=game
 	palette = Atlas.palette(g.world)
 
-func inhabitants(c: Ink,o: Vector2,view: Vector2) -> void:
+func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 	var window:=Rect2(o,view).grow(167)
 	var atlas:="fauna_"+ArtBank.family(g.world)
 	for foe in g.enemies:
@@ -27,7 +27,7 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2) -> void:
 		if not hover:
 			c.shadow(at,42)
 		var scale:=Vector2(-foe.face*(1+0.14*foe.squash),1.0-foe.squash*0.14+wave*0.034)
-		if foe.armored():
+		if foe.armored() and not volume:
 			var center:=at-Vector2(0,29)
 			var pigment:=Color("ffcc46") if foe.ricochet<27 else Ink.WHITE
 			c.draw_circle(center,38,Color("4541758a"),true,-1,true)
@@ -42,11 +42,14 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2) -> void:
 				c.draw_dashed_line(at-Vector2(0,25),foe.focus-o,Color("ff4848db"),3,10)
 				c.draw_arc(foe.focus-o,20,0,TAU,30,Color("fff3a7"),3.2,true)
 			c.glow(at-Vector2(0,29),78,Color("ff4637a2"))
-			c.txt("!",at-Vector2(0,89+wave*6),36,Ink.HONEY,true,6)
-		c.sprite(atlas,n,at-Vector2(0,bounce),67 if hover else 63,color,true,wave*(0.09 if hover else 0.058),scale)
+			c.txt("!",at-Vector2(0,(109 if foe.hp>1 else 89)+wave*6),36,Ink.HONEY,true,6)
+		if not volume:c.sprite(atlas,n,at-Vector2(0,bounce),67 if hover else 63,color,true,wave*(0.09 if hover else 0.058),scale)
 		if foe.hp>1:
-			c.draw_circle(at-Vector2(0,72),4,Ink.RED)
-			c.draw_circle(at-Vector2(10,72),4,Ink.RED)
+			for side in [-1,1]:
+				var dot:=at-Vector2(6.7*side,85)
+				c.draw_circle(dot,6.6,Ink.NAVY,true,-1,true)
+				c.draw_circle(dot,4.4,Ink.RED,true,-1,true)
+				c.draw_circle(dot-Vector2(1.3,1.3),1.85,Ink.MILK,true,-1,true)
 
 func guardian(c: Ink,o: Vector2) -> void:
 	var b:=g.boss

@@ -468,3 +468,26 @@ func planet(id:int)->ArrayMesh:
 	c.frame=Transform3D.IDENTITY
 	return c.bake()
 
+
+## The four segments leave the creature's crown and eyes clear.
+func aegis()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.46
+	for i in 4:
+		c.frame=Transform3D(Basis(Vector3.BACK,PI/2*i),Vector3.ZERO)
+		var pts:PackedVector3Array=[]
+		var radii:PackedVector2Array=[]
+		for j in 17:
+			var a:=(j-8)*0.071
+			pts.append(Vector3(sin(a)*40,cos(a)*40,0))
+			radii.append(Vector2.ONE*lerpf(4.3,1.08,pow(absf(j-8)/8.0,2.1)))
+		c.emit=0.08
+		c.stroke(pts,radii,Color("552849"),Vector3.BACK,8)
+		for j in 17:
+			pts[j].z+=2.4
+			radii[j]*=0.73
+		c.emit=0.51
+		c.stroke(pts,radii,Color("ffb01d"),Vector3.BACK,8)
+		c.box(Vector3(0,40,4),Vector3(10,10,7),1.9,Color("f6971c"),Vector3(0,0,PI*0.25),1)
+		c.box(Vector3(0,40,7),Vector3(7,7,5),1.5,Color("fffbe5"),Vector3(0,0,PI*0.25),1)
+	return c.bake()

@@ -16,6 +16,8 @@ const MIDDLE:=3
 const DISTANCE:=4
 const METAL:=5
 const LOOT:=6
+const BEAST:=7
+const HURT:=8
 const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
@@ -36,6 +38,8 @@ var sparse:=false
 var time:=0.0
 var fog:=Color("8effff")
 var seed_id:=0
+var turns:={}
+var previous_tick:=-1
 
 func _init()->void:
 	name="Diorama"
@@ -48,15 +52,18 @@ func _init()->void:
 	lens.near=200
 	lens.far=5480
 	add_child(lens)
-	for i in 7:
+	for i in 9:
 		var mat:=ShaderMaterial.new()
 		mat.shader=ENAMEL
-		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.40,0.55,0.0,0.0][i])
+		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.40,0.55,0.0,0.0,0.0,0.0][i])
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
+		if i>=BEAST:
+			mat.set_shader_parameter("edge",0.51)
+			if i==HURT:mat.set_shader_parameter("flash",0.68)
 		paint.append(mat)
 
 func _palette(g:Tour,art:ArtBank)->void:
@@ -78,6 +85,8 @@ func _palette(g:Tour,art:ArtBank)->void:
 
 func _index(g:Tour)->void:
 	current=g.stage
+	turns.clear()
+	previous_tick=-1
 	adornments.clear()
 	ground.clear()
 	var sorted:Array[Rect2]=[]
@@ -147,6 +156,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_platforms()
 	_spoils(g)
 	_devices(g)
+	_critters(g)
 	if g.hero.gliding and g.state==Tour.State.PLAY:
 		var p:=g.hero.pos-o
 		_piece("glider",p.x,p.y-75,279,Vector3.ONE,LOOT,Vector3(-0.15,time*0.93,g.hero.face*0.104+sin(time*4.3)*0.041))
@@ -180,6 +190,89 @@ func _piece(key:String,x:float,y:float,z:float,s:Vector3,mat:int,rot:=Vector3.ZE
 	if not part.visible:part.visible=true
 	var position:=Vector3(x-view.x/2,(view.y/2-y+z*sin(ANGLE))/cos(ANGLE),z)
 	part.transform=Transform3D(Basis.from_euler(rot).scaled_local(s),position)
+
+func _critters(g:Tour)->void:
+	var region:=Rect2(o,view).grow(122)
+	var snap:=previous_tick<0 or absi(ticks-previous_tick)>12
+	var elapsed:=clampi(ticks-previous_tick,0,9)
+	previous_tick=ticks
+	for i in g.enemies.size():
+		var foe:=g.enemies[i]
+		if foe.dead or not region.has_point(foe.pos):continue
+		var turn:=foe.face
+		if not snap and turns.has(i):
+			turn=move_toward(turns[i],turn,0.26*elapsed)
+		turns[i]=turn
+		critter(foe,foe.pos-o,turn)
+
+## A shared local transform keeps each pivot attached during turns, recoil
+## and landing squash. Wing beats, strides and rotors use the simulation clock.
+func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
+	var skin:=foe.skin
+	var aerial:=skin==1
+	var armored:=skin==2
+	var phase:float=(ticks+foe.phase)*(0.225 if aerial else 0.172)
+	var step:=sin(phase)
+	var flap:=sin(phase*(1.84 if world in [0,2,3] else 1.17))
+	var speed:=1.03 if not armored else 0.94
+	if world in [1,2,5,9] and skin==0:speed*=0.91
+	var squash:=foe.squash*0.19
+	if foe.telegraph:squash+=0.1+0.06*step
+	if foe.hit:squash-=0.13
+	var height:float=(29 if skin==0 or (armored and world<4) else 32)*(1-squash)
+	if not aerial and (not armored or world<4):height+=2.96*absf(step)
+	var yaw:=0.66*turn
+	var roll:=0.053*step
+	if foe.telegraph:roll=0.13*turn
+	elif foe.hit:roll=turn*-0.34
+	if armored and world>=4:
+		height+=sin(phase*0.39)*2
+		roll+=cos(phase*0.321)*0.20
+	if aerial and foe.kind=="dive":roll-=0.31*turn*foe.squash
+	var factor:=magnify*speed
+	var deform:=Vector3(1+squash,1-squash,1.0)*factor
+	var palette:=HURT if foe.hit>0 else BEAST
+	var root_basis:=Basis(Vector3.RIGHT,-ANGLE+0.061)*Basis(Vector3.BACK,roll)*Basis(Vector3.UP,yaw)
+	_piece("beast%d"%skin,point.x,point.y-height*factor,365.0,Vector3.ONE,palette)
+	var model:=pieces[active-1]
+	var body:=Transform3D(root_basis.scaled_local(deform),model.position)
+	model.transform=body
+	if world!=7 or skin!=1:
+		var blink:=maxi(0,5-absi((ticks+foe.phase*2)%183-5))/5.0
+		var focus:=0.64 if foe.telegraph else 1.0
+		if foe.hit:focus=0.22
+		var open:=maxf(0.13,focus*(1-blink))
+		var eye_basis:=Basis.IDENTITY.scaled(Vector3(1,open,1))
+		_piece("face%d"%skin,point.x,point.y,365,Vector3.ONE,palette)
+		pieces[active-1].transform=body*Transform3D(eye_basis,Vector3(0,3.8*(1-open),0.05))
+	if foe.armored():
+		var recoil:=smoothstep(25,36,foe.ricochet)
+		var shield_rot:=Basis(Vector3.RIGHT,-ANGLE)*Basis(Vector3.BACK,phase*0.153+0.32*recoil)
+		_piece("aegis",point.x,point.y-33*magnify,422,Vector3.ONE*magnify*(1.0+0.19*recoil),HURT if recoil>0 else BEAST,shield_rot.get_euler())
+	for s in [-1,1]:
+		var pin:=Vector3(12*s,-18,0)
+		var rot:=Vector3(s*step*0.49,0,0)
+		if skin==0 and world==4:
+			pin=Vector3(s*13,-14,-2)
+			rot=Vector3(0.23*step*s,0,0)
+		if armored and world>=4:
+			pin=Vector3(s*20,-8,5)
+			rot=Vector3(0.33*flap,0,0)
+		if aerial:
+			pin=Vector3(14*s,4,-7)
+			rot=Vector3(0.13*step,0.2*s,s*flap*0.73)
+			if world in [0,2,3]:rot.z+=s*0.61
+			if world==4:
+				pin.y=-2
+				rot.z*=0.53
+			elif world==7:
+				pin=Vector3(0,29,0)
+				rot=Vector3(0,ticks*0.494,0)
+			elif world==9:
+				pin=Vector3(0,-8,0)
+				rot=Vector3(0.21*sin(phase),0.17*cos(phase),0.24*s*flap)
+		_piece("limb%d_%d"%[skin,s],point.x,point.y,365,Vector3.ONE,palette)
+		pieces[active-1].transform=body*Transform3D(Basis.from_euler(rot),pin)
 
 func _ground()->void:
 	for rect in ground:

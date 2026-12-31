@@ -166,7 +166,7 @@ func _draw() -> void:
 	landscape.draw(self,o,size,g,depth_stage!=null)
 	interaction.draw_fields(self,o,size,false)
 	interaction.draw_objects(self,o,size,depth_stage!=null)
-	actors.inhabitants(self,o,size)
+	actors.inhabitants(self,o,size,depth_stage!=null)
 	actors.guardian(self,o)
 	_player(o)
 	actors.projectiles(self,o,size)
