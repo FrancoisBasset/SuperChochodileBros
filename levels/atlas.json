@@ -481,82 +481,82 @@
   },
   {
     "name": "Le moulin des nuages",
-    "par": 90,
+    "par": 115,
     "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
-    "length": 15014,
-    "coins": 112,
-    "shards": 6
+    "length": 20199,
+    "coins": 130,
+    "shards": 8
   },
   {
     "name": "Les cerfs-volants",
-    "par": 90,
-    "hint": "Attends la fin d’une rafale pour prendre ton élan.",
-    "length": 15024,
-    "coins": 87,
-    "shards": 3
-  },
-  {
-    "name": "L’escalier du levant",
-    "par": 85,
-    "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
-    "length": 14159,
-    "coins": 65,
-    "shards": 6
-  },
-  {
-    "name": "Les îles vagabondes",
-    "par": 110,
-    "hint": "Les ascenseurs se croisent. Vise le centre des nacelles.",
-    "length": 18754,
-    "coins": 92,
-    "shards": 7
-  },
-  {
-    "name": "La danse de l’orage",
-    "par": 90,
-    "hint": "Entre deux éclairs, profite du courant ascendant.",
-    "length": 15329,
-    "coins": 88,
-    "shards": 1
-  },
-  {
-    "name": "Le sanctuaire du vent",
     "par": 120,
-    "hint": "Lis les runes avant d’ouvrir le passage de la spirale.",
-    "length": 19622,
-    "coins": 103,
+    "hint": "Attends la fin d’une rafale pour prendre ton élan.",
+    "length": 20987,
+    "coins": 105,
     "shards": 4
   },
   {
-    "name": "Les voiles de nacre",
-    "par": 125,
-    "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
-    "length": 21852,
-    "coins": 91,
-    "shards": 12
+    "name": "L’escalier du levant",
+    "par": 110,
+    "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
+    "length": 18923,
+    "coins": 84,
+    "shards": 7
   },
   {
-    "name": "Plus haut que le ciel",
-    "par": 115,
-    "hint": "Les cristaux violets allègent tes pas dans les courants d’altitude.",
-    "length": 19794,
-    "coins": 114,
+    "name": "Les îles vagabondes",
+    "par": 145,
+    "hint": "Les ascenseurs se croisent. Vise le centre des nacelles.",
+    "length": 25451,
+    "coins": 110,
+    "shards": 9
+  },
+  {
+    "name": "La danse de l’orage",
+    "par": 120,
+    "hint": "Entre deux éclairs, profite du courant ascendant.",
+    "length": 21207,
+    "coins": 103,
+    "shards": 2
+  },
+  {
+    "name": "Le sanctuaire du vent",
+    "par": 150,
+    "hint": "Lis les runes avant d’ouvrir le passage de la spirale.",
+    "length": 24202,
+    "coins": 116,
     "shards": 5
   },
   {
+    "name": "Les voiles de nacre",
+    "par": 155,
+    "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
+    "length": 26933,
+    "coins": 112,
+    "shards": 13
+  },
+  {
+    "name": "Plus haut que le ciel",
+    "par": 150,
+    "hint": "Les cristaux violets allègent tes pas dans les courants d’altitude.",
+    "length": 26965,
+    "coins": 134,
+    "shards": 7
+  },
+  {
     "name": "La spirale des vents",
-    "par": 120,
+    "par": 160,
     "hint": "Combine les impulsions des fleurs avec le vent ascendant.",
-    "length": 20311,
-    "coins": 117,
-    "shards": 3
+    "length": 27504,
+    "coins": 136,
+    "shards": 4
   },
   {
     "name": "Le nid des tempêtes",
-    "par": 85,
+    "par": 95,
     "hint": "Entre les rayons, cherche le sceau qui suit la tête du dragon.",
-    "length": 7977,
-    "coins": 42,
+    "length": 9797,
+    "coins": 48,
     "shards": 2
   },
   {

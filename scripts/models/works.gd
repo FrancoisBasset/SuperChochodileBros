@@ -340,3 +340,35 @@ func floe()->ArrayMesh:
 			c.box(Vector3(j*46+2*i,-7-12*i,53),Vector3(5,15,4),1.91,Color("2362b2"),Vector3(0,0,-0.55 if i%2 else 0.62))
 	return c.bake()
 
+
+func glider()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.26
+	c.cylinder(Vector3(0,27,0),3,3,68,Color("895548"),Vector3.ZERO,0,9)
+	c.box(Vector3(0,4,0),Vector3(72,7.8,9),3.7,Color("ffb430"))
+	c.box(Vector3(0,37,0),Vector3(17,21,16),6,Color("e85927"))
+	for j in 10:
+		var theta:=TAU*j/10+0.12
+		c.frame=Transform3D(Basis(Vector3.UP,theta),Vector3.ZERO)
+		var hue:=Color("13b2c9") if j%2==0 else Color("fff3cf")
+		c.ball(Vector3(0,43,44),Vector3(32,13,51),hue,Vector3(0.30,0,0),12,8)
+		c.ball(Vector3(0,34,81),Vector3(19,5.4,18),Color("fd8624"),Vector3(0.23,0,0),12,6)
+		c.box(Vector3(0,34,45),Vector3(4,4,93),1.6,Color("174464"),Vector3(0.29,0,0),1)
+		c.ball(Vector3(0,29,91),Vector3(5,6,5),Color("fff794"),Vector3.ZERO,9,5)
+	c.frame=Transform3D.IDENTITY
+	c.cylinder(Vector3(0,57,0),14,24,17,Color("ff892a"),Vector3.ZERO,3)
+	c.ball(Vector3(0,68,0),Vector3.ONE*11,Color("ffba29"))
+	return c.bake()
+
+func feather()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.46
+	c.emit=0.26
+	c.box(Vector3.ZERO,Vector3(4,65,6),1.92,Color("f6981a"))
+	for j in 5:
+		for i in [-1,1]:
+			var h:=(-19+10*j)
+			c.ball(Vector3((9-0.81*j)*i,h,0),Vector3(6,14-j*0.63,3.7),Color("e0ffff") if j%2==0 else Color("13f6e2"),Vector3(0,0,-0.81*i),11,7)
+	c.ball(Vector3(0,28,0),Vector3(7,12,4),Color("fff799"))
+	return c.bake()
+

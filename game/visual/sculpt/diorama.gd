@@ -147,6 +147,12 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_platforms()
 	_spoils(g)
 	_ice(g)
+	if g.hero.gliding and g.state==Tour.State.PLAY:
+		var p:=g.hero.pos-o
+		_piece("glider",p.x,p.y-75,279,Vector3.ONE,LOOT,Vector3(-0.15,time*0.93,g.hero.face*0.104+sin(time*4.3)*0.041))
+	elif g.hero.feather and not g.hero.dash:
+		var p:=g.hero.pos-o
+		_piece("feather",p.x-g.hero.face*32,p.y-64+3*sin(time*5.4),230,Vector3.ONE*0.55,LOOT,Vector3(-ANGLE,0.44,0.52*g.hero.face))
 	for index in g.chases:
 		var f:Dictionary=g.data.fields[index]
 		var p:=Fields.stone(f,ticks-g.chases[index])
@@ -257,6 +263,10 @@ func _spoils(g:Tour)->void:
 	for i in g.data.items.size():
 		var item:Dictionary=g.data.items[i]
 		var key:String=item.type
+		if key=="feather" and not g.hero.feather:
+			var p:=Route.point(item)-o
+			_piece("feather",p.x,p.y+5*sin(time*3),231,Vector3.ONE,LOOT,Vector3(-ANGLE,sin(time*3.71)*0.54,0.49))
+			continue
 		if key=="ring" and int(g.rings.get(i,0))<=ticks:
 			var anchor:=Route.point(item)-o
 			if anchor.x>-90 and anchor.x<view.x+90:

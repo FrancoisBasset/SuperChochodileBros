@@ -34,6 +34,8 @@ var swing:=-1
 var grip_age:=0
 var released:=0
 var swimming := false
+var feather:=false
+var gliding:=false
 var surge:=0
 var surge_time:=0
 var jet:=Vector2.ZERO
@@ -86,6 +88,8 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	grip_age=0
 	released=0
 	swimming = false
+	feather=false
+	gliding=false
 	surge=0
 	surge_time=0
 	jet=Vector2.ZERO
@@ -120,6 +124,7 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 
 func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array) -> void:
 	clock = t
+	gliding=false
 	fx = env
 	var on_floor := ground != null and ground.enabled
 	if on_floor:
@@ -270,6 +275,10 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			if swimming and env.has("bubbles") and not down:
 				vel.y=move_toward(vel.y,env.bubbles,73)
 				jumping=1
+			if feather and not swimming and not sliding and not hit_stun and not on_floor and pad.held & Drive.JUMP and vel.y>=0:
+				gliding=true
+				vel.y=minf(vel.y,108.0)
+				if absf(ax)>0.3:vel.x=move_toward(vel.x,447*ax,44.0)
 			if env.has("wind"):
 				vel.y = move_toward(vel.y,env.wind, 78)
 				jumping = 1
@@ -424,6 +433,10 @@ func bounce(force: float) -> void:
 	vel.y = -force
 
 func land(s: Platform, events: Array) -> void:
+	if feather and not ground:
+		feather=false
+		gliding=false
+		events.append(["fold",pos])
 	dashes=1
 	wall_coyote=0
 	wall=0
@@ -454,6 +467,7 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		return
 	hp -= 1
 	hits += 1
+	gliding=false
 	surge=0
 	swing=-1
 	released=23

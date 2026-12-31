@@ -411,6 +411,11 @@ func _fields_and_pickups() -> void:
 					# coin that brushes the head should not require another jump.
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
+			"feather":
+				if dist<62 and not hero.feather:
+					hero.feather=true
+					events.append(["feather",at])
+				continue
 			"ring":
 				if dist<54 and not hero.ground and hero.swing<0 and not hero.climbing and not hero.swimming and int(rings.get(i,0))<=t:
 					rings[i]=t+90

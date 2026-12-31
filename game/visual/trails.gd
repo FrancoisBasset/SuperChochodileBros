@@ -36,6 +36,8 @@ func consume(events: Array, accent: Color) -> void:
 			"ice":
 				spray(p,17,Ink.SKY,"star",1.01,false)
 				shake=maxf(shake,2.4)
+			"feather","fold":
+				spray(p,11,Ink.MINT,"dust",0.86,false)
 			"surge","wake":
 				spray(p,17,Ink.SKY,"spark",0.96,false)
 			"rolling":

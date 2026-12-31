@@ -105,6 +105,21 @@ func update() -> void:
 			if launch>=0:
 				if game.t-launch<16:buttons=Drive.JUMP
 				elif h.ground:next()
+		"transfer":
+			buttons=0
+			if h.ground and h.ground.kind=="wheel" and absf(h.ground.original.position.x-s.original.position.x)<2.0:
+				next()
+			elif launch<0:
+				if h.ground:
+					var v:=h.ground.rect.get_center()
+					horizontal=_aim(v.x-h.pos.x)
+					if v.x>h.ground.original.get_center().x+44 and v.y<h.ground.original.position.y-23:
+						launch=game.t
+			if launch>=0:
+				var elapsed:=game.t-launch
+				var nx:=s.original.get_center().x
+				horizontal=_aim(nx-109-h.pos.x)
+				if elapsed<24 or elapsed>=26:buttons=Drive.JUMP
 		"wheel":
 			buttons=0
 			if h.ground and h.ground.kind=="wheel" and absf(h.ground.original.position.x-s.original.position.x)<2.0:
@@ -122,6 +137,19 @@ func update() -> void:
 				var tx:=s.original.get_center().x+s.motion.x*cos(aimed)
 				horizontal=_aim(tx-h.pos.x)
 				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"soar":
+			buttons=0
+			if ready:
+				next()
+			elif launch<0:
+				if h.pos.x>=target.edge-14:launch=game.t
+				horizontal=1
+			if launch>=0:
+				var count:=game.t-launch
+				var next_press:int=target.get("again",43)
+				if count<next_press-2 or count>=next_press:buttons=Drive.JUMP
+				if count==target.get("dash",-1):buttons|=Drive.USE
+				if count>=target.get("fold",214):buttons=0
 		"jet":
 			buttons=Drive.DOWN
 			horizontal=1
@@ -230,7 +258,8 @@ func update() -> void:
 				buttons |= Drive.DOWN
 			if ready:
 				next()
-			elif action=="drift" and age>30 and dy < -8 and h.vel.y >= 0:
+			elif action=="drift" and age>14 and dy < -8 and (h.vel.y >= 0 or launch>=0):
+				launch=game.t
 				buttons |= Drive.JUMP
 			elif age > 70 and h.ground and dy < -65 and absf(dx)<120 and action!="drop":
 				buttons |= Drive.JUMP

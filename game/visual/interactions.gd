@@ -6,7 +6,7 @@ const SIZES := {"portal":107,"warp":96,"sign":64,"checkpoint":133,"lever":68,"to
 const NAMES := {"lever":"ACTION","socket":"ACTION","orb":"ACTION","portal":"ACTION","warp":"ACTION","plate":"BAS","torch":"FEU","gong":"BAS","switch":"ACTION","rune":"ACTION"}
 const KEEP := ["lever","socket","torch","plate","gong","rune"]
 var g: Tour
-var water_overlay:=false
+var has_volume:=false
 var low:=false
 var accent: Color
 
@@ -24,7 +24,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				var r:=Fields.frost_tip(f,age)
 				r.position-=o
 				var foot:=Vector2(r.get_center().x,f.y+f.h+f.get("dy",248)-o.y)
-				if not water_overlay:
+				if not has_volume:
 					c.triangle(r.position,r.position+Vector2(r.size.x,0),Vector2(r.get_center().x,r.end.y),Ink.SKY)
 				if age>=0:
 					c.draw_dashed_line(Vector2(foot.x,r.end.y),foot,Color("ef7596c9"),3,10)
@@ -131,7 +131,7 @@ func _lava(c:Ink,b:Rect2) -> void:
 
 func _water(c:Ink,b:Rect2,flow:int,_o:Vector2)->void:
 	b.size.y=maxf(20,b.size.y-32)
-	if not water_overlay:
+	if not has_volume:
 		c.rounded(b,Color("1181ce56"),22)
 		c.draw_line(b.position,b.position+Vector2(b.size.x,0),Color("caffffbc"),6.0,true)
 	for j in range(ceili(b.size.x/(57 if low else 38))):
@@ -307,6 +307,10 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			else:
 				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
 				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
+		elif k=="feather" and not g.hero.feather:
+			if not volume:c.ellipse(p,12,26,Ink.MINT,0.57)
+			c.glow(p,64,Color("53fcffd0"))
+			for j in 8:c.starlet(p+Vector2.from_angle(0.79*j+sway)*41,6,Ink.WHITE)
 		elif k=="mirror":
 			var a:=Vector2(24,-24 if item.get("a",1)>=0 else 24)
 			c.glow(p,64,Color("d9b2ffaa"))

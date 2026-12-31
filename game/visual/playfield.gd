@@ -40,7 +40,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	horizon=Horizon.new(g.world,g.id)
 	landscape=Landscape.new(g.stage)
 	interaction=Interactions.new(g)
-	interaction.water_overlay=true
+	interaction.has_volume=true
 	actors=Encounter.new(g)
 	victory_time=0
 	_victory_elapsed=0

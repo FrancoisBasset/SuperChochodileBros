@@ -843,3 +843,18 @@ func test_advanced() -> void:
 	panel.tick(178,{})
 	check(panel.enabled and panel.warning==0,"ice reforms")
 
+
+	scene=base()
+	scene.items=[{"type":"feather","x":153,"y":456}]
+	g=Tour.new(scene)
+	play(g,13,1)
+	check(g.hero.feather and not g.hero.gliding,"a feather equips on the ground")
+	play(g,45,1,Drive.JUMP)
+	check(g.hero.gliding and g.hero.vel.y<=108,"glide caps fall speed")
+	play(g,6,1)
+	check(g.hero.feather and not g.hero.gliding and g.hero.vel.y>108,"fold up to descend")
+	play(g,2,1,Drive.JUMP)
+	check(g.hero.vel.y<0,"a second jump can reopen the canopy")
+	play(g,71,1)
+	check(g.hero.ground and not g.hero.feather,"feather release on landing")
+
