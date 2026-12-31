@@ -291,6 +291,7 @@ func _pause() -> void:
 func _win() -> void:
 	ui.result=adventure.result()
 	ui.new_costume=-1
+	ui.new_ribbon=-1
 	if playfield.race.recording:
 		ui.result.ghost=playfield.race.save_best(adventure)
 	var before:=journal.stats.duplicate()
@@ -298,6 +299,9 @@ func _win() -> void:
 	for i in Atlas.COSTUMES.size():
 		var entry:Dictionary=Atlas.COSTUMES[i]
 		if before[entry.what]<entry.need and journal.owns(i):ui.new_costume=i
+	for i in Atlas.RIBBONS.size():
+		var entry:Dictionary=Atlas.RIBBONS[i]
+		if before[entry.what]<entry.need and journal.owns_ribbon(i):ui.new_ribbon=i
 	_show("victory")
 	if playfield.race.failed:ui.toast("Impossible d’enregistrer le fantôme.")
 
@@ -376,6 +380,15 @@ func _command(action:String) -> void:
 			bank.prepare(ui.world)
 		"prev_page":ui.page=posmod(ui.page-1,Cabinet.MANUAL.size())
 		"next_page":ui.page=posmod(ui.page+1,Cabinet.MANUAL.size())
+		"ribbon":
+			var entry:Dictionary=Atlas.RIBBONS[n]
+			if journal.owns_ribbon(n):
+				journal.ribbon=n
+				journal.save()
+				ui.toast("Traînée retirée" if not n else entry.name+" équipée")
+			else:
+				var left:int=entry.need-journal.stats[entry.what]
+				ui.toast("Encore %d %s pour débloquer cette traînée"%[left,Atlas.MEASURES[entry.what]])
 		"suit":
 			var suit:Dictionary=Atlas.COSTUMES[n]
 			if journal.owns(n):

@@ -14,6 +14,7 @@ var trials := {}
 var prefs := DEFAULTS.duplicate()
 var checkpoint := {}
 var costume := 0
+var ribbon:=0
 var deaths := 0
 var played := 0
 var wins := 0
@@ -69,7 +70,7 @@ func _read(file_name: String) -> bool:
 		var trial:Variant=d.trials[key]
 		if not trial is Dictionary or not trial.has_all(["time","score","rev"]) or not _valid_times(trial) or trial.time<1:
 			return false
-	for field in ["costume","deaths","played","wins"]:
+	for field in ["costume","deaths","played","wins","ribbon"]:
 		if not _integer(d.get(field,0)):
 			return false
 	levels = d.levels
@@ -84,6 +85,7 @@ func _read(file_name: String) -> bool:
 	checkpoint = d.checkpoint if d.get("checkpoint") is Dictionary else {}
 	if not _integer(checkpoint.get("id"),99) or not _integer(checkpoint.get("flag"),1999):
 		checkpoint = {}
+	ribbon=clampi(int(d.get("ribbon",0)),0,Atlas.RIBBONS.size()-1)
 	costume = clampi(int(d.get("costume", 0)), 0, Atlas.COSTUMES.size() - 1)
 	deaths = maxi(int(d.get("deaths", 0)), 0)
 	played = maxi(int(d.get("played", 0)), 0)
@@ -100,7 +102,7 @@ func save() -> bool:
 		return true
 	var payload := JSON.stringify({
 		"format":VERSION,"prefs":prefs,"levels":levels,"costume":costume,"deaths":deaths,
-		"checkpoint":checkpoint,"played":played,"wins":wins,"trials":trials
+		"checkpoint":checkpoint,"played":played,"wins":wins,"trials":trials,"ribbon":ribbon
 	})
 	var tmp := path + ".new"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -140,8 +142,13 @@ func refresh() -> void:
 		stats.seals += int(int(key) % 10 == 9)
 	for history:Dictionary in [levels,trials]:
 		for entry:Dictionary in history.values():stats.peak=maxi(int(stats.peak),int(entry.get("peak",0)))
+	if not owns_ribbon(ribbon):ribbon=0
 	if not owns(costume):
 		costume = 0
+
+func owns_ribbon(index:int)->bool:
+	var entry:Dictionary=Atlas.RIBBONS[index]
+	return stats[entry.what]>=entry.need
 
 func owns(index: int) -> bool:
 	var suit: Dictionary = Atlas.COSTUMES[index]

@@ -21,6 +21,7 @@ func _init() -> void:
 	test_save()
 	test_trials()
 	test_replay()
+	test_ribbons()
 	test_editor()
 	test_campaign()
 	var folder:=DirAccess.open(temp)
@@ -1131,3 +1132,33 @@ func test_replay()->void:
 		check(not retry.leader and retry.recording,"ignore corrupt race")
 	check(Journal.new(path).record(0).time==faster,"corrupt race keeps records")
 	check(not Encore.new(Tour.new(data),Journal.new("")).recording,"no file for playtest")
+
+func test_ribbons()->void:
+	var path:=temp+"ribbons.save"
+	var j:=Journal.new(path)
+	var t:=Tour.new(base())
+	var strand:=Ribbon.new(9)
+	for id in 100:
+		var result:=t.result()
+		result.id=id
+		result.shards=6 if id<14 else 7
+		result.time=511
+		j.finish(id,result)
+	check(j.stats.shards==686 and j.owns_ribbon(6) and not j.owns_ribbon(7),"crystal rewards")
+	j.ribbon=6
+	j.save()
+	j=Journal.new(path)
+	check(not j.recovered and j.ribbon==6,"ribbon save")
+	for id in 100:
+		var result:=t.result()
+		result.blaze=true
+		result.time=526
+		j.finish(id,result)
+	for n in Atlas.RIBBONS.size():check(j.owns_ribbon(n),"all ribbons")
+	for i in 122:
+		t.step(1,0)
+		strand.trace(t)
+	check(strand.path.size()==Ribbon.N and strand.path[-1]==t.hero.center(),"bounded history")
+	t.hero.pos.x+=192
+	strand.trace(t)
+	check(strand.path.size()==1,"no streak across a portal")

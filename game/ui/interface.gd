@@ -39,6 +39,7 @@ var page := 0
 var result := {}
 var previous := {}
 var new_costume := -1
+var new_ribbon := -1
 var notice := ""
 var notice_for := 0.0
 var switch_alpha := 0.0

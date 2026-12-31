@@ -281,6 +281,8 @@ static func victory(c: Interface) -> void:
 		text="Nouveau fantôme   •   "+Atlas.clock(r.time,true)
 		if c.game.blaze:text+="    •    %d / 100 Brasiers"%c.journal.stats.trials
 	if c.new_costume>=0:text="Costume débloqué   •   "+Atlas.COSTUMES[c.new_costume].name
+	if c.new_ribbon>=0:
+		text=("Tenue et traînée débloquées !" if c.new_costume>=0 else "Traînée débloquée   •   "+Atlas.RIBBONS[c.new_ribbon].name)
 	if c.preview_only:text="Essai terminé • progression inchangée"
 	c.txt(text,mid+Vector2(0,128),23,Ink.MINT,false)
 	var next_label:="Épilogue" if final else ("Monde suivant" if bonus else "Suivant")

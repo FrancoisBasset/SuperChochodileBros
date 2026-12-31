@@ -173,12 +173,14 @@ static func collection(c: Interface) -> void:
 	c.header("Collection")
 	var mid:=c.center
 	var j:=c.journal
-	for i in 4:
-		c.button("page/%d"%i,mid+Vector2((i-1.5)*253,-208),228,53,["Costumes","Reliques","Sceaux","Bestiaire"][i],Interface.GOLD if i==c.page else Interface.SURF,["bag","star","crown","compass"][i],i==c.page and i!=0,22)
+	for i in 5:
+		c.button("page/%d"%i,mid+Vector2((i-2)*216,-208),198,55,["Costumes","Reliques","Sceaux","Bestiaire","Traînées"][i],Interface.GOLD if i==c.page else Interface.SURF,["bag","star","crown","compass","shard"][i],i==c.page and i!=0,22)
 	if c.page==0:
 		_suits(c)
 	elif c.page==3:
 		Bestiary.draw(c)
+	elif c.page==4:
+		_ribbons(c)
 	else:
 		var seals:=c.page==2
 		for i in 10:
@@ -198,6 +200,32 @@ static func collection(c: Interface) -> void:
 			c.txt(unlocked if seals else "%d / 10"%count,p+Vector2(0,65),19,Ink.HONEY if open else Interface.MUTED,false)
 		var total: int=j.stats.seals if seals else j.stats.secrets
 		c.txt("%d sur %d • %s"%( [total,10 if seals else 100,"Vaincs les gardiens pour reformer la constellation." if seals else "Il existe une relique cachée dans chaque niveau."] ),mid+Vector2(0,310),18,Ink.WHITE,false,4)
+
+static func _ribbons(c:Interface)->void:
+	for i in Atlas.RIBBONS.size():
+		var entry:Dictionary=Atlas.RIBBONS[i]
+		var key:="ribbon/%d"%i
+		var owned:=c.journal.owns_ribbon(i)
+		var selected:=i==c.journal.ribbon
+		var p:=c.center+Vector2((i%5-2)*216,(i/5)*218-42)
+		c.register(key,Rect2(p-Vector2(102,99),Vector2(204,199)),selected)
+		c.card(p,Vector2(196,188),Interface.SURF if c.hot(key) else Interface.PLATE,28)
+		if c.hot(key) or selected:
+			c.pill(p,Vector2(202,194),Color.TRANSPARENT,30,Ink.WHITE if c.hot(key) else Ink.HONEY,4)
+		Ribbon.preview(c,p-Vector2(0,32),i)
+		var mark:=p+Vector2(75,-73)
+		if not owned:c.icon("lock",mark,32)
+		elif selected:
+			c.draw_circle(mark,16,Ink.MINT,true,-1,true)
+			Glyph.draw(c,"check",mark,18,Ink.NAVY)
+		c.txt(entry.name,p+Vector2(0,26),24,Ink.WHITE,true,0,Ink.DARK,181)
+		if not owned:
+			c.icon("shard" if entry.what=="shards" else "fire",p+Vector2(-46,62),31)
+			c.txt("%d / %d"%[c.journal.stats[entry.what],entry.need],p+Vector2(17,61),18,Interface.ICE)
+		else:
+			c.txt("Équipée" if selected else ("Équiper" if i else "Retirer"),p+Vector2(0,61),20,Ink.HONEY if selected else Ink.MINT,false)
+	if c.notice_for<=0:
+		c.txt("Gagne des fragments dans l’aventure et des flammes en réussissant les défis Brasier.",c.center+Vector2(0,312),18,Ink.MILK,false,4)
 
 static func _suits(c: Interface) -> void:
 	for i in Atlas.COSTUMES.size():

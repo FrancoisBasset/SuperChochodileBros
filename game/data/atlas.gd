@@ -60,7 +60,19 @@ const COSTUMES := [
 	{"name":"Lunaire","what":"seals","need":10,"color":"c8acff","item":"orbit"},
 	{"name":"Couronné","what":"stars","need":300,"color":"ffce52","item":"crown"}
 ]
-const MEASURES := {"stars":"étoiles","shards":"fragments","secrets":"reliques","seals":"sceaux"}
+const RIBBONS := [
+	{"name":"Sans traînée","what":"shards","need":0,"colors":["ecffff","bdeaff","92caff"]},
+	{"name":"Comète","what":"shards","need":8,"colors":["dcffff","30e7ff","0286ff"]},
+	{"name":"Sakura","what":"shards","need":38,"colors":["fff2c0","ffb2da","ff4164"]},
+	{"name":"Luciole","what":"shards","need":97,"colors":["ffe499","b3ff4f","00d98e"]},
+	{"name":"Électrique","what":"shards","need":220,"colors":["fff479","58dcff","9342ff"]},
+	{"name":"Aurore","what":"shards","need":455,"colors":["fff7ac","51ffc7","997cff"]},
+	{"name":"Arc-en-ciel","what":"shards","need":686,"colors":["ff4034","ffcb32","44ea91","3fcfff","b56bff"]},
+	{"name":"Fournaise","what":"trials","need":5,"colors":["fffcba","ff951d","fa1942"]},
+	{"name":"Éclipse","what":"trials","need":30,"colors":["fff3a7","ff66e8","7736ff"]},
+	{"name":"Supernova","what":"trials","need":100,"colors":["ffffff","ffd44c","ff6433","f73092","a64fde"]}
+]
+const MEASURES := {"trials":"Brasiers","stars":"étoiles","shards":"fragments","secrets":"reliques","seals":"sceaux"}
 
 static func palette(world: int) -> Array[Color]:
 	var colors: Array[Color] = []

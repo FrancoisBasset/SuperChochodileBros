@@ -15,6 +15,7 @@ var projection:=false
 var animator:=Animator.new()
 var camera:=CameraRig.new()
 var trails:=Trails.new()
+var ribbon:Ribbon
 var horizon: Horizon
 var sky:=TextureRect.new()
 var landscape: Landscape
@@ -49,6 +50,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	opacity=0.0
 	prefs=journal.prefs
 	suit=journal.costume
+	ribbon=Ribbon.new(journal.ribbon)
 	camera=CameraRig.new()
 	trails=Trails.new()
 	animator=Animator.new()
@@ -67,6 +69,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 
 func motion() -> void:
 	race.frame(g)
+	ribbon.trace(g)
 	if g.stage != landscape.stage:
 		landscape=Landscape.new(g.stage)
 		sparkle=0
@@ -189,6 +192,7 @@ func _draw() -> void:
 	interaction.draw_objects(self,o,size,depth_stage!=null)
 	actors.inhabitants(self,o,size,depth_stage!=null)
 	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null)
+	ribbon.draw(self,o,low)
 	if opacity>0:_rival(o)
 	_player(o)
 	actors.projectiles(self,o,size)
