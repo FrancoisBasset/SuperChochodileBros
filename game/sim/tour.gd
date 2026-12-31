@@ -54,6 +54,7 @@ var peak:=0
 var style_points:=0
 var combo_left:=0
 var rings:={}
+var chases:={}
 var fresh:=true
 
 func _init(level: Dictionary, saved := {}) -> void:
@@ -153,6 +154,7 @@ func _restore(s: Dictionary) -> void:
 	combo=0
 	combo_left=0
 	rings.clear()
+	chases.clear()
 	stars = int(s.stars)
 	coins = int(s.coins)
 	awarded_coins = int(s.get("awarded_coins",coins/50))
@@ -375,6 +377,7 @@ func _guard_message() -> void:
 
 func _fields_and_pickups() -> void:
 	Fields.hurt(stage,data,hero,t,switches,events)
+	_roll()
 	var p := hero.center()
 	near = -1
 	prompt = ""
@@ -458,6 +461,37 @@ func _fields_and_pickups() -> void:
 			_use(near)
 	elif prompt.is_empty():
 		_guard_message()
+
+## The trigger belongs to this run. A boulder stays at rest until the runner
+## crosses its start and an older one cannot spawn on a new checkpoint.
+func _roll()->void:
+	for index in stage.fields(hero.pos.x):
+		var f:Dictionary=data.fields[index]
+		if f.type!="boulder" or f.x<start.x or f.x>hero.pos.x or chases.has(index):continue
+		if hero.pos.x>f.x+f.w:continue
+		chases[index]=t
+		events.append(["roar",Route.point(f)])
+	for index in chases:
+		var f:Dictionary=data.fields[index]
+		var age:int=t-chases[index]
+		if age<0:continue
+		var point:=Fields.stone(f,age)
+		if point.x>f.x+f.w+f.h:continue
+		var radius:float=f.h*0.5
+		if age%5==1 and absf(hero.pos.x-point.x)<790:
+			events.append(["rolling",point+Vector2(0,radius-6)])
+		if age<=f.get("travel",29):continue
+		var body:=hero.body()
+		var nearest:=point.clamp(body.position,body.end)
+		if point.distance_squared_to(nearest)<pow(radius-4.0,2):
+			hero.hurt(point,events,stage)
+		for s:Platform in stage.surfaces(point.x):
+			if s.kind in ["crate","glass","amber"] and s.enabled and point.clamp(s.rect.position,s.rect.end).distance_to(point)<radius:
+				s.smash()
+				events.append(["break",s.rect.get_center()])
+		for enemy in enemies:
+			if not enemy.dead and point.distance_to(enemy.pos-Vector2(0,22))<radius+15:
+				enemy.strike(2,events)
 
 func _activate(i: int) -> void:
 	var item: Dictionary = data.items[i]

@@ -755,3 +755,21 @@ func test_advanced() -> void:
 	g.step(0,Drive.DOWN)
 	check(g.hero.swing<0 and g.hero.vel.y>=0,"let go into a lower route")
 
+
+	scene=base()
+	scene.fields=[{"type":"boulder","x":276,"y":330,"w":1230,"h":170,"speed":458,"travel":32}]
+	scene.surfaces.append({"type":"crate","x":632,"y":441,"w":60,"h":59})
+	scene.enemies=[{"type":"bastion","x":882,"y":500,"travel":13,"skin":2}]
+	g=Tour.new(scene)
+	play(g,84)
+	check(g.chases.is_empty(),"rolling pursuit only starts on crossing the threshold")
+	play(g,42,1)
+	check(g.chases.has(0) and g.hero.hp==4,"wind-up leaves room to run")
+	play(g,120)
+	check(g.hero.hp==3 and g.enemies[0].dead and g.stage.all[1].broken,"rock collides with player, crates and enemies")
+	g=Tour.new(scene)
+	play(g,48,1,Drive.FIRE)
+	play(g,48,1,0)
+	play(g,65,1,Drive.JUMP)
+	check(g.hero.hp==4 and g.hero.pos.x>998,"runner keeps a lead")
+

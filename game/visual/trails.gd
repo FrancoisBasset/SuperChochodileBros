@@ -29,6 +29,9 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"rolling":
+				spray(p,4,accent,"dust",0.68)
+				shake=maxf(shake,1.43)
 			"jump","slide","land","bounce","spring","dive":
 				spray(p,8,Ink.MILK,"dust",0.54)
 			"prize","combo","kick","vault","ring","parry","shatter":

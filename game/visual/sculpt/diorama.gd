@@ -146,6 +146,12 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_ground()
 	_platforms()
 	_spoils(g)
+	for index in g.chases:
+		var f:Dictionary=g.data.fields[index]
+		var p:=Fields.stone(f,ticks-g.chases[index])
+		if p.x<f.x+f.w+f.h and p.x>o.x-f.h and p.x<o.x+view.x+f.h:
+			var angle:float=(p.x-f.x)/(f.h*0.5)
+			_piece("roller",p.x-o.x,p.y-o.y,240,Vector3.ONE*f.h/174.0,LOOT,Vector3(-ANGLE,0,-angle))
 	for k in range(active,before):
 		pieces[k].visible=false
 		pieces[k].mesh=null

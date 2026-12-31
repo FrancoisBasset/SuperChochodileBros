@@ -25,6 +25,8 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 		var p := b.get_center()
 		var t:=c.clock
 		match f.type:
+			"boulder":
+				continue
 			"water","current":
 				_water(c,b,int(f.get("force",0)))
 			"swing":
@@ -229,6 +231,7 @@ func _timed(c: Ink,f: Dictionary,b: Rect2) -> void:
 
 func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 	var window := Rect2(o,view).grow(178)
+	_boulders(c,o,volume)
 	var first:=g.stage.start-o
 	var last:=g.stage.goal-o
 	if window.has_point(g.stage.start):
@@ -294,6 +297,21 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			var pos:=p-Vector2(0,98 if k in ["portal","warp"] else 75)
 			c.pill(pos,Vector2(78,26),Color(Ink.DARK,0.8),11)
 			c.txt(NAMES[k],pos,14,Ink.MILK,false)
+
+func _boulders(c:Ink,o:Vector2,volume:bool)->void:
+	for index in g.chases:
+		var f:Dictionary=g.data.fields[index]
+		var age:int=g.t-g.chases[index]
+		var at:=Fields.stone(f,age)
+		if at.x>f.x+f.w+f.h:continue
+		at-=o
+		if not volume:
+			c.draw_circle(at,f.h/2.0,Color("854c48"),true,-1,true)
+			c.starlet(at,f.h*0.4,Ink.HONEY,age*0.12)
+		var d:=at.x+o.x-g.hero.pos.x
+		if age<=f.get("travel",29) or (d<0 and d> -405):
+			c.glow(at,f.h*0.77,Color("ff680e58"))
+			c.txt("!",at-Vector2(0,f.h*0.5+28+5*sin(age*0.41)),46,Ink.HONEY,true,7,Ink.DARK)
 
 func _machine(c: Ink,k: String,p: Vector2,i: int,on: bool,sway: float) -> void:
 	var size: float = SIZES[k]

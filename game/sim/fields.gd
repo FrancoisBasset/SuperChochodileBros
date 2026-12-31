@@ -105,3 +105,14 @@ static func hurt(stage: Terrain, data: Dictionary, player: Runner, t: int, switc
 			if b.get_center().distance_to(body.get_center()) > b.size.x*0.46+17:
 				continue
 		player.hurt(b.get_center(), events, stage)
+
+## The boulder centre follows the ramp before dropping into a final pit.
+static func stone(f:Dictionary,age:int)->Vector2:
+	var windup:float=maxf(f.get("travel",29),18)
+	var vx:float=clampf(f.get("speed",414),120,723)
+	var distance:=maxf(0.0,age-windup)*vx*Runner.STEP
+	var rise:float=f.get("dy",0.0)*clampf(distance/maxf(1,f.w),0,1)
+	var fall:=clampf(age/windup,0,1)
+	if distance>f.w:rise+=0.012*(distance-f.w)*(distance-f.w)
+	return Route.point(f)+Vector2(distance-f.h*0.5,rise+f.h*0.5-280*(1-fall*fall))
+

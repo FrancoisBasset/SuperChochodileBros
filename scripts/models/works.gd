@@ -284,3 +284,29 @@ func ring()->ArrayMesh:
 			c.box(p*43+Vector3.BACK*11,Vector3(10,10,9),3.7,Color("fff944"),Vector3(0,0,0.79),1)
 	return c.bake()
 
+
+func roller()->ArrayMesh:
+	var c:=Clay.new()
+	var dark:=Color("512c46")
+	var ochre:=Color("af5b3c")
+	var gold:=Color("ffb735")
+	c.gloss=0.055
+	c.ball(Vector3.ZERO,Vector3(84,84,66),dark,Vector3.ZERO,32,14)
+	for i in 12:
+		var a:=TAU*i/12.0
+		c.frame=Transform3D(Basis(Vector3.BACK,a),Vector3.ZERO)
+		c.box(Vector3(0,70,0),Vector3(36,31,86),8,ochre if i%2 else Color("cc734d"))
+		c.box(Vector3(0,51,43),Vector3(22,25,18),4,Color("753d3b"))
+		c.box(Vector3(0,67,46),Vector3(15,9,10),4,gold)
+		if i%2==1:c.cylinder(Vector3(0,86,0),1.8,14,23,Color("fce8b3"),Vector3.ZERO,0.2,8)
+	c.frame=Transform3D.IDENTITY
+	c.gloss=0.38
+	var front:=Vector3(PI*0.5,0,0)
+	c.cylinder(Vector3(0,0,54),56,55,18,dark,front,3,32)
+	c.cylinder(Vector3(0,0,62),51,52,10,gold,front,3,32)
+	c.cylinder(Vector3(0,0,68),44,44,9,dark,front,3,32)
+	c.cylinder(Vector3(0,0,71),37,37,8,Color("af3930"),front,3,32)
+	c.ball(Vector3(0,0,75),Vector3(28,28,12),Color("ff5f20"))
+	c.emit=0.7
+	c.box(Vector3(0,0,87),Vector3(23,23,6),3.0,Color("fff794"),Vector3(0,0,PI*0.25))
+	return c.bake()

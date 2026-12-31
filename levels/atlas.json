@@ -161,82 +161,82 @@
   },
   {
     "name": "La dune qui s’effondre",
-    "par": 80,
+    "par": 100,
     "hint": "Le sable vibre avant de céder. Saute avant qu’il ne tombe.",
-    "length": 14119,
-    "coins": 56,
+    "length": 17993,
+    "coins": 67,
     "shards": 4
   },
   {
     "name": "Les portes de grès",
-    "par": 100,
+    "par": 120,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
-    "length": 16602,
-    "coins": 80,
-    "shards": 6
+    "length": 20577,
+    "coins": 92,
+    "shards": 7
   },
   {
     "name": "Le saut du scarabée",
-    "par": 85,
+    "par": 110,
     "hint": "Les dalles dorées te propulsent. Garde une direction enfoncée.",
-    "length": 14722,
-    "coins": 87,
-    "shards": 5
+    "length": 19392,
+    "coins": 100,
+    "shards": 7
   },
   {
     "name": "Le marché fantôme",
-    "par": 110,
+    "par": 135,
     "hint": "Un nuage de sable cache l’entrée d’une chambre oubliée.",
-    "length": 18841,
-    "coins": 102,
-    "shards": 6
+    "length": 23387,
+    "coins": 114,
+    "shards": 8
   },
   {
     "name": "La piste des soleils",
-    "par": 115,
+    "par": 145,
     "hint": "Les vasques hautes s’allument si tu tires d’assez près.",
-    "length": 19166,
-    "coins": 84,
-    "shards": 9
+    "length": 24191,
+    "coins": 94,
+    "shards": 10
   },
   {
     "name": "Sous les pyramides",
-    "par": 110,
+    "par": 135,
     "hint": "Cherche le plafond bas qui protège un scarabée.",
-    "length": 17731,
-    "coins": 79,
-    "shards": 6
+    "length": 21379,
+    "coins": 100,
+    "shards": 7
   },
   {
     "name": "Les colonnes englouties",
-    "par": 105,
+    "par": 135,
     "hint": "Traverse la salle avant que les dalles ne s’effritent.",
-    "length": 17751,
-    "coins": 85,
-    "shards": 2
+    "length": 23816,
+    "coins": 99,
+    "shards": 3
   },
   {
     "name": "Un ciel de cuivre",
-    "par": 110,
+    "par": 135,
     "hint": "Transporte l’orbe jusque de l’autre côté du précipice.",
-    "length": 19263,
-    "coins": 75,
-    "shards": 9
+    "length": 23776,
+    "coins": 90,
+    "shards": 10
   },
   {
     "name": "L’ombre du cadran",
-    "par": 135,
+    "par": 160,
     "hint": "Trois runes ouvrent la porte du cadran. Lis les chiffres sur les bornes.",
-    "length": 21562,
-    "coins": 100,
-    "shards": 5
+    "length": 26260,
+    "coins": 114,
+    "shards": 7
   },
   {
     "name": "La sentinelle des dunes",
-    "par": 85,
+    "par": 95,
     "hint": "Évite la roulade. Le médaillon du golem brille quand il s’arrête.",
-    "length": 7866,
-    "coins": 22,
+    "length": 10327,
+    "coins": 26,
     "shards": 3
   },
   {

@@ -147,6 +147,12 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.force=-350
 					data.a=0
 				"vine":data.h=370
+				"boulder":
+					data.h=174
+					data.w=1744
+					data.speed=414
+					data.dy=0
+					data.travel=29
 				"swing":
 					data.h=338
 					data.w=56
