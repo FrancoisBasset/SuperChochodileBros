@@ -53,7 +53,7 @@ func _init()->void:
 		mat.shader=ENAMEL
 		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0][i])
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.136,0.30,0.49,0.0,0.0][i])
+		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.40,0.55,0.0,0.0][i])
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
@@ -258,13 +258,13 @@ func _parallax()->void:
 	var x0:=o.x*0.38
 	var gap:=1223
 	for i in range(floori(x0/gap)-1,ceili((x0+view.x)/gap)+1):
-		var x:=i*gap+519-x0
+		var x:=i*gap+posmod(seed_id*383+134,1027)-x0
 		var id:=posmod(i+seed_id,5)
 		var y:=top+54*sin(i+seed_id*2.15)+28
 		if x<-345 or x>view.x+340:continue
 		if world==0:
 			if id in [0,1,3] and not arena:
-				var scale:=0.91 if id==0 else (0.7 if id==1 else 0.79)
+				var scale:=0.74 if id==0 else (0.59 if id==1 else 0.68)
 				_piece("hill",x,y+92*scale,-1121,Vector3(1,0.85,1)*scale,MIDDLE)
 				_piece("mill",x,y,-1020,Vector3.ONE*scale,MIDDLE)
 				_piece("sails",x,y-202*scale,-911,Vector3.ONE*scale,MIDDLE,Vector3(-ANGLE,0,time*0.54+i*0.95+0.69))
@@ -272,7 +272,7 @@ func _parallax()->void:
 				_piece("hill",x,y+172,-902,Vector3.ONE*1.52,MIDDLE)
 				_piece("grove0",x,y+28,-704,Vector3.ONE*1.03,MIDDLE)
 			if not sparse:
-				_piece("balloon",x-286+31*sin(time*0.31+i),top-243+15*sin(time*0.71+i),-1552,Vector3.ONE*0.44,MIDDLE,Vector3(0,time*0.24,0.14*sin(time*1.28)))
+				_piece("balloon",x+455+61*sin(time*0.31+i),top-290+26*sin(time*0.71+i),-1552,Vector3.ONE*0.44,MIDDLE,Vector3(0,time*0.24,0.14*sin(time*1.28)))
 		elif world==7 and not arena:
 			_piece("cog",x,top-136,-1221,Vector3.ONE*1.59,DISTANCE,Vector3(-ANGLE,0,time*0.58))
 			_piece("cog",x+154,top-23,-1218,Vector3.ONE*1.01,DISTANCE,Vector3(-ANGLE,0,-time*0.86))

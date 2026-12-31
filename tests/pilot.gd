@@ -77,6 +77,77 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"clutch":
+			buttons=0
+			if launch<0:
+				if ready:
+					horizontal=0.0
+					if not h.hit_stun and absf(h.vel.x)<30:launch=game.t
+			else:
+				var ticks:=game.t-launch
+				if ticks<10:buttons=Drive.JUMP
+				elif ticks==11:buttons=Drive.DOWN
+				elif h.spring:next()
+				elif ticks>42:launch=-1
+		"clear":
+			buttons=0
+			if launch<0:
+				if ready and not h.hit_stun:
+					if h.face<0:horizontal=1
+					else:launch=game.t
+			else:
+				horizontal=0.0 if h.face>0 else 1.0
+				if game.t-launch<=36:buttons=Drive.FIRE
+				elif game.t-launch>=57:next()
+		"box":
+			buttons=0
+			if launch<0 and close and absf(h.vel.x)<40 and h.ground:launch=game.t
+			if launch>=0:
+				if game.t-launch<16:buttons=Drive.JUMP
+				elif h.ground:next()
+		"wheel":
+			buttons=0
+			if h.ground and h.ground.kind=="wheel" and absf(h.ground.original.position.x-s.original.position.x)<2.0:
+				next()
+			elif launch<0:
+				var edge:float=target.edge
+				var sample:=TAU*posmod(s.elapsed+64,s.period)/s.period*s.direction
+				if absf(edge-h.pos.x)<26 and cos(sample)<-0.8 and absf(sin(sample))<0.44:
+					launch=game.t
+				elif h.pos.x<edge-32:horizontal=1
+				else:horizontal=_aim(edge-h.pos.x)
+			if launch>=0:
+				var elapsed:=game.t-launch
+				var aimed:=TAU*posmod(s.elapsed+maxi(0,68-elapsed),s.period)/s.period*s.direction
+				var tx:=s.original.get_center().x+s.motion.x*cos(aimed)
+				horizontal=_aim(tx-h.pos.x)
+				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"kick":
+			buttons=0
+			if ready:
+				next()
+			elif h.ground:
+				horizontal=_aim(dx) if absf(dy)<5 else 1.0
+				if dy < -20 and not (game.control.held & Drive.JUMP):buttons=Drive.JUMP
+			else:
+				if h.pos.y<at.y-6:
+					horizontal=_aim(dx)
+				elif h.wall_coyote>0 and h.wall and h.vel.y>-253:
+					if not (game.control.held & Drive.JUMP):
+						horizontal=-h.wall
+						buttons=Drive.JUMP
+				elif h.wall_coyote>0:
+					horizontal=h.wall
+					if h.vel.y < -285:buttons=Drive.JUMP
+				else:
+					horizontal=signf(h.vel.x) if absf(h.vel.x)>70 else h.face
+					if h.vel.y<-280:buttons=Drive.JUMP
+		"ride":
+			if h.ground and h.ground==s:
+				horizontal=_aim(dx)
+				if s.kind=="cart" and s.trigger>=0 and game.t-s.trigger>=s.period-7:next()
+				if s.kind=="lift" and s.elapsed>=s.period*0.39 and s.elapsed<=s.period*0.57:next()
+			else:horizontal=_aim(dx)
 		"end":
 			horizontal = 1
 		"boss":
@@ -149,6 +220,16 @@ func update() -> void:
 				next()
 			else:
 				leap(target,at,s)
+				if target.has("dash") and launch>=0:
+					if game.t-launch==target.dash:buttons|=Drive.USE
+					if target.has("again") and game.t-launch==target.again:buttons|=Drive.USE
+				if target.has("tempo") and launch>=0:
+					buttons=0
+					var tick:=game.t-launch
+					for j in target.tempo:
+						if tick>=j[0] and tick<j[1]:
+							buttons|=int(j[2])
+				if target.get("na",false):buttons&=~Drive.FIRE
 	if idx < plan.size() and game.state == Tour.State.PLAY:
 		game.step(horizontal,buttons)
 
@@ -158,11 +239,24 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 	var dx := at.x - h.pos.x
 	if launch < 0:
 		var from := h.ground
-		if from and from.kind in ["move","raft","sand","crumble","cloud","pulse"]:
+		if from and from.kind=="wheel":
+			var center:=from.rect.get_center().x
+			var pivot:=from.original.get_center().x
+			var height:=from.rect.position.y-at.y
+			if center<pivot+0.33*from.motion.x or height>47 or absf(h.pos.x-center)>from.rect.size.x*0.48:
+				horizontal=_aim(center-h.pos.x)
+				return
+			edge=from.rect.end.x-51
+		if from and from.kind in ["move","raft","sand","crumble","cloud","pulse","cart","lift","recoil"]:
 			edge = from.rect.end.x-34
 		var distance := (edge-h.pos.x)*dir
 		horizontal = dir
 		if distance <= 8 and (from or h.grace > 0) and h.hit_stun<=0:
+			if deck and deck.kind=="lift" and not from==deck:
+				var arrival:=posmod(deck.elapsed+79,deck.period)
+				if arrival>0.145*deck.period and arrival<0.91*deck.period:
+					horizontal=_aim(edge-4-h.pos.x)
+					return
 			if deck and deck.kind=="pulse":
 				var arrival := (deck.elapsed+80)%deck.period
 				if (arrival<50 or arrival>deck.period*0.44) and from and from.kind != "pulse":
@@ -183,7 +277,10 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 			second_tick = 24 if mark.sy-at.y>102 else (34 if absf(at.x-mark.edge)>352 else 26)
 			if h.fx.has("gravity"):
 				second_tick = 38
-		if elapsed < second_tick-2 or (twice and elapsed>=second_tick):
+			if mark.has("second"):
+				second_tick=int(mark.second)
+				twice=second_tick>=0
+		if elapsed < (second_tick-2 if second_tick>=0 else 23) or (twice and elapsed>=second_tick):
 			buttons |= Drive.JUMP
 		horizontal = _aim(dx)
 		if elapsed > 38 and h.ground and not (absf(dx)<25 and absf(at.y-h.pos.y)<5):
