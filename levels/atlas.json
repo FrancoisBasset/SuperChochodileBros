@@ -641,82 +641,82 @@
   },
   {
     "name": "Le sentier des braises",
-    "par": 70,
+    "par": 105,
     "hint": "Les braises blessent au contact. Conserve une impulsion pour le second bassin.",
-    "length": 12493,
-    "coins": 83,
-    "shards": 3
+    "length": 17638,
+    "coins": 111,
+    "shards": 4
   },
   {
     "name": "Les bouches du volcan",
-    "par": 85,
+    "par": 125,
     "hint": "Repère les étincelles juste avant l’éruption de chaque geyser.",
-    "length": 14700,
-    "coins": 98,
-    "shards": 3
+    "length": 22678,
+    "coins": 137,
+    "shards": 4
   },
   {
     "name": "Les pierres de basalte",
-    "par": 100,
+    "par": 120,
     "hint": "N’attends pas sur les roches fendues.",
-    "length": 15997,
-    "coins": 74,
-    "shards": 5
+    "length": 20694,
+    "coins": 90,
+    "shards": 6
   },
   {
     "name": "La forge du soleil",
-    "par": 110,
+    "par": 140,
     "hint": "Allume les fourneaux puis écrase les plaques de la forge.",
-    "length": 17533,
-    "coins": 98,
+    "length": 23639,
+    "coins": 117,
     "shards": 5
   },
   {
     "name": "La grotte des étincelles",
-    "par": 115,
+    "par": 145,
     "hint": "Certaines galeries se terminent par un portail caché dans la fumée.",
-    "length": 19330,
-    "coins": 101,
-    "shards": 5
-  },
-  {
-    "name": "Les rivières de feu",
-    "par": 110,
-    "hint": "Va chercher l’orbe par-delà les failles de lave.",
-    "length": 18773,
-    "coins": 87,
-    "shards": 7
-  },
-  {
-    "name": "La pluie de cendres",
-    "par": 100,
-    "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
-    "length": 16771,
-    "coins": 93,
-    "shards": 4
-  },
-  {
-    "name": "La montée du magma",
-    "par": 95,
-    "hint": "Utilise les fleurs et les cheminées pour rejoindre le chemin haut.",
-    "length": 15624,
-    "coins": 108,
-    "shards": 5
-  },
-  {
-    "name": "Au bord du cratère",
-    "par": 135,
-    "hint": "Les ponts, la vapeur et les coulées se succèdent sans répit.",
-    "length": 22583,
-    "coins": 120,
+    "length": 24408,
+    "coins": 117,
     "shards": 6
   },
   {
+    "name": "Les rivières de feu",
+    "par": 160,
+    "hint": "Va chercher l’orbe par-delà les failles de lave.",
+    "length": 26946,
+    "coins": 130,
+    "shards": 8
+  },
+  {
+    "name": "La pluie de cendres",
+    "par": 135,
+    "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
+    "length": 23393,
+    "coins": 118,
+    "shards": 5
+  },
+  {
+    "name": "La montée du magma",
+    "par": 150,
+    "hint": "Utilise les fleurs et les cheminées pour rejoindre le chemin haut.",
+    "length": 28976,
+    "coins": 169,
+    "shards": 7
+  },
+  {
+    "name": "Au bord du cratère",
+    "par": 190,
+    "hint": "Les ponts, la vapeur et les coulées se succèdent sans répit.",
+    "length": 31620,
+    "coins": 173,
+    "shards": 7
+  },
+  {
     "name": "Le taureau de feu",
-    "par": 75,
+    "par": 85,
     "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
-    "length": 6473,
-    "coins": 35,
+    "length": 8471,
+    "coins": 42,
     "shards": 3
   },
   {

@@ -56,6 +56,7 @@ var combo_left:=0
 var rings:={}
 var chases:={}
 var drops:={}
+var volcanoes:={}
 var fresh:=true
 
 func _init(level: Dictionary, saved := {}) -> void:
@@ -157,6 +158,7 @@ func _restore(s: Dictionary) -> void:
 	rings.clear()
 	chases.clear()
 	drops.clear()
+	volcanoes.clear()
 	stars = int(s.stars)
 	coins = int(s.coins)
 	awarded_coins = int(s.get("awarded_coins",coins/50))
@@ -218,6 +220,7 @@ func step(axis: float, held: int) -> void:
 			switches.erase(k)
 			timed.erase(k)
 	stage.tick(t,switches)
+	_catapult()
 	var env := Fields.environment(stage,data,hero,t,switches)
 	if boss:
 		boss.step(hero,shots,events)
@@ -383,6 +386,7 @@ func _guard_message() -> void:
 func _fields_and_pickups() -> void:
 	Fields.hurt(stage,data,hero,t,switches,events)
 	_roll()
+	_eruption()
 	_ice()
 	var p := hero.center()
 	near = -1
@@ -503,6 +507,51 @@ func _roll()->void:
 		for enemy in enemies:
 			if not enemy.dead and point.distance_to(enemy.pos-Vector2(0,22))<radius+15:
 				enemy.strike(2,events)
+
+func _catapult()->void:
+	for deck in stage.moving:
+		if deck.kind!="basalt" or deck.trigger<0:continue
+		if t-deck.trigger!=clampi(deck.period,14,100):continue
+		var point:=deck.rect.get_center()
+		if hero.ground==deck:
+			hero.bounce(clampf(deck.speed,915.0,1536.0))
+			hero.boost=22
+			hero.buffer=0
+		if absf(hero.pos.x-point.x)<790:
+			events.append(["burst",point])
+		for foe in enemies:
+			if not foe.dead and foe.pos.distance_to(point)<191:
+				foe.strike(2,events)
+
+## The simulation, hazard renderer and light source use this same surface.
+## Every checkpoint restart resets the local trigger, even on a late attempt.
+func lava_rect(index:int)->Rect2:
+	var f:Dictionary=data.fields[index]
+	var r:=Route.box(f)
+	if f.type!="eruption":return Fields.bounds(f,t)
+	var height:=100.0
+	if volcanoes.has(index):
+		var age:int=t-int(volcanoes[index])
+		var rate:=clampf(f.get("speed",87),11,413)
+		height+=maxf(0,age-f.get("phase",34))*Runner.STEP*rate
+	var floor_y:=r.end.y
+	r.size.y=clampf(height,0.0,r.size.y)
+	r.position.y=floor_y-r.size.y
+	return r
+
+func _eruption()->void:
+	for index in stage.fields(hero.pos.x):
+		var f:Dictionary=data.fields[index]
+		if f.type!="eruption" or switches.has(f.get("link","")):continue
+		if not volcanoes.has(index):
+			if hero.pos.x<f.x or hero.pos.x>=f.x+f.w:continue
+			volcanoes[index]=t
+			events.append(["roar",hero.pos])
+		var b:=lava_rect(index)
+		if b.grow(-1.0).intersects(hero.body()):
+			hero.hurt(Vector2(hero.pos.x-24,b.position.y),events,stage)
+		if b.position.y-hero.pos.y<216 and t%13==0:
+			events.append(["seethe",Vector2(hero.pos.x,b.position.y)])
 
 func _ice()->void:
 	for index in stage.fields(hero.pos.x):

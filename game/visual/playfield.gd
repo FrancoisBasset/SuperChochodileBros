@@ -1,6 +1,7 @@
 class_name Playfield
 extends Ink
 
+const LAVA:=preload("res://game/visual/lava.gdshader")
 const WATER:=preload("res://game/visual/water.gdshader")
 var waters:Array[ColorRect]=[]
 var g: Tour
@@ -106,6 +107,12 @@ func advance(dt: float,screen: Vector2) -> void:
 			if not g.taken.has(i) and g.data.items[i].type=="star":
 				flare=Route.point(g.data.items[i])-camera.offset
 				break
+	for index in g.volcanoes:
+		var b:=g.lava_rect(index)
+		var dist:=b.position.y-g.hero.pos.y
+		if b.position.x<g.hero.pos.x and b.end.x>g.hero.pos.x and dist<240 and not sparkle:
+			flare=Vector2(g.hero.pos.x,b.position.y)-camera.offset
+			break
 	if DisplayServer.get_name()!="headless":
 		if not depth_stage:
 			depth_stage=Diorama.new()
@@ -120,9 +127,11 @@ func advance(dt: float,screen: Vector2) -> void:
 func _basins()->void:
 	var area:=Rect2(camera.offset,size).grow(18)
 	var n:=0
-	for f in g.data.fields:
-		if f.type not in ["water","current","lagoon"] or g.switches.has(f.get("link","")):continue
-		var b:=Fields.bounds(f,g.t)
+	for i in g.data.fields.size():
+		var f:Dictionary=g.data.fields[i]
+		var hot:bool=f.type in ["lava","tide","eruption"]
+		if (not hot and f.type not in ["water","current","lagoon"]) or g.switches.has(f.get("link","")):continue
+		var b:=g.lava_rect(i) if hot else Fields.bounds(f,g.t)
 		if not area.intersects(b):continue
 		if n==waters.size():
 			var layer:=ColorRect.new()
@@ -137,9 +146,11 @@ func _basins()->void:
 		n+=1
 		water.visible=true
 		water.position=b.position-camera.offset-Vector2(0,12)
-		water.size=Vector2(b.size.x,maxf(30,b.size.y-20))
+		water.size=Vector2(b.size.x,maxf(22,b.size.y+(12 if hot else -20)))
+		var fluid:=LAVA if hot else WATER
+		if water.material.shader!=fluid:water.material.shader=fluid
 		water.material.set_shader_parameter("phase",clock)
-		water.material.set_shader_parameter("flow",float(f.get("force",0)))
+		if not hot:water.material.set_shader_parameter("flow",float(f.get("force",0)))
 		water.material.set_shader_parameter("extent",water.size)
 		water.material.set_shader_parameter("origin",b.position)
 		water.material.set_shader_parameter("cheap",low)

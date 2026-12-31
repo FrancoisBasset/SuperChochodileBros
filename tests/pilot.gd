@@ -77,6 +77,18 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"launch":
+			buttons=0
+			if ready:
+				next()
+			elif h.ground and h.ground.kind=="basalt":
+				horizontal=_aim(h.ground.rect.get_center().x-h.pos.x)
+				launch=-1
+			elif launch<0:
+				if h.vel.y< -820:launch=game.t
+			elif game.t-launch>=target.get("again",44):
+				buttons=Drive.JUMP
+				if game.t-launch==target.get("dash",-1):buttons|=Drive.USE
 		"rail":
 			buttons=0
 			if ready:

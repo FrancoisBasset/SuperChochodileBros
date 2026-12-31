@@ -92,6 +92,25 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		if s.kind == "ceiling":
 			_arch(c,box)
 			continue
+		if s.kind=="basalt":
+			var center:=Vector2(x,y)
+			if not s.enabled:
+				var age:=g.t-s.trigger-clampi(s.period,14,100)
+				if age<28:
+					var heat:=1.0-age/28.0
+					c.glow(center,103.0*heat,Color("ff743b99"),1.7)
+					for i in 7:
+						var delta:=Vector2(sin(i*12.7),-2.8+cos(i*13.9))*age*5.2
+						c.ellipse(center+delta,9.0*heat,21.0*heat,Ink.HONEY,i*0.52)
+				else:c.draw_dashed_line(center-Vector2(w/2,0),center+Vector2(w/2,0),Color("ffbb6780"),3.4,8)
+				continue
+			if not volume:c.rounded(box,Color("662e4f"),9)
+			c.pill(center+Vector2(0,20),Vector2(w*0.71,12),Ink.NAVY,6)
+			c.pill(center+Vector2(0,20),Vector2(maxf(6,w*0.65*s.warning),7),Ink.HONEY,4)
+			for i in [-1,1]:
+				var p:=center+Vector2(i*w*0.34,6)
+				c.line_strip([p+Vector2(-7,1),p-Vector2(0,6),p+Vector2(7,1)],Ink.MILK,3.8)
+			continue
 		if s.kind=="prism":
 			var next_color:=Color("d478ff") if s.phase%2 else Color("32fff1")
 			var center:=Vector2(x,y+21)

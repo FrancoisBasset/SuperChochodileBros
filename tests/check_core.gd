@@ -881,3 +881,28 @@ func test_advanced() -> void:
 	play(g,14)
 	check(g.hero.hp==3 and Fields.bounds(scene.fields[0],90).end.y==500,"press collision follows the head")
 
+
+	scene=base()
+	scene.fields=[{"type":"eruption","x":190,"y":110,"h":590,"w":739,"phase":20,"speed":120}]
+	g=Tour.new(scene)
+	play(g,87)
+	check(g.volcanoes.is_empty() and g.lava_rect(0).position.y==600,"lava waits for its own trigger")
+	play(g,21,1)
+	var raised:=g.t
+	check(g.volcanoes.has(0) and g.lava_rect(0).position.y==600,"eruption warm-up starts at entry")
+	play(g,64)
+	check(g.t==raised+64 and g.lava_rect(0).position.y<508,"surface rises with the simulation")
+	play(g,11)
+	check(g.hero.hp==3,"rising lava and collisions use the same timeline")
+	g._restore(g.last_save)
+	check(g.volcanoes.is_empty() and g.lava_rect(0).position.y==600,"reset after loss")
+	scene=base()
+	scene.surfaces=[{"type":"basalt","x":0,"y":500,"w":248,"h":52,"period":32,"speed":1312}]
+	g=Tour.new(scene)
+	play(g,28)
+	check(g.hero.ground and g.hero.ground.warning>0.72,"catapult windup")
+	play(g,6)
+	check(g.hero.vel.y< -1190 and not g.hero.ground and g.hero.jumping==1,"launch preserves second jump")
+	play(g,4,0,Drive.JUMP)
+	check(g.hero.jumping==2,"can jump after launch")
+

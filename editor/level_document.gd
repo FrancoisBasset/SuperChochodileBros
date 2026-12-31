@@ -112,6 +112,11 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.w=426
 					data.h=402
 					data.dy=163
+				"basalt":
+					data.w=172
+					data.h=55
+					data.period=36
+					data.speed=1310
 				"floe":
 					data.w=202
 					data.h=50
@@ -143,6 +148,11 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"eruption":
+					data.w=1150
+					data.h=880
+					data.speed=99
+					data.phase=44
 				"rail":
 					data.w=1450
 					data.h=218

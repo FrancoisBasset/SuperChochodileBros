@@ -410,3 +410,25 @@ func rod()->ArrayMesh:
 	c.cylinder(Vector3(0,-46,0),40,40,9,Color("fb9528"),Vector3.ZERO,2)
 	return c.bake()
 
+
+func basalt()->ArrayMesh:
+	var c:=Clay.new()
+	var stone:=Color("443361")
+	c.box(Vector3(0,-29,0),Vector3(172,66,92),16,stone)
+	c.gloss=0.16
+	for j in 7:
+		var x:=-72+24*j
+		c.cylinder(Vector3(x,-38,0),14,11,44+abs(sin(j*11.4))*78,stone.lightened(0.06*(j%3)),Vector3.ZERO,3,7)
+	c.emit=0.81
+	c.box(Vector3(0,-29,0),Vector3(176,17,93),6,Color("f34024"))
+	c.box(Vector3(0,-26,0),Vector3(174,6,95),2,Color("ffb107"))
+	for i in 12:
+		var a:=TAU*i/12.0
+		c.ball(Vector3(68*sin(a),-2,33*cos(a)),Vector3(9,4,8),Color("ff9228"),Vector3.ZERO,9,5)
+	c.emit=0.0
+	c.box(Vector3(0,-12,0),Vector3(166,22,93),8,Color("763963"))
+	c.emit=0.72
+	c.cylinder(Vector3(0,0,0),19,21,5,Color("ff8624"),Vector3.ZERO,2)
+	c.cylinder(Vector3(0,3,0),10,10,5,Color("ffe908"),Vector3.ZERO,2)
+	return c.bake()
+

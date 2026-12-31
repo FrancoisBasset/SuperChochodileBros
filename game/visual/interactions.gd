@@ -36,7 +36,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 			h.position-=o
 			_press(c,h,Vector2(h.get_center().x,f.y+f.h-o.y),Fields.phase(f,g.t))
 			continue
-		var b := Fields.bounds(f,g.t)
+		var b := g.lava_rect(index) if f.type=="eruption" else Fields.bounds(f,g.t)
 		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
 			continue
 		var foreground: bool = f.type in ["mist","veil","water","current","lagoon","frost","bubbles","cross"]
@@ -114,7 +114,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 					c.draw_circle(Vector2(p.x,y),radius+5,Ink.NAVY,true,-1,true)
 					c.draw_circle(Vector2(p.x,y),radius,Ink.RED,true,-1,true)
 					c.starlet(Vector2(p.x,y),radius*0.73,Ink.MILK,t)
-			"tide":
+			"tide","eruption":
 				_lava(c,b)
 			"vent":
 				var up:=cos(Fields.phase(f,g.t)*TAU)>=0
@@ -151,10 +151,14 @@ func _lava(c:Ink,b:Rect2) -> void:
 	var t:=c.clock
 	var heat:=sin(t*3.4+p.x)
 	var region:=b.grow_individual(6,5+heat*2,6,19)
-	c.glow(p,b.size.x,Color("ff492f93"),0.57)
-	c.paint("dangers",19,region)
-	c.glow(p-Vector2(0,8),b.size.x*0.75,Color("ffaf428e"),0.24)
-	for j in 6:
+	if not has_volume:c.paint("dangers",19,region)
+	var count:=ceili(b.size.x/215.0)
+	var span:=b.size.x/count
+	for i in count:
+		var shine:=b.position+Vector2((i+0.5)*span,3)
+		c.glow(shine,span*1.36,Color("ff3a1780"),0.62)
+		c.glow(shine,span*0.92,Color("ffb43795"),0.24)
+	for j in count*(2 if low else 6):
 		var amount:=fposmod(j*0.71+t*(0.6+0.13*(j%3)),1)
 		var point:=b.position+Vector2(5+fposmod(37*j+t*3+sin(t*1.6+j)*7,maxf(1,b.size.x-10)),9-amount*48)
 		c.ellipse(point,3.8-amount*2.1,4.4-amount,Color("ffda63",1-amount))
