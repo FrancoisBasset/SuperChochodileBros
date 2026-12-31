@@ -1,6 +1,7 @@
 extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
+const Waymarks:=preload("res://scripts/models/waymarks.gd")
 const Structures:=preload("res://scripts/models/structures.gd")
 const Relief:=preload("res://scripts/models/relief.gd")
 const Fauna:=preload("res://scripts/models/fauna.gd")
@@ -8,8 +9,15 @@ const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
 	var craft:=Works.new()
 	var common:=Sculpture.new()
+	var marker:=Waymarks.new()
+	common.meshes["board"]=marker.board()
+	common.meshes["star"]=marker.star()
+	for i in 3:common.meshes["arch%d"%i]=marker.arch(i)
+	for i in 2:
+		common.meshes["pennant%d"%i]=marker.pennant(bool(i))
+		common.meshes["flag%d"%i]=marker.flag(bool(i))
 	var builder:=Structures.new()
-	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar"]:
+	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain"]:
 		common.meshes[key]=builder.call(key)
 	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin","roulon","target"]:
 		common.meshes[key]=craft.call(key)

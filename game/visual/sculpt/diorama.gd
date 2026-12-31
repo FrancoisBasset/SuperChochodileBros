@@ -429,6 +429,13 @@ func _structure(s:Platform,x:float,y:float)->void:
 func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type in ["saw","chain","spikes","thorn"]:
+			if g.switches.has(f.get("link","")):continue
+			var bounds:=Fields.bounds(f,ticks)
+			if not Rect2(o,view).grow(48).intersects(bounds):continue
+			bounds.position-=o
+			_blades(f,bounds)
+			continue
 		if f.type=="planet":
 			var world_box:=Route.box(f)
 			if not Rect2(o,view).grow(70).intersects(world_box):continue
@@ -456,11 +463,59 @@ func _devices(g:Tour)->void:
 		var b:=Fields.frost_tip(f,g.t-int(g.drops.get(index,g.t+1)))
 		_piece("icicle",b.get_center().x-o.x,b.position.y-o.y,134,Vector3(b.size.x/48,b.size.y/100,1),LOOT)
 
+func _blades(f:Dictionary,b:Rect2)->void:
+	var p:=b.get_center()
+	match f.type:
+		"saw":
+			_piece("blade",p.x,p.y,187,Vector3.ONE*b.size.x/100,LOOT,Vector3(-ANGLE,0,-time*4.3))
+		"chain":
+			var arm:=Fields.arm(f,ticks)
+			var rot:=Vector3(-ANGLE,0,-arm.angle())
+			_piece("chain",p.x,p.y,219,Vector3(arm.length()/120,f.w/26,1),LOOT,rot)
+			_piece("axle_ball",p.x,p.y,231,Vector3.ONE,LOOT,rot)
+		_:
+			if b.size.y>b.size.x and f.type=="thorn":
+				var n:=ceili(b.size.y/112)
+				var h:=b.size.y/n
+				for j in n:
+					_piece("thicket",p.x,b.position.y+(j+0.5)*h,142,Vector3(b.size.x/83,h/112,1),LOOT,Vector3(-ANGLE,0.12*sin(time*2.7+j),0))
+				return
+			var unit:=maxi(1,roundi(b.size.x/93))
+			var width:=b.size.x/unit
+			for i in unit:
+				var x:=b.position.x+(i+0.5)*width
+				if x+width/2<0 or x-width/2>view.x:continue
+				_piece("thorn" if f.type=="thorn" else "needles",x,b.position.y,137,Vector3(width/94,b.size.y/34,1),LOOT)
+
 func _spoils(g:Tour)->void:
-	var region:=Rect2(o,view).grow(52)
+	var region:=Rect2(o,view).grow(65)
+	var last:=current.goal-o
+	var first:=current.start-o-Vector2(102,0)
+	if first.x> -70 and first.x<view.x+62:
+		_piece("board",first.x,first.y,121,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12,0))
+	if last.x>-120 and last.x<view.x+120:
+		_piece("arch2",last.x,last.y,127,Vector3.ONE*1.56,LOOT,Vector3(-ANGLE,0,0))
+		_piece("star",last.x,last.y-91+sin(time*2.7)*6,193,Vector3.ONE,LOOT,Vector3(-ANGLE,sin(time*3.1)*.52,time*.23))
 	for i in g.data.items.size():
 		var item:Dictionary=g.data.items[i]
 		var key:String=item.type
+		if key in ["star","portal","warp","checkpoint","sign"] and not g.taken.has(i):
+			var p:=Route.point(item)-o
+			if p.x< -106 or p.x>view.x+96 or p.y< -70 or p.y>view.y+159:continue
+			match key:
+				"star":
+					var sway:=sin(time*3.2+item.x*.012)
+					_piece("star",p.x,p.y+5*sway,232,Vector3.ONE,LOOT,Vector3(-ANGLE,.16+.51*cos(time*2.9),.16*sway))
+				"portal","warp":
+					var tag:=1 if key=="warp" else 0
+					_piece("arch%d"%tag,p.x,p.y+43,139,Vector3.ONE*.92,LOOT,Vector3(-ANGLE,0,0))
+				"checkpoint":
+					var tag:=1 if g.flag==i else 0
+					_piece("pennant%d"%tag,p.x,p.y,126,Vector3.ONE,LOOT,Vector3(-ANGLE,0,0))
+					_piece("flag%d"%tag,p.x,p.y-96,131,Vector3.ONE,LOOT,Vector3(-ANGLE,sin(time*4.25)*.37,sin(time*5.7)*.09))
+				"sign":
+					_piece("board",p.x,p.y+36,123,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12,0))
+			continue
 		if key=="target" and not g.taken.has(i):
 			var mark:=Route.bullseye(item,ticks)
 			if region.has_point(mark):

@@ -144,3 +144,86 @@ func bar()->ArrayMesh:
 		c.box(Vector3(s*44,6,0),Vector3(9,8,97),3,GOLD)
 		c.cylinder(Vector3(s*45,0,52),6,6,6,GOLD,FRONT,1.8,8)
 	return c.bake()
+
+func blade()->ArrayMesh:
+	var c:=Clay.new()
+	var steel:=Color("d4e4ff")
+	var dark:=Color("61254d")
+	var red:=Color("fd1951")
+	c.gloss=.42
+	for i in 12:
+		c.frame=Transform3D(Basis(Vector3.BACK,i*TAU/12),Vector3.ZERO)
+		c.stroke([Vector3(-1,28,0),Vector3(-1,39,0),Vector3(10,48,0)],[Vector2(12,7),Vector2(9,5),Vector2(.6,.9)],steel,Vector3.RIGHT,7)
+		c.box(Vector3(-3,34,4),Vector3(8,7,5),2,red,Vector3.ZERO,1)
+	c.frame=Transform3D.IDENTITY
+	c.cylinder(Vector3.ZERO,35,35,17,dark,FRONT,2.4,22)
+	c.cylinder(Vector3.BACK*7,33,33,11,red,FRONT,2,21)
+	c.cylinder(Vector3.BACK*12,24,24,9,dark,FRONT,2.7,21)
+	c.cylinder(Vector3.BACK*16,15,15,9,steel,FRONT,2.7,9)
+	c.ball(Vector3.BACK*21,Vector3(8,8,7),red,Vector3.ZERO,12,8)
+	for i in 6:
+		var p:=Vector3(sin(TAU*i/6),cos(TAU*i/6),0)*28
+		c.ball(p+Vector3.BACK*11,Vector3.ONE*3,Color("ffe26c"),Vector3.ZERO,7,5)
+	return c.bake()
+
+func thorn()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.12
+	c.box(Vector3(0,-29,-3),Vector3(96,11,33),5.2,Color("5c1f46"))
+	for j in 3:
+		var p:=Vector3((j-1)*32,-28,3)
+		c.ball(p,Vector3(16,12,15),Color("8d2648"),Vector3.ZERO,9,6)
+		c.stroke([p,p+Vector3(-4,11,0),p+Vector3(.1,22,0),p+Vector3(10,29,0)],[Vector2(15,13),Vector2(12,11),Vector2(6,7),Vector2(.36,.1)],Color("fe4472"),Vector3.RIGHT,10)
+		c.stroke([p+Vector3(-6,12,9),p+Vector3(-3,21,6),p+Vector3(10,29,0)],[Vector2(4,4),Vector2(3,3),Vector2.ZERO],Color("ffb64b"),Vector3.RIGHT,7)
+		c.ball(p+Vector3(8,1,7),Vector3(7,11,7),Color("b1dd37"),Vector3(0,0,-0.71),9,7)
+	return c.bake()
+
+func thicket()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.18
+	var hue:=Color("672952")
+	c.cylinder(Vector3(0,0,-5),20,20,114,hue,Vector3.ZERO,1,11)
+	for j in 7:
+		var a:=PI*j*.71
+		var d:=Vector3(sin(a),0,cos(a))
+		var p:=Vector3(0,48-j*16,0)
+		var rot:=Vector3(0,a,-1.34)
+		c.ball(p+d*15,Vector3(19,15,19),Color("b63161"),Vector3.ZERO,10,7)
+		c.cylinder(p+d*33,0.3,11,19,Color("ff974a"),rot,.31,8)
+		if j%2:c.ball(p+d*29,Vector3(7,8,7),Color("f94681"),Vector3.ZERO,8,6)
+	return c.bake()
+
+func needles()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.33
+	c.box(Vector3(0,-31,-2),Vector3(94,8,33),3.7,COBALT)
+	c.box(Vector3(0,-28,12),Vector3(93,4,5),1.81,Color("fe3754"))
+	for j in 3:
+		var p:=Vector3((j-1)*31,-14,0)
+		c.cylinder(p,1.3,14,32,Color("cfdefc"),Vector3.ZERO,1.43,8)
+		c.cylinder(p+Vector3.UP*10,1.36,6.41,12,FROST,Vector3.ZERO,.21,8)
+		c.cylinder(p-Vector3.UP*11,11.31,13,6,Color("80537a"),Vector3.ZERO,1,8)
+	return c.bake()
+
+func axle_ball()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.17
+	c.cylinder(Vector3.ZERO,23,23,22,Color("511b43"),FRONT,3.8,16)
+	c.cylinder(Vector3.BACK*11,18,18,11,Color("ff8142"),FRONT,3,14)
+	c.cylinder(Vector3.BACK*15,12,12,8,COBALT,FRONT,1,6)
+	c.ball(Vector3.BACK*19,Vector3(6,6,4),FROST,Vector3.ZERO,8,6)
+	return c.bake()
+
+func chain()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.19
+	c.cylinder(Vector3(60,0,0),9,9,120,Color("781537"),Vector3(0,0,PI/2),1.6,10)
+	for j in 5:
+		var p:=Vector3(24*(j+1),0,0)
+		c.ball(p,Vector3.ONE*14,Color("b91840"),Vector3.ZERO,11,7)
+		c.emit=.31
+		c.ball(p+Vector3.BACK*4,Vector3.ONE*11.7,Color("ff8b1e"),Vector3.ZERO,10,7)
+		c.emit=.62
+		c.ball(p+Vector3(-1,3,13),Vector3.ONE*6.2,Color("ffeb74"),Vector3.ZERO,9,6)
+		c.emit=0
+	return c.bake()

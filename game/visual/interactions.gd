@@ -106,6 +106,10 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 			"chain":
 				var reach:=Fields.arm(f,g.t)
 				var end:=p+reach
+				if has_volume:
+					c.glow(end,62,Color("ff513a8e"))
+					c.starlet(p,8.5,Ink.MILK,g.t*0.04)
+					continue
 				c.draw_line(p,end,Color("762141"),f.w,true)
 				c.draw_line(p,end,Color("ff7429"),f.w*0.57,true)
 				var beads:=maxi(1,roundi(reach.length()/f.w))
@@ -141,10 +145,10 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				c.pill(Vector2(p.x,b.end.y),Vector2(b.size.x,16),Ink.NAVY,7)
 				c.pill(Vector2(p.x,b.end.y),Vector2(b.size.x*absf(cos(Fields.phase(f,g.t)*TAU)),10),Ink.MINT if up else Ink.HONEY,6)
 			"saw":
-				c.sprite("mechanisms",14,p,b.size.x+8,Color.WHITE,false,t*6)
+				if not has_volume:c.sprite("mechanisms",14,p,b.size.x+8,Color.WHITE,false,t*6)
 				c.glow(p,b.size.x*0.57,Color("ff2f473c"))
 			"thorn","spikes":
-				_spikes(c,b,f.type=="thorn")
+				if not has_volume:_spikes(c,b,f.type=="thorn")
 			"lava":
 				_lava(c,b)
 			_:
@@ -326,13 +330,20 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 	_boulders(c,o,volume)
 	var first:=g.stage.start-o
 	var last:=g.stage.goal-o
-	if window.has_point(g.stage.start):
+	if not volume and window.has_point(g.stage.start):
 		c.sprite("mechanisms",6,first-Vector2(102,0),64,Ink.WHITE,true)
 	if window.has_point(g.stage.goal):
 		c.shadow(last,101)
-		c.glow(last-Vector2(0,90),169,Color("fff17ba5"))
-		c.sprite("mechanisms",4,last+Vector2(0,2),182,Ink.WHITE,true)
-		c.icon("star",last+Vector2(0,-80+sin(c.clock*3)*6),62,Ink.WHITE,sin(c.clock)*0.15)
+		c.glow(last-Vector2(0,90),169,Color("fff17b71"))
+		if volume:
+			var center:=last-Vector2(0,92)
+			for k in 3:
+				var a:=k*TAU/3+c.clock*1.71
+				c.draw_arc(center,43+sin(a)*2,a,a+1.12,21,Color("fff3a3cb"),2.8,true)
+				c.starlet(center+Vector2.from_angle(a)*43,6.6,Ink.WHITE,c.clock)
+		else:
+			c.sprite("mechanisms",4,last+Vector2(0,2),182,Ink.WHITE,true)
+			c.icon("star",last+Vector2(0,-80+sin(c.clock*3)*6),62,Ink.WHITE,sin(c.clock)*0.15)
 		for j in 9:
 			c.starlet(last+Vector2(76*cos(c.clock+j*7.7),-fposmod(c.clock*38+j*59,196)),6)
 	for i in g.data.items.size():
@@ -346,7 +357,9 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 		if taken and k not in KEEP:
 			continue
 		var sway:=sin(c.clock*3.2+at.x*0.012)
-		if k in HARDWARE:
+		if volume and k in ["sign","checkpoint","portal","warp"]:
+			_portal(c,k,p,i)
+		elif k in HARDWARE:
 			_machine(c,k,p,i,taken,sway)
 		elif k in ["rune","switch"]:
 			var on:=taken or g.switches.has(item.link)
@@ -404,8 +417,13 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			c.sprite("garden_"+ArtBank.family(g.world),g.world%5*3+2,p+Vector2(0,18),68,Ink.WHITE,true,sway*0.092)
 		elif k=="star" or k=="secret":
 			var q:=p+Vector2(0,5*sway)
-			c.glow(q,70+6*sway,Color("ffe038ce" if k=="star" else "9feedab3"))
-			c.sprite("treasures",2 if k=="star" else g.world+10,q,56 if k=="star" else 51,Ink.WHITE,false,sway*0.115)
+			c.glow(q,70+6*sway,Color("ffe03864" if k=="star" else "9feedab3"))
+			if k=="star" and volume:
+				for j in 3:
+					var spin:=c.clock*1.91+j*2.094
+					c.starlet(q+Vector2.from_angle(spin)*(31+6*sway),5+sin(c.clock*7+j)*2,Ink.MILK,spin*2)
+			else:
+				c.sprite("treasures",2 if k=="star" else g.world+10,q,56 if k=="star" else 51,Ink.WHITE,false,sway*0.115)
 			c.starlet(q+Vector2(-19,-18),5.6+4.4*cos(6*c.clock))
 		elif k in Ink.TYPE:
 			var size := 34 if k=="shard" else 47
@@ -467,3 +485,24 @@ func _machine(c: Ink,k: String,p: Vector2,i: int,on: bool,sway: float) -> void:
 		c.sprite("mechanisms",HARDWARE[k],base,size,tint,true,sway*0.043 if k=="checkpoint" else 0)
 	if on and k not in ["torch","plate","socket"]:
 		c.starlet(base-Vector2(0,size+9),10,Ink.MINT,c.clock)
+
+func _portal(c:Ink,key:String,p:Vector2,index:int)->void:
+	match key:
+		"sign":
+			c.shadow(p+Vector2(0,33),31,.26)
+		"checkpoint":
+			c.shadow(p,49,.33)
+			if index!=g.flag:return
+			c.glow(p-Vector2(0,128),47,Color("5afeb395"))
+			c.starlet(p-Vector2(0,128),8+sin(c.clock*3.1)*3,Ink.WHITE,c.clock)
+		_:
+			var center:=p-Vector2(0,10)
+			var color:=Color("d36cff") if key=="warp" else Color("4de6ff")
+			c.glow(center,71,Color(color,.43))
+			if g.hero.warp>0:color=Ink.WHITE
+			for i in 4:
+				var a:=i*1.57-c.clock*2.81
+				var radius:=14+i*4
+				c.draw_arc(center,radius,a,a+1.16,15,Color(color,.74),3.7,true)
+				c.starlet(center+Vector2.from_angle(a)*radius,6,Ink.MILK,c.clock*3)
+			c.starlet(center,7+2*sin(3*c.clock),Ink.WHITE,c.clock)
