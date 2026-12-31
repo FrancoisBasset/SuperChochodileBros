@@ -122,6 +122,7 @@ static func _boss(c: Interface,x: float,y: float) -> void:
 		var f: float=x+bar_width*(i/3.0-0.5)
 		c.draw_line(Vector2(f,y+16),Vector2(f,y+32),Ink.NAVY,4)
 	var state:="Sceau ouvert" if b.open else "Protection"
+	if b.tough():state="Feu chargé" if b.open else "Charge Feu"
 	if b.transition:state="Transformation"
 	c.txt("PHASE %d    •    %s"%[b.phase+1,state],Vector2(x,y+43),15,Ink.HONEY if b.open else Ink.SKY,false)
 

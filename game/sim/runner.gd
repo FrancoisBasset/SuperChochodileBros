@@ -10,6 +10,10 @@ const WALK_SPEED := 195.0
 const JUMP_SPEED := 730.0
 const AIR_SPEED := 695.0
 const MAX_HP := 4
+const FLASH_TICKS := 13
+const FLASH_SPEED := 906.0
+const CHARGE_TICKS := 32
+const RECOIL_TICKS := 8
 
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
@@ -28,6 +32,16 @@ var sliding := 0
 var climbing := false
 var swimming := false
 var attack := 0
+var charge := 0
+var queued:=0
+var dash := 0
+var dashes := 1
+var wall := 0.0
+var wall_coyote := 0
+var recoil := 0
+var spring := 0
+var boost := 0
+var hits := 0
 var invul := 0
 var hit_stun := 0
 var hp := MAX_HP
@@ -68,6 +82,15 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	jumping_age = 0
 	dive_age = 0
 	attack = 0
+	charge = 0
+	queued=0
+	dash = 0
+	dashes = 1
+	wall = 0
+	wall_coyote = 0
+	recoil = 0
+	spring = 0
+	boost = 0
 	buffer = 0
 	hit_stun = 0
 	hp = MAX_HP
@@ -101,7 +124,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			sliding = 2
 		else:
 			sliding -= 1
-	var ax := pad.axis if hit_stun <= 0 else 0.0
+	var ax := pad.axis if hit_stun <= 0 and not recoil and not dash else 0.0
 	if absf(ax) > 0.13 and not sliding:
 		if face != signf(ax):
 			run_ticks = 0
@@ -121,6 +144,8 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	elif (up or down) and not diving and not sliding and not (pad.held & Drive.JUMP):
 		climbing = true
 	if climbing:
+		dashes = 1
+		dash = 0
 		ground = null
 		diving = false
 		jumping = 0
@@ -133,6 +158,22 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			climbing = false
 			vel.x = ax*RUN_SPEED
 	if not climbing:
+		if not on_floor and not diving and not swimming and not sliding and not hit_stun and not dash and dashes>0 and pad.pressed & Drive.USE and not env.has("use"):
+			dash = FLASH_TICKS
+			dashes -= 1
+			wall = 0
+			wall_coyote = 0
+			recoil = 0
+			spin = 0
+			buffer = 0
+			grace = 0
+			events.append(["dash",center(),face])
+		if dash:
+			vel = Vector2(face*FLASH_SPEED,0)
+			floor_set.move(self,STEP,0.0,events)
+			if not vel.x or ground:dash=0
+			if dash<=1:vel.x=face*RUN_SPEED if vel.x else 0.0
+			return
 		if (pad.pressed & Drive.DOWN) and hit_stun <= 0 and not swimming:
 			if on_floor and sliding <= 0:
 				if absf(ax) < 0.1 and ground.kind == "ledge" and pad.held & Drive.JUMP:
@@ -155,7 +196,22 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			if swimming:
 				_launch(518.0,1,events)
 			elif on_floor or grace > 0:
-				_launch(JUMP_SPEED,1,events)
+				if spring:
+					_launch(1104.0,1,events)
+					events.append(["vault",pos])
+					spring=0
+					boost=18
+				else:
+					_launch(JUMP_SPEED,1,events)
+			elif wall_coyote and wall:
+				_launch(811.0,1,events)
+				recoil = RECOIL_TICKS
+				face = -wall
+				vel.x = face*441
+				wall = 0
+				wall_coyote = 0
+				dashes = 1
+				events.append(["kick",pos,face])
 			elif jumping < 2:
 				_launch(AIR_SPEED,2,events)
 		if diving:
@@ -163,7 +219,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			vel.x = move_toward(vel.x,ax*105,20)
 			vel.y = 980
 		else:
-			if not sliding and hit_stun <= 0:
+			if not sliding and hit_stun <= 0 and not recoil:
 				var speed := RUN_SPEED if run_ticks > 9 else WALK_SPEED
 				if haste > 0:
 					speed *= 1.24
@@ -191,12 +247,42 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	var belt := ground.conveyor() if ground else 0.0
 	belt += float(env.get("flow",0))
 	floor_set.move(self, STEP, belt, events)
-	if pad.held & Drive.FIRE and attack == 0 and hit_stun == 0 and not diving:
-		attack = 14 if haste > 0 else 20
-		idle = 0
-		events.append(["fire",center() + Vector2(face*19,-3), face])
+	_breath(pad,events)
+
+func _breath(pad:Drive,events:Array)->void:
+	if hit_stun or diving or climbing:
+		charge=0
+		queued=0
+		return
+	var release:=charge>=CHARGE_TICKS and not (pad.held & Drive.FIRE)
+	queued=maxi(0,queued-1)
+	if pad.pressed & Drive.FIRE:queued=9
+	if pad.held & Drive.FIRE:
+		if charge==CHARGE_TICKS-1:events.append(["ready",center()])
+		charge=mini(CHARGE_TICKS,charge+1)
+		idle=0
+	else:
+		charge=0
+	if release or (attack==0 and (queued or (haste and pad.held & Drive.FIRE))):
+		queued=0
+		attack=24 if release else (13 if haste else 20)
+		idle=0
+		var point:=center()+Vector2(face*24,-6 if not sliding else 0)
+		events.append(["nova" if release else "fire",point,face])
+
+func cling(side:float)->void:
+	if diving or swimming or climbing or hit_stun or ground or recoil:return
+	wall=side
+	wall_coyote=5
+	vel.y=minf(vel.y,129.0)
 
 func forward_time() -> void:
+	dash = maxi(0,dash-1)
+	wall_coyote = maxi(0,wall_coyote-1)
+	if not wall_coyote:wall=0.0
+	recoil = maxi(0,recoil-1)
+	boost = maxi(0,boost-1)
+	spring = maxi(0,spring-1)
 	invul = maxi(0,invul-1)
 	hit_stun = maxi(0,hit_stun-1)
 	attack = maxi(0,attack-1)
@@ -222,6 +308,11 @@ func _launch(force: float, count: int, events: Array) -> void:
 	events.append(["double" if count == 2 else "jump",pos])
 
 func bounce(force: float) -> void:
+	dashes=1
+	dash=0
+	wall_coyote=0
+	wall=0
+	spin=0
 	ground = null
 	grace = 0
 	diving = false
@@ -230,7 +321,11 @@ func bounce(force: float) -> void:
 	vel.y = -force
 
 func land(s: Platform, events: Array) -> void:
+	dashes=1
+	wall_coyote=0
+	wall=0
 	if diving:
+		spring=10
 		pulse = 13
 		events.append(["impact",pos])
 	elif vel.y > 580:
@@ -255,7 +350,16 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		events.append(["shield",center()])
 		return
 	hp -= 1
-	invul = 103
+	hits += 1
+	charge=0
+	queued=0
+	dash=0
+	spring=0
+	boost=0
+	recoil=0
+	wall_coyote=0
+	wall=0
+	invul = 82
 	hit_stun = 15
 	climbing = false
 	diving = false

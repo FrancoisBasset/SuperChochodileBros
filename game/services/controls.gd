@@ -177,7 +177,7 @@ func sample() -> Vector2:
 
 func rumble(kind: String,enabled: bool) -> void:
 	if not enabled:return
-	var ms: int={"hurt":75,"star":28,"impact":34,"seal":130,"switch":16,"checkpoint":24,"fall":83,"strike":28}.get(kind,0)
+	var ms: int={"dash":18,"ready":23,"vault":22,"parry":31,"hurt":75,"star":28,"impact":34,"seal":130,"switch":16,"checkpoint":24,"fall":83,"strike":28}.get(kind,0)
 	if not ms:return
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(ms)

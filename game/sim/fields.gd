@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Rendering and collision use the same shapes and timeline, including the warning phase.
 const TIMED := ["jet","laser","storm","geyser","steam","meteor"]
-const HARM := ["spikes","lava","jet","saw","laser","storm","geyser","thorn","steam","meteor"]
+const HARM := ["spikes","lava","jet","saw","laser","storm","geyser","thorn","steam","meteor","chain","spark","tide"]
 
 static func phase(f: Dictionary, t: int) -> float:
 	var p := int(f.get("period",180))
@@ -17,11 +17,18 @@ static func warning(f: Dictionary, t: int) -> bool:
 
 static func bounds(f: Dictionary, t: int) -> Rect2:
 	var r := Route.box(f)
+	if f.type=="chain":
+		return r.grow(f.get("travel",114))
 	if f.has("dx") or f.has("dy"):
 		r.position += Vector2(f.get("dx",0),f.get("dy",0))*sin(phase(f,t)*TAU)
 	if f.type == "meteor":
 		r.position.y += clampf((phase(f,t)-0.62)/0.38,0,1)*f.get("travel",400)
 	return r
+
+static func arm(f:Dictionary,t:int)->Vector2:
+	var angle:=phase(f,t)*TAU
+	if f.get("speed",1)<0:angle=-angle
+	return Vector2.from_angle(angle)*f.get("travel",114)
 
 static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int, switches: Dictionary) -> Dictionary:
 	var env := {}
@@ -39,6 +46,12 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 				if b.has_point(player.center()):
 					env.water = true
 					env.flow = f.get("force",0)
+			"vent":
+				var wave:=cos(phase(f,t)*TAU)
+				if wave>=0:
+					env.wind=-float(f.get("force",482))*(0.6+0.4*wave)
+				else:
+					env.flow=float(f.get("speed",56))*(-wave)
 			"gravity":
 				env.gravity = f.get("force",0.48)
 			"wind","well":
@@ -60,6 +73,15 @@ static func hurt(stage: Terrain, data: Dictionary, player: Runner, t: int, switc
 			continue
 		var b := bounds(f,t).grow(-2.0)
 		if not b.intersects(body):
+			continue
+		if f.type=="spark" and player.dash:continue
+		if f.type=="chain":
+			var origin:=b.get_center()
+			var end:=origin+arm(f,t)
+			var radius:float=f.w*0.5
+			var contact:=Geometry2D.get_closest_points_between_segments(origin,end,Vector2(body.get_center().x,body.position.y+9),Vector2(body.get_center().x,body.end.y-9))
+			if contact[0].distance_to(contact[1])<radius+10:
+				player.hurt(contact[0],events,stage)
 			continue
 		if f.type in ["saw","meteor"]:
 			if b.get_center().distance_to(body.get_center()) > b.size.x*0.46+17:

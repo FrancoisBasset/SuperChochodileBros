@@ -27,9 +27,9 @@ const MOTION := [
 	"Surveille les remous sous tes pieds.",
 	"Saute au-dessus de sa charge.",
 	"Laisse passer les éclairs entre les colonnes.",
-	"Glisse sous le rayon horizontal.",
-	"Évite les braises puis vise son noyau.",
-	"Attends que le sceau traverse l’éclipse."
+	"Glisse sous le rayon. Charge Feu sur le dernier sceau.",
+	"Charge Feu sur le deuxième sceau ou renvoie les braises.",
+	"Renvoie ses météores en ruée ou vise avec Feu chargé."
 ]
 var anchor: Vector2
 var pos: Vector2
@@ -53,6 +53,7 @@ var dash_dir := -1
 var aimed := Vector2.ZERO
 var fx := Vector2.ZERO
 var tail := 0
+var seal_time:=0
 var floor_y: float
 
 func _init(world_index: int, origin: Vector2) -> void:
@@ -140,7 +141,10 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 		var rot := age*0.045
 		_spawn(shots,"nova",pos-Vector2(0,90),Vector2.from_angle(rot+k)*286,10)
 		_spawn(shots,"nova",pos-Vector2(0,90),-Vector2.from_angle(rot+k)*286,10)
-	open = timer > (42 if world < 3 else 52) and stagger == 0 and peak < 0.22
+	# Stationary attack patterns open during their recovery, charges
+	# expose the target only after their trajectory returns to the den.
+	seal_time=opening_tick()-timer
+	open = seal_time<=0 and stagger == 0
 	if timer >= d:
 		timer = 0
 		cycle += 1
@@ -241,8 +245,21 @@ func _spawn(shots: Array[Shot], type: String, p: Vector2, v: Vector2, r: float) 
 	shots.append(s)
 	return s
 
+func opening_tick()->int:
+	if action in ["pounce","stomp","dash","roller","cyclone","crater","vortex"]:
+		return 36+roundi(duration()*0.448)
+	return 52+world*2+phase*6
+
+func tough()->bool:
+	# Two late guardians harden their exposed seals. A diving attack,
+	# returned shot or a charged breath breaks the armour in any phase.
+	return (world==7 and phase==2) or (world==8 and phase==1) or (world==9 and phase>0)
+
 func hit(point: Vector2, strength: int, shots: Array[Shot], events: Array) -> bool:
 	if not active or dead or not open or stagger>0 or point.distance_to(weak()) > weak_radius()+15:
+		return false
+	if tough() and strength<2:
+		events.append(["clang",point])
 		return false
 	hp = maxi(0,hp-strength)
 	stagger = 19

@@ -18,6 +18,9 @@ var telegraph := false
 var timer := 0
 var dive_target := Vector2.ZERO
 var squash := 0.0
+var ricochet:=0
+var cooldown:=0
+var focus:=Vector2.ZERO
 
 func _init(data: Dictionary, region: int, index: int) -> void:
 	world = region
@@ -28,8 +31,11 @@ func _init(data: Dictionary, region: int, index: int) -> void:
 	speed = float(data.get("speed",82+region*6))
 	travel = maxf(1.0,data.get("travel",80))
 	phase = int(data.get("phase",index*51+14))
-	if kind == "guard" or (world >= 7 and skin == 2):
+	if kind in ["guard","bastion"] or (world >= 7 and skin == 2):
 		hp = 2
+
+func armored()->bool:
+	return kind in ["bastion","guard"] or (kind=="shield" and timer%163<118)
 
 func rect() -> Rect2:
 	return Rect2(pos-Vector2(22,42), Vector2(44,42))
@@ -38,6 +44,8 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	if dead:
 		return
 	timer += 1
+	ricochet=maxi(0,ricochet-1)
+	cooldown=maxi(0,cooldown-1)
 	hit = maxi(0,hit-1)
 	var old := pos.x
 	var cycle := (timer+phase) % 156
@@ -46,8 +54,33 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	telegraph = false
 	squash = 0.0
 	match kind:
-		"walk","guard":
+		"walk","guard","bastion":
 			pos.x = home.x + sin(theta)*travel
+		"shield":
+			var power:=float(timer%163)
+			telegraph=power>=96 and power<118
+			squash=0.52 if telegraph else 0.0
+			pos.x=home.x+cos(theta)*travel
+			if power==118 and absf(dist.x)<570:_fire(dist,shots,events)
+		"sniper":
+			pos.y=home.y+cos(theta)*24
+			if cooldown<=0 and absf(dist.x)<551:
+				cooldown=146-3*world
+				focus=hero.center()+hero.vel.limit_length(335)*0.24
+			telegraph=cooldown>=102-3*world
+			if cooldown==102-3*world:
+				_fire(focus-pos+Vector2(0,25),shots,events)
+		"hound":
+			var u:=float(timer%128)
+			if u<52.0:
+				pos.x=move_toward(pos.x,clampf(hero.pos.x,home.x-travel,home.x+travel),speed*Runner.STEP)
+				pos.y=home.y
+				telegraph=u>=30
+				if u==51:focus=Vector2(pos.x,clampf(hero.pos.x+hero.vel.x*0.25,home.x-travel,home.x+travel))
+			else:
+				var arc:=clampf((u-52)/56,0,1)
+				pos=Vector2(lerpf(focus.x,focus.y,arc),home.y-139*sin(arc*PI))
+				squash=1.0-smoothstep(108,124,u) if u>108 else 0.0
 		"hop":
 			var u := minf(1, (cycle%78)/48.0)
 			pos = home + Vector2(sin(theta)*travel,-sin(u*PI)*(70+4*world))

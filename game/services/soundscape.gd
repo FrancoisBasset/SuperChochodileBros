@@ -5,6 +5,8 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
+	"shatter":"break","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
+	"vault":"double","dash":"slide","prize":"star","kick":"jump",
 	"jump":"jump","double":"double","fire":"fire","slide":"slide","dive":"slide","land":"land",
 	"coin":"coin","shard":"shard","star":"star","heal":"heal","hurt":"hurt","break":"break",
 	"impact":"impact","poof":"poof","switch":"switch","warp":"warp","checkpoint":"checkpoint",

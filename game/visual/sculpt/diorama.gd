@@ -16,7 +16,7 @@ const MIDDLE:=3
 const DISTANCE:=4
 const METAL:=5
 const LOOT:=6
-const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank"}
+const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
 var paint:Array[ShaderMaterial]=[]
@@ -26,6 +26,7 @@ var view:=Vector2.ZERO
 var o:=Vector2.ZERO
 var pieces:Array[MeshInstance3D]=[]
 var active:=0
+var ticks:=0
 var world:=-1
 var current:Terrain
 var arena:=false
@@ -122,6 +123,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	if world!=g.world or seed_id!=g.id or not common:_palette(g,art)
 	if current!=g.stage:_index(g)
 	time=clock
+	ticks=g.t
 	arena=g.boss and g.boss.active and not g.boss.dead
 	if view!=extent or sparse!=eco:
 		sparse=eco
@@ -183,12 +185,31 @@ func _ground()->void:
 		_piece(deco[2],x,deco[1]-o.y-10,deco[4],Vector3.ONE*deco[3],deco[5])
 
 func _platforms()->void:
+	var centers:={}
 	for s in current.all:
 		if s.broken or not s.enabled or s.kind in ["land","gate","ceiling"]:continue
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x
-		if x+width<-40 or x>view.x+40 or y<-140 or y>view.y+40:continue
+		if s.kind=="wheel":
+			var pivot:=s.original.position+Vector2(width/2,28)-o
+			var segment:=s.rect.position-s.original.position
+			if pivot.x<-350 or pivot.x>view.x+350:continue
+			if not centers.has(pivot):
+				centers[pivot]=true
+				_piece("axle",pivot.x,pivot.y,13,Vector3.ONE,LOOT,Vector3(-ANGLE,0,-segment.angle()))
+			_piece("spoke",pivot.x,pivot.y,-23,Vector3(segment.length()/120,1,1),LOOT,Vector3(-ANGLE,0,-segment.angle()))
+		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+40:continue
+		if s.kind in ["amber","wall","cache"]:
+			var height:=s.rect.size.y
+			var unit:=128.0 if s.kind=="wall" else 64.0
+			var count:=maxi(1,roundi(height/unit))
+			var key:=s.kind if s.kind!="cache" else ("block3" if s.used else "block4")
+			var tap:=-18*sin(PI*clampf((ticks-s.bump)/14.0,0,1)) if s.used else 0.0
+			for i in count:
+				var sy:=height/count
+				_piece(key,x+width/2,y+sy*i+tap,85,Vector3(width/(72 if s.kind=="wall" else 64),sy/unit,0.82),METAL)
+			continue
 		if s.kind in EXTRAS:
 			var scale:=1.0-0.21*s.warning
 			_piece(EXTRAS[s.kind],x+width/2,y,87,Vector3(width/LEDGE,scale,0.86),METAL)
@@ -207,6 +228,11 @@ func _spoils(g:Tour)->void:
 	for i in g.data.items.size():
 		var item:Dictionary=g.data.items[i]
 		var key:String=item.type
+		if key=="ring" and int(g.rings.get(i,0))<=ticks:
+			var anchor:=Route.point(item)-o
+			if anchor.x>-90 and anchor.x<view.x+90:
+				_piece("ring",anchor.x,anchor.y,205,Vector3.ONE,LOOT,Vector3(-ANGLE,0,time*1.35))
+			continue
 		if key not in ["coin","shard"] or g.taken.has(i):continue
 		var pos:=Route.point(item)
 		if not region.has_point(pos):continue

@@ -75,7 +75,7 @@ func update() -> void:
 	if verbose and (age%35 == 0 or h.hit_stun>10):
 		print("  ",game.time," mark=",idx, " »", action, " ",h.pos, " v",h.vel," ∆",Vector2(dx,dy)," on ", h.ground.kind if h.ground else "-", " ",game.prompt," ",launch)
 	horizontal = _aim(dx)
-	buttons = Drive.FIRE
+	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
 		"end":
 			horizontal = 1
@@ -207,20 +207,36 @@ func battle() -> void:
 		distance=348
 	if b.world==9:
 		distance=468
+	if b.world==7:distance=420
+	if b.world==8:distance=462
 	var target := b.anchor.x - (distance+variant*24)
+	# Judge the lead from a visible position and the wind-up. Keep the
+	# charge until a flash can actually reach the exposed seal.
+	var steps:=h.center().distance_to(b.weak())/14.34
+	var entry:=b.opening_tick()
+	var winding:=b.action in ["stomp","pounce","cyclone","crater","vortex","dash","roller"]
+	var release_at:float=entry+(6 if winding else 11-steps)
+	var charged:=h.charge>=Runner.CHARGE_TICKS
+	var attack_window:bool=not b.transition and b.timer>=release_at and b.timer<=b.duration()-steps+4 and b.stagger<=steps+1
+	if charged:
+		buttons=0 if attack_window else Drive.FIRE
+	else:
+		buttons=Drive.FIRE
+	if verbose and buttons!=Drive.FIRE and charged:
+		print("RELEASE ",game.t," ",b.timer," ",b.stagger," open=",b.open," ",b.action," face=",h.face," ",h.pos," -> ",b.weak())
 	var danger := false
 	for shot in game.shots:
 		if shot.ally or shot.wait>14:
 			continue
 		var future := shot.pos+shot.vel*0.23
-		if shot.area.y>220 and absf(shot.pos.x-h.pos.x)<shot.area.x*0.5+68 and shot.wait>0:
-			target = shot.pos.x + (109 if shot.pos.x<b.anchor.x-319 else -109)
+		if shot.area.y>220 and absf(shot.pos.x-h.pos.x)<shot.area.x*0.5+59:
+			target=shot.pos.x+(98 if shot.pos.x<b.anchor.x-412 else -98)
 		elif shot.area.x>500 or (future.distance_to(h.center()) < shot.radius+62 and future.y>h.pos.y-87):
 			danger = true
 	if absf(b.pos.x-h.pos.x)<169 and b.pos.y>h.pos.y-82:
 		danger = true
 	horizontal = _aim(target-h.pos.x)
-	if absf(target-h.pos.x)<26 or h.attack==1:
+	if absf(target-h.pos.x)<26 or h.attack==1 or (charged and attack_window):
 		horizontal = 0.0 if h.face*(b.weak().x-h.pos.x) > 0 else signf(b.weak().x-h.pos.x)
 	if danger and h.ground and not h.invul:
 		boss_timer = 23

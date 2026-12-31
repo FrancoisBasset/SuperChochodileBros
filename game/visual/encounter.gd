@@ -27,7 +27,20 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2) -> void:
 		if not hover:
 			c.shadow(at,42)
 		var scale:=Vector2(-foe.face*(1+0.14*foe.squash),1.0-foe.squash*0.14+wave*0.034)
+		if foe.armored():
+			var center:=at-Vector2(0,29)
+			var pigment:=Color("ffcc46") if foe.ricochet<27 else Ink.WHITE
+			c.draw_circle(center,38,Color("4541758a"),true,-1,true)
+			c.draw_arc(center,37,0,TAU,36,Color("433356"),7,true)
+			c.draw_arc(center,37,0,TAU,36,pigment,3.8,true)
+			for j in 6:
+				var p:=center+Vector2.from_angle(j*PI/3+phase*0.11)*37
+				c.draw_circle(p,6,Ink.NAVY,true,-1,true)
+				c.draw_circle(p,3.7,pigment,true,-1,true)
 		if foe.telegraph:
+			if foe.kind=="sniper":
+				c.draw_dashed_line(at-Vector2(0,25),foe.focus-o,Color("ff4848db"),3,10)
+				c.draw_arc(foe.focus-o,20,0,TAU,30,Color("fff3a7"),3.2,true)
 			c.glow(at-Vector2(0,29),78,Color("ff4637a2"))
 			c.txt("!",at-Vector2(0,89+wave*6),36,Ink.HONEY,true,6)
 		c.sprite(atlas,n,at-Vector2(0,bounce),67 if hover else 63,color,true,wave*(0.09 if hover else 0.058),scale)
@@ -72,7 +85,7 @@ func guardian(c: Ink,o: Vector2) -> void:
 	if not b.active:
 		return
 	var seal:=b.weak()-o
-	var color:=Ink.HONEY if b.open else Color("72dffa")
+	var color:=(Color("ff9865") if b.tough() else Ink.HONEY) if b.open else Color("72dffa")
 	c.glow(seal,98,Color(color,0.84))
 	c.draw_circle(seal,34,Color(Ink.NAVY,0.81),true,-1,true)
 	for j in 3:
@@ -82,6 +95,11 @@ func guardian(c: Ink,o: Vector2) -> void:
 		c.icon("star",seal,48+6*sin(8*c.clock),Ink.WHITE,0.1*sin(c.clock))
 	else:
 		c.icon("shield",seal,46)
+		if b.seal_time>0 and not b.transition:
+			c.draw_arc(seal,42,-PI/2,-PI/2+TAU*(1-float(b.seal_time)/b.opening_tick()),38,Ink.HONEY,4,true)
+	if b.tough():
+		for j in 3:
+			c.icon("fire",seal+Vector2.from_angle(c.clock*1.35+TAU*j/3)*40,25)
 	if b.timer>0 and b.timer<36 and not b.transition:
 		c.txt("!",p-Vector2(0,size+28),44,Ink.HONEY,true,5)
 		if b.action in ["stomp","pounce","dash","roller","crater","vortex"]:
@@ -109,6 +127,9 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 				c.draw_circle(p-dir*j*8,s.radius*(1.0-j*0.14),Color(color,0.57-j*0.12),true,-1,true)
 		c.glow(p,s.radius*4.5,Color(color,0.65))
 		if s.ally:
+			if s.power>1:
+				c.glow(p,97,Color("ffb11a98"))
+				for k in 5:c.starlet(p+Vector2.from_angle(k*TAU/5+c.clock*8)*31,8,Ink.HONEY,-c.clock*5)
 			c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
 			continue
 		if s.kind=="wave":

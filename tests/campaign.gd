@@ -112,7 +112,7 @@ func verify_save(d:Dictionary,plan:Array,at:int,saved:Dictionary) -> void:
 		p.update()
 	steps+=g.time-int(saved.time)
 	if g.state!=Tour.State.WON or g.stars!=7 or not g.secret:
-		print("RESUME FAIL %02d from=%d @%d %s %s pos=%s hp=%d t=%d stars=%d relic=%d %s" % [d.id,at,p.idx,p.error,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.stars,g.secret,g.prompt])
+		print("RESUME FAIL %02d from=%d @%d %s %s pos=%s hp=%d t=%d stars=%d relic=%d %s" % [d.id,at,p.idx,p.error,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.stars,int(g.secret),g.prompt])
 		errors+=1
 		return
 	restarted+=1

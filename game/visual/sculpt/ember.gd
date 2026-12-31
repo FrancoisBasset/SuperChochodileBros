@@ -361,6 +361,30 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		jaw=0.26+0.42*a
 		offset-=a*6
 		lean-=a*0.14
+	if h.charge>12 and not h.dash:
+		var burn:=float(h.charge)/Runner.CHARGE_TICKS
+		neck-=0.11*burn
+		jaw=-0.06
+		nod+=sin(t*0.91)*0.064*burn
+	if h.wall and not h.ground:
+		yaw=-1.24
+		leg=[-0.65,-0.83]
+		arm=[-0.87,1.19]
+		tilt=-0.82
+		lean=-0.2
+		neck=0.16
+	if h.dash:
+		lean=1.19
+		neck=-1.01
+		yaw=1.33
+		arm=[0.78,0.78]
+		leg=[1.49,1.16]
+		tilt=0.12
+		offset=-27.0
+		lift=26.42
+		jaw=0.18
+		press=0.81
+		closed=false
 	match state:
 		"win":
 			yaw=0.125+0.33*sin(t*0.091)

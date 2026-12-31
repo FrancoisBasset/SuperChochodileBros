@@ -61,6 +61,12 @@ func motion() -> void:
 		trails.spray(g.hero.pos-Vector2(21*g.hero.face,2),2,horizon.colors[0],"dust",0.31)
 	if g.hero.haste and g.t%5==1:
 		trails.spray(g.hero.center(),2,Color("fff3a7"),"spark",0.58)
+	if g.hero.dash:
+		trails.spray(g.hero.center()-Vector2(35*g.hero.face,0),3,Color("51fbff"),"spark",0.47,false)
+	elif g.hero.wall and not g.hero.ground and g.t%4==0:
+		trails.spray(g.hero.center()+Vector2(18*g.hero.wall,21),2,MILK,"dust",0.31)
+	elif g.hero.boost:
+		trails.spray(g.hero.pos,2,Color("fff19b"),"spark",0.24,false)
 	if g.hero.swimming and g.t%6==0:
 		trails.spray(g.hero.center(),1,Color("88eafb"),"dust",0.39)
 
@@ -149,6 +155,21 @@ func _player(o: Vector2) -> void:
 	if h.pulse:
 		var k:=h.pulse/13.0
 		draw_arc(foot,162*(1-k)+13,PI,TAU,32,Color(HONEY,k),7,true)
+	if h.dash:
+		var src:=center+Vector2(0,-6)
+		for j in 7:
+			var start:=src+Vector2(0,(j-3)*7.41)
+			var b:=start-Vector2(106+58*cos(j*1.6+g.t*0.3),0)*h.face
+			triangle(start-Vector2(0,7),b,start+Vector2(0,7),Color("ccfcffbe") if j%2 else Color("21e5ff86"))
+		glow(src-Vector2(56*h.face,0),118,Color("50dfffd8"),0.43)
+	if h.charge>9:
+		var f:=clampf(h.charge/float(Runner.CHARGE_TICKS),0,1)
+		var jaw:=center+Vector2(40*h.face,-16 if not h.sliding else -1)
+		glow(jaw,48*f,Color("ff7322c5"))
+		draw_circle(jaw,13*f,Color("ff9f19"),true,-1,true)
+		draw_circle(jaw-Vector2(2,1),8*f,Color("fff6ad"),true,-1,true)
+		for i in 4:
+			starlet(jaw+Vector2.from_angle(clock*7+i*PI/2)*(17+14*(1-f)),(6+2*sin(clock*34))*f,Ink.MILK,clock*5)
 	if h.haste or h.shield or sparkle:
 		glow(center,94,Color("78eaff72") if h.shield else Color("ffc44472"))
 	if h.shield:
@@ -166,6 +187,7 @@ func _player(o: Vector2) -> void:
 		var extent:=Vector2.ONE*Ember.UNIT*ratio
 		if h.sliding:pivot.y+=3
 		if h.diving:pivot.y-=2
+		if h.dash:pivot.y-=6
 		if suit==5:glow(center,84,Color("d4a9ff83"))
 		draw_set_transform(pivot,angle*h.face)
 		draw_texture_rect(figure.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,alpha))

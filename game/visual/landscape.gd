@@ -68,6 +68,12 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		var x := box.get_center().x
 		var y := box.position.y
 		var w := box.size.x
+		if s.kind in ["wall","amber","cache"]:
+			if s.kind=="cache" and not s.used:
+				var mark:=box.get_center()
+				if s.link in ["shield","heart"]:c.icon(s.link,mark,28)
+				else:c.starlet(mark,12+sin(5*c.clock)*2,Ink.MILK,c.clock*0.17)
+			continue
 		if s.kind in BLOCKS:
 			if volume:continue
 			shadow_box(c,box)
@@ -85,6 +91,26 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				c.draw_circle(p,3,Ink.WHITE if s.enabled else Ink.NAVY)
 			if s.enabled:
 				c.glow(Vector2(x,y),w*0.81,Color("49fff864"),0.26)
+			continue
+		if s.kind in ["cart","lift","recoil","wheel"]:
+			var hub:=s.original.position+Vector2(w*0.5,31)-offset
+			if s.kind!="wheel":
+				var amount:=ceili(s.motion.length()/25.0)
+				for k in range(amount+1):
+					var p:=hub+s.motion*k/maxf(1,amount)
+					if p.distance_to(Vector2(x,y+30))>w/2:
+						c.draw_circle(p,4.14,Color("483a568e"))
+						c.draw_circle(p,2.4,Ink.MILK)
+			if not s.enabled:continue
+			var p:=Vector2(x,y+33)
+			if s.warning>0:
+				c.pill(p,Vector2(70,9),Ink.NAVY,4)
+				c.pill(p,Vector2(68*maxf(0,1-s.warning),6),Ink.RED,4)
+			elif s.kind!="wheel":
+				var dir:=s.motion.normalized()
+				for d in [-12,0,12]:
+					var q:Vector2=p+dir*d
+					c.line_strip([q-dir.orthogonal()*6,q+dir*6,q+dir.orthogonal()*6],Ink.MILK,3.8)
 			continue
 		if not s.enabled and s.kind!="pulse":
 			continue

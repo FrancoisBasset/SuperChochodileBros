@@ -107,7 +107,15 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.h=60
 			match kind:
 				"land","sand":data.h=404
-				"crate","crust","glass","melt","stone":data.w=60
+				"crate","crust","glass","melt","stone","cache":data.w=60
+				"wall","amber":
+					data.w=68
+					data.h=276
+				"wheel","lift","recoil","cart":
+					data.w=155
+					data.dx=109 if kind=="wheel" else (613 if kind=="cart" else 0)
+					data.dy=109 if kind=="wheel" else (158 if kind=="recoil" else (-259 if kind=="lift" else 0))
+					data.period=212
 				"move","raft":
 					data.dx=96
 					data.dy=0
@@ -139,6 +147,22 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				"mist","veil":
 					data.w=180
 					data.h=165
+				"chain":
+					data.travel=145
+					data.period=212
+					data.h=31
+					data.w=31
+				"vent":
+					data.period=197
+					data.h=347
+					data.force=591
+				"tide":
+					data.dy=95
+					data.period=217
+					data.w=258
+				"spark":
+					data.w=32
+					data.h=294
 				"saw":
 					data.w=80
 					data.dx=0
@@ -163,7 +187,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.to_y=data.y
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
-			data.skin=1 if kind in ["orbit","float","fly","dive"] else (2 if kind in ["guard","shoot"] else 0)
+			data.skin=1 if kind in ["orbit","float","fly","dive","sniper"] else (2 if kind in ["guard","shoot","bastion"] else 0)
 			data.travel=86
 	remember()
 	level[group].append(data)
@@ -281,6 +305,7 @@ func integrate() -> bool:
 		return false
 	var backup:="user://atelier-%02d-%d-%d.json"%[id,Time.get_unix_time_from_system(),Time.get_ticks_usec()]
 	if not write_file(backup,old):return false
+	level.erase("legacy_rev")
 	level.rev=maxi(int(level.get("rev",1)),int(old_level.get("rev",1))+1)
 	catalog[id]=Route.summary(level)
 	if not write_file(target,export_text()):return false

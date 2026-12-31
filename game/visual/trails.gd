@@ -9,6 +9,7 @@ var shake := 0.0
 var flash := 0.0
 var gold := 0.0
 var low := false
+var callouts:Array[Dictionary]=[]
 
 func spray(p: Vector2, count: int, color: Color, style := "star", width := 1.0, upwards := true) -> void:
 	var capacity := 46 if low else MAXIMUM
@@ -30,6 +31,20 @@ func consume(events: Array, accent: Color) -> void:
 		match e[0]:
 			"jump","slide","land","bounce","spring","dive":
 				spray(p,8,Ink.MILK,"dust",0.54)
+			"prize","combo","kick","vault","ring","parry","shatter":
+				var label:=""
+				match e[0]:
+					"prize":label="+%s pièces"%e[2]
+					"combo":label="+%s"%e[2]
+					"ring":label="Relais !"
+					"vault":label="Super saut !"
+				if label:callouts.append({"text":label,"at":p,"age":0.0})
+				spray(p,9,Ink.HONEY if e[0]!="ring" else Ink.MINT,"star",0.8,false)
+			"dash","ready":
+				spray(p,12,Ink.MINT,"spark",0.74,false)
+			"nova":
+				spray(p,15,Color("ff9343"),"spark",1.14,false)
+				shake=3.0
 			"double":
 				spray(p,12,Ink.HONEY,"star",0.65,false)
 			"fire":
@@ -58,6 +73,9 @@ func consume(events: Array, accent: Color) -> void:
 					spray(p,25,tint,"star",1.6,false)
 
 func step(dt: float) -> void:
+	for i in range(callouts.size()-1,-1,-1):
+		callouts[i].age+=dt
+		if callouts[i].age>0.75:callouts.remove_at(i)
 	shake = move_toward(shake,0,40*dt)
 	flash = move_toward(flash,0,1.9*dt)
 	gold = move_toward(gold,0,0.94*dt)
@@ -87,6 +105,11 @@ func draw(c: Ink,offset: Vector2,box: Rect2) -> void:
 				c.starlet(pos,f.size*k,col,f.spin)
 			"spark":
 				c.draw_line(pos,pos+f.v*0.046,col,2.7,true)
+	for i in callouts.size():
+		var popup:=callouts[i]
+		var phase:float=popup.age
+		var text_at:Vector2=popup.at-offset-Vector2(0,78+phase*92-22*(i%2))
+		c.txt(popup.text,text_at,24,Color("fff088",1.0-smoothstep(0.37,0.75,phase)),true,5)
 	if flash>0:
 		c.draw_texture_rect(c.art.edge,box,false,Color(1,0.1,0.17,flash))
 	if gold>0:

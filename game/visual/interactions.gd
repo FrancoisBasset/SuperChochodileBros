@@ -47,6 +47,43 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 					c.starlet(a,8,Color(color.lightened(0.4),0.83),0.28*t)
 				c.draw_line(b.position,Vector2(b.position.x,b.end.y),Color(color,0.58),3)
 				c.draw_line(b.end,Vector2(b.end.x,b.position.y),Color(color,0.58),3)
+			"chain":
+				var reach:=Fields.arm(f,g.t)
+				var end:=p+reach
+				c.draw_line(p,end,Color("762141"),f.w,true)
+				c.draw_line(p,end,Color("ff7429"),f.w*0.57,true)
+				var beads:=maxi(1,roundi(reach.length()/f.w))
+				for i in range(1,beads+1):
+					var q:=p+reach*float(i)/beads
+					c.draw_circle(q,0.53*f.w,Color("d02a3a"),true,-1,true)
+					c.draw_circle(q,0.384*f.w,Color("ffb32a"),true,-1,true)
+					c.draw_circle(q-Vector2(0,4),0.234*f.w,Color("fffc94"),true,-1,true)
+				c.glow(end,62,Color("ff513a8e"))
+				c.draw_circle(p,20,Ink.NAVY,true,-1,true)
+				c.draw_circle(p,14,Ink.HONEY,true,-1,true)
+				c.starlet(p,12,Ink.MILK,g.t*0.04)
+			"spark":
+				var radius:=b.size.x*0.5
+				c.rounded(b,Color("ec235898"),radius)
+				var a:=Vector2(p.x,b.position.y)
+				var n:=ceili(b.size.y/28)
+				for i in n:
+					var v:=Vector2(p.x+sin(t*22+i*3.54)*radius*0.67,b.position.y+b.size.y*(i+1.0)/n)
+					c.draw_line(a,v,Color("fa3958"),10,true)
+					c.draw_line(a,v,Color("fff2e0"),4,true)
+					a=v
+				for y in [b.position.y,b.end.y]:
+					c.draw_circle(Vector2(p.x,y),radius+5,Ink.NAVY,true,-1,true)
+					c.draw_circle(Vector2(p.x,y),radius,Ink.RED,true,-1,true)
+					c.starlet(Vector2(p.x,y),radius*0.73,Ink.MILK,t)
+			"tide":
+				_lava(c,b)
+			"vent":
+				var up:=cos(Fields.phase(f,g.t)*TAU)>=0
+				if up:_wind(c,b,false,-1)
+				else:c.draw_rect(b,Color("c4e7fc23"))
+				c.pill(Vector2(p.x,b.end.y),Vector2(b.size.x,16),Ink.NAVY,7)
+				c.pill(Vector2(p.x,b.end.y),Vector2(b.size.x*absf(cos(Fields.phase(f,g.t)*TAU)),10),Ink.MINT if up else Ink.HONEY,6)
 			"saw":
 				c.sprite("mechanisms",14,p,b.size.x+8,Color.WHITE,false,t*6)
 				c.glow(p,b.size.x*0.57,Color("ff2f473c"))
@@ -201,6 +238,13 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			else:
 				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
 				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
+		elif k=="ring":
+			if int(g.rings.get(i,0))<=g.t:
+				c.glow(p,64,Color("61fff655"))
+				for j in [-1,1]:
+					c.line_strip([p+Vector2(-7+j*7,-10),p+Vector2(3+j*7,0),p+Vector2(-7+j*7,10)],Color("efffff"),4.56)
+			else:
+				c.draw_arc(p,41,0,TAU,37,Color("7eeefe98"),2.4,true)
 		elif volume and k in ["coin","shard"]:
 			var spark:=cos(6.7*c.clock+at.x*0.011)
 			if spark>0.8:

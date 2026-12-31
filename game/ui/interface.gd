@@ -67,7 +67,7 @@ func resize() -> void:
 			safe = box.intersection(Rect2(usable.position*ratio,usable.size*ratio))
 	safe=safe.grow(-13)
 	center=safe.get_center()
-	pad.layout(safe,journal.prefs,game!=null and game.near>=0)
+	pad.layout(safe,journal.prefs,game!=null)
 	queue_redraw()
 
 func show_screen(target: String) -> void:
@@ -87,7 +87,7 @@ func tick(dt: float) -> void:
 	clock+=dt
 	screen_time+=dt
 	notice_for=maxf(0,notice_for-dt)
-	pad.layout(safe,journal.prefs,game!=null and game.near>=0)
+	pad.layout(safe,journal.prefs,game!=null)
 	queue_redraw()
 
 func toast(text: String,seconds := 2.0) -> void:

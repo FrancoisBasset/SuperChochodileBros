@@ -31,12 +31,13 @@ func _init(level: Dictionary) -> void:
 		var a := s.rect.position.x - absf(s.motion.x)
 		var b := s.rect.end.x + absf(s.motion.x)
 		_store(_cells, a-80,b+80,s)
-		if s.kind not in ["gate","ceiling","stone","crate","glass","melt"]:
+		if s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache"]:
 			for j in range(cell(a-230),cell(b+230)+1):
 				voids[j] = maxf(voids.get(j,-INF), s.rect.position.y + absf(s.motion.y) + 375)
 	for i in level.fields.size():
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
+		if f.type=="chain":margin+=absf(f.get("travel",114))
 		_store(_fields,f.x-margin,f.x+f.w+margin,i)
 		if f.type in ["water","current"]:
 			var pool := Route.box(f)
@@ -111,10 +112,16 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 		var b := s.rect
 		if p.y <= b.position.y+0.01 or p.y-h >= b.end.y-0.01:
 			continue
+		if s.kind=="amber" and hero.dash and next_x+Runner.HALF>b.position.x and next_x-Runner.HALF<b.end.x:
+			s.smash()
+			triggers.append(["shatter",b.get_center()])
+			continue
 		if vx > 0 and p.x + Runner.HALF <= b.position.x + 0.01 and next_x + Runner.HALF > b.position.x:
+			if s.kind=="wall":hero.cling(1)
 			next_x = b.position.x - Runner.HALF
 			hero.vel.x = 0
 		elif vx < 0 and p.x - Runner.HALF >= b.end.x - 0.01 and next_x - Runner.HALF < b.end.x:
+			if s.kind=="wall":hero.cling(-1)
 			next_x = b.end.x + Runner.HALF
 			hero.vel.x = 0
 	p.x = next_x
@@ -126,6 +133,10 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 		if not s.enabled or p.x+Runner.HALF <= s.rect.position.x or p.x-Runner.HALF >= s.rect.end.x:
 			continue
 		if hero.vel.y < 0 and s.solid and p.y-h >= s.rect.end.y - 0.01 and next_y-h < s.rect.end.y:
+			if s.kind=="cache" and not s.used:
+				s.used=true
+				s.bump=hero.clock
+				triggers.append(["cache",s.rect.get_center(),s])
 			next_y = s.rect.end.y+h
 			hero.vel.y = 0
 			continue

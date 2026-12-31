@@ -154,7 +154,7 @@ func _point(id:int,pos:Vector2,down:bool,drag:=false) -> void:
 		return
 	if ui.finger(id,pos,down,drag):return
 	if ui.screen=="play":
-		if id>=0 and down and not pad.visible:pad.layout(ui.safe,journal.prefs,adventure.near>=0)
+		if id>=0 and down and not pad.visible:pad.layout(ui.safe,journal.prefs,true)
 		pad.finger(id,pos,down,drag)
 
 func _process(dt:float) -> void:

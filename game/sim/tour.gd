@@ -4,7 +4,7 @@ extends RefCounted
 ## Deterministic gameplay kernel, independent of display, filesystem, sound and UI.
 ## One call consumes one input sample. Consumers read events before the next tick.
 enum State { PLAY, FALL, WON, LOST }
-const ASSIST_RANGE := 583.0
+const ASSIST_RANGE := 459.0
 const POINTS := {"coin":10,"shard":90,"star":600,"secret":1250}
 const USE_ITEMS := ["lever","orb","socket","portal","warp","switch","rune","sign"]
 const CLUES := {
@@ -49,6 +49,12 @@ var camera_cut := false
 var control := Drive.new()
 var _checkpoint_pending := false
 var _version: String
+var combo:=0
+var peak:=0
+var style_points:=0
+var combo_left:=0
+var rings:={}
+var fresh:=true
 
 func _init(level: Dictionary, saved := {}) -> void:
 	data = level
@@ -60,6 +66,7 @@ func _init(level: Dictionary, saved := {}) -> void:
 	hero.spawn(start,stage)
 	last_save = snapshot()
 	if accepts(level,saved):
+		fresh=false
 		last_save = saved.duplicate(true)
 		_restore(last_save)
 		time = int(saved.time)
@@ -77,7 +84,13 @@ func _create_stage() -> void:
 	stage.tick(0,{})
 
 static func accepts(level: Dictionary,s: Dictionary) -> bool:
-	if not level.has_all(["id","enemies","surfaces","items"]) or s.get("id",-1)!=level.id or s.get("rev","")!=str(level.get("rev",1)):
+	if not level.has_all(["id","enemies","surfaces","items"]) or s.get("id",-1)!=level.id:
+		return false
+	# v2 preserves each old object and index. Custom edits invalidate
+	# checkpoints unless a matching migration was explicitly supplied.
+	var version:=str(level.get("rev",1))
+	var previous:bool=level.has("legacy_rev") and s.get("rev","")==str(level.legacy_rev)
+	if s.get("rev","")!=version and not previous:
 		return false
 	if not s.has_all(["flag","stars","coins","shards","secret","dead","taken","switches","broken","carrying","time","deaths","lives","tick"]):
 		return false
@@ -85,10 +98,13 @@ static func accepts(level: Dictionary,s: Dictionary) -> bool:
 		return false
 	for key in ["flag","stars","coins","shards","time","deaths","lives","tick"]:
 		if not Journal._integer(s[key]):return false
-	if s.lives<1 or s.tick>s.time or s.stars>7 or s.coins>level.items.size() or s.shards>level.items.size():
+	var max_coins:int=level.items.size()+Route.prizes(level)
+	if s.lives<1 or s.tick>s.time or s.stars>7 or s.coins>max_coins or s.shards>level.items.size():
 		return false
-	if not Journal._integer(s.get("awarded_coins",0),level.items.size()/50):
+	if not Journal._integer(s.get("awarded_coins",0),max_coins/50):
 		return false
+	for key in ["style","peak","hits"]:
+		if s.has(key) and not Journal._integer(s[key]):return false
 	for key in s.switches:
 		if not key is String or not s.switches[key] is bool or not s.switches[key]:
 			return false
@@ -99,6 +115,10 @@ static func accepts(level: Dictionary,s: Dictionary) -> bool:
 		if s[key].size()>count:return false
 		for i in s[key]:
 			if not Journal._integer(i,count-1):return false
+	if s.has("spent"):
+		if not s.spent is Array or s.spent.size()>level.surfaces.size():return false
+		for i in s.spent:
+			if not Journal._integer(i,level.surfaces.size()-1) or level.surfaces[int(i)].type!="cache":return false
 	var index := int(s.flag)
 	return index<level.items.size() and level.items[index].type=="checkpoint"
 
@@ -111,10 +131,13 @@ func snapshot() -> Dictionary:
 	for s in stage.all:
 		if s.broken:
 			broken.append(s.id)
+	var spent:=[]
+	for panel in stage.all:
+		if panel.kind=="cache" and panel.used:spent.append(panel.id)
 	var persistent := switches.duplicate()
 	for k in timed:
 		persistent.erase(k)
-	return {"id":id,"rev":_version,"time":time,"tick":t,"deaths":deaths,"lives":hero.lives,
+	return {"id":id,"rev":_version,"spent":spent,"peak":peak,"style":style_points,"hits":hero.hits,"time":time,"tick":t,"deaths":deaths,"lives":hero.lives,
 		"flag":flag,"stars":stars,"coins":coins,"awarded_coins":awarded_coins,
 		"shards":shards,"secret":secret,"dead":dead,
 		"broken":broken,"taken":taken.keys(),"switches":persistent,"carrying":hero.carrying}
@@ -124,6 +147,12 @@ func _restore(s: Dictionary) -> void:
 	t = int(s.tick)
 	flag = int(s.flag)
 	start = Route.point(data.items[flag]) if flag >= 0 else stage.start
+	style_points=int(s.get("style",0))
+	peak=int(s.get("peak",0))
+	hero.hits=maxi(hero.hits,int(s.get("hits",0)))
+	combo=0
+	combo_left=0
+	rings.clear()
 	stars = int(s.stars)
 	coins = int(s.coins)
 	awarded_coins = int(s.get("awarded_coins",coins/50))
@@ -142,6 +171,7 @@ func _restore(s: Dictionary) -> void:
 	for i in s.broken:
 		if int(i) >= 0 and int(i) < stage.all.size():
 			stage.all[int(i)].smash()
+	for i in s.get("spent",[]):stage.all[int(i)].used=true
 	stage.tick(t, switches)
 	hero.spawn(start,stage)
 	hero.carrying = s.carrying
@@ -153,7 +183,7 @@ func _restore(s: Dictionary) -> void:
 func result() -> Dictionary:
 	var bounty := 2500 if boss and boss.dead else 0
 	var bonus := maxi(0,int(data.par*60-time)) / 6
-	var score := coins*POINTS.coin+Journal.count(stars)*POINTS.star+shards*POINTS.shard+defeated*75+int(secret)*POINTS.secret+bounty+bonus+hero.hp*100
+	var score := style_points+coins*POINTS.coin+Journal.count(stars)*POINTS.star+shards*POINTS.shard+defeated*75+int(secret)*POINTS.secret+bounty+bonus+hero.hp*100
 	return {"id":id,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score}
 
 func step(axis: float, held: int) -> void:
@@ -176,6 +206,8 @@ func step(axis: float, held: int) -> void:
 	time += 1
 	message_time = maxi(0,message_time-1)
 	gate_message = maxi(0,gate_message-1)
+	combo_left=maxi(0,combo_left-1)
+	if combo_left==0:combo=0
 	control.sample(axis,held)
 	for k in timed.keys():
 		if t >= int(timed[k]):
@@ -193,10 +225,19 @@ func step(axis: float, held: int) -> void:
 				env.wind = boss.fx.y
 		else:
 			stage.right = stage.goal.x+168
+	if control.pressed & Drive.USE:
+		# A contextual action has priority, including during a jump.
+		for index in stage.items(hero.pos.x):
+			var item:Dictionary=data.items[index]
+			if item.type in USE_ITEMS and not taken.has(index) and hero.center().distance_to(Route.point(item))<116:
+				env.use=true
+				break
 	hero.tick(t,control,stage,env,events)
 	for e in events:
-		if e[0] == "fire":
-			_breathe(e[1],e[2])
+		if e[0] in ["fire","nova"]:
+			_breathe(e[1],e[2],e[0]=="nova")
+		if e[0]=="cache":
+			_reward(e[1],e[2])
 		if e[0] == "impact":
 			_shock(e[1])
 	_fields_and_pickups()
@@ -215,6 +256,7 @@ func step(axis: float, held: int) -> void:
 			say("Les neuf sceaux te protègent !",96)
 		else:
 			say("Sceau brisé • Une étincelle te soigne !",96)
+	_chain()
 	if hero.hp <= 0 or stage.fell(hero.pos):
 		_fall()
 		return
@@ -248,9 +290,47 @@ func _fall() -> void:
 			last_save.taken.append(index)
 	events.append(["fall",hero.pos])
 
-func _breathe(p: Vector2, d: float) -> void:
+func _reward(p:Vector2,s:Platform)->void:
+	var amount:=5
+	if s.link=="heart":
+		hero.hp=mini(Runner.MAX_HP,hero.hp+1)
+		events.append(["heal",p])
+	elif s.link=="shield":
+		hero.shield=420
+		events.append(["shield",p])
+	else:
+		_gain(amount)
+		events.append(["prize",p,amount])
+
+func _gain(amount:int)->void:
+	coins+=amount
+	if coins/50>awarded_coins:
+		awarded_coins=coins/50
+		hero.lives+=1
+		events.append(["life",hero.pos])
+
+func _chain()->void:
+	var add:=0
+	for e in events:
+		match e[0]:
+			"hurt":
+				combo=0
+				combo_left=0
+				return
+			"poof","kick","vault","prize","strike","ring","parry","shatter":
+				add+=1
+	if add:
+		combo+=add
+		peak=maxi(combo,peak)
+		combo_left=135
+		if combo>1:
+			var earned:=mini(10,combo)*75
+			style_points+=earned
+			events.append(["combo",hero.center(),earned])
+
+func _breathe(p: Vector2, d: float,charged:bool) -> void:
 	var v := Vector2(d*692,0)
-	if boss and boss.active and not boss.dead and (boss.weak().x-p.x)*d>0 and p.distance_to(boss.weak())<ASSIST_RANGE:
+	if boss and boss.active and not boss.dead and (boss.weak().x-p.x)*d>0 and (p.distance_to(boss.weak())<ASSIST_RANGE or (charged and p.distance_to(boss.weak())<673.0)):
 		v = p.direction_to(boss.weak())*706
 	else:
 		var best := 315.0
@@ -262,7 +342,15 @@ func _breathe(p: Vector2, d: float) -> void:
 			if diff.x*d > 0 and absf(diff.y)<130 and diff.length()<best:
 				v = diff.normalized()*692
 				best = diff.length()
-	shots.append(Shot.new("fire",p,v,12,53))
+	if control.held & Drive.UP and not hero.climbing:
+		v=Vector2(d*491,-497)
+	var flame:=Shot.new("fire",p,v,12,44)
+	if charged:
+		flame.power=3
+		flame.radius=22
+		flame.time=58
+		flame.vel*=1.24
+	shots.append(flame)
 
 func _shock(p: Vector2) -> void:
 	for enemy in enemies:
@@ -302,7 +390,7 @@ func _fields_and_pickups() -> void:
 			"checkpoint":
 				if absf(hero.pos.x-at.x)<48 and absf(hero.pos.y-at.y)<144 and i!=flag and at.x >= start.x:
 					flag = i
-					hero.hp = Runner.MAX_HP
+					hero.hp = mini(Runner.MAX_HP,hero.hp+1)
 					start = at
 					_checkpoint_pending = true
 				continue
@@ -314,6 +402,14 @@ func _fields_and_pickups() -> void:
 					# coin that brushes the head should not require another jump.
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
+			"ring":
+				if dist<54 and not hero.ground and not hero.climbing and not hero.swimming and int(rings.get(i,0))<=t:
+					rings[i]=t+90
+					hero.dashes=1
+					hero.jumping=1
+					if not hero.diving:hero.vel.y=minf(hero.vel.y,-167.0)
+					events.append(["ring",at])
+				continue
 			"secret":
 				r = 45
 			"heal":
@@ -428,6 +524,11 @@ func _use(i: int) -> void:
 				hero.sliding = 0
 				hero.climbing = false
 				hero.jumping = 0
+				hero.dashes=1
+				hero.wall=0.0
+				hero.wall_coyote=0
+				hero.recoil=0
+				hero.dash=0
 				camera_cut = true
 				events.append(["arrive",hero.pos])
 		"sign":
@@ -442,11 +543,7 @@ func _collect(i: int) -> void:
 	taken[i] = true
 	match item.type:
 		"coin":
-			coins += 1
-			if coins/50>awarded_coins:
-				awarded_coins=coins/50
-				hero.lives += 1
-				events.append(["life",hero.pos])
+			_gain(1)
 		"shard":
 			shards += 1
 		"star":
@@ -474,12 +571,33 @@ func _projectiles() -> void:
 			continue
 		if not s.ally:
 			if s.hits(hero.body()):
+				if hero.dash and s.area==Vector2.ZERO and s.radius<29:
+					if boss and boss.active and not boss.dead:
+						s.ally=true
+						s.kind="fire"
+						s.power=2
+						s.age=0
+						s.time=83
+						s.homing=0
+						s.accel=Vector2.ZERO
+						s.spin=0
+						s.gravity=0
+						s.floor_y=INF
+						s.vel=s.pos.direction_to(boss.weak())*827
+					else:
+						s.dead=true
+					events.append(["parry",s.pos])
+					continue
 				hero.hurt(s.pos,events,stage)
 				if s.area==Vector2.ZERO:
 					s.dead = true
 			continue
 		for panel: Platform in stage.surfaces(s.pos.x):
 			if not panel.solid or not panel.enabled or not s.hits(panel.rect):
+				continue
+			if panel.kind=="amber" and s.power>1:
+				panel.smash()
+				events.append(["shatter",panel.rect.get_center()])
 				continue
 			if panel.kind in ["glass","crate","melt"]:
 				panel.smash()
@@ -498,14 +616,20 @@ func _projectiles() -> void:
 			continue
 		for foe in enemies:
 			if not foe.dead and s.hits(foe.rect()):
-				if foe.strike(1,events):
-					defeated += 1
-				s.dead = true
+				if foe.armored() and s.power==1:
+					if foe.ricochet==0:
+						foe.ricochet=36
+						events.append(["clang",s.pos])
+					s.dead=true
+				else:
+					if foe.strike(s.power,events):defeated+=1
+					s.power-=1
+					s.dead=s.power<=0 or not foe.dead
 				break
 		if not s.dead and boss and boss.active and not boss.dead:
 			if s.pos.distance_to(boss.weak()) <= boss.weak_radius()+s.radius:
 				s.dead = true
-				if boss.hit(s.pos,1,shots,events):
+				if boss.hit(s.pos,2 if s.power>1 else 1,shots,events):
 					killed = boss.dead or boss.transition>0
 					if killed:
 						break
@@ -529,11 +653,15 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
-		if (above and foe.skin != 2) or hero.diving or (hero.sliding and foe.skin==0):
+		if hero.dash and foe.kind!="bastion":
+			if foe.strike(2,events):defeated+=1
+			events.append(["parry",foe.pos])
+			continue
+		if (above and foe.skin != 2) or hero.diving or (hero.sliding and foe.skin==0 and not foe.armored()):
 			if foe.strike(2 if hero.diving else 1,events):
 				defeated += 1
 			if not hero.sliding:
-				hero.bounce(632)
+				hero.bounce(877 if control.held & Drive.JUMP else 632)
 				events.append(["bounce",hero.pos])
 		else:
 			hero.hurt(foe.pos,events,stage)

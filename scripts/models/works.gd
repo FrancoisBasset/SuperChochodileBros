@@ -214,3 +214,73 @@ func block(id:int)->ArrayMesh:
 			c.box(Vector3(6,-32,40),Vector3(3,27,4),1.41,pale,Vector3(0,0,-0.52))
 	return c.bake()
 
+
+func spoke()->ArrayMesh:
+	var c:=Clay.new()
+	var z:=Vector3(PI*0.5,0,0)
+	var timber:=Color("8e4642")
+	var copper:=Color("f79f39")
+	c.box(Vector3(61,0,0),Vector3(125,17,14),6,timber)
+	c.box(Vector3(61,0,7),Vector3(123,9,7),3,copper)
+	for j in 4:
+		c.box(Vector3(35+j*22,-19,-2),Vector3(23,35+j*2,8),3,Color("ffdb88") if j!=2 else Color("fe6441"),Vector3.ZERO,1)
+		c.box(Vector3(26+j*22,-21,2),Vector3(5,32+j*2,5),2,Color("c86937"),Vector3.ZERO,1)
+	c.cylinder(Vector3(120,0,1),17,17,26,timber,z,3)
+	c.cylinder(Vector3(120,0,14),11,11,7,copper,z,2)
+	c.cylinder(Vector3(120,0,18),6,6,6,Color("ffe974"),z,2)
+	return c.bake()
+
+func axle()->ArrayMesh:
+	var c:=Clay.new()
+	var front:=Vector3(PI*0.5,0,0)
+	c.gloss=0.28
+	c.cylinder(Vector3(0,0,0),37,38,33,Color("622c42"),front,4,22)
+	c.cylinder(Vector3(0,0,18),33,33,16,Color("ffb735"),front,5,22)
+	c.cylinder(Vector3(0,0,23),26,26,17,Color("e04024"),front,3,18)
+	c.cylinder(Vector3(0,0,31),18,18,14,Color("ffdd43"),front,5,8)
+	c.box(Vector3(0,0,38),Vector3(12,12,5),2,Color("fff9bd"),Vector3(0,0,PI*0.25))
+	return c.bake()
+
+func amber()->ArrayMesh:
+	var c:=Clay.new()
+	c.emit=0.19
+	c.gloss=0.4
+	c.box(Vector3(0,-32,0),Vector3(64,64,76),7,Color("bb4829"))
+	c.box(Vector3(0,-32,1),Vector3(61,62,81),6.34,Color("ff6d13"))
+	c.box(Vector3(0,-32,37),Vector3(56,57,15),6.7,Color("ffba17"),Vector3(0,0,0.07))
+	for i in 4:
+		var s:=2*(i%2)-1
+		var point:=Vector3(s*20,-32+(i/2-0.5)*39,43)
+		c.box(point,Vector3(3.21,17,6),1.31,Color("fff5bf"),Vector3(0,0,0.41+s*0.94))
+	for i in 2:
+		c.box(Vector3(0,-32,45+i),Vector3(29-i*9,29-i*9,5+i),2.44,Color("fa560d") if not i else Color("ffed6a"),Vector3(0,0,0.785))
+	c.ball(Vector3(0,-32,48),Vector3(5,5,3),Color("fffed4"))
+	return c.bake()
+
+func wall()->ArrayMesh:
+	var c:=Clay.new()
+	c.box(Vector3(0,-64,0),Vector3(72,128,121),6.22,Color("3c385f"))
+	c.box(Vector3(0,-64,12),Vector3(75,123,104),6.42,Color("1680ab"))
+	for s in [-1,1]:
+		c.box(Vector3(s*32,-64,20),Vector3(11,128,110),5.41,Color("67e7d6"))
+		for i in 6:
+			c.box(Vector3(s*34,-12-21*i,45),Vector3(13.3,9,68),3,Color("e9ffe8"),Vector3.ZERO,1)
+		for y in [-49,-73]:
+			c.box(Vector3(s*8.4,y,65),Vector3(6,25,7),2.55,Color("fff9df"),Vector3(0,0,s*0.94))
+	return c.bake()
+
+func ring()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.47
+	c.emit=0.53
+	for i in 24:
+		var a:=i*TAU/24
+		var p:=Vector3(sin(a),cos(a),0)
+		var rot:=Vector3(0,0,-a)
+		c.box(p*42,Vector3(15,9,8),3,Color("0ab6ec"),rot,1)
+		c.box(p*42+Vector3.BACK*5,Vector3(14,4.4,4.92),1.47,Color("bcfdea"),rot,1)
+		if i%6==0:
+			c.box(p*43+Vector3.BACK*8,Vector3(14,14,9),3.7,Color("43429d"),Vector3(0,0,0.79),1)
+			c.box(p*43+Vector3.BACK*11,Vector3(10,10,9),3.7,Color("fff944"),Vector3(0,0,0.79),1)
+	return c.bake()
+

@@ -13,6 +13,7 @@ var age := 0
 var gravity := 0.0
 var area := Vector2.ZERO
 var ally := false
+var power:=1
 var dead := false
 var spin := 0.0
 var floor_y := INF

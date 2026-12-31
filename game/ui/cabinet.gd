@@ -10,11 +10,32 @@ const MANUAL := [
 		["Grimper ou nager","Haut et Bas","Flèches • Z/S ou W/S • Stick"]
 	]],
 	["Étincelles","Techniques de combat",[
-		["Lancer une flamme","Feu • Maintenir pour répéter","F ou X • X ou RB"],
+		["Lancer une flamme","Feu • Haut pour viser en biais","F ou X • X ou RB"],
 		["Glisser","Bas au sol","Bas • S • LB"],
 		["Plonger","Bas en l’air","Bas • S • LB"],
 		["Rebondir","Atterris sur une créature","Plonge sur les piquants"],
 		["Vaincre un gardien","Survis à ses attaques","Vise le sceau doré"]
+	]],
+	["Élan","Techniques de déplacement",[
+		["Ruée","Action en l’air • E ou Y","Une fois avant de retoucher terre"],
+		["Anneau bleu","Traverse-le en vol","Rend un saut et une ruée"],
+		["Super saut","Plonge puis saute à l’impact","Monte au-dessus des corniches"],
+		["Saut mural","Pousse vers la paroi turquoise","Saute pour repartir en face"],
+		["Rebond haut","Garde Saut sur une créature","Ton second saut reste disponible"]
+	]],
+	["Brasier","Maîtrise des flammes",[
+		["Feu chargé","Maintiens Feu une demi-seconde","Relâche à l’éclat pour tirer"],
+		["Armure dorée","Vise avec une flamme chargée","Ou plonge sur le casque"],
+		["Mur d’ambre","Brise-le avec une ruée","Le feu chargé marche aussi"],
+		["Parade","File vers un petit projectile","Une ruée le renvoie au boss"],
+		["Enchaînement","Combine les gestes sans tarder","Les points se cumulent"]
+	]],
+	["Traversées","Objets et pièges",[
+		["Caisse dorée","Frappe sa base en sautant","Pièces, cœur ou bouclier"],
+		["Nacelle","Guette sa montée sur la roue","Saute avant qu’elle redescende"],
+		["Chariot","Monte dessus pour le lancer","Il revient après son trajet"],
+		["Voile rouge","Reste en ruée pour le traverser","Évite les jets de lave"],
+		["Soufflerie","Monte quand la barre est verte","Prépare ton saut sur le côté"]
 	]],
 	["Exploration","Mécanismes et secrets",[
 		["Interagir","Action à proximité","E ou C • Y"],

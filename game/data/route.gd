@@ -2,10 +2,10 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor"]
-const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide"]
+const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield"]
 const CATALOG := "res://levels/atlas.json"
 
 static func load_file(file: String) -> Dictionary:
@@ -156,8 +156,14 @@ static func _position(v: Variant) -> bool:
 static func _number(v: Variant) -> bool:
 	return (v is int or v is float) and is_finite(v) and absf(v) <= 100000.0
 
+static func prizes(d:Dictionary)->int:
+	var count:=0
+	for s in d.surfaces:
+		if s.type=="cache" and s.get("link","") not in ["heart","shield"]:count+=5
+	return count
+
 static func summary(d: Dictionary) -> Dictionary:
-	var coins:=0
+	var coins:=prizes(d)
 	var shards:=0
 	for item in d.items:
 		if item.type=="coin":coins+=1
