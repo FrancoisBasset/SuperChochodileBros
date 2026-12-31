@@ -12,6 +12,7 @@ var animator:=Animator.new()
 var camera:=CameraRig.new()
 var trails:=Trails.new()
 var horizon: Horizon
+var sky:=TextureRect.new()
 var landscape: Landscape
 var interaction: Interactions
 var actors: Encounter
@@ -25,6 +26,11 @@ var _victory_elapsed:=0.0
 var sparkle := 0
 
 func _init() -> void:
+	sky.show_behind_parent=true
+	sky.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	sky.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	sky.stretch_mode=TextureRect.STRETCH_SCALE
+	add_child(sky)
 	add_child(depths)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visible=false
@@ -58,8 +64,8 @@ func motion() -> void:
 	if g.camera_cut:
 		camera.snap = true
 	trails.consume(g.events,horizon.colors[5])
-	if g.hero.attack>9:
-		sparkle=8
+	for event in g.events:
+		if event[0]=="fire" or event[0]=="nova":sparkle=8
 	sparkle=maxi(0,sparkle-1)
 	if g.hero.ground and absf(g.hero.vel.x)>280 and g.t%9==0:
 		trails.spray(g.hero.pos-Vector2(21*g.hero.face,2),2,horizon.colors[0],"dust",0.31)
@@ -89,17 +95,18 @@ func advance(dt: float,screen: Vector2) -> void:
 		_victory_elapsed+=dt
 		victory_time=floori(_victory_elapsed*60)
 	camera.follow(g,size,dt,trails.shake if prefs.shake else 0)
+	horizon.light.tune(sky,art,camera.offset,size,g.hero.pos.x/g.stage.goal.x,clock,low)
 	animator.update(g.hero,g.time+victory_time,won,g.state in [Tour.State.FALL,Tour.State.LOST])
 	projection=prefs.model and DisplayServer.get_name()!="headless"
 	if projection:
 		if not figure:
 			figure=Ember.new()
 			add_child(figure)
-		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.17
-		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight)
+		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.086
+		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight,horizon.light)
 	var flare:=Vector2(-1000,-1000)
 	if sparkle>0:
-		flare=g.hero.center()-camera.offset
+		flare=g.hero.center()-camera.offset+Vector2(62*g.hero.face,-6)
 	elif g.boss and g.boss.active and not g.boss.dead:
 		flare=g.boss.weak()-camera.offset
 	else:
@@ -117,9 +124,9 @@ func advance(dt: float,screen: Vector2) -> void:
 		if not depth_stage:
 			depth_stage=Diorama.new()
 			add_child(depth_stage)
-		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.9 if sparkle else 0.41)
+		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.63 if sparkle else 0.41,horizon.light)
 	_basins()
-	depths.update(self,size,camera.offset,flare,low,g.world)
+	depths.update(self,size,camera.offset,flare,low,g.world,horizon.light,g.hero.center()-camera.offset)
 	queue_redraw()
 
 ## Pool the translucent surfaces. CanvasItem.draw_mesh ignores the mesh
@@ -150,7 +157,9 @@ func _basins()->void:
 		var fluid:=LAVA if hot else WATER
 		if water.material.shader!=fluid:water.material.shader=fluid
 		water.material.set_shader_parameter("phase",clock)
-		if not hot:water.material.set_shader_parameter("flow",float(f.get("force",0)))
+		if not hot:
+			water.material.set_shader_parameter("flow",float(f.get("force",0)))
+			water.material.set_shader_parameter("hero",g.hero.center()-b.position+Vector2(0,12))
 		water.material.set_shader_parameter("extent",water.size)
 		water.material.set_shader_parameter("origin",b.position)
 		water.material.set_shader_parameter("cheap",low)
@@ -160,7 +169,7 @@ func _draw() -> void:
 	if not g:
 		return
 	var o:=camera.offset
-	horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x)
+	horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x,true)
 	if g.boss and g.boss.active:
 		actors.arena(self,o,size,low)
 	if depth_stage:

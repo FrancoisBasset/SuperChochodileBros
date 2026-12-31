@@ -7,6 +7,7 @@ uniform float phase;
 uniform float flow;
 uniform vec2 extent;
 uniform vec2 origin;
+uniform vec2 hero;
 uniform bool cheap = false;
 
 void fragment() {
@@ -34,6 +35,7 @@ void fragment() {
 	pigment+=vec3(.12,.33,.32)*light*light+vec3(.64,.83,.94)*gleam;
 	pigment=mix(pigment,vec3(.58,.93,1.),edge);
 	pigment=mix(pigment,vec3(1.,1.,1.),glint);
-	COLOR=vec4(pigment,reach*min(1.0,0.12+0.24*depth+0.16*light+0.22*gleam+edge*0.73));
+	float protection = .43+.57*smoothstep(29.,94.,length(pixel-hero));
+	COLOR=vec4(pigment,reach*min(1.,(.093+.193*depth+.16*light+.22*gleam)*protection+edge*.72));
 }
 

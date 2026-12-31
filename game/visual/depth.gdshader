@@ -7,6 +7,7 @@ uniform float edge = .24;
 uniform vec2 source = vec2(.15,0.);
 uniform float parallax = 0.;
 uniform bool shafts = true;
+uniform vec2 focus;
 uniform vec2 flare = vec2(-1.);
 uniform vec3 light_color : source_color = vec3(1.,.64,.25);
 uniform float aspect = 1.7778;
@@ -24,7 +25,8 @@ void fragment() {
 	float dist = length((uv-flare)*vec2(aspect,1.));
 	float fire = max(0.,1.-dist*3.1);
 	float shade = smoothstep(.38,.77,length(uv-vec2(.5,.46))) * edge;
-	float light = fire * fire * .28 + rays;
+	float protect = smoothstep(.042,.137,distance(uv*vec2(aspect,1.),focus*vec2(aspect,1.)));
+	float light = (fire * fire * .16 + rays)*(0.12+0.88*protect);
 	vec3 tint = mix(sunlight,light_color,fire);
 	COLOR = vec4(mix(vec3(.045,.058,.17),tint,light/(.001+light+shade)),light+shade);
 }

@@ -69,6 +69,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 					if prefix=="face" and w==7 and n==1:continue
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key==region:
+			verify(lib.meshes.has("cliff") and lib.meshes.has("ridge"),"hills "+region)
 			for n in 3:
 				for s in [-1,1]:
 					verify(lib.meshes.has("limb%d_%d"%[n,s]),"limb "+region)

@@ -293,3 +293,44 @@ func bush(id:int)->ArrayMesh:
 			c.ball(Vector3(x,y+7,37),Vector3(6,6,6),colors[6],Vector3.ZERO,8,5)
 	return c.bake()
 
+
+## Undercuts stop at the entrance to a lower passage. This second tile is
+## untrimmed so a large drop won't appear to have a second grass lip.
+func cliff()->ArrayMesh:
+	rng.seed=(w+1)*19343
+	var c:=Clay.new()
+	var dark:=colors[5].darkened(0.18)
+	c.gloss=.016
+	c.box(Vector3(GROUND/2,-206,-55),Vector3(GROUND+0.12,429,122),0,dark)
+	for row in 5:
+		var y:=-34.0-row*83
+		var amount:=3 if row%2==0 else 4
+		var x:=0.0
+		for i in amount:
+			var width:=minf(rng.randf_range(.8,1.21)*GROUND/amount,GROUND-x-35.0) if i<amount-1 else GROUND-x
+			var loc:=Vector3(x+width/2,y+rng.randf_range(-6,6),rng.randf_range(-21,-15))
+			var hue:=colors[4].lerp(colors[5],rng.randf_range(.41,.89)).darkened(.14)
+			c.shade=.11
+			var rot:=Vector3(rng.randf_range(-.12,.03),0,rng.randf_range(-.11,.11))
+			if w==7 or w==2:rot=Vector3.ZERO
+			c.box(loc,Vector3(width+1,rng.randf_range(83,101),85),minf(width*.35,17 if w!=7 else 5),hue,rot,1)
+			if not (row+i)%3:_etch(c,loc,width,hue)
+			x+=width
+	return c.bake()
+
+## Distant ridges silhouette the bases of trees and machinery in parallax.
+func ridge()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.045
+	var main:=colors[2] if w in [0,1] else colors[4]
+	if w==6:main=colors[1]
+	if w==2:main=colors[3]
+	if w==4:main=Color("205886")
+	if w==5:main=Color("4689b4")
+	if w==8:main=Color("74253d")
+	c.ball(Vector3(0,-314,0),Vector3(492,330,132),main,Vector3.ZERO,28,17,0.83)
+	for k in 6:
+		var s:=1 if k%2 else -1
+		var p:=Vector3((233.0+62.0*k)*s,-358-22*k,-22*k)
+		c.ball(p,Vector3(267,332+sin(k*3.5)*22,129),main.darkened(k*.038),Vector3(0,0,s*.13),18,14)
+	return c.bake()

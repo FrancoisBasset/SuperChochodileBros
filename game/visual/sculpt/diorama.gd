@@ -68,22 +68,22 @@ func _init()->void:
 			if i==HURT:mat.set_shader_parameter("flash",0.68)
 		paint.append(mat)
 
-func _palette(g:Tour,art:ArtBank)->void:
+func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 	world=g.world
 	seed_id=g.id
 	common=art.textures.works
 	zone=art.textures["zone%d"%world]
 	fog=Atlas.palette(world)[6]
-	var sun:=Vector3(-0.49,0.77,0.42)
-	if world in [3,5,9]:
-		sun=Vector3(-0.45,0.62,0.64)
-	if world==8:sun=Vector3(-0.69,0.51,0.51)
-	for m in paint:
-		m.set_shader_parameter("fog_color",Vector3(fog.r,fog.g,fog.b))
-		m.set_shader_parameter("sun",sun)
-		m.set_shader_parameter("fill",Ember.WASH[world])
-		if world==8:m.set_shader_parameter("gleam",Vector3(1.0,0.54,0.24))
-		else:m.set_shader_parameter("gleam",Vector3(1.0,0.93,0.74))
+	var fog_light:=Vector3(fog.r,fog.g,fog.b).lerp(light.mist,0.86 if light.dark>0.38 else 0.41)
+	for i in paint.size():
+		var m:=paint[i]
+		var strength:=0.94 if i in [FOLIAGE,MIDDLE,DISTANCE] else (0.32 if i>=LOOT else 0.69)
+		var ambience:Vector3=Ember.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
+		if i in [FOLIAGE,MIDDLE,DISTANCE]:ambience*=1-light.dark*0.13
+		m.set_shader_parameter("fog_color",fog_light)
+		m.set_shader_parameter("sun",light.sun)
+		m.set_shader_parameter("fill",ambience)
+		m.set_shader_parameter("gleam",light.rim if world!=8 else Vector3(1.0,0.53,0.28))
 
 func _index(g:Tour)->void:
 	current=g.stage
@@ -106,7 +106,15 @@ func _index(g:Tour)->void:
 				r.position.x-=490
 				r.size.x+=490
 			ground.append(r)
-	for r in ground:
+	for index in ground.size():
+		var r:=ground[index]
+		# Preserve a hollow under an overhang by ending the bank before it.
+		var max_drop:=INF
+		for below in current.all:
+			var b:=below.rect
+			if b.position.x>=r.end.x or b.end.x<=r.position.x or b.position.y<=r.position.y+52:continue
+			max_drop=minf(max_drop,b.position.y-r.position.y-130)
+		ground[index].size.y=max_drop
 		var y:=r.position.y
 		var x:=r.position.x+rng.randf_range(24,78)
 		while x<r.end.x-18:
@@ -130,8 +138,8 @@ func _index(g:Tour)->void:
 		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
-func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float)->void:
-	if world!=g.world or seed_id!=g.id or not common:_palette(g,art)
+func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight)->void:
+	if world!=g.world or seed_id!=g.id or not common:_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
 	ticks=g.t
@@ -310,7 +318,13 @@ func _ground()->void:
 		for i in n:
 			var x:=rect.position.x+i*width-o.x
 			if x+width<0 or x>view.x:continue
-			_piece("ground%d"%posmod(i+int(rect.position.x),3),x,y,0,Vector3(width/WIDTH,1,1),SOIL)
+			if y>-496:_piece("ground%d"%posmod(i+int(rect.position.x),3),x,y,0,Vector3(width/WIDTH,1,1),SOIL)
+			var depth:=405.0
+			if y< -791:depth+=maxf(0,floor((-y-depth)/396.0)*396)
+			while y+depth<view.y+66 and depth<rect.size.y:
+				var tall:=minf(1.0,(rect.size.y-depth)/412)
+				if tall>0.1:_piece("cliff",x,y+depth,-2,Vector3(width/WIDTH,tall,1),SOIL)
+				depth+=396.0
 	for deco in adornments:
 		var x:float=deco[0]-o.x
 		if x<-247 or x>view.x+247:continue
@@ -329,7 +343,13 @@ func _platforms()->void:
 			var n:=maxi(1,roundi(width/WIDTH))
 			var span:=width/n
 			for i in n:
-				_piece("ground%d"%((i+s.id)%3),x+span*i,y+s.rise*i/n,0,Vector3(span/WIDTH,1,1),SOIL)
+				var high:=y+s.rise*i/n
+				var depth:=405
+				while high+depth<view.y+maxf(169,absf(s.rise/n)):
+					_piece("cliff",x+span*i,high+depth,-2,Vector3(span/WIDTH,1,1),SOIL)
+					pieces[active-1].transform.basis.x.y=-s.rise/n/WIDTH/cos(ANGLE)
+					depth+=396
+				_piece("ground%d"%((i+s.id)%3),x+span*i,high,0,Vector3(span/WIDTH,1,1),SOIL)
 				var slope:=pieces[active-1]
 				var tr:=slope.transform
 				tr.basis.x.y=-s.rise/n/WIDTH/cos(ANGLE)
@@ -429,7 +449,8 @@ func _spoils(g:Tour)->void:
 		_piece(key,p.x,p.y+rise*3,223,Vector3.ONE,LOOT,rot)
 
 func _parallax()->void:
-	var top:=view.y*0.68-(o.y-current.start.y+view.y*0.67)*0.43
+	var delta:float=o.y-current.start.y+view.y*0.67
+	var top:=view.y*0.71-0.123*view.y*tanh(delta/461.0)
 	var x0:=o.x*0.38
 	var gap:=1223
 	for i in range(floori(x0/gap)-1,ceili((x0+view.x)/gap)+1):
@@ -451,14 +472,16 @@ func _parallax()->void:
 		elif world==7 and not arena:
 			_piece("cog",x,top-136,-1221,Vector3.ONE*1.59,DISTANCE,Vector3(-ANGLE,0,time*0.58))
 			_piece("cog",x+154,top-23,-1218,Vector3.ONE*1.01,DISTANCE,Vector3(-ANGLE,0,-time*0.86))
-		elif world in [2,3,4,5,8,9] and not arena:
-			_piece("grove%d"%(id%2),x,y+155,-840,Vector3.ONE*(1.11+id*0.11),DISTANCE)
+		elif world in [1,2,3,4,5,8] and not arena:
+			var perch:=maxf(view.y*0.9,y+149)
+			_piece("ridge",x,perch+10,-1030,Vector3.ONE*1.14,DISTANCE)
+			_piece("grove%d"%(id%2),x,perch+4,-840,Vector3.ONE*0.83,DISTANCE)
 	if sparse or arena or world not in [0,1,5,6]:return
 	var x1:=o.x*0.54
 	var span:=291.0
 	for i in range(floori(x1/span)-1,ceili((x1+view.x)/span)+1):
 		var x:=i*span-x1
-		var y:=top+202+100*sin(i+seed_id)
+		var y:=maxf(view.y*0.99,top+215+84*sin(i+seed_id))
 		var s:=1.52+sin(i*3.47+seed_id)*0.27
 		_piece("bush%d"%posmod(i,2),x,y,-551,Vector3.ONE*s,DISTANCE)
 

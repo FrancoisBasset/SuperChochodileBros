@@ -232,11 +232,15 @@ func reset() -> void:
 	last_land=-100
 	stride=0
 
-func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=0.0) -> void:
+func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=0.0,light:Skylight=null) -> void:
 	dress(outfit)
-	if lit!=world:
-		lit=world
-		varnish.set_shader_parameter("fill",WASH[world])
+	var id:=world+10*light.mode if light else world
+	if lit!=id:
+		lit=id
+		varnish.set_shader_parameter("sun",light.sun if light else Vector3(-0.49,0.77,0.42))
+		varnish.set_shader_parameter("gleam",light.rim if light else Vector3(1,0.93,0.72))
+		varnish.set_shader_parameter("fill",WASH[world].lerp(light.wash,0.31) if light else WASH[world])
+		varnish.set_shader_parameter("edge",0.72 if world==8 else 0.61)
 	varnish.set_shader_parameter("flash",flash)
 	var delta_t:=t-previous
 	var cut:=previous<0 or delta_t<0 or delta_t>8

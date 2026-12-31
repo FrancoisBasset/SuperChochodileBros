@@ -20,6 +20,8 @@ func _init()->void:
 		var w:=int(id)
 		var artist:=Relief.new(w)
 		var bank:=Sculpture.new()
+		bank.meshes["cliff"]=artist.cliff()
+		bank.meshes["ridge"]=artist.ridge()
 		for j in 3:
 			bank.meshes["ground%d"%j]=artist.ground(j)
 			bank.meshes["grass%d"%j]=artist.grass(j)
