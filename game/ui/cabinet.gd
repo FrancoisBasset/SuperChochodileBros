@@ -71,11 +71,11 @@ static func settings(c: Interface) -> void:
 		c.draw_circle(point,9,Interface.SKY_BLUE,true,-1,true)
 		c.txt("%d%%"%val,mid+Vector2(439,y-mid.y),21,Ink.SKY,false)
 	c.draw_line(mid+Vector2(-442,-56),mid+Vector2(442,-56),Color("668ab4"),1.8,true)
-	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"]]
+	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"]]
 	for i in toggles.size():
 		var pair:Array=toggles[i]
 		var key:String=pair[0]
-		var p:=mid+Vector2(-224+448*(i%2),-4+77*(i/2))
+		var p:=mid+Vector2(-224+448*(i%2),-14+65*(i/2))
 		var name:="toggle/"+key
 		c.register(name,Rect2(p-Vector2(210,30),Vector2(420,60)))
 		c.pill(p,Vector2(418,60),Interface.SURF.lightened(0.13) if c.hot(name) else Interface.SURF,19,Ink.HONEY if c.hot(name) else Ink.NAVY,2)
@@ -86,7 +86,7 @@ static func settings(c: Interface) -> void:
 			var button:=p+Vector2(146,0)
 			c.pill(button,Vector2(74,38),Interface.TEAL if prefs[key] else Ink.DARK,19)
 			c.draw_circle(button+Vector2(17 if prefs[key] else -17,0),14,Ink.WHITE,true,-1,true)
-	c.txt("Modifications enregistrées automatiquement",mid+Vector2(0,212),18,Interface.MUTED,false)
+	c.txt("Modifications enregistrées automatiquement",mid+Vector2(0,230),18,Interface.MUTED,false)
 
 static func guide(c: Interface) -> void:
 	if c.paused_from:c.draw_rect(c.box,Color("141932ba"))

@@ -2,6 +2,8 @@ class_name Playfield
 extends Ink
 
 var g: Tour
+var figure: Ember
+var projection:=false
 var animator:=Animator.new()
 var camera:=CameraRig.new()
 var trails:=Trails.new()
@@ -26,6 +28,7 @@ func _init() -> void:
 func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	g=tour
 	art=bank
+	if figure:figure.reset()
 	prefs=journal.prefs
 	suit=journal.costume
 	camera=CameraRig.new()
@@ -75,6 +78,13 @@ func advance(dt: float,screen: Vector2) -> void:
 		victory_time=floori(_victory_elapsed*60)
 	camera.follow(g,size,dt,trails.shake if prefs.shake else 0)
 	animator.update(g.hero,g.time+victory_time,won,g.state in [Tour.State.FALL,Tour.State.LOST])
+	projection=prefs.model and DisplayServer.get_name()!="headless"
+	if projection:
+		if not figure:
+			figure=Ember.new()
+			add_child(figure)
+		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.37
+		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight)
 	var flare:=Vector2(-1000,-1000)
 	if sparkle>0:
 		flare=g.hero.center()-camera.offset
@@ -112,7 +122,14 @@ func _player(o: Vector2) -> void:
 	var support:=g.stage.floor_y(h.pos)
 	if support < h.pos.y+270:
 		var diff := clampf((support-h.pos.y)/270,0,1)
-		shadow(Vector2(foot.x,support-o.y+2),55-21*diff,0.74-0.44*diff)
+		var landing:=Vector2(foot.x,support-o.y+2)
+		shadow(landing,56-22*diff,0.83-0.44*diff)
+		if prefs.guide and not h.ground and not h.swimming and not h.climbing and diff>0.15:
+			var spot:=Color("ffea7cd0")
+			draw_set_transform(landing,0,Vector2(1,0.27))
+			draw_arc(Vector2.ZERO,18-diff*5,0,TAU,32,spot,3.8,true)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			draw_circle(landing,3.1,Ink.WHITE,true,-1,true)
 	var alpha := 1.0
 	if h.invul>0 and (g.t/5)%2==1 and h.hit_stun<=0:
 		alpha=0.56
@@ -135,6 +152,19 @@ func _player(o: Vector2) -> void:
 	if h.magnet:
 		for i in 3:
 			draw_arc(center,32+fposmod(clock*94+i*52,146),0,TAU,35,Color("ffba7d5e"),1.4,true)
-	animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1,Color(1,1,1,alpha),angle)
+	if projection:
+		var ratio:=0.877
+		var pivot:=foot-Vector2(0,Ember.CENTER*ratio-2)
+		var extent:=Vector2.ONE*Ember.UNIT*ratio
+		if h.sliding:pivot.y+=3
+		if h.diving:pivot.y-=2
+		if suit==5:glow(center,84,Color("d4a9ff83"))
+		draw_set_transform(pivot,angle*h.face)
+		draw_texture_rect(figure.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,alpha))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		if animator.state=="sleep":
+			txt("Z",pivot+Vector2(48,-6+sin(clock*3)*3),21,WHITE,true,4)
+	else:
+		animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1.16,Color(1,1,1,alpha),angle)
 	if h.carrying:
-		sprite("mechanisms",11,center+Vector2(28*h.face,-1),40,WHITE)
+		sprite("mechanisms",11,center+Vector2(37*h.face,1),44,WHITE)

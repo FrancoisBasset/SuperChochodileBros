@@ -6,7 +6,7 @@ extends RefCounted
 const VERSION := 1
 const DEFAULTS := {
 	"music": 65, "sound": 85, "rumble": true, "touch": 0, "power": false, "shake": true,
-	"lefty": false, "hints": true
+	"lefty": false, "hints": true, "model": true, "guide": true
 }
 var path: String
 var levels := {}
