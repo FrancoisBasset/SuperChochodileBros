@@ -44,6 +44,7 @@ func _init() -> void:
 	textures[sheet.atlas] = load(sheet.texture)
 	_request("islands")
 	_request("costumes")
+	_request("portraits")
 	_request("mechanisms")
 	_request("dangers")
 	_request("platforms")

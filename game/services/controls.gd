@@ -6,7 +6,8 @@ extends RefCounted
 const TOUCH_JUMP := "jump"
 const TOUCH_FIRE := "fire"
 const TOUCH_ACTION := "use"
-const ACTIONS := {"jump":Drive.JUMP,"fire":Drive.FIRE,"use":Drive.USE,"down":Drive.DOWN,"up":Drive.UP,"left":0,"right":0}
+const ACTIONS := {"jump":Drive.JUMP,"fire":Drive.FIRE,"use":Drive.USE,"down":Drive.DOWN,"up":Drive.UP,"left":0,"right":0,
+	"fire_jump":Drive.FIRE|Drive.JUMP,"fire_use":Drive.FIRE|Drive.USE}
 const DIR := ["left","right","up","down"]
 const KEYS := {
 	KEY_LEFT:"left",KEY_RIGHT:"right",KEY_UP:"up",KEY_DOWN:"down",
@@ -48,7 +49,7 @@ func clear() -> void:
 
 func layout(safe: Rect2,prefs: Dictionary,has_action: bool) -> void:
 	visible = prefs.touch==1 or (prefs.touch==0 and (OS.has_feature("mobile") or last_finger or DisplayServer.is_touchscreen_available()))
-	accessible=has_action or pointers.values().has("use")
+	accessible=has_action or has("use")
 	var left:=safe.position.x
 	var right:=safe.end.x
 	var y:=safe.end.y
@@ -68,7 +69,16 @@ func layout(safe: Rect2,prefs: Dictionary,has_action: bool) -> void:
 func find(point: Vector2,retain := "") -> String:
 	if not visible:
 		return ""
-	if retain and retain not in DIR and point.distance_to(coords[retain]) < zones[retain]+48:
+	# Rolling one thumb from the flame keeps it depressed while another
+	# action is triggered. Roll back to rearm the jump without releasing fire.
+	if retain.begins_with("fire"):
+		for other in ["jump","use"]:
+			if other=="use" and not accessible:continue
+			var margin:=17 if retain=="fire_"+other else 7
+			if point.distance_to(coords[other])<=zones[other]+margin:
+				return "fire_"+other
+		if point.distance_to(coords.fire)<zones.fire+53:return "fire"
+	elif retain and retain not in DIR and point.distance_to(coords[retain]) < zones[retain]+48:
 		return retain
 	var best: String = ""
 	var nearest := INF
@@ -157,7 +167,12 @@ func _analog(event: InputEventJoypadMotion) -> String:
 	return ""
 
 func has(name: String) -> bool:
-	return pointers.values().has(name) or pressed.values().has(name)
+	if pressed.values().has(name):return true
+	for held in pointers.values():
+		if held==name:return true
+		if held=="fire_jump" and (name=="fire" or name=="jump"):return true
+		if held=="fire_use" and (name=="fire" or name=="use"):return true
+	return false
 
 func sample() -> Vector2:
 	var axis := float(int(has("right"))-int(has("left")))

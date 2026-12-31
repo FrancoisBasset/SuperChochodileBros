@@ -397,6 +397,22 @@ func test_controls() -> void:
 	ctrl.finger(2,ctrl.coords.jump,true)
 	ctrl.finger(2,ctrl.coords.jump,false)
 	check(ctrl.sample().y==Drive.JUMP and ctrl.sample()==Vector2.ZERO,"brief touch latched")
+	for mirror in [true,false]:
+		prefs.lefty=mirror
+		ctrl.layout(Rect2(69,12,1280,720),prefs,true)
+		ctrl.finger(0,ctrl.coords.fire,true)
+		ctrl.finger(1,ctrl.coords.right,true)
+		check(ctrl.sample()==Vector2(1,Drive.FIRE),"hold flame, run")
+		for name in ["jump","use","jump"]:
+			for step in range(1,11):
+				ctrl.finger(0,ctrl.coords.fire.lerp(ctrl.coords[name],step*0.1),true,true)
+				check(int(ctrl.sample().y)&Drive.FIRE!=0,"keep charge across button gap")
+			check(ctrl.has("fire") and ctrl.has(name) and ctrl.sample()==Vector2(1,Drive.FIRE|Controls.ACTIONS[name]),"slide to "+name)
+			ctrl.finger(0,ctrl.coords.fire,true,true)
+			check(ctrl.sample()==Vector2(1,Drive.FIRE),"roll back to release only "+name)
+		ctrl.finger(0,ctrl.coords.fire,false)
+		check(ctrl.sample()==Vector2(1,0),"release thumb only")
+		ctrl.clear()
 	prefs.lefty=true
 	ctrl.layout(Rect2(69,12,1280,720),prefs,false)
 	check(ctrl.coords.jump.x<300 and ctrl.coords.right.x>ctrl.coords.left.x,"left handed")

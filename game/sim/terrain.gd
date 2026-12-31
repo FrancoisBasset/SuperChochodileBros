@@ -11,6 +11,7 @@ var _fields := {}
 var _items := {}
 var voids := {}
 var pools: Array[Rect2] = []
+var flags:=PackedFloat32Array()
 var left: float
 var right: float
 var goal: Vector2
@@ -53,6 +54,7 @@ func _init(level: Dictionary) -> void:
 				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
 	for i in level.items.size():
 		var o: Dictionary = level.items[i]
+		if o.type=="checkpoint":flags.append(float(o.x))
 		_store(_items,o.x-290,o.x+290,i)
 
 func _store(grid: Dictionary, a: float, b: float, value: Variant) -> void:

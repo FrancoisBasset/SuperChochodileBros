@@ -11,7 +11,7 @@ const MANUAL := [
 	]],
 	["Étincelles","Techniques de combat",[
 		["Lancer une flamme","Feu • Haut pour viser en biais","F ou X • X ou RB"],
-		["Glisser","Bas au sol","Bas • S • LB"],
+		["Glisser","Bas ou Action au sol","Bas • S • LB • E ou Y"],
 		["Plonger","Bas en l’air","Bas • S • LB"],
 		["Rebondir","Atterris sur une créature","Plonge sur les piquants"],
 		["Vaincre un gardien","Survis à ses attaques","Vise le sceau doré"]
@@ -43,6 +43,34 @@ const MANUAL := [
 		["Déverrouiller","Active leviers et runes","Allume les vasques avec Feu"],
 		["Dalle ou gong","Plonge sur la dalle","Glisse vers le gong"],
 		["Passage secret","Cherche la brume brillante","Explore les portails violets"]
+	]],
+	["Dextérité","Duos et enchaînements",[
+		["Pouce sur Feu","Glisse vers Saut ou Action","Le feu continue à charger"],
+		["Double saut chargé","Reviens sur Feu puis sur Saut","Lève le pouce pour tirer"],
+		["Roulon","Glisse ou file sur lui en ruée","Il roule droit vers la cible"],
+		["Lob","Plonge ou utilise Feu chargé","Le Roulon franchit un mur"],
+		["Tambour ailé","Prends appui sur son dos","Plonge pour un rebond géant"]
+	]],
+	["Reflets","Lianes, cristal et glace",[
+		["Liane mobile","Saute pour la saisir en vol","Repars au sommet de l’arc"],
+		["Lâcher la liane","Bas pour te laisser tomber","Évite de plonger trop tôt"],
+		["Prismes","Un saut inverse les couleurs","Regarde la prochaine dalle"],
+		["Miroir","Une flamme dévie à angle droit","Vise la vasque par ricochet"],
+		["Stalactite","Repère la glace qui tremble","Feu la brise avant la chute"]
+	]],
+	["Courants","Eau, ciel et machines",[
+		["Propulsion","Sous l’eau, vise puis Action","L’anneau indique la recharge"],
+		["Plume","Garde Saut en redescendant","Plane jusqu’à l’atterrissage"],
+		["Rails doubles","Saut pour changer de voie","Haut et Bas visent une voie"],
+		["Presse","Un signal annonce la descente","Patiente entre deux machines"],
+		["Garde","Un tir faible peut le faire riposter","Glisse sous son projectile"]
+	]],
+	["Orbites","Du volcan au cosmos",[
+		["Basalte","Saute sur la dalle chaude","Prépare ta sortie en plein vol"],
+		["Coulée","Elle monte dès ton passage","Ne reviens pas sur tes pas"],
+		["Petite planète","Approche-toi pour la parcourir","Saut te projette vers l’extérieur"],
+		["Nébuleuse","Flotte avec Haut, Bas et Saut","Oriente ta ruée en diagonale"],
+		["Sceau blindé","Prépare Feu avant l’ouverture","Tire chargé ou renvoie un tir"]
 	]],
 	["Constellation","Progression et sauvegarde",[
 		["Drapeau vert","Reviens ici après une chute","Sauvegarde sur l’appareil"],

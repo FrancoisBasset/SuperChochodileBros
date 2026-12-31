@@ -4,7 +4,7 @@ extends RefCounted
 ## Optional desktop diagnostic. Read real imported files, including those in the release PCK.
 ## Nothing is downloaded or written to the player's profile.
 const TILES := {
-	"cliffs":10, "costumes":6, "dangers":20, "fauna_0":15, "fauna_1":15,
+	"cliffs":10, "costumes":6, "portraits":6, "dangers":20, "fauna_0":15, "fauna_1":15,
 	"garden_0":15, "garden_1":15, "guardians_a":6, "guardians_b":6,
 	"islands":10, "mechanisms":16, "platforms":10, "treasures":25
 }

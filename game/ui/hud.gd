@@ -4,127 +4,199 @@ extends RefCounted
 static func play(c: Interface) -> void:
 	var g:=c.game
 	var h:=g.hero
-	var y:=c.safe.position.y+43
-	var x:=c.safe.position.x+22
-	var w:=c.safe.size.x
-	var j:=c.journal
+	var y:=c.safe.position.y+39
+	var x:=c.safe.position.x+9
+	var right:=c.safe.end.x-11
 	var boss:=g.boss!=null and g.boss.active and not g.boss.dead
-	var show_controls:=c.pad.visible
-	var base:=Color("152849de")
-	var mid:=x+111
-	c.pill(Vector2(mid,y),Vector2(224,63),base,32,Color("d8ffff92"),2)
-	c.draw_circle(Vector2(x+29,y),32,Ink.NAVY,true,-1,true)
-	c.draw_circle(Vector2(x+29,y),28,Interface.GOLD,true,-1,true)
-	c.sprite(c.art.sheet.atlas,c.art.pose("idle"),Vector2(x+25,y-4),52)
-	c.pill(Vector2(x+44,y+19),Vector2(34,27),Ink.NAVY,13)
-	c.txt(str(h.lives),Vector2(x+44,y+18),21,Ink.MILK)
-	for i in Runner.MAX_HP:
-		var tint:=Ink.WHITE if i<h.hp else Color("767187a5")
-		c.icon("heart",Vector2(x+83+38*i,y),37,tint)
-	c.badge(Vector2(x+286,y),"coin",str(g.coins),103,51,base)
-	c.badge(Vector2(x+395,y),"shard",str(g.shards),98,51,base)
-	var right := c.safe.end.x-21
-	c.circle_button("pause",Vector2(right-27,y),32,"pause",base,true)
-	c.pill(Vector2(right-169,y),Vector2(192,56),base,28,Color("d8ffff92"),2)
-	c.stars(Vector2(right-190,y),g.stars,39)
-	c.sprite("treasures",g.world+10,Vector2(right-103,y),40,Ink.WHITE if g.secret else Color("767d989d"))
-	var xcenter:=c.center.x+68
-	if not boss:
-		var stamp:=Atlas.label(g.id)+"    •    "+Atlas.clock(g.time)
-		var prog:=clampf((h.pos.x-g.stage.start.x)/(g.stage.goal.x-g.stage.start.x),0.0,1.0)
-		var wide:=minf(284,w-844)
-		c.pill(Vector2(xcenter,y),Vector2(wide,52),base,24)
-		c.txt(stamp,Vector2(xcenter,y-7),21,Ink.MILK)
-		c.pill(Vector2(xcenter,y+12),Vector2(wide-47,6),Color("98a9c49e"),3)
-		c.pill(Vector2(xcenter+(prog-1)*(wide-47)*0.5,y+12),Vector2((wide-47)*prog,6),Interface.GOLD,3)
-		c.draw_circle(Vector2(xcenter+(prog-0.5)*(wide-47),y+12),6,Ink.WHITE,true,-1,true)
+	_vitals(c,Vector2(x,y))
+	_collectibles(c,Vector2(right-242,y))
+	_stop(c,Vector2(right-32,y))
+	var center:=clampf(c.center.x+34,x+531,right-439)
+	if boss:
+		_boss(c,center,y)
 	else:
-		_boss(c,xcenter,y)
+		_progress(c,Vector2(center,y))
 	var col:=0
 	for entry in ["shield","magnet","haste"]:
 		var left: int=h.get(entry)
 		if left>0:
-			c.badge(Vector2(x+46+100*col,y+67),entry,str(ceili(left/60.0))+" s",92,41)
+			var at:=Vector2(x+35+91*col,y+63)
+			c.icon(entry,at,42)
+			c.txt("%d s"%ceili(left/60.0),at+Vector2(25,-3),19,Ink.WHITE,true,4,Ink.NAVY,59,1)
 			col+=1
-	if g.message_time>0 and (j.prefs.hints or g.message.contains("Relique") or g.message.contains("Sceau")):
-		_hint(c,g.message,160 if boss else 125,Ink.WHITE)
-	elif g.t<205 and not boss and j.prefs.hints:
-		var title: String=c.routes[g.id].name
-		if c.preview_only:title=g.data.name
-		_hint(c,title,128,Ink.MILK,true)
-		if g.id!=0 and not c.preview_only:
-			c.txt(g.data.hint,Vector2(c.center.x,c.safe.position.y+175),21,Ink.WHITE,false,5,Ink.NAVY,w-270)
-	elif g.boss and g.boss.active and g.boss.age<186 and j.prefs.hints:
-		_hint(c,Guardian.MOTION[g.world],156,Ink.MILK)
-	if g.prompt:
-		var what:=g.prompt.replace("Action • ","")
-		var pos:=Vector2(c.center.x,c.safe.end.y-84)
-		var use:="Action" if show_controls else ("Y" if c.pad.joystick>=0 else "E")
-		var label:=use+"   •   "+what if g.prompt.begins_with("Action") else what
-		var amount:=minf(w-698,c.text_width(label,21,false)+64)
-		c.pill(pos,Vector2(amount,50),Ink.DARK,23,Ink.HONEY,2)
-		c.txt(label,pos,21,Ink.HONEY,false,0,Ink.DARK,amount-24)
-	elif g.id==0 and g.hero.pos.x<710 and j.prefs.hints and not show_controls:
-		var keyhelp:="Stick gauche   •   A   Saut   •   X   Flamme   •   Y   Action" if c.pad.joystick>=0 else "Flèches    •    Espace   Saut    •    F   Flamme    •    E   Action"
-		c.pill(Vector2(c.center.x,c.safe.end.y-40),Vector2(611,49),base,24)
-		c.txt(keyhelp,Vector2(c.center.x,c.safe.end.y-40),20,Ink.WHITE,false,0,Ink.DARK,575)
+	if g.combo>1 and g.combo_left>0:
+		var at:=Vector2(right-128,y+60)
+		var pulse:=smoothstep(122,135,g.combo_left)
+		c.txt("Enchaînement ×%d"%g.combo,at,roundi(20+3*pulse),Ink.HONEY,true,5,Ink.NAVY,218)
+		c.pill(at+Vector2(0,19),Vector2(168,8),Ink.NAVY,4)
+		var width:=g.combo_left*164.0/135
+		c.pill(at+Vector2((width-164)*0.5,19),Vector2(width,4),Ink.HONEY,2)
+	_advice(c,boss)
 	if c.preview_only:
-		c.txt("ESSAI DE L’ÉDITEUR",Vector2(c.center.x,c.safe.end.y-18),17,Ink.HONEY,true,4)
-	if show_controls:
-		_touch(c)
+		c.txt("ESSAI DE L’ÉDITEUR",Vector2(c.center.x,c.safe.end.y-14),16,Ink.HONEY,true,4)
+	if c.pad.visible:PadSkin.paint(c)
 	if g.state==Tour.State.FALL:
 		c.draw_rect(c.box,Color(Ink.DARK,0.93*clampf(1-g.pending/39.0,0,1)))
 		var label:="Retour au drapeau" if g.flag>=0 else "Nouvel essai"
-		if h.lives>0:
-			c.txt(label,c.center,40,Ink.MILK,true,6)
+		if h.lives>0:c.txt(label,c.center,40,Ink.MILK,true,6)
 
-static func _hint(c: Interface,label: String,dy: float,color: Color,title := false) -> void:
-	var y:=c.safe.position.y+dy
-	var amount:=minf(c.safe.size.x-290,c.text_width(label,27 if title else 21,title)+64)
-	c.pill(Vector2(c.center.x,y),Vector2(amount,52),Color("131e3dda"),24)
-	c.txt(label,Vector2(c.center.x,y-1),27 if title else 21,color,title,0,Ink.DARK,amount-24)
+static func _vitals(c:Interface,p:Vector2)->void:
+	var h:=c.game.hero
+	var head:=p+Vector2(35,0)
+	c.draw_circle(head+Vector2(0,2),34,Ink.NAVY,true,-1,true)
+	c.draw_circle(head,31,Ink.MILK,true,-1,true)
+	c.draw_circle(head,28,Color("ffbf30"),true,-1,true)
+	if c.art.textures.has("portraits"):
+		c.sprite("portraits",c.journal.costume,head,61)
+	else:
+		c.sprite(c.art.sheet.atlas,c.art.pose("idle"),head,48)
+	c.txt("×%d"%h.lives,head+Vector2(16,23),22,Ink.WHITE,true,5,Ink.NAVY,59)
+	for i in Runner.MAX_HP:
+		var point:=p+Vector2(92+33*i,-3)
+		var low:=h.hp==1 and i==0
+		c.icon("heart",point+Vector2(0,2),41,Color(Ink.NAVY,0.84))
+		c.icon("heart",point,36+4*sin(c.clock*9) if low else 36,Ink.WHITE if i<h.hp else Color("94adcb97"))
+	for coin in [true,false]:
+		var at:=p+Vector2(241 if coin else 336,-2)
+		var icon:="coin" if coin else "shard"
+		c.icon(icon,at+Vector2(-1,2),45,Color(Ink.NAVY,0.83))
+		c.icon(icon,at,40)
+		c.txt(str(c.game.coins if coin else c.game.shards),at+Vector2(23,-1),27,Ink.MILK,true,5,Ink.NAVY,56,1)
 
-static func _touch(c: Interface) -> void:
-	var actor:=c.game.hero.center()-c.field.camera.offset if c.field else Vector2(-1000,-1000)
-	for name in c.pad.coords:
-		if name=="use" and not c.pad.accessible:continue
-		var p:Vector2=c.pad.coords[name]
-		var radius:float=c.pad.zones[name]
-		var color: Color = {"jump":Color("21cbb3e6"),"fire":Color("f55534ec"),"use":Color("ffbe33f7")}.get(name,Color("0c204c96"))
-		var held:=c.pad.has(name)
-		var r := radius*(0.84 if held else 0.94)
-		var middle:=p+(Vector2(0,5) if held else Vector2.ZERO)
-		# A stroke leaves the centre translucent. The hero remains visible
-		# behind the controls when retreating to the edge of a boss arena.
-		var opacity:=clampf((middle.distance_to(actor)-r-12)/67.0,0.22,1.0)
-		var shade:=color.lightened(0.34) if held else color
-		shade.a*=opacity*(0.78 if not held else 0.91)
-		c.draw_arc(middle+Vector2(0,5),r-1,0,TAU,55,Color(Ink.DARK,0.44*opacity),7,true)
-		c.draw_circle(middle,r,shade,true,-1,true)
-		c.draw_arc(middle,r,0,TAU,58,Color(Ink.WHITE,0.90*opacity),3.2,true)
-		if name=="fire":
-			c.icon("fire",middle,r*1.35,Color(Ink.WHITE,opacity))
+static func _stop(c:Interface,p:Vector2)->void:
+	var held:=c.register("pause",Rect2(p-Vector2(40,40),Vector2(80,80)),true)
+	c.draw_circle(p+Vector2(0,4),32,Ink.NAVY,true,-1,true)
+	if held:p.y+=3
+	c.draw_circle(p,31,Ink.MILK,true,-1,true)
+	c.draw_circle(p,28,Color("ff9634"),true,-1,true)
+	c.draw_circle(p-Vector2(0,2),26,Interface.GOLD.lightened(0.18) if c.hot("pause") else Interface.GOLD,true,-1,true)
+	c.draw_arc(p,23,3.8,4.76,14,Color("fff097"),3,true)
+	Glyph.draw(c,"pause",p-Vector2(0,1),26,Ink.NAVY)
+
+static func _collectibles(c:Interface,p:Vector2)->void:
+	for i in 3:
+		var point:=p+Vector2(i*43,-2)
+		var hot:=bool(c.game.stars & (1<<i))
+		if hot:
+			c.glow(point,48,Color("ffae1a94"))
+			c.icon("star",point+Vector2(0,2),46,Ink.NAVY)
+			c.icon("star",point,43)
 		else:
-			Glyph.draw(c,name,middle,r*0.94,Color(Ink.NAVY if name=="use" else Ink.WHITE,opacity))
-		if name in ["jump","use","fire"] and c.game.t<350 and c.journal.prefs.hints:
-			if opacity>0.85:c.txt(Controls.NAMES[name],middle-Vector2(0,r+18),19,Ink.WHITE,true,4)
+			var polygon:=PackedVector2Array()
+			for k in 10:
+				polygon.append(point+Vector2.from_angle(k*PI/5-PI*0.5)*(19.5 if k%2==0 else 10.8))
+			c.draw_colored_polygon(polygon,Color("18284db3"))
+			polygon.append(polygon[0])
+			c.draw_polyline(polygon,Color("fffbecdd"),2.4,true)
+	p+=Vector2(137,-1)
+	c.draw_circle(p+Vector2(0,1),22,Color("172548a7"),true,-1,true)
+	c.draw_arc(p,21,0,TAU,33,Ink.HONEY if c.game.secret else Ink.MILK,2.4,true)
+	c.sprite("treasures",c.game.world+10,p,38,Ink.WHITE if c.game.secret else Color("d3def0b0"))
 
-static func _boss(c: Interface,x: float,y: float) -> void:
+static func _progress(c:Interface,p:Vector2)->void:
+	var g:=c.game
+	var length:=maxf(1.0,g.stage.goal.x-g.stage.start.x)
+	var fraction:=clampf((g.hero.pos.x-g.stage.start.x)/length,0.0,1.0)
+	var w:=clampf(c.safe.size.x-865,176,276)
+	var mid:=p+Vector2(0,20)
+	var bar:=mid-Vector2(w*0.5,0)
+	c.pill(mid,Vector2(w+9,11),Color("142448d9"),6)
+	var current:=bar+Vector2(w*fraction,0)
+	if fraction>0:c.pill((bar+current)*0.5,Vector2(w*fraction,6),Interface.GOLD,3)
+	for x in g.stage.flags:
+		var at:=bar+Vector2(w*(x-g.stage.start.x)/length,0)
+		var tint:=Ink.MINT if x<=g.start.x else Ink.MILK
+		c.draw_circle(at,6,Ink.NAVY,true,-1,true)
+		c.draw_circle(at,3.7,tint,true,-1,true)
+	c.draw_circle(current,9,Ink.NAVY,true,-1,true)
+	c.draw_circle(current,6,Ink.HONEY,true,-1,true)
+	c.draw_circle(current-Vector2(1,1.5),3.7,Ink.WHITE,true,-1,true)
+	c.txt(Atlas.label(g.id),p+Vector2(-54,-7),26,Ink.HONEY,true,5,Ink.NAVY,80)
+	var watch:=p+Vector2(15,-5)
+	c.draw_circle(watch,13,Ink.NAVY,true,-1,true)
+	c.draw_circle(watch,9,Ink.MILK,true,-1,true)
+	c.pill(watch-Vector2(0,13),Vector2(10,6),Ink.NAVY,2)
+	c.line_strip([watch+Vector2(0,-6),watch,watch+Vector2(4,2)],Ink.NAVY,2.2)
+	c.txt(Atlas.clock(g.time),p+Vector2(36,-7),25,Ink.MILK,true,5,Ink.NAVY,90,1)
+
+static func _advice(c:Interface,boss:bool)->void:
+	var g:=c.game
+	var hints:bool=c.journal.prefs.hints
+	var gamepad:=c.pad.joystick>=0
+	var touch:=c.pad.visible
+	var w:=minf(c.safe.size.x-(677 if touch else 100),814.0)
+	var pos:=Vector2(c.center.x,c.safe.end.y-(65 if c.preview_only else 42))
+	var title:=""
+	var text:=""
+	var life:=100
+	var call:=g.prompt.begins_with("Action")
+	if call and not g.message_time:
+		var action:="Action" if touch else ("Y" if gamepad else "E")
+		text=action+"   •   "+g.prompt.trim_prefix("Action • ")
+	elif g.message_time>0 and (hints or g.message.contains("Relique") or g.message.contains("Sceau") or g.near>=0):
+		text=g.message
+		life=g.message_time
+		call=false
+	elif g.prompt:
+		text=g.prompt
+	elif hints and boss and g.boss.age<224:
+		text=Guardian.MOTION[g.world]
+		life=224-g.boss.age
+	elif hints and g.t<152 and not boss:
+		title=g.data.name
+		text=g.data.hint
+		life=152-g.t
+	if hints and g.id==0 and not touch and g.hero.pos.x<730 and not call:
+		text="Stick gauche   •   A   Saut   •   X   Flamme   •   Y   Action" if gamepad else "Flèches    •    Espace   Saut    •    F   Flamme    •    E   Action"
+		life=100
+	if not text and not title:return
+	var actor:=g.hero.center()-c.field.camera.offset if c.field else Vector2(-1000,-1000)
+	var fade:=smoothstep(0,14,life)
+	var width:=minf(w,maxf(c.text_width(text,21,false)+50,c.text_width(title,27)+40))
+	var lines:=1 if c.text_width(text,21,false)<width-29 else 2
+	var height:=48.0 if lines==1 else 74.0
+	if lines>1:pos.y-=11
+	pos.y+=19*(1-fade)
+	if absf(actor.x-pos.x)<width*0.52 and actor.y>pos.y-height*0.5-92:
+		pos.y=c.safe.position.y+(177 if boss else 140)
+		title=""
+	if title:
+		c.txt(title,pos-Vector2(0,height*0.5+23),27,Color(Ink.MILK,fade),true,5,Color(Ink.NAVY,fade),width)
+	if not text:return
+	var size:=Vector2(width,height)
+	c.pill(pos+Vector2(0,3),size,Color(Ink.DARK,0.54*fade),21)
+	c.pill(pos,size,Color(Interface.GOLD if call else Ink.MILK,0.93*fade),21,Color(Ink.NAVY,0.77*fade),2)
+	if lines==1:c.txt(text,pos-Vector2(0,1),21,Color(Ink.NAVY,fade),call,0,Ink.DARK,width-26)
+	else:
+		var cut:=text.find(" ",text.length()/2)
+		var prev:=text.rfind(" ",text.length()/2)
+		if prev>=0 and (cut<0 or text.length()-prev<cut):cut=prev
+		if cut<0:cut=text.length()/2
+		c.txt(text.left(cut),pos-Vector2(0,14),20,Color(Ink.NAVY,fade),false,0,Ink.DARK,width-26)
+		c.txt(text.substr(cut).strip_edges(),pos+Vector2(0,11),20,Color(Ink.NAVY,fade),false,0,Ink.DARK,width-26)
+
+static func _boss(c:Interface,x:float,y:float)->void:
 	var b:=c.game.boss
-	var size:=minf(416,c.safe.size.x-834)
-	var bar_width:=size-48
-	c.pill(Vector2(x,y+15),Vector2(size,89),Interface.PLATE,28,Color("f5ac60"),2)
-	c.txt(Atlas.BOSSES[b.world],Vector2(x,y-5),23,Ink.MILK,true,0,Ink.NAVY,size-31)
+	var size:=clampf(c.safe.size.x-884,269,382)
+	var bar_width:=size-34
+	var mid:=Vector2(x,y+15)
+	c.pill(mid,Vector2(size,92),Color("151e40ea"),21,Color("ffd885"),2)
+	c.txt(Atlas.BOSSES[b.world],Vector2(x,y-10),23,Ink.MILK,true,0,Ink.NAVY,size-31)
 	var fill:=float(b.hp)/b.max_hp
-	c.pill(Vector2(x,y+24),Vector2(bar_width,15),Ink.DARK,7)
-	c.pill(Vector2(x+(fill-1)*bar_width*0.5,y+24),Vector2(bar_width*fill,13),Interface.CORAL if b.open else Color("999cda"),6)
+	var center:=Vector2(x,y+18)
+	var color:=Color("ff6439") if b.open else Color("8c93f0")
+	c.pill(center,Vector2(bar_width+4,18),Ink.DARK,9)
+	if b.hp:
+		var at:=center+Vector2((fill-1)*bar_width*0.5,0)
+		c.pill(at,Vector2(bar_width*fill,14),color,7)
+		c.pill(at-Vector2(0,3),Vector2(bar_width*fill-4,5),color.lightened(0.39),3)
 	for i in [1,2]:
-		var f: float=x+bar_width*(i/3.0-0.5)
-		c.draw_line(Vector2(f,y+16),Vector2(f,y+32),Ink.NAVY,4)
+		var f:float=x+bar_width*(i/3.0-0.5)
+		c.draw_line(Vector2(f,y+10),Vector2(f,y+26),Ink.DARK,3)
 	var state:="Sceau ouvert" if b.open else "Protection"
 	if b.tough():state="Feu chargé" if b.open else "Charge Feu"
 	if b.transition:state="Transformation"
-	c.txt("PHASE %d    •    %s"%[b.phase+1,state],Vector2(x,y+43),15,Ink.HONEY if b.open else Ink.SKY,false)
+	c.txt("PHASE %d    •    %s"%[b.phase+1,state],Vector2(x,y+40),17,Ink.HONEY if b.open else Ink.SKY,false,0,Ink.DARK,size-15)
 
 static func pause(c: Interface) -> void:
 	c.draw_rect(c.box,Color("0f183caa"))

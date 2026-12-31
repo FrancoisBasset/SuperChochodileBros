@@ -4,16 +4,16 @@ extends RefCounted
 ## Each world reveals its three species when first entered. The guardian has
 ## a separate discovery condition so the last arena can still be a surprise.
 const NOTES := [
-	["Surprends-le en glissant ou saute sur sa tête.","Attends qu’il descende pour rebondir plus haut.","Ses piquants arrêtent le saut. Plonge ou tire deux fois."],
+	["Surprends-le en glissant ou saute sur sa tête.","Attends qu’il descende pour rebondir plus haut.","Ses piquants arrêtent le saut. Plonge ou charge Feu."],
 	["Il bondit entre les racines. Glisse quand il se pose.","Un signal annonce son piqué. Change de direction.","Écarte-toi dès qu’il prépare ses graines."],
-	["Il traverse les dunes. Surveille son élan avant de sauter.","Suis sa courbe pour rebondir en plein vol.","Depuis une autre dalle, touche-le avec une flamme."],
+	["Il traverse les dunes. Surveille son élan avant de sauter.","Suis sa courbe pour rebondir en plein vol.","Depuis une autre dalle, vise avec une flamme chargée."],
 	["Il patrouille près des prismes. Une glissade suffit.","Son éclat révèle sa trajectoire autour des cristaux.","Plonge pour briser sa carapace en un seul coup."],
-	["Attends de retrouver le rivage pour glisser vers lui.","Elle ajuste ses tirs à ta position. Change de profondeur.","Garde tes distances avec ses pointes et vise avec Feu."],
-	["Sur la glace, freine avant de rebondir sur sa tête.","Laisse-le finir son piqué, puis profite de son retour.","Deux flammes percent son épaisse armure de givre."],
+	["Attends de retrouver le rivage pour glisser vers lui.","Elle ajuste ses tirs à ta position. Change de profondeur.","Garde tes distances et charge Feu contre ses pointes."],
+	["Sur la glace, freine avant de rebondir sur sa tête.","Laisse-le finir son piqué, puis profite de son retour.","Une flamme chargée perce son armure de givre."],
 	["Utilise son rebond pour garder ton second saut.","Dès le signal, laisse le vent te porter hors de sa ligne de tir.","Vise sa base depuis un nuage ou plonge entre ses épines."],
 	["Sa patrouille longe les convoyeurs. Glisse sur le tapis.","Sa trajectoire ondule. Attends-le en haut de ton saut.","Son blindage résiste au premier tir. Maintiens Feu."],
 	["Il fonce dès le signal. Saute avant sa charge.","Évite son piqué en passant sous ses ailes.","Reste en mouvement entre deux flammes."],
-	["Les puits de gravité facilitent les rebonds sur sa tête.","Surveille les sphères qu’elle lance dans ta direction.","Une attaque plongée traverse sa double protection."]
+	["Les puits de gravité facilitent les rebonds sur sa tête.","Surveille les sphères qu’elle lance dans ta direction.","Une attaque plongeante traverse sa double protection."]
 ]
 
 static func draw(c:Interface) -> void:

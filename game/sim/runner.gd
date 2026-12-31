@@ -227,9 +227,10 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			if not vel.x or ground:dash=0
 			if dash<=1:vel.x=face*RUN_SPEED if vel.x else 0.0
 			return
-		if (pad.pressed & Drive.DOWN) and hit_stun <= 0 and not swimming:
+		var roll:=on_floor and pad.pressed & Drive.USE and not env.has("use") and not buffer
+		if (pad.pressed & Drive.DOWN or roll) and hit_stun <= 0 and not swimming:
 			if on_floor and sliding <= 0:
-				if absf(ax) < 0.1 and ground.kind == "ledge" and pad.held & Drive.JUMP:
+				if absf(ax) < 0.1 and ground.kind == "ledge" and pad.held & Drive.JUMP and pad.held & Drive.DOWN:
 					ignore = ground
 					ground = null
 					grace = 0
