@@ -47,6 +47,7 @@ var paused_from := false
 var costume_view := Animator.new()
 var guided := false
 var preview_only := false
+var expert := false
 
 func setup(bank: ArtBank,storage: Journal,controls: Controls,levels: Array) -> void:
 	art=bank
@@ -277,14 +278,16 @@ func motes() -> void:
 
 func pager(maximum: int,dy: float) -> void:
 	var y := center.y+dy
-	var r:=38.0
-	circle_button("prev_page",Vector2(center.x-118,y),26,"left")
-	circle_button("next_page",Vector2(center.x+118,y),26,"right")
+	var stride:=minf(50,(safe.size.x-260)/maximum)
+	var edge:=maximum*stride*0.5+43
+	circle_button("prev_page",Vector2(center.x-edge,y),29,"left")
+	circle_button("next_page",Vector2(center.x+edge,y),29,"right")
 	for i in maximum:
-		var p := Vector2(center.x+(i-(maximum-1)*0.5)*minf(24,151.0/maximum),y)
-		var hitbox:=Rect2(p-Vector2(10,18),Vector2(20,36))
-		register("page/%d"%i,hitbox)
-		draw_circle(p,8 if i==page else 5,GOLD if i==page else MUTED,true,-1,true)
+		var p:=Vector2(center.x+(i-(maximum-1)*0.5)*stride,y)
+		var item:="page/%d"%i
+		register(item,Rect2(p-Vector2(stride*0.5,26),Vector2(stride,52)))
+		if hot(item):draw_circle(p,17,WHITE,true,-1,true)
+		draw_circle(p,11 if i==page else 7,GOLD if i==page else MUTED,true,-1,true)
 
 func screen_top() -> void:
 	if notice_for>0:

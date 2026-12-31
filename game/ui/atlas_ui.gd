@@ -58,7 +58,8 @@ static func title(c: Interface) -> void:
 	elif id>0:
 		play_text="Continuer"
 	var py:=y+12*s
-	c.button("play",Vector2(x,py),392,77,play_text,Interface.GOLD,"play",true,37)
+	c.button("play",Vector2(x-111,py),268,77,play_text,Interface.GOLD,"play",true,32)
+	c.button("blaze",Vector2(x+144,py),204,77,"Brasier",Color("d83f43"),"fire",false,32)
 	var sub: String="Départ  •  Monde 1" if play_text=="Jouer" else Atlas.label(id)+"   "+c.routes[id].name
 	c.txt(sub,Vector2(x,py+69),22,Ink.MILK,true,6,Ink.NAVY,449)
 	c.button("worlds",Vector2(x-121,y+158*s),227,62,"Mondes",Interface.SKY_BLUE,"compass",false,26)
@@ -75,7 +76,7 @@ static func title(c: Interface) -> void:
 
 static func worlds(c: Interface) -> void:
 	c.sky()
-	c.header("Les dix mondes","La constellation des Brasiers")
+	c.header("Les dix mondes","Défi Brasier" if c.expert else "La constellation des Brasiers")
 	c.badge(Vector2(c.safe.end.x-86,c.safe.position.y+45),"crown","%d / 10"%c.journal.stats.seals,149)
 	var pts: Array[Vector2]=[]
 	var stride:=minf(245,c.safe.size.x/5.15)
@@ -127,7 +128,9 @@ static func _path(c: Interface,pts: Array[Vector2],step:int) -> void:
 
 static func levels(c: Interface) -> void:
 	c.sky(true)
-	c.header(Atlas.WORLDS[c.world],"Monde %02d"%[c.world+1])
+	if c.expert:c.draw_rect(c.box,Color("6a15324e"))
+	c.header(Atlas.WORLDS[c.world],("Défi Brasier    •    " if c.expert else "")+"Monde %02d"%[c.world+1])
+	c.button("mode",Vector2(c.safe.position.x+213,c.safe.position.y+50),191,55,"Aventure" if c.expert else "Brasier",Interface.TEAL if c.expert else Color("d83f43"),"compass" if c.expert else "fire",false,24)
 	c.circle_button("home",Vector2(c.safe.end.x-48,c.safe.position.y+50),31,"home")
 	var x:=c.center.x
 	var y:=c.center.y
@@ -145,7 +148,7 @@ static func levels(c: Interface) -> void:
 		var name:="select/%d"%id
 		var p:=pts[i]
 		var open:=c.journal.open(id)
-		var done:=c.journal.levels.has(str(id))
+		var done:bool=(c.journal.trials if c.expert else c.journal.levels).has(str(id))
 		var current:=id==c.index
 		c.register(name,Rect2(p-Vector2(64,57),Vector2(128,133)))
 		var r:=46.0 if current or c.hot(name) else 39.0
@@ -165,7 +168,9 @@ static func levels(c: Interface) -> void:
 		else:
 			c.icon("lock",p,42)
 			c.txt(str(i+1),p+Vector2(31,-29),19,Ink.MILK,true,4)
-		if open:
+		if open and c.expert:
+			c.icon("fire",p+Vector2(0,r+5),50,Ink.WHITE if done else Color("463953bf"))
+		elif open:
 			c.pill(p+Vector2(0,r+11),Vector2(104,35),Ink.NAVY,15)
 			c.stars(p+Vector2(0,r+9),int(c.journal.record(id).stars),28)
 			if c.journal.record(id).secret:
@@ -176,8 +181,8 @@ static func levels(c: Interface) -> void:
 	var stripe:=Rect2(x-w/2,bottom-173,w,157)
 	c.card(stripe.get_center(),stripe.size,Interface.PLATE,32)
 	var id:=c.index
-	var rec:=c.journal.record(id)
-	var resume:=int(c.journal.checkpoint.get("id",-1))==id
+	var rec:=c.journal.record(id,c.expert)
+	var resume:=not c.expert and int(c.journal.checkpoint.get("id",-1))==id
 	var icon_center:=stripe.position+Vector2(90,78)
 	c.sprite("islands",c.world,icon_center,133)
 	var l:=stripe.position.x+180
@@ -188,12 +193,17 @@ static func levels(c: Interface) -> void:
 	if rec.time>0:record="Record   %s      •      %d pts"%[Atlas.clock(int(rec.time),true),rec.score]
 	if id%10==9 and not rec.time:record=Atlas.BOSSES[c.world]
 	if resume:record="Dernier drapeau   •   "+Atlas.clock(int(c.journal.checkpoint.time))
+	if c.expert:
+		var trial:=Blaze.new(id)
+		record=trial.objective()+"   •   "+Atlas.clock(trial.limit)
+		if rec.time>0:record+="    /    Record   "+Atlas.clock(rec.time,true)
 	if not c.journal.open(id):record="Termine le niveau "+Atlas.label(id-1)+" pour continuer."
 	c.txt(record,Vector2(l,yy+116),21,Interface.ICE,false,0,Ink.NAVY,w-518,1)
 	var at:=Vector2(stripe.end.x-167,yy+76)
 	if c.journal.open(id):
 		var label:="Reprendre" if resume else ("Rejouer" if rec.time else "Jouer")
-		c.button("level",at,272,73,label,Interface.GOLD,"play",true,34)
+		if c.expert:c.button("level",at,272,73,"Défi Brasier",Color("d83f43"),"fire",true,31)
+		else:c.button("level",at,272,73,label,Interface.GOLD,"play",true,34)
 	else:
 		c.icon("lock",at,62)
 	c.circle_button("prev_world",Vector2(c.safe.position.x+30,y-64),26,"left")

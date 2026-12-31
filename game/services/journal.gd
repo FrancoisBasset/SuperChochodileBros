@@ -10,6 +10,7 @@ const DEFAULTS := {
 }
 var path: String
 var levels := {}
+var trials := {}
 var prefs := DEFAULTS.duplicate()
 var checkpoint := {}
 var costume := 0
@@ -60,10 +61,19 @@ func _read(file_name: String) -> bool:
 		for field in ["coins","shards","score","time"]:
 			if not _integer(record[field]):
 				return false
+		if not _valid_times(record):return false
+	if not d.get("trials",{}) is Dictionary:return false
+	for key in d.get("trials",{}):
+		if not str(key).is_valid_int() or int(key)<0 or int(key)>=100 or key!=str(int(key)):
+			return false
+		var trial:Variant=d.trials[key]
+		if not trial is Dictionary or not trial.has_all(["time","score","rev"]) or not _valid_times(trial) or trial.time<1:
+			return false
 	for field in ["costume","deaths","played","wins"]:
 		if not _integer(d.get(field,0)):
 			return false
 	levels = d.levels
+	trials = d.get("trials",{})
 	if d.get("prefs") is Dictionary:
 		for key in DEFAULTS:
 			var value: Variant = d.prefs.get(key, DEFAULTS[key])
@@ -80,12 +90,17 @@ func _read(file_name: String) -> bool:
 	wins = maxi(int(d.get("wins", levels.size())), 0)
 	return true
 
+static func _valid_times(record:Dictionary)->bool:
+	for field in ["score","time","peak"]:
+		if not _integer(record.get(field,0)):return false
+	return record.get("rev","") is String
+
 func save() -> bool:
 	if path.is_empty():
 		return true
 	var payload := JSON.stringify({
 		"format":VERSION,"prefs":prefs,"levels":levels,"costume":costume,"deaths":deaths,
-		"checkpoint":checkpoint,"played":played,"wins":wins
+		"checkpoint":checkpoint,"played":played,"wins":wins,"trials":trials
 	})
 	var tmp := path + ".new"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -115,7 +130,7 @@ static func count(mask: int) -> int:
 	return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
 
 func refresh() -> void:
-	stats = {"stars":0,"secrets":0,"coins":0,"shards":0,"score":0,"seals":0}
+	stats = {"stars":0,"secrets":0,"coins":0,"shards":0,"score":0,"seals":0,"trials":trials.size(),"peak":0}
 	for key in levels:
 		var s: Dictionary = levels[key]
 		stats.stars += count(int(s.stars))
@@ -123,6 +138,8 @@ func refresh() -> void:
 		for item in ["coins","shards","score"]:
 			stats[item] += int(s[item])
 		stats.seals += int(int(key) % 10 == 9)
+	for history:Dictionary in [levels,trials]:
+		for entry:Dictionary in history.values():stats.peak=maxi(int(stats.peak),int(entry.get("peak",0)))
 	if not owns(costume):
 		costume = 0
 
@@ -131,27 +148,48 @@ func owns(index: int) -> bool:
 	return stats[suit.what] >= suit.need
 
 func open(id: int) -> bool:
-	return id >= 0 and id < 100 and (id == 0 or levels.has(str(id-1)) or levels.has(str(id)))
+	return id >= 0 and id < 100 and (id==0 or levels.has(str(id-1)) or levels.has(str(id)) or trials.has(str(id-1)) or trials.has(str(id)))
 
-func unlocked() -> int:
+func unlocked(expert:=false) -> int:
+	var history:=trials if expert else levels
 	for i in 100:
-		if not levels.has(str(i)):
+		if not history.has(str(i)):
 			return i
 	return 99
 
-func record(id: int) -> Dictionary:
-	return levels.get(str(id), {"stars":0,"secret":false,"time":0,"score":0,"coins":0,"shards":0})
+func record(id:int,expert:=false) -> Dictionary:
+	var history:=trials if expert else levels
+	return history.get(str(id), {"stars":0,"secret":false,"time":0,"score":0,"coins":0,"shards":0})
 
-func finish(id: int, result: Dictionary) -> Dictionary:
-	var old := record(id)
-	var best: Dictionary = old.duplicate()
+func finish(id:int,result:Dictionary) -> Dictionary:
+	var expert:bool=result.get("blaze",false)
+	var old:=record(id,expert)
+	var best:=old.duplicate()
+	var revision:String=result.get("rev","")
+	if old.get("rev","")!=revision:
+		# Courses were extended. Keep the old totals and medals, but compare
+		# times and scores only against runs with identical geometry.
+		if old.time:best.archive={"time":old.time,"score":old.score,"rev":old.get("rev","")}
+		old=old.duplicate()
+		old.time=0
+		old.score=0
+		best.time=0
+		best.score=0
+	best.rev=revision
+	best.peak=maxi(int(best.get("peak",0)),int(result.get("peak",0)))
+	best.score=maxi(int(best.score),int(result.score))
+	best.time=int(result.time) if not best.time else mini(int(best.time),int(result.time))
+	wins+=1
+	if expert:
+		trials[str(id)]=best
+		refresh()
+		save()
+		return old
 	best.stars = int(best.stars) | int(result.stars)
 	best.secret = best.secret or result.secret
-	for field in ["coins","score","shards"]:
+	for field in ["coins","shards"]:
 		best[field] = maxi(int(best[field]), int(result[field]))
-	best.time = int(result.time) if not best.time else mini(int(best.time), int(result.time))
 	levels[str(id)] = best
-	wins += 1
 	if int(checkpoint.get("id",-1)) == id:
 		checkpoint = {}
 	refresh()

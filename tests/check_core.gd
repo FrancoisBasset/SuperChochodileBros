@@ -19,6 +19,7 @@ func _init() -> void:
 	test_controls()
 	test_camera()
 	test_save()
+	test_trials()
 	test_editor()
 	test_campaign()
 	var folder:=DirAccess.open(temp)
@@ -1002,3 +1003,69 @@ func test_advanced() -> void:
 	g.step(1,Drive.DOWN)
 	play(g,12,1)
 	check(g.hero.hits==0 and g.enemies[0].counter==0,"slide beneath the riposte")
+
+func test_trials()->void:
+	var data:=base()
+	data.items=[{"type":"life","x":120,"y":472},{"type":"coin","x":136,"y":465},{"type":"checkpoint","x":200,"y":500}]
+	var g:=Tour.new(data,{},true)
+	check(g.hero.lives==1 and g.blaze.goal=="combo","trial rules")
+	g.coins=49
+	g.step(1,0)
+	check(g.hero.lives==1 and g.blaze.credit==240 and g.coins==50,"time instead of lives")
+	g.hero.hits=1
+	g.step(1,0)
+	check(g.blaze.penalty==60 and g.blaze.delta==-1 and g.blaze.remaining==g.blaze.limit+178,"penalty once")
+	play(g,25,1)
+	check(g.flag==2,"pass a checkpoint")
+	var other:=Tour.new(data,g.last_save,true)
+	check(other.flag==-1 and other.time==0 and other.hero.lives==1,"trial ignores saved flags")
+	g.hero.hp=0
+	play(g,55)
+	check(g.state==Tour.State.LOST and g.hero.lives==0 and g.blaze.failure=="fall","no respawn")
+	g=Tour.new(base(),{},true)
+	g.hero.pos=g.stage.goal
+	g.step(0,0)
+	check(g.state==Tour.State.LOST and g.blaze.failure=="goal" and has_event(g,"lost"),"early exit")
+	g=Tour.new(base(),{},true)
+	g.peak=g.blaze.need
+	g.time=g.blaze.limit-1
+	g.hero.pos=g.stage.goal
+	g.step(0,0)
+	check(g.state==Tour.State.LOST and g.blaze.failure=="timeout" and not has_event(g,"win"),"timeout at exit")
+	g=Tour.new(base(),{},true)
+	g.peak=g.blaze.need
+	g.time=g.blaze.limit-2
+	g.hero.pos=g.stage.goal
+	g.step(0,0)
+	check(g.state==Tour.State.WON and g.blaze.done() and g.blaze.remaining==1,"last possible tick")
+	var result:=g.result()
+	check(result.continuous and result.blaze and result.peak==g.blaze.need,"trial result")
+	var path:=temp+"brasier.save"
+	var logbook:=Journal.new(path)
+	logbook.checkpoint={"id":0,"flag":2}
+	logbook.finish(0,result)
+	logbook=Journal.new(path)
+	check(logbook.stats.trials==1 and logbook.stats.peak==g.peak and logbook.stats.stars==0,"separate trial records")
+	check(not logbook.recovered and logbook.checkpoint.flag==2 and logbook.levels.is_empty(),"trial never erases flag")
+	check(logbook.open(1) and logbook.unlocked()==0 and logbook.unlocked(true)==1,"next level available")
+	check(logbook.record(0,true).time==result.time and logbook.record(0).time==0,"distinct clocks")
+	result.time+=300
+	result.score+=1000
+	logbook.finish(0,result)
+	check(logbook.record(0,true).time==result.time-300 and logbook.record(0,true).score==result.score,"independent bests")
+	result.blaze=false
+	result.stars=3
+	logbook.finish(0,result)
+	result.rev="2"
+	result.time+=60
+	result.stars=4
+	logbook.finish(0,result)
+	var record:=logbook.record(0)
+	check(record.time==result.time and record.archive.time==result.time-60 and record.stars==7,"changed course keeps medals")
+	for rule in [{},{"goal":"combo","time":0,"need":4},{"goal":"bad","time":60,"need":1},{"time":60,"goal":"dash","need":-1}]:
+		check(not Blaze.valid(rule),"malformed rule")
+	var all_goals:={}
+	for rule in Blaze.rules:
+		all_goals[rule.goal]=1
+		check(Blaze.valid(rule),"valid rule")
+	check(all_goals.size()==Blaze.TECHNIQUES.size(),"all challenges used")

@@ -14,8 +14,9 @@ static func play(c: Interface) -> void:
 	var center:=clampf(c.center.x+34,x+531,right-439)
 	if boss:
 		_boss(c,center,y)
-	else:
+	elif not g.blaze:
 		_progress(c,Vector2(center,y))
+	if g.blaze:_trial(c,Vector2(center,y),boss)
 	var col:=0
 	for entry in ["shield","magnet","haste"]:
 		var left: int=h.get(entry)
@@ -119,6 +120,28 @@ static func _progress(c:Interface,p:Vector2)->void:
 	c.line_strip([watch+Vector2(0,-6),watch,watch+Vector2(4,2)],Ink.NAVY,2.2)
 	c.txt(Atlas.clock(g.time),p+Vector2(36,-7),25,Ink.MILK,true,5,Ink.NAVY,90,1)
 
+static func _trial(c:Interface,p:Vector2,boss:bool)->void:
+	var b:=c.game.blaze
+	var urgent:=b.remaining<=600
+	var color:=Color("ffb297") if urgent else Ink.HONEY
+	var amount:=Atlas.clock(b.remaining+59) if not urgent else "%.1f s"%(ceili(b.remaining/6.0)/10.0)
+	var w:=clampf(c.safe.size.x-929,269,342)
+	var success:=b.done() and b.goal!="perfect"
+	var offset:=Vector2(0,82 if boss else 0)
+	var watch:=p+offset
+	c.pill(watch,Vector2(w,42 if boss else 68),Color("741e3af0") if urgent else Color("271c41e3"),20,Ink.HONEY,2)
+	var at:=watch+Vector2(-w*0.5+22,0)
+	c.icon("fire",at,42 if boss else 54,Ink.WHITE,0.1*sin(c.clock*3))
+	if boss:
+		c.txt(amount,at+Vector2(63,-1),24,color,true,0,Ink.NAVY,77)
+		c.txt(b.status(),watch+Vector2(57,-1),20,Ink.MINT if success else Ink.MILK,true,0,Ink.NAVY,w-139)
+	else:
+		c.txt(amount,watch+Vector2(0,-14),30,color)
+		c.txt(b.status(),watch+Vector2(4,14),21,Ink.MINT if success else Ink.MILK,true,0,Ink.NAVY,w-72)
+		if success:Glyph.draw(c,"check",watch+Vector2(w*0.5-27,0),25,Ink.MINT)
+	if b.flash:
+		c.txt(("+%d s" if b.delta>0 else "%d s")%b.delta,watch+Vector2(-w*0.26,65-b.flash*0.38),26,Ink.MINT if b.delta>0 else Color("ff8b79"),true,6)
+
 static func _advice(c:Interface,boss:bool)->void:
 	var g:=c.game
 	var hints:bool=c.journal.prefs.hints
@@ -202,7 +225,7 @@ static func pause(c: Interface) -> void:
 	c.draw_rect(c.box,Color("0f183caa"))
 	var mid:=c.center
 	c.card(mid,Vector2(624,556))
-	c.txt("En pause",mid-Vector2(0,207),54,Ink.MILK)
+	c.txt("Brasier" if c.game.blaze else "En pause",mid-Vector2(0,207),54,Ink.MILK)
 	c.txt(Atlas.label(c.game.id)+"   •   "+c.game.data.name,mid-Vector2(0,150),24,Ink.SKY,false,0,Ink.DARK,553)
 	c.button("resume",mid+Vector2(0,-68),398,73,"Reprendre",Interface.GOLD,"play",true,33)
 	c.button("retry",mid+Vector2(-129,31),232,61,"Recommencer",Interface.CORAL,"reload",false,22)
@@ -210,6 +233,7 @@ static func pause(c: Interface) -> void:
 	c.button("guide",mid+Vector2(-129,119),232,61,"Commandes",Interface.SURF,"help",false,22)
 	c.button("settings",mid+Vector2(129,119),232,61,"Réglages",Interface.SURF,"settings",false,22)
 	var label:="Essai sans sauvegarde" if c.preview_only else ("Dernier drapeau enregistré" if c.game.flag>=0 else "Aucun drapeau atteint")
+	if c.game.blaze:label=c.game.blaze.status()+"    •    "+Atlas.clock(c.game.blaze.remaining,true)+" restantes"
 	c.txt(label,mid+Vector2(0,214),20,Interface.MUTED,false)
 
 static func victory(c: Interface) -> void:
@@ -225,12 +249,16 @@ static func victory(c: Interface) -> void:
 	c.card(mid+Vector2(0,10),Vector2(790,572))
 	c.glow(mid-Vector2(0,160),357,Color("ffb01c34"),0.38)
 	var title:="Aube retrouvée !" if final else ("Sceau retrouvé !" if bonus else "Niveau réussi !")
+	if c.game.blaze:title="Brasier maîtrisé !"
 	c.txt(title,mid+Vector2(0,-229),54,Ink.MILK,true,6)
 	var mask:=0
 	for i in 3:
 		if c.screen_time>Interface.CELEBRATE+0.12*(i+1):mask |= r.stars & (1<<i)
-	c.stars(mid+Vector2(0,-132),mask,92,true)
-	c.txt(c.game.data.name,mid+Vector2(0,-45),29,Ink.WHITE,true,0,Ink.DARK,741)
+	if c.game.blaze:
+		c.icon("fire",mid+Vector2(0,-143),108)
+		c.txt(c.game.blaze.status(),mid+Vector2(0,-72),28,Ink.MINT)
+	else:c.stars(mid+Vector2(0,-132),mask,92,true)
+	c.txt(c.game.data.name,mid+Vector2(0,-33 if c.game.blaze else -45),29,Ink.WHITE,true,0,Ink.DARK,741)
 	c.badge(mid+Vector2(-211,18),"coin",str(int(r.coins)),130,46,Ink.DARK)
 	c.badge(mid+Vector2(-65,18),"shard",str(int(r.shards)),130,46,Ink.DARK)
 	c.sprite("treasures",10+c.game.world,mid+Vector2(61,18),49,Ink.WHITE if r.secret else Interface.MUTED.darkened(0.61))
@@ -240,10 +268,13 @@ static func victory(c: Interface) -> void:
 	c.txt("%s     •     %d pts"%[Atlas.clock(int(r.time),true),r.score],mid+Vector2(0,74),33,Ink.HONEY)
 	var text:="Nouveau record !" if best else "Record   %d pts"%c.previous.score
 	if bonus:text="Sceau de "+Atlas.SEALS[c.world]+" obtenu"
+	if c.game.blaze:
+		text=("Nouveau record !" if best else "Défi accompli")+"    •    %d / 100 Brasiers"%c.journal.stats.trials
 	if c.new_costume>=0:text="Costume débloqué   •   "+Atlas.COSTUMES[c.new_costume].name
 	if c.preview_only:text="Essai terminé • progression inchangée"
 	c.txt(text,mid+Vector2(0,128),23,Ink.MINT,false)
 	var next_label:="Épilogue" if final else ("Monde suivant" if bonus else "Suivant")
+	if final and c.game.blaze:next_label="Carte"
 	if c.preview_only:next_label="Retour atelier"
 	c.button("map",mid+Vector2(-260,214),164,63,"Atelier" if c.preview_only else "Carte",Interface.SKY_BLUE,"compass",false,23)
 	c.button("retry",mid+Vector2(-58,214),194,63,"Rejouer",Interface.SURF,"reload",false,23)
@@ -254,8 +285,13 @@ static func lost(c: Interface) -> void:
 	var mid:=c.center
 	c.card(mid,Vector2(702,482))
 	c.sprite(c.art.sheet.atlas,c.art.pose("hurt"),mid+Vector2(0,-177),137)
-	c.txt("Plus de vies",mid+Vector2(0,-59),55,Ink.MILK)
+	var b:=c.game.blaze
+	var title:String=Blaze.REASONS.get(b.failure,"Fin du défi") if b else "Plus de vies"
+	c.txt(title,mid+Vector2(0,-59),55,Ink.MILK,true,0,Ink.NAVY,640)
 	c.txt(Atlas.label(c.game.id)+"   •   "+c.game.data.name,mid+Vector2(0,2),26,Interface.ICE,false)
-	c.para("Les records et collections des niveaux terminés sont conservés.",mid+Vector2(0,72),529,21,Interface.MUTED)
+	if b:
+		c.txt(b.status()+"    •    "+Atlas.clock(c.game.time,true),mid+Vector2(0,54),24,Ink.HONEY)
+		c.txt("Une seule vie    •    Objectif en "+Atlas.clock(b.limit),mid+Vector2(0,89),20,Ink.MILK,false)
+	else:c.para("Les records et collections des niveaux terminés sont conservés.",mid+Vector2(0,72),529,21,Interface.MUTED)
 	c.button("map",mid+Vector2(-157,159),217,67,"Atelier" if c.preview_only else "Carte",Interface.SURF,"compass",false,25)
 	c.button("retry",mid+Vector2(123,159),295,74,"Réessayer",Interface.GOLD,"reload",true,31)

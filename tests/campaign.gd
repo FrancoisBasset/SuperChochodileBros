@@ -6,6 +6,7 @@ var full := 0
 var steps := 0
 var routes := {}
 var trace := false
+var blaze := false
 var option := 0
 var resume := false
 var restarted := 0
@@ -19,10 +20,11 @@ var catalog: Array
 func _init() -> void:
 	var list := OS.get_cmdline_user_args()
 	trace = list.has("trace")
+	blaze = list.has("blaze")
 	resume = list.has("resume")
 	routes = Route.load_file("res://tests/routes.json")
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
-	if catalog.size()!=100 or routes.size()!=100:
+	if catalog.size()!=100 or routes.size()!=100 or Blaze.rules.size()!=100:
 		printerr("Atlas et itinéraires incomplets")
 		quit(1)
 		return
@@ -38,6 +40,7 @@ func _init() -> void:
 	for id in ids:
 		var d := Route.read(id)
 		var bad := Route.validate(d)
+		if not Blaze.valid(Blaze.rules[id]):bad.append("Brasier invalide")
 		if not bad and catalog[id] != JSON.parse_string(JSON.stringify(Route.summary(d))):
 			bad.append("Index des niveaux périmé")
 		if not bad.is_empty():
@@ -58,12 +61,12 @@ func _init() -> void:
 			errors += 1
 	if not list.has("format"):
 		print("TREASURE %d stars, %d relics, %d shards, %d extra lives"%[stars,secrets,crystals,lives])
-	print("CAMPAIGN %d/%d won, %d perfect, %d ticks, %d problems" % [wins,ids.size(),full,steps,errors])
+	print(("BRASIER" if blaze else "CAMPAIGN")+" %d/%d won, %d perfect, %d ticks, %d problems" % [wins,ids.size(),full,steps,errors])
 	quit(1 if errors else 0)
 
 func run(id: int,d: Dictionary) -> void:
 	var plan: Array = routes[str(id)]
-	var g := Tour.new(d)
+	var g := Tour.new(d,{},blaze)
 	var p := CampaignPilot.new(g,plan,trace,option)
 	var flags := {}
 	if resume:
@@ -74,6 +77,10 @@ func run(id: int,d: Dictionary) -> void:
 		if resume and g.flag!=-1 and not flags.has(g.flag):
 			flags[g.flag]=[p.idx, JSON.parse_string(JSON.stringify(g.last_save))]
 	steps += g.time
+	if blaze and (g.state!=Tour.State.WON or not g.blaze.done() or g.hero.lives!=1 or g.deaths or g.blaze.remaining<=0):
+		print("BRASIER FAIL %02d @%d %s %s t=%d left=%d"%[id,p.idx,g.blaze.failure,g.blaze.status(),g.time,g.blaze.remaining])
+		errors+=1
+		return
 	if g.state!=Tour.State.WON:
 		var cause := p.error if p.error else ("chute" if g.hero.hp>0 else "vie")
 		print("FAIL %02d @%d %s %s pos=%s hp=%d t=%d %s" % [id,p.idx,cause,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.prompt])

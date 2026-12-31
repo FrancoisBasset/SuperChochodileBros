@@ -140,7 +140,9 @@ func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 			sounds[name]=true
 	verify(audio_count==46,"audio resources")
 	verify(catalog.size()==100,"level index")
+	verify(Blaze.rules.size()==100,"challenge index")
 	for id in 100:
+		verify(id<Blaze.rules.size() and Blaze.valid(Blaze.rules[id]),"challenge "+str(id))
 		var level:=Route.read(id)
 		if verify(Route.validate(level).is_empty(),"level "+str(id)) and id<catalog.size():
 			verify(catalog[id]==JSON.parse_string(JSON.stringify(Route.summary(level))),"index "+str(id))

@@ -190,17 +190,18 @@ func _physics_process(_dt:float) -> void:
 	for event in g.events:
 		match event[0]:
 			"checkpoint":
+				if g.blaze:continue
 				journal.checkpoint=g.last_save.duplicate(true)
 				journal.save()
 			"fall":
 				journal.deaths+=1
-				if g.flag>=0:
+				if g.flag>=0 and not g.blaze:
 					journal.checkpoint=g.last_save.duplicate(true) if g.hero.lives>0 else {}
 				journal.save()
 	if g.state==Tour.State.WON:
 		_win()
 	elif g.state==Tour.State.LOST:
-		if int(journal.checkpoint.get("id",-1))==g.id:
+		if not g.blaze and int(journal.checkpoint.get("id",-1))==g.id:
 			journal.checkpoint={}
 		journal.save()
 		mixer.set_scene(g.world)
@@ -209,13 +210,14 @@ func _physics_process(_dt:float) -> void:
 func _show(target:String) -> void:
 	pad.clear()
 	ui.show_screen(target)
-	if target in ["title","menu","levels","worlds","collection","stats","intro","credits","epilogue"]:
+	if target in ["title","menu","levels","worlds","collection","stats","intro","briefing","credits","epilogue"]:
 		playfield.visible=false
 		ui.paused_from=false
 		if target in ["menu","title","worlds","epilogue"]:
 			mixer.set_scene(0)
+	if target in ["title","menu"]:ui.expert=false
 	if target=="worlds":
-		ui.world=journal.unlocked()/10
+		ui.world=journal.unlocked(ui.expert)/10
 	if target=="collection":
 		ui.costume_view.state="idle"
 		ui.world=journal.unlocked()/10
@@ -223,15 +225,15 @@ func _show(target:String) -> void:
 
 func _world(number:int) -> void:
 	ui.world=posmod(number,10)
-	ui.index=clampi(journal.unlocked(),ui.world*10,ui.world*10+9)
+	ui.index=clampi(journal.unlocked(ui.expert),ui.world*10,ui.world*10+9)
 	var flag:=int(journal.checkpoint.get("id",-1))
-	if flag>=0 and flag/10==ui.world:ui.index=flag
+	if not ui.expert and flag>=0 and flag/10==ui.world:ui.index=flag
 	bank.prepare(ui.world)
 	mixer.set_scene(ui.world)
 	_show("levels")
 
 func _selected(id:int) -> void:
-	_start(id,int(journal.checkpoint.get("id",-1))==id)
+	_start(id,not ui.expert and int(journal.checkpoint.get("id",-1))==id)
 
 func _start(id:int,resuming:=false,intro:=true) -> void:
 	if not playtest and not journal.open(id):
@@ -244,6 +246,12 @@ func _start(id:int,resuming:=false,intro:=true) -> void:
 	ui.world=id/10
 	ui.index=id
 	bank.prepare(ui.world,route.has("boss"))
+	if ui.expert:
+		resuming=false
+		if intro:
+			mixer.set_scene(ui.world)
+			_show("briefing")
+			return
 	if intro and id%10==0 and not resuming and not journal.levels.has(str(id)):
 		return_from_intro="levels" if ui.screen!="menu" else "menu"
 		mixer.set_scene(ui.world)
@@ -260,10 +268,10 @@ func _start(id:int,resuming:=false,intro:=true) -> void:
 func _install() -> void:
 	fading=-1
 	var id:=int(pending.id)
-	if not snapshot and int(journal.checkpoint.get("id",-1))==id:
+	if not ui.expert and not snapshot and int(journal.checkpoint.get("id",-1))==id:
 		journal.checkpoint={}
 		journal.save()
-	adventure=Tour.new(pending,snapshot)
+	adventure=Tour.new(pending,snapshot,ui.expert)
 	pending={}
 	snapshot={}
 	ui.game=adventure
@@ -296,6 +304,7 @@ func _back() -> void:
 		"pause":_show("play")
 		"levels":_show("worlds")
 		"victory","lost":_to_map()
+		"briefing":_show("levels")
 		"intro":
 			if return_from_intro=="levels":_world(ui.world)
 			else:_show("menu")
@@ -329,7 +338,14 @@ func _command(action:String) -> void:
 		"back":_back()
 		"begin","home":_show("menu")
 		"worlds","stats","credits","collection":_show(what)
+		"blaze":
+			ui.expert=true
+			_world(journal.unlocked(true)/10)
+		"mode":
+			ui.expert=not ui.expert
+			ui.focus="level" if journal.open(ui.index) else "mode"
 		"play":
+			ui.expert=false
 			var save:=journal.checkpoint
 			_start(int(save.get("id",journal.unlocked())),not save.is_empty())
 		"level":_selected(ui.index)
@@ -370,7 +386,9 @@ func _command(action:String) -> void:
 		"retry":_start(adventure.id,false,false)
 		"next":
 			if ui.preview_only:_to_map()
-			elif adventure.id==99:_show("epilogue")
+			elif adventure.id==99:
+				if ui.expert:_to_map()
+				else:_show("epilogue")
 			else:_start(adventure.id+1)
 		"map":_to_map()
 		"less","more","volume":

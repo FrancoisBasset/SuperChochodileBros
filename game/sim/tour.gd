@@ -58,8 +58,9 @@ var chases:={}
 var drops:={}
 var volcanoes:={}
 var fresh:=true
+var blaze:Blaze
 
-func _init(level: Dictionary, saved := {}) -> void:
+func _init(level: Dictionary, saved := {}, trial:=false) -> void:
 	data = level
 	id = int(level.id)
 	world = floori(id/10.0)
@@ -67,8 +68,11 @@ func _init(level: Dictionary, saved := {}) -> void:
 	_create_stage()
 	start = stage.start
 	hero.spawn(start,stage)
+	if trial:
+		blaze=Blaze.new(id)
+		hero.lives=1
 	last_save = snapshot()
-	if accepts(level,saved):
+	if not trial and accepts(level,saved):
 		fresh=false
 		last_save = saved.duplicate(true)
 		_restore(last_save)
@@ -190,7 +194,8 @@ func result() -> Dictionary:
 	var bounty := 2500 if boss and boss.dead else 0
 	var bonus := maxi(0,int(data.par*60-time)) / 6
 	var score := style_points+coins*POINTS.coin+Journal.count(stars)*POINTS.star+shards*POINTS.shard+defeated*75+int(secret)*POINTS.secret+bounty+bonus+hero.hp*100
-	return {"id":id,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score}
+	return {"id":id,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score,
+		"peak":peak,"rev":_version,"continuous":fresh and not deaths,"blaze":blaze!=null}
 
 func step(axis: float, held: int) -> void:
 	events.clear()
@@ -267,6 +272,11 @@ func step(axis: float, held: int) -> void:
 		else:
 			say("Sceau brisé • Une étincelle te soigne !",96)
 	_chain()
+	if blaze:
+		blaze.tick(self)
+		if blaze.failure:
+			_failed_trial(blaze.failure)
+			return
 	if hero.hp <= 0 or stage.fell(hero.pos):
 		_fall()
 		return
@@ -275,6 +285,9 @@ func step(axis: float, held: int) -> void:
 		last_save = snapshot()
 		events.append(["checkpoint",start])
 	if hero.pos.x >= stage.goal.x-35 and absf(hero.pos.y-stage.goal.y)<176 and (not boss or boss.dead):
+		if blaze and not blaze.done():
+			_failed_trial("goal")
+			return
 		state = State.WON
 		hero.vel = Vector2.ZERO
 		events.append(["win",stage.goal])
@@ -283,7 +296,13 @@ func say(text: String, ticks := 182) -> void:
 	message = text
 	message_time = ticks
 
+func _failed_trial(reason:String)->void:
+	blaze.failure=reason
+	state=State.LOST
+	events.append(["lost",hero.pos])
+
 func _fall() -> void:
+	if blaze:blaze.failure="fall"
 	state = State.FALL
 	pending = 53
 	hero.lives -= 1
@@ -316,7 +335,7 @@ func _gain(amount:int)->void:
 	coins+=amount
 	if coins/50>awarded_coins:
 		awarded_coins=coins/50
-		hero.lives+=1
+		if not blaze:hero.lives+=1
 		events.append(["life",hero.pos])
 
 func _chain()->void:
@@ -687,7 +706,7 @@ func _collect(i: int) -> void:
 		"star":
 			stars |= 1 << int(item.value)
 		"life":
-			hero.lives += 1
+			if not blaze:hero.lives += 1
 		"shield":
 			hero.shield = 780
 		"haste":
@@ -877,6 +896,7 @@ func _guardian() -> void:
 
 func _send(foe:Critter,dir:float,lob:bool)->void:
 	foe.send(dir,lob,events)
+	events[-1].append("roller")
 	# Kick events for a wall jump include style points. A reusable Roulon
 	# awards those only on its first launch and on real impacts.
 	if foe.strummed:events[-1][0]="slide"

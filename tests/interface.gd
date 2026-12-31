@@ -142,6 +142,7 @@ func _start() -> void:
 	await click("pause","pause")
 	await click("map","levels")
 	await capture("continue")
+	await check_trial(last)
 	await click("level","play")
 	check(app.adventure.flag==last and app.adventure.hero.pos==g.start,"continue from selected level")
 	await click("pause","pause")
@@ -261,3 +262,54 @@ func click(key:String,to:String) -> void:
 	var timeout:=Time.get_ticks_msec()+12000
 	while app.fading and Time.get_ticks_msec()<timeout:await frame()
 	check(menu.screen==to,"button "+key+" -> "+to)
+
+func check_trial(last:int)->void:
+	var checkpoint:=app.journal.checkpoint.duplicate(true)
+	var previous:=app.journal.record(0).duplicate()
+	await click("mode","levels")
+	check(menu.expert,"switch to trial")
+	await click("level","briefing")
+	await click("back","levels")
+	await click("mode","levels")
+	await click("home","menu")
+	await click("blaze","levels")
+	await capture("blaze-map")
+	await click("level","briefing")
+	menu.screen_time=1
+	await capture("briefing")
+	await click("depart","play")
+	var g:=app.adventure
+	check(g.blaze!=null and g.hero.lives==1 and g.flag==-1 and g.time==0,"trial start")
+	await capture("blaze")
+	await click("pause","pause")
+	await capture("blaze-pause")
+	await click("resume","play")
+	g.time=g.blaze.limit-1
+	app._physics_process(Runner.STEP)
+	await capture("time-up")
+	check(menu.screen=="lost" and app.journal.checkpoint==checkpoint,"trial timeout keeps flag")
+	await click("retry","play")
+	g=app.adventure
+	check(g.blaze and not g.time,"restart challenge")
+	var p:=CampaignPilot.new(g,Route.load_file("res://tests/routes.json")["0"])
+	while g.state==Tour.State.PLAY and not p.error and p.idx<p.plan.size() and g.time<13000:p.update()
+	check(g.state==Tour.State.WON and g.blaze.done() and g.flag>=last,"successful challenge")
+	app.playfield.camera.snap=true
+	app._win()
+	menu.screen_time=1
+	await capture("blaze-win")
+	check(app.journal.record(0)==previous and app.journal.checkpoint==checkpoint,"campaign safe")
+	check(app.journal.stats.trials==1 and app.journal.record(0,true).time==g.time,"challenge saved")
+	await click("next","briefing")
+	check(menu.index==1,"next challenge")
+	await click("depart","play")
+	g=app.adventure
+	check(g.blaze.goal=="perfect","next challenge loaded")
+	g.hero.hits=1
+	app._physics_process(Runner.STEP)
+	await capture("hit")
+	check(menu.screen=="lost" and g.blaze.failure=="hit","first hit")
+	await click("map","levels")
+	await click("mode","levels")
+	await click("select/0","levels")
+	check(not menu.expert and menu.index==0,"switch to adventure")
