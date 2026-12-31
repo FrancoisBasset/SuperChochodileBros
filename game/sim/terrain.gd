@@ -38,6 +38,10 @@ func _init(level: Dictionary) -> void:
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
 		if f.type=="chain":margin+=absf(f.get("travel",114))
+		if f.type=="swing":
+			margin+=f.h
+			for j in range(cell(f.x-margin),cell(f.x+f.w+margin)+1):
+				voids[j]=maxf(voids.get(j,-INF),f.y+f.h+416)
 		_store(_fields,f.x-margin,f.x+f.w+margin,i)
 		if f.type in ["water","current"]:
 			var pool := Route.box(f)

@@ -30,6 +30,9 @@ var dive_age := 0
 var diving := false
 var sliding := 0
 var climbing := false
+var swing:=-1
+var grip_age:=0
+var released:=0
 var swimming := false
 var attack := 0
 var charge := 0
@@ -76,6 +79,9 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	sliding = 0
 	diving = false
 	climbing = false
+	swing=-1
+	grip_age=0
+	released=0
 	swimming = false
 	fx = {}
 	carrying = ""
@@ -146,6 +152,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	var down := bool(pad.held & Drive.DOWN)
 	var up := bool(pad.held & Drive.UP)
 	swimming = env.has("water")
+	if _swing(pad,env,floor_set,events):return
 	if not env.has("vine") or hit_stun > 0 or (on_floor and down):
 		climbing = false
 	elif (up or down) and not diving and not sliding and not (pad.held & Drive.JUMP):
@@ -257,6 +264,49 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	floor_set.move(self, STEP, belt, events)
 	_breath(pad,events)
 
+func _swing(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	released=maxi(released-1,0)
+	if not env.has("grip") or swimming or hit_stun:
+		swing=-1
+		return false
+	var drop:=bool(pad.held & Drive.DOWN)
+	if swing<0:
+		if drop or ground or diving or sliding or dash or released or climbing:return false
+		if terrain.head_blocked(env.end,HEIGHT):return false
+		swing=env.grip
+		grip_age=0
+		wall=0
+		wall_coyote=0
+		charge=0
+		spin=0
+		queued=0
+		dashes=1
+		jumping=0
+		buffer=0
+		events.append(["grip",env.end-Vector2(0,48)])
+	grip_age+=1
+	var moving:Vector2=env.speed
+	var safe:=not terrain.head_blocked(env.end,HEIGHT)
+	if safe:pos=env.end
+	vel=moving
+	if grip_age>3 and buffer>0 and not drop:
+		released=23
+		swing=-1
+		var d:=signf(pad.axis) if absf(pad.axis)>0.1 else face
+		vel.x=d*clampf(d*moving.x*0.56+375,231,592)
+		momentum=clampf(d*moving.x/365.0,0.0,1.24)
+		_launch(760+minf(112,maxf(-moving.y*0.38,0)),1,events)
+		events.append(["sling",pos])
+		return false
+	if drop or not safe:
+		released=20
+		swing=-1
+		vel.y=maxf(0,vel.y)
+		terrain.move(self,STEP,0.0,events)
+		return true
+	grace=0
+	return true
+
 func _breath(pad:Drive,events:Array)->void:
 	if hit_stun or diving or climbing:
 		charge=0
@@ -359,6 +409,8 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		return
 	hp -= 1
 	hits += 1
+	swing=-1
+	released=23
 	momentum=0.0
 	charge=0
 	queued=0

@@ -15,9 +15,9 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 	var cut:=snap or g.camera_cut or screen!=size
 	var arena:=g.boss and g.boss.active and not g.boss.dead
 	var center := screen.y*0.67
-	if h.climbing or h.swimming or h.fx.has("wind"):
+	if h.swing>=0 or h.climbing or h.swimming or h.fx.has("wind"):
 		center = screen.y*0.56
-	if cut or h.ground or h.climbing or h.swimming or h.fx.has("wind"):
+	if cut or h.ground or h.swing>=0 or h.climbing or h.swimming or h.fx.has("wind"):
 		base=p.y
 	else:
 		var under:=g.stage.floor_y(p)

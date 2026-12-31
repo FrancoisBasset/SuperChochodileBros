@@ -316,7 +316,18 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		arm=[-1.42,-1.42]
 		spread=-0.33
 		lean-=0.09
-	if h.climbing:
+	if h.swing>=0:
+		var angle:float=h.fx.get("angle",0.0)
+		yaw=1.47
+		lean=angle*h.face*0.62-0.11
+		neck=-lean*0.91
+		arm=[-2.89+0.07*w,-2.61-0.07*w]
+		leg=[-0.31-angle*h.face,0.46-angle*h.face*0.58]
+		bend=-0.16
+		tilt=angle*0.71
+		jaw=0.38
+		spread=0.24
+	elif h.climbing:
 		var a:=h.pos.y*0.037
 		bend=cos(a)*0.092
 		yaw=2.84
@@ -353,7 +364,7 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		arm=[-2.8,-2.8]
 		tilt=-0.21
 		closed=true
-	if h.attack>9 and not h.climbing and not h.sliding:
+	if h.attack>9 and not h.climbing and not h.sliding and h.swing<0:
 		var a:=maxf(0,(h.attack-10)/10.0)
 		neck=-lean+0.082-a*0.22
 		yaw=1.34

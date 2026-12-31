@@ -122,6 +122,35 @@ func update() -> void:
 				var tx:=s.original.get_center().x+s.motion.x*cos(aimed)
 				horizontal=_aim(tx-h.pos.x)
 				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"grip":
+			buttons=0
+			var vine:Dictionary=game.data.fields[int(target.vine)]
+			if h.swing>=0:
+				next()
+			elif launch<0:
+				var when:=Fields.phase(vine,game.t+68)
+				if absf(target.edge-h.pos.x)<26 and when>=0.709 and when<0.809:
+					launch=game.t
+				else:horizontal=_aim(target.edge-h.pos.x)
+			if launch>=0:
+				var elapsed:=game.t-launch
+				var grip:=Fields.swing_end(vine,game.t+maxi(68-elapsed,0))
+				horizontal=_aim(grip.x-h.pos.x)
+				if elapsed<23 or elapsed>=26:buttons=Drive.JUMP
+		"sling":
+			buttons=0
+			if ready:
+				next()
+			elif launch<0:
+				if h.swing>=0:
+					horizontal=1
+					var vine:Dictionary=game.data.fields[h.swing]
+					var phase:=Fields.phase(vine,game.t)
+					if phase>=0.10 and phase<0.18:launch=game.t
+			if launch>=0:
+				var t:=game.t-launch
+				if t<23 or t>=31:buttons=Drive.JUMP
+				if t==target.get("dash",-1):buttons|=Drive.USE
 		"kick":
 			buttons=0
 			if ready:
@@ -130,7 +159,7 @@ func update() -> void:
 				horizontal=_aim(dx) if absf(dy)<5 else 1.0
 				if dy < -20 and not (game.control.held & Drive.JUMP):buttons=Drive.JUMP
 			else:
-				if h.pos.y<at.y-6:
+				if h.pos.y<at.y-6 and h.vel.x>=0 and not h.wall:
 					horizontal=_aim(dx)
 				elif h.wall_coyote>0 and h.wall and h.vel.y>-253:
 					if not (game.control.held & Drive.JUMP):
@@ -265,6 +294,8 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 			launch = game.t
 			var height: float = mark.sy-at.y
 			twice = absf(dx)>252 or height>90 or absf(height)<3 or (deck!=null)
+		elif not from and h.invul>53 and not h.jumping and h.vel.y>0 and game.stage.floor_y(h.pos)<h.pos.y+48:
+			horizontal=0.0
 		elif not from and h.vel.y>0 and (distance<99 or age>100):
 			launch = game.t
 			twice = false

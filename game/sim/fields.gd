@@ -15,8 +15,18 @@ static func active(f: Dictionary, t: int) -> bool:
 static func warning(f: Dictionary, t: int) -> bool:
 	return f.type in TIMED and phase(f,t) >= 0.44 and phase(f,t)<0.62
 
+## One clock and one point of attachment for vines, impacts and drawing.
+static func pivot(f:Dictionary)->Vector2:
+	return Vector2(f.x+f.w*0.5,f.y)
+
+static func swing_end(f:Dictionary,t:int)->Vector2:
+	var angle:float=deg_to_rad(clampf(f.get("travel",46.0),2.0,82.0))*sin(phase(f,t)*TAU)
+	return pivot(f)+Vector2(sin(angle),cos(angle))*f.h
+
 static func bounds(f: Dictionary, t: int) -> Rect2:
 	var r := Route.box(f)
+	if f.type=="swing":
+		return Rect2(pivot(f),Vector2.ZERO).expand(swing_end(f,t)).grow(50)
 	if f.type=="chain":
 		return r.grow(f.get("travel",114))
 	if f.has("dx") or f.has("dy"):
@@ -35,6 +45,14 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 	for index in stage.fields(player.pos.x):
 		var f: Dictionary = data.fields[index]
 		if switches.has(f.get("link","")):
+			continue
+		if f.type=="swing":
+			var tip:=swing_end(f,t)
+			if player.swing==index or (player.swing<0 and tip.distance_to(player.pos-Vector2(0,48))<69.0):
+				env.grip=index
+				env.end=tip+Vector2(0,48)
+				env.speed=(tip-swing_end(f,t-1))*60.0
+				env.angle=(tip-pivot(f)).angle()-PI/2
 			continue
 		var b := bounds(f,t)
 		if not b.intersects(player.body()):

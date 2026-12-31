@@ -138,7 +138,7 @@ func _player(o: Vector2) -> void:
 		var diff := clampf((support-h.pos.y)/270,0,1)
 		var landing:=Vector2(foot.x,support-o.y+2)
 		shadow(landing,56-22*diff,0.83-0.44*diff)
-		if prefs.guide and not h.ground and not h.swimming and not h.climbing and diff>0.15:
+		if prefs.guide and h.swing<0 and not h.ground and not h.swimming and not h.climbing and diff>0.15:
 			var spot:=Color("ffea7cd0")
 			draw_set_transform(landing,0,Vector2(1,0.27))
 			draw_arc(Vector2.ZERO,18-diff*5,0,TAU,32,spot,3.8,true)

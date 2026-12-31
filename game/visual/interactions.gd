@@ -27,6 +27,8 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 		match f.type:
 			"water","current":
 				_water(c,b,int(f.get("force",0)))
+			"swing":
+				_swing(c,Fields.pivot(f)-o,Fields.swing_end(f,g.t)-o)
 			"vine":
 				_vine(c,b)
 			"wind","well":
@@ -122,6 +124,30 @@ func _water(c: Ink,b: Rect2,flow: int) -> void:
 		if flow and j%5==1:
 			var dir:=signf(flow)
 			c.line_strip([p+Vector2(0,-11),p+Vector2(14*dir,0),p+Vector2(0,11)],Color("ecffffcc"),4)
+
+func _swing(c:Ink,p:Vector2,q:Vector2)->void:
+	var v:=q-p
+	var n:=v.orthogonal().normalized()
+	c.draw_line(p,q,Color("193b42"),17,true)
+	c.draw_line(p,q,Color("54913a"),12,true)
+	c.draw_line(p+n*3,q+n*3,Color("ceef49"),4,true)
+	for j in 6:
+		var at:=p+v*((j+1.0)/8.0)
+		var d:=n*(1 if j%2==0 else -1)
+		c.ellipse(at+d*16,22,10,Color("176253"),d.angle()+0.52)
+		c.ellipse(at+d*16-Vector2(0,4),22,8,Color("8ac530"),d.angle()+0.52)
+		c.ellipse(at+d*16-Vector2(1,6),17,3,Ink.MINT,d.angle()+0.52)
+	c.draw_circle(p,26,Color("1a4540"),true,-1,true)
+	for j in 6:
+		var ray:=Vector2.from_angle(j*PI/3+v.angle())
+		c.ellipse(p+ray*19,23,13,Color("66d647"),ray.angle())
+	c.glow(q,78,Color("fff99893"))
+	for center in [p,q]:
+		c.draw_circle(center,23,Ink.NAVY,true,-1,true)
+		c.draw_circle(center,19,Color("f6840b"),true,-1,true)
+		c.draw_circle(center-Vector2(0,3),17,Ink.HONEY,true,-1,true)
+		c.draw_circle(center-Vector2(0,3),11,Color("734a24"),true,-1,true)
+		c.draw_circle(center-Vector2(6,16),4,Ink.MILK,true,-1,true)
 
 func _vine(c: Ink,b: Rect2) -> void:
 	var x:=b.get_center().x

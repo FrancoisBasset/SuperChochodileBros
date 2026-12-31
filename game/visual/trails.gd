@@ -40,7 +40,7 @@ func consume(events: Array, accent: Color) -> void:
 					"vault":label="Super saut !"
 				if label:callouts.append({"text":label,"at":p,"age":0.0})
 				spray(p,9,Ink.HONEY if e[0]!="ring" else Ink.MINT,"star",0.8,false)
-			"dash","ready":
+			"dash","ready","grip","sling":
 				spray(p,12,Ink.MINT,"spark",0.74,false)
 			"nova":
 				spray(p,15,Color("ff9343"),"spark",1.14,false)

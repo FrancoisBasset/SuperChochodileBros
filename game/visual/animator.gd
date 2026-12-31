@@ -17,7 +17,7 @@ func _choose(h: Runner, win: bool, fall: bool) -> String:
 	if fall or (h.hit_stun>0 and not h.sliding): return "hurt"
 	if h.diving: return "dive"
 	if h.sliding: return "slide"
-	if h.climbing: return "climb"
+	if h.swing>=0 or h.climbing: return "climb"
 	if h.attack>12: return "fire"
 	if h.swimming: return "swim"
 	if h.carrying: return "carry"

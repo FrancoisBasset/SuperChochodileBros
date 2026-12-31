@@ -736,3 +736,22 @@ func test_advanced() -> void:
 		g.step(-1,0)
 		if not g.hero.ground:landed=false
 	check(landed and g.hero.pos.y==500,"reverse over uphill seam")
+
+	scene=base()
+	scene.fields=[{"type":"swing","x":84,"y":88,"w":72,"h":335,"travel":42,"period":220}]
+	g=Tour.new(scene)
+	g.step(0,Drive.JUMP)
+	g.step(0,0)
+	check(g.hero.swing==0 and has_event(g,"grip"),"natural catch on a swinging vine")
+	play(g,14)
+	check(g.hero.pos.distance_to(Fields.swing_end(scene.fields[0],g.t)+Vector2(0,48))<0.001,"hand follows the moving anchor")
+	g.step(1,Drive.JUMP)
+	check(g.hero.swing<0 and g.hero.vel.x>Runner.RUN_SPEED and g.hero.vel.y< -700 and has_event(g,"sling"),"launch in the direction of swing")
+	play(g,4,1,Drive.JUMP)
+	check(g.hero.swing<0 and g.hero.jumping==1,"cannot latch again during release")
+	g=Tour.new(scene)
+	g.step(0,Drive.JUMP)
+	g.step(0,0)
+	g.step(0,Drive.DOWN)
+	check(g.hero.swing<0 and g.hero.vel.y>=0,"let go into a lower route")
+

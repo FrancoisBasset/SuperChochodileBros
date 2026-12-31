@@ -317,7 +317,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling":
 				add+=1
 	if add:
 		combo+=add
@@ -403,7 +403,7 @@ func _fields_and_pickups() -> void:
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
 			"ring":
-				if dist<54 and not hero.ground and not hero.climbing and not hero.swimming and int(rings.get(i,0))<=t:
+				if dist<54 and not hero.ground and hero.swing<0 and not hero.climbing and not hero.swimming and int(rings.get(i,0))<=t:
 					rings[i]=t+90
 					hero.dashes=1
 					hero.jumping=1
@@ -523,6 +523,7 @@ func _use(i: int) -> void:
 				hero.diving = false
 				hero.sliding = 0
 				hero.climbing = false
+				hero.swing=-1
 				hero.jumping = 0
 				hero.dashes=1
 				hero.wall=0.0

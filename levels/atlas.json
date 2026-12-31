@@ -81,82 +81,82 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 75,
+    "par": 90,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-    "length": 12590,
-    "coins": 95,
+    "length": 15458,
+    "coins": 111,
     "shards": 6
   },
   {
     "name": "Les tam-tams de bois",
-    "par": 85,
-    "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
-    "length": 14779,
-    "coins": 81,
-    "shards": 4
-  },
-  {
-    "name": "Les sources cachées",
-    "par": 85,
-    "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
-    "length": 13681,
-    "coins": 92,
-    "shards": 6
-  },
-  {
-    "name": "Fruits de braise",
-    "par": 90,
-    "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
-    "length": 14773,
-    "coins": 80,
-    "shards": 8
-  },
-  {
-    "name": "La ronde des lianes",
-    "par": 95,
-    "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
-    "length": 15799,
-    "coins": 96,
-    "shards": 7
-  },
-  {
-    "name": "Des feuilles pour radeaux",
-    "par": 105,
-    "hint": "Les radeaux oscillent au-dessus du vide. Garde un saut de réserve.",
-    "length": 16863,
-    "coins": 92,
-    "shards": 6
-  },
-  {
-    "name": "Le temple enfoui",
     "par": 110,
-    "hint": "Les deux runes gravées se lisent de droite à gauche.",
-    "length": 18392,
-    "coins": 76,
-    "shards": 11
-  },
-  {
-    "name": "Le nid des ronces",
-    "par": 100,
-    "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 16776,
-    "coins": 112,
+    "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
+    "length": 18806,
+    "coins": 96,
     "shards": 5
   },
   {
-    "name": "La cime écarlate",
-    "par": 125,
-    "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
-    "length": 20271,
-    "coins": 139,
+    "name": "Les sources cachées",
+    "par": 105,
+    "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
+    "length": 17251,
+    "coins": 108,
     "shards": 7
   },
   {
+    "name": "Fruits de braise",
+    "par": 105,
+    "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
+    "length": 17495,
+    "coins": 90,
+    "shards": 9
+  },
+  {
+    "name": "La ronde des lianes",
+    "par": 125,
+    "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
+    "length": 20895,
+    "coins": 112,
+    "shards": 8
+  },
+  {
+    "name": "Des feuilles pour radeaux",
+    "par": 130,
+    "hint": "Les radeaux oscillent au-dessus du vide. Garde un saut de réserve.",
+    "length": 20954,
+    "coins": 104,
+    "shards": 7
+  },
+  {
+    "name": "Le temple enfoui",
+    "par": 130,
+    "hint": "Les deux runes gravées se lisent de droite à gauche.",
+    "length": 21152,
+    "coins": 88,
+    "shards": 12
+  },
+  {
+    "name": "Le nid des ronces",
+    "par": 125,
+    "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
+    "length": 21068,
+    "coins": 121,
+    "shards": 6
+  },
+  {
+    "name": "La cime écarlate",
+    "par": 145,
+    "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
+    "length": 24441,
+    "coins": 152,
+    "shards": 8
+  },
+  {
     "name": "La cour du roi",
-    "par": 85,
+    "par": 90,
     "hint": "Surveille le sol. Les racines surgissent sous tes pieds.",
-    "length": 8040,
-    "coins": 34,
+    "length": 9431,
+    "coins": 35,
     "shards": 4
   },
   {
