@@ -16,8 +16,8 @@ func _start()->void:
 	model.msaa_3d=Viewport.MSAA_4X
 	var runner:=Runner.new()
 	runner.ground=Platform.new({"type":"land","x":0,"y":0,"w":300,"h":118},0)
-	var sheet:=Image.create(6*192,192,false,Image.FORMAT_RGBA8)
-	for i in 6:
+	var sheet:=Image.create(Atlas.COSTUMES.size()*192,192,false,Image.FORMAT_RGBA8)
+	for i in Atlas.COSTUMES.size():
 		model.reset()
 		model.pose(runner,"idle",21,i,0,21)
 		model.turn.rotation.y=0.922

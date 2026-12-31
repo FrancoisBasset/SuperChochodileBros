@@ -172,6 +172,11 @@ func _start() -> void:
 	check(app.journal.costume==6,"equip earned crown")
 	await capture("crown")
 	await click("back","menu")
+	await click("worlds","worlds")
+	await click("world/0","levels")
+	await click("level","play")
+	check(app.playfield.suit==6 and app.bank.slices.portraits.size()==Atlas.COSTUMES.size(),"all outfit portraits")
+	await capture("crown-run")
 	check(app.bank.problems.is_empty(),"all requested data loaded")
 	app.mixer.silence()
 	await create_timer(0.12).timeout

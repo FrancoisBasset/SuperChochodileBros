@@ -4,7 +4,7 @@ extends RefCounted
 ## Optional desktop diagnostic. Read real imported files, including those in the release PCK.
 ## Nothing is downloaded or written to the player's profile.
 const TILES := {
-	"cliffs":10, "costumes":6, "portraits":6, "dangers":20, "fauna_0":15, "fauna_1":15,
+	"cliffs":10, "costumes":6, "dangers":20, "fauna_0":15, "fauna_1":15,
 	"garden_0":15, "garden_1":15, "guardians_a":6, "guardians_b":6,
 	"islands":10, "mechanisms":16, "platforms":10, "treasures":25
 }
@@ -106,6 +106,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 	print("Installation • ",OS.get_name()," • ",ProjectSettings.get_setting("application/config/version"))
 	var pending:=TILES.duplicate()
+	pending.portraits=Atlas.COSTUMES.size()
 	for w in 10:
 		bank.prepare(w,true)
 		var deadline:=Time.get_ticks_msec()+30000
