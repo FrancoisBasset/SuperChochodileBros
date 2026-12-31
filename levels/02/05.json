@@ -73,9 +73,9 @@
     {"type": "chain", "x": 16721, "y": -568, "w": 26, "h": 26, "travel": 142, "period": 295, "phase": 42, "speed": 1}
   ],
   "items": [
-    {"type": "coin", "x": 367, "y": 394},
-    {"type": "coin", "x": 445, "y": 290},
-    {"type": "coin", "x": 523, "y": 305},
+    {"type": "coin", "x": 368, "y": 387},
+    {"type": "coin", "x": 444, "y": 319},
+    {"type": "coin", "x": 710, "y": 349},
     {"type": "coin", "x": 782, "y": 344},
     {"type": "coin", "x": 876, "y": 370},
     {"type": "flower", "x": 98, "y": 482},
