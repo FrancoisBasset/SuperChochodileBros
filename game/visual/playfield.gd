@@ -6,6 +6,10 @@ const WATER:=preload("res://game/visual/water.gdshader")
 var waters:Array[ColorRect]=[]
 var g: Tour
 var figure: Ember
+var echo: Ember
+var double: Animator
+var race: Encore
+var opacity:=0.0
 var depth_stage:Diorama
 var projection:=false
 var animator:=Animator.new()
@@ -39,6 +43,10 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	g=tour
 	art=bank
 	if figure:figure.reset()
+	if echo:echo.reset()
+	race=Encore.new(g,journal)
+	double=Animator.new()
+	opacity=0.0
 	prefs=journal.prefs
 	suit=journal.costume
 	camera=CameraRig.new()
@@ -58,6 +66,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	advance(0,screen)
 
 func motion() -> void:
+	race.frame(g)
 	if g.stage != landscape.stage:
 		landscape=Landscape.new(g.stage)
 		sparkle=0
@@ -72,7 +81,7 @@ func motion() -> void:
 	if g.hero.haste and g.t%5==1:
 		trails.spray(g.hero.center(),2,Color("fff3a7"),"spark",0.58)
 	if g.hero.dash:
-		trails.spray(g.hero.center()-Vector2(35*g.hero.face,0),3,Color("51fbff"),"spark",0.47,false)
+		trails.spray(g.hero.center()-35*_heading(g.hero),3,Color("51fbff"),"spark",0.47,false)
 	elif g.hero.wall and not g.hero.ground and g.t%4==0:
 		trails.spray(g.hero.center()+Vector2(18*g.hero.wall,21),2,MILK,"dust",0.31)
 	elif g.hero.boost:
@@ -104,9 +113,10 @@ func advance(dt: float,screen: Vector2) -> void:
 			add_child(figure)
 		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.086
 		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight,horizon.light)
+	_chase()
 	var flare:=Vector2(-1000,-1000)
 	if sparkle>0:
-		flare=g.hero.center()-camera.offset+Vector2(62*g.hero.face,-6)
+		flare=g.hero.center()-camera.offset+Vector2(62*g.hero.face,-6).rotated(g.hero.angle if g.hero.planet>=0 else 0.0)
 	elif g.boss and g.boss.active and not g.boss.dead:
 		flare=g.boss.weak()-camera.offset
 	else:
@@ -179,6 +189,7 @@ func _draw() -> void:
 	interaction.draw_objects(self,o,size,depth_stage!=null)
 	actors.inhabitants(self,o,size,depth_stage!=null)
 	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null)
+	if opacity>0:_rival(o)
 	_player(o)
 	actors.projectiles(self,o,size)
 	actors.outline(self,o)
@@ -241,15 +252,17 @@ func _player(o: Vector2) -> void:
 			draw_line(a,a-dir*(69+j%3*29),Color("83ffffac"),5.8,true)
 			draw_arc(a-dir*(88+j%3*29),4+j%2*4,0,TAU,11,Ink.MILK,1.6,true)
 	if h.dash:
+		var dir:=_heading(h)
 		var src:=center+Vector2(0,-6)
+		var side:=dir.orthogonal()
 		for j in 7:
-			var start:=src+Vector2(0,(j-3)*7.41)
-			var b:=start-Vector2(106+58*cos(j*1.6+g.t*0.3),0)*h.face
-			triangle(start-Vector2(0,7),b,start+Vector2(0,7),Color("ccfcffbe") if j%2 else Color("21e5ff86"))
-		glow(src-Vector2(56*h.face,0),118,Color("50dfffd8"),0.43)
+			var start:=src+side*(j-3)*7.41
+			var b:=start-dir*(106+58*cos(j*1.6+g.t*0.3))
+			triangle(start-side*7,b,start+side*7,Color("ccfcffbe") if j%2 else Color("21e5ff86"))
+		glow(src-dir*56,118,Color("50dfffd8"),0.43)
 	if h.charge>9:
 		var f:=clampf(h.charge/float(Runner.CHARGE_TICKS),0,1)
-		var jaw:=center+Vector2(40*h.face,-16 if not h.sliding else -1)
+		var jaw:=center+Vector2(40*h.face,-16 if not h.sliding else -1).rotated(h.angle if h.planet>=0 else 0.0)
 		glow(jaw,48*f,Color("ff7322c5"))
 		draw_circle(jaw,13*f,Color("ff9f19"),true,-1,true)
 		draw_circle(jaw-Vector2(2,1),8*f,Color("fff6ad"),true,-1,true)
@@ -272,7 +285,9 @@ func _player(o: Vector2) -> void:
 		var extent:=Vector2.ONE*Ember.UNIT*ratio
 		if h.sliding:pivot.y+=3
 		if h.diving:pivot.y-=2
-		if h.dash:pivot.y-=6
+		if h.dash:
+			pivot.y-=6
+			if h.fx.has("space"):angle=Vector2(absf(h.jet.x),h.jet.y).angle()
 		if suit==5:glow(center,84,Color("d4a9ff83"))
 		if h.planet>=0:
 			pivot=center+Vector2.UP.rotated(h.angle)*(Ember.CENTER*ratio-Runner.HEIGHT*0.5-2)
@@ -288,4 +303,56 @@ func _player(o: Vector2) -> void:
 			foot=center+Vector2(0,10)+Vector2.UP.rotated(h.angle)*10+Vector2(0,Runner.HEIGHT*0.5)
 		animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1.16,Color(1,1,1,alpha),angle)
 	if h.carrying:
-		sprite("mechanisms",11,center+Vector2(37*h.face,1),44,WHITE)
+		sprite("mechanisms",11,center+Vector2(37*h.face,1).rotated(h.angle if h.planet>=0 else 0.0),44,WHITE)
+
+func _heading(h:Runner)->Vector2:
+	return h.jet.normalized() if h.fx.has("space") and h.jet else Vector2(h.face,0)
+
+## The record holder has a separate world, animator and camera texture.
+## Fade it out where silhouettes overlap and at the edges of the screen.
+func _chase()->void:
+	opacity=0.0
+	if not prefs.mirror or not race.leader or g.state!=Tour.State.PLAY:return
+	var h:=race.leader.hero
+	var p:=h.center()-camera.offset
+	var margin:=minf(minf(p.x,size.x-p.x),minf(p.y,size.y-p.y))
+	var distance:=p.distance_to(g.hero.center()-camera.offset)
+	opacity=0.59*smoothstep(-43,71,margin)*smoothstep(66,151,distance)
+	opacity*=1.0-smoothstep(race.best,race.best+50,g.time)
+	if opacity<=0:return
+	double.update(h,g.time,race.leader.state==Tour.State.WON)
+	if not projection or low:return
+	if not echo:
+		echo=Ember.new(144)
+		echo.name="Record"
+		echo.msaa_3d=Viewport.MSAA_DISABLED
+		echo.varnish.set_shader_parameter("echo",1.0)
+		add_child(echo)
+	echo.pose(h,double.state,g.time,0,g.world,g.time-double.since)
+
+func _rival(o:Vector2)->void:
+	var h:=race.leader.hero
+	var foot:=h.pos-o
+	var mid:=h.center()-o
+	var tint:=Color("67edff",opacity)
+	var tilt:=h.angle if h.planet>=0 else 0.0
+	glow(mid,84,Color("66dfff",opacity*0.55),0.66)
+	if projection and not low:
+		var pivot:=foot-Vector2(0,44.5)
+		if h.sliding:pivot.y+=3
+		if h.diving:pivot.y-=2
+		if h.dash:
+			pivot.y-=6
+			if h.fx.has("space"):tilt=Vector2(absf(h.jet.x),h.jet.y).angle()*h.face
+		if h.planet>=0:pivot=mid+Vector2.UP.rotated(tilt)*(44.5-Runner.HEIGHT*0.5)
+		var extent:=Vector2.ONE*Ember.UNIT*0.99
+		draw_set_transform(pivot,tilt)
+		draw_texture_rect(echo.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,opacity))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	else:
+		double.paint(self,foot+Vector2(0,3),g.time,0,h.face,1.16,tint,tilt*h.face)
+	var p:=mid-Vector2(0,79)
+	var amount:=opacity/0.59
+	pill(p,Vector2(91,26),Color(NAVY,amount*0.86),13)
+	txt("Record",p,18,Color("a7faff",amount))
+	triangle(p+Vector2(-6,13),p+Vector2(6,13),p+Vector2(0,20),Color("a7faff",amount))

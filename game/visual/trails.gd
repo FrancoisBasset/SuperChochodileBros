@@ -29,6 +29,8 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"guard":
+				spray(p,9,Ink.SKY,"spark",0.47,false)
 			"flip":
 				spray(p,11,Color("ee8aff") if e[2] else Ink.MINT,"spark",0.73)
 			"reflect":

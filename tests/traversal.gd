@@ -96,6 +96,10 @@ func _start() -> void:
 	app.mixer.silence()
 	while not app.bank.poll():await process_frame
 	await create_timer(0.18).timeout
+	for i in 100:
+		var tape:=Encore.location(profile,i,false)
+		if FileAccess.file_exists(tape):
+			check(DirAccess.remove_absolute(ProjectSettings.globalize_path(tape))==OK,"remove run")
 	for suffix in ["",".new",".bak"]:
 		var file:String=profile+suffix
 		if FileAccess.file_exists(file):
@@ -154,6 +158,7 @@ func traverse(id:int) -> void:
 	check(app.pad.pressed.is_empty() and app.pad.stick==Vector2.ZERO,"controller release")
 	var saved:=Journal.new(profile)
 	check(not saved.recovered and saved.wins==id+1 and saved.record(id).score==real.result().score,"score on disk")
+	check(saved.record(id).get("ghost")==real.time and FileAccess.file_exists(app.playfield.race.file_name),"saved ghost")
 	check(saved.stats.stars==3*(id+1) and saved.stats.secrets==id+1 and saved.open(mini(id+1,99)),"unlocks")
 	check(saved.checkpoint.is_empty() and saved.played==steps,"completed run saved")
 	results+=1

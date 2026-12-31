@@ -79,6 +79,13 @@ const MANUAL := [
 		["Perdre du temps","Un coup coûte une seconde","Sans dégâts interdit les coups"],
 		["Records distincts","Une victoire ouvre la suite","La collection reste en aventure"]
 	]],
+	["Record","Courir contre son fantôme",[
+		["Faire une trace","Termine le niveau sans mourir","Pars du début du niveau"],
+		["Rejouer","Ton record apparaît en bleu","Il ne touche aucun objet"],
+		["Drapeau","Temps vert si tu es en avance","Orange si tu as du retard"],
+		["Après une chute","Le fantôme attend le départ","Les autres records restent"],
+		["Réglages","Masque le fantôme ou les écarts","Le chrono continue de tourner"]
+	]],
 	["Constellation","Progression et sauvegarde",[
 		["Drapeau vert","Reviens ici après une chute","Sauvegarde sur l’appareil"],
 		["Étoiles et reliques","Termine le niveau pour valider","Rejoue pour compléter"],
@@ -104,10 +111,10 @@ static func settings(c: Interface) -> void:
 	else:c.sky()
 	c.header("Paramètres")
 	var mid:=c.center+Vector2(0,39)
-	c.card(mid,Vector2(995,514))
+	c.card(mid,Vector2(995,555))
 	var prefs:=c.journal.prefs
 	for i in 2:
-		var y:=mid.y-186+81*i
+		var y:=mid.y-216+74*i
 		var field: String=["music","sound"][i]
 		var name: String=["Musique","Effets et ambiance"][i]
 		var val:int=prefs[field]
@@ -126,12 +133,12 @@ static func settings(c: Interface) -> void:
 		c.draw_circle(point,19,Ink.HONEY if c.hot(key) else Ink.MILK,true,-1,true)
 		c.draw_circle(point,9,Interface.SKY_BLUE,true,-1,true)
 		c.txt("%d%%"%val,mid+Vector2(439,y-mid.y),21,Ink.SKY,false)
-	c.draw_line(mid+Vector2(-442,-56),mid+Vector2(442,-56),Color("668ab4"),1.8,true)
-	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"]]
+	c.draw_line(mid+Vector2(-442,-97),mid+Vector2(442,-97),Color("668ab4"),1.8,true)
+	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"],["mirror","Fantôme du record"],["splits","Écarts aux drapeaux"]]
 	for i in toggles.size():
 		var pair:Array=toggles[i]
 		var key:String=pair[0]
-		var p:=mid+Vector2(-224+448*(i%2),-14+65*(i/2))
+		var p:=mid+Vector2(-224+448*(i%2),-56+65*(i/2))
 		var name:="toggle/"+key
 		c.register(name,Rect2(p-Vector2(210,30),Vector2(420,60)))
 		c.pill(p,Vector2(418,60),Interface.SURF.lightened(0.13) if c.hot(name) else Interface.SURF,19,Ink.HONEY if c.hot(name) else Ink.NAVY,2)
@@ -142,7 +149,7 @@ static func settings(c: Interface) -> void:
 			var button:=p+Vector2(146,0)
 			c.pill(button,Vector2(74,38),Interface.TEAL if prefs[key] else Ink.DARK,19)
 			c.draw_circle(button+Vector2(17 if prefs[key] else -17,0),14,Ink.WHITE,true,-1,true)
-	c.txt("Modifications enregistrées automatiquement",mid+Vector2(0,230),18,Interface.MUTED,false)
+	c.txt("Modifications enregistrées automatiquement",mid+Vector2(0,248),18,Interface.MUTED,false)
 
 static func guide(c: Interface) -> void:
 	if c.paused_from:c.draw_rect(c.box,Color("141932ba"))

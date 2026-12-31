@@ -42,7 +42,7 @@ func _start() -> void:
 				check(app.journal.prefs.music==value+10,"music")
 				await click("less/music",screen)
 				swipe_volume()
-				for key in ["power","shake","hints","rumble","lefty"]:
+				for key in ["power","shake","hints","rumble","lefty","mirror","splits"]:
 					var old:bool=app.journal.prefs[key]
 					await click("toggle/"+key,screen)
 					check(app.journal.prefs[key]!=old,key+" toggle")
@@ -266,6 +266,8 @@ func click(key:String,to:String) -> void:
 func check_trial(last:int)->void:
 	var checkpoint:=app.journal.checkpoint.duplicate(true)
 	var previous:=app.journal.record(0).duplicate()
+	var path:="user://race-%d.save"%Time.get_ticks_usec()
+	app.journal.path=path
 	await click("mode","levels")
 	check(menu.expert,"switch to trial")
 	await click("level","briefing")
@@ -292,7 +294,9 @@ func check_trial(last:int)->void:
 	g=app.adventure
 	check(g.blaze and not g.time,"restart challenge")
 	var p:=CampaignPilot.new(g,Route.load_file("res://tests/routes.json")["0"])
-	while g.state==Tour.State.PLAY and not p.error and p.idx<p.plan.size() and g.time<13000:p.update()
+	while g.state==Tour.State.PLAY and not p.error and p.idx<p.plan.size() and g.time<13000:
+		p.update()
+		app.playfield.motion()
 	check(g.state==Tour.State.WON and g.blaze.done() and g.flag>=last,"successful challenge")
 	app.playfield.camera.snap=true
 	app._win()
@@ -310,6 +314,27 @@ func check_trial(last:int)->void:
 	await capture("hit")
 	check(menu.screen=="lost" and g.blaze.failure=="hit","first hit")
 	await click("map","levels")
-	await click("mode","levels")
 	await click("select/0","levels")
+	await click("level","briefing")
+	await click("depart","play")
+	var race:=app.playfield.race
+	check(race.leader!=null and race.best==app.journal.record(0,true).time,"challenge playback")
+	for i in 55:app._physics_process(Runner.STEP)
+	await capture("echo")
+	check(app.playfield.opacity>0 and app.playfield.echo!=null,"render ghost")
+	await click("pause","pause")
+	await click("settings","settings")
+	await click("toggle/mirror","settings")
+	await click("back","pause")
+	await click("resume","play")
+	check(app.playfield.opacity==0,"hide ghost")
+	await click("pause","pause")
+	await click("settings","settings")
+	await click("toggle/mirror","settings")
+	await click("back","pause")
+	await click("map","levels")
+	app.journal.path=""
+	for name in [path,path+".bak",path+".new",race.file_name]:
+		if FileAccess.file_exists(name):DirAccess.remove_absolute(name)
+	await click("mode","levels")
 	check(not menu.expert and menu.index==0,"switch to adventure")

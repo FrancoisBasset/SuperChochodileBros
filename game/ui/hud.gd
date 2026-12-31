@@ -17,6 +17,13 @@ static func play(c: Interface) -> void:
 	elif not g.blaze:
 		_progress(c,Vector2(center,y))
 	if g.blaze:_trial(c,Vector2(center,y),boss)
+	if c.field and c.field.race and c.field.race.split_ticks and c.journal.prefs.splits:
+		var race:=c.field.race
+		var point:=Vector2(center,y+(122 if boss and g.blaze else (92 if boss else 63)))
+		var label:=("%+.2f s"%(race.difference/60.0)).replace(".",",")
+		if not race.difference:label="À égalité"
+		c.pill(point,Vector2(134,35),Color("111b39ef"),17)
+		c.txt(label,point,22,Ink.MINT if race.difference<=0 else Color("ffac73"))
 	var col:=0
 	for entry in ["shield","magnet","haste"]:
 		var left: int=h.get(entry)
@@ -270,6 +277,9 @@ static func victory(c: Interface) -> void:
 	if bonus:text="Sceau de "+Atlas.SEALS[c.world]+" obtenu"
 	if c.game.blaze:
 		text=("Nouveau record !" if best else "Défi accompli")+"    •    %d / 100 Brasiers"%c.journal.stats.trials
+	if c.field and c.field.race and c.field.race.faster and not bonus:
+		text="Nouveau fantôme   •   "+Atlas.clock(r.time,true)
+		if c.game.blaze:text+="    •    %d / 100 Brasiers"%c.journal.stats.trials
 	if c.new_costume>=0:text="Costume débloqué   •   "+Atlas.COSTUMES[c.new_costume].name
 	if c.preview_only:text="Essai terminé • progression inchangée"
 	c.txt(text,mid+Vector2(0,128),23,Ink.MINT,false)

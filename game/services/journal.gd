@@ -6,7 +6,7 @@ extends RefCounted
 const VERSION := 1
 const DEFAULTS := {
 	"music": 65, "sound": 85, "rumble": true, "touch": 0, "power": false, "shake": true,
-	"lefty": false, "hints": true, "model": true, "guide": true
+	"lefty": false, "hints": true, "model": true, "guide": true, "mirror": true, "splits": true
 }
 var path: String
 var levels := {}
@@ -93,7 +93,7 @@ func _read(file_name: String) -> bool:
 static func _valid_times(record:Dictionary)->bool:
 	for field in ["score","time","peak"]:
 		if not _integer(record.get(field,0)):return false
-	return record.get("rev","") is String
+	return record.get("rev","") is String and _integer(record.get("ghost",0),Encore.MAX_TICKS)
 
 func save() -> bool:
 	if path.is_empty():
@@ -175,7 +175,9 @@ func finish(id:int,result:Dictionary) -> Dictionary:
 		old.score=0
 		best.time=0
 		best.score=0
+		best.ghost=0
 	best.rev=revision
+	if result.get("ghost",0):best.ghost=result.ghost
 	best.peak=maxi(int(best.get("peak",0)),int(result.get("peak",0)))
 	best.score=maxi(int(best.score),int(result.score))
 	best.time=int(result.time) if not best.time else mini(int(best.time),int(result.time))

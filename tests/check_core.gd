@@ -20,6 +20,7 @@ func _init() -> void:
 	test_camera()
 	test_save()
 	test_trials()
+	test_replay()
 	test_editor()
 	test_campaign()
 	var folder:=DirAccess.open(temp)
@@ -1069,3 +1070,64 @@ func test_trials()->void:
 		all_goals[rule.goal]=1
 		check(Blaze.valid(rule),"valid rule")
 	check(all_goals.size()==Blaze.TECHNIQUES.size(),"all challenges used")
+
+func save_run(course:Dictionary,file:Journal,delay:=0)->int:
+	var tour:=Tour.new(course)
+	var runner:=Encore.new(tour,file)
+	for i in 2000:
+		tour.step(Vector2(0 if i<delay else (0.4833 if i<delay+15 else 1),0).x,0)
+		runner.frame(tour)
+		if tour.state!=Tour.State.PLAY:break
+	check(tour.state==Tour.State.WON,"replay test win")
+	var result:=tour.result()
+	result.ghost=runner.save_best(tour)
+	file.finish(0,result)
+	return result.time
+
+func test_replay()->void:
+	var path:=temp+"tape.save"
+	var logbook:=Journal.new(path)
+	var data:=base()
+	data.items=[{"type":"checkpoint","x":540,"y":500}]
+	for id in [40,48,93]:
+		var reading:=Tour.new(Route.read(id))
+		play(reading,840)
+		check(reading.at_rest and reading.hero.hp==Runner.MAX_HP and reading.hero.pos==reading.start,"safe before input")
+		reading.step(1,0)
+		check(not reading.at_rest,"end spawn guard")
+	var first:=save_run(data,logbook,10)
+	var slower:=save_run(data,logbook,55)
+	check(slower>first and logbook.record(0).ghost==first,"retain faster replay")
+	var faster:=save_run(data,logbook)
+	check(faster<first and logbook.record(0).ghost==faster,"replace replay")
+	logbook=Journal.new(path)
+	var current:=Tour.new(data)
+	var duel:=Encore.new(current,logbook)
+	check(duel.recording and duel.leader and duel.best==faster,"replay loaded")
+	for i in 205:
+		current.step(Vector2(0 if i<5 else (0.4833 if i<20 else 1),0).x,0)
+		duel.frame(current)
+		if current.flag>=0:break
+	check(current.flag==0 and duel.difference==5 and duel.split_ticks>0 and duel.leader.hero.pos.x>current.hero.pos.x,"exact delta and analog")
+	var restored:=Tour.new(data,current.last_save)
+	var warm:=Encore.new(restored,logbook)
+	check(not warm.recording and not warm.leader,"no replay at checkpoint")
+	current.hero.hp=0
+	current.step(0,0)
+	duel.frame(current)
+	check(not duel.recording and not duel.leader and not duel.split_ticks,"end race at fall")
+	var other:=data.duplicate(true)
+	other.rev=3
+	check(not Encore.new(Tour.new(other),logbook).leader,"revision isolates race")
+	check(not Encore.new(Tour.new(data,{},true),logbook).leader,"separate trial replays")
+	var original:=FileAccess.get_file_as_bytes(duel.file_name)
+	var invalid:=original.duplicate()
+	invalid[3]^=0x44
+	for blob:PackedByteArray in [invalid,original.slice(0,original.size()-15),PackedByteArray([0,5,0,8])]:
+		var f:=FileAccess.open(duel.file_name,FileAccess.WRITE)
+		f.store_buffer(blob)
+		f.close()
+		var retry:=Encore.new(Tour.new(data),logbook)
+		check(not retry.leader and retry.recording,"ignore corrupt race")
+	check(Journal.new(path).record(0).time==faster,"corrupt race keeps records")
+	check(not Encore.new(Tour.new(data),Journal.new("")).recording,"no file for playtest")

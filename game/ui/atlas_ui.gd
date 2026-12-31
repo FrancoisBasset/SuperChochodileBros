@@ -197,6 +197,10 @@ static func levels(c: Interface) -> void:
 		var trial:=Blaze.new(id)
 		record=trial.objective()+"   •   "+Atlas.clock(trial.limit)
 		if rec.time>0:record+="    /    Record   "+Atlas.clock(rec.time,true)
+	if rec.get("ghost",0) and c.journal.prefs.mirror:
+		var p:=icon_center+Vector2(0,45)
+		c.pill(p,Vector2(141,32),Color("173274f3"),15)
+		c.txt("Écho  "+Atlas.clock(rec.ghost,true),p,18,Ink.MINT)
 	if not c.journal.open(id):record="Termine le niveau "+Atlas.label(id-1)+" pour continuer."
 	c.txt(record,Vector2(l,yy+116),21,Interface.ICE,false,0,Ink.NAVY,w-518,1)
 	var at:=Vector2(stripe.end.x-167,yy+76)

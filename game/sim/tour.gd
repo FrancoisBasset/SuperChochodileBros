@@ -58,6 +58,7 @@ var chases:={}
 var drops:={}
 var volcanoes:={}
 var fresh:=true
+var at_rest:=true
 var blaze:Blaze
 
 func _init(level: Dictionary, saved := {}, trial:=false) -> void:
@@ -186,6 +187,7 @@ func _restore(s: Dictionary) -> void:
 	hero.spawn(start,stage)
 	hero.carrying = s.carrying
 	hero.invul = 85
+	at_rest=true
 	camera_cut = true
 	message_time = 0
 	control.reset()
@@ -220,6 +222,7 @@ func step(axis: float, held: int) -> void:
 	combo_left=maxi(0,combo_left-1)
 	if combo_left==0:combo=0
 	control.sample(axis,held)
+	if at_rest and (held or axis or hero.pos.distance_squared_to(start)>16):at_rest=false
 	for k in timed.keys():
 		if t >= int(timed[k]):
 			switches.erase(k)
@@ -727,6 +730,12 @@ func _projectiles() -> void:
 		if s.dead or s.wait > 0:
 			continue
 		if not s.ally:
+			# Stray bolts disperse at the arrival point until the first input.
+			# Leave telegraphs, ambient animation and the trial clock running.
+			if at_rest and s.area==Vector2.ZERO and s.pos.distance_to(hero.center())<74.0:
+				s.dead=true
+				events.append(["guard",s.pos])
+				continue
 			if s.kind=="return":
 				for panel:Platform in stage.surfaces(s.pos.x):
 					if panel.enabled and panel.solid and s.hits(panel.rect):

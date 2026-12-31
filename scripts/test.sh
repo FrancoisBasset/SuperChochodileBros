@@ -17,7 +17,7 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(CORE |CAMPAIGN |BRASIER |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE )' "$log" || true
+    grep -E '^(CORE |CAMPAIGN |BRASIER |RECORDS |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE )' "$log" || true
 }
 
 case "${1:-all}" in
@@ -42,6 +42,7 @@ if [[ ${1:-all} != display ]]; then
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME ' build/logs/campaign.log
     run_test blaze "BRASIER 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- blaze
+    run_test records "RECORDS 200/200," --headless -s tests/records.gd
     run_test collisions "2125 extra runs," --headless -s tests/collisions.gd
 fi
 if [[ ${1:-all} != logic ]]; then

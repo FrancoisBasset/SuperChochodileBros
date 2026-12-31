@@ -291,12 +291,15 @@ func _pause() -> void:
 func _win() -> void:
 	ui.result=adventure.result()
 	ui.new_costume=-1
+	if playfield.race.recording:
+		ui.result.ghost=playfield.race.save_best(adventure)
 	var before:=journal.stats.duplicate()
 	ui.previous=journal.finish(adventure.id,ui.result)
 	for i in Atlas.COSTUMES.size():
 		var entry:Dictionary=Atlas.COSTUMES[i]
 		if before[entry.what]<entry.need and journal.owns(i):ui.new_costume=i
 	_show("victory")
+	if playfield.race.failed:ui.toast("Impossible d’enregistrer le fantôme.")
 
 func _back() -> void:
 	match ui.screen:

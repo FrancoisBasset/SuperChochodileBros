@@ -7,6 +7,7 @@ uniform vec3 sun = vec3(-0.49, 0.77, 0.42);
 uniform vec3 fill = vec3(0.99, 0.97, 1.0);
 uniform vec3 gleam = vec3(1.0, 0.93, 0.72);
 uniform float flash = 0.0;
+uniform float echo = 0.0;
 uniform float edge = 0.5;
 uniform vec3 fog_color = vec3(0.9,0.93,1.0);
 uniform float haze = 0.;
@@ -61,5 +62,10 @@ void fragment() {
 		if (n.y>0.42) color *= 1.-vec3(0.24,0.21,0.11)*shadow;
 	}
 	color = mix(color,fog_color,haze);
+	if (echo>0.0) {
+		float luma = dot(color,vec3(0.44,0.42,0.14));
+		color = mix(vec3(0.055,0.38,0.86),vec3(0.61,1.0,1.0),luma);
+		color += smoothstep(0.46,0.95,rim)*vec3(0.5,0.77,0.86);
+	}
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
 }
