@@ -12,6 +12,8 @@ const GOLD := Color("ffca26")
 const MOUTH := Color("551328")
 const TONGUE := Color("ff7178")
 const DARK := Color("251423")
+const WASH := [Vector3(1.0,1.0,1.0),Vector3(0.95,1.0,0.93),Vector3(1.07,0.96,0.83),Vector3(0.98,0.88,1.14),
+	Vector3(0.89,0.99,1.14),Vector3(0.92,1.01,1.12),Vector3(1.04,1.03,1.0),Vector3(1.06,0.98,0.83),Vector3(1.13,0.84,0.78),Vector3(1.04,0.87,1.12)]
 const UNIT := 154.0
 const CENTER := 47.0
 const FOCUS := 0.125
@@ -234,8 +236,6 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 	dress(outfit)
 	if lit!=world:
 		lit=world
-		const WASH := [Vector3(1.0,1.0,1.0),Vector3(0.95,1.0,0.93),Vector3(1.07,0.96,0.83),Vector3(0.98,0.88,1.14),
-			Vector3(0.89,0.99,1.14),Vector3(0.92,1.01,1.12),Vector3(1.04,1.03,1.0),Vector3(1.06,0.98,0.83),Vector3(1.13,0.84,0.78),Vector3(1.04,0.87,1.12)]
 		varnish.set_shader_parameter("fill",WASH[world])
 	varnish.set_shader_parameter("flash",flash)
 	var delta_t:=t-previous
@@ -257,7 +257,7 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 	var neck:=-0.018+z*0.04
 	var jaw:=0.261+z*0.063
 	var nod:=w*0.058
-	var lift:=19.17+z*0.76
+	var lift:=19.32+z*0.68
 	var offset:=0.0
 	var arm:=[-0.51,-0.51]
 	var spread:=0.17+0.04*w

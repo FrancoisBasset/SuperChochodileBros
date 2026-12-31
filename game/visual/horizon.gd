@@ -47,6 +47,7 @@ func background(c: Ink,offset: Vector2,view: Vector2,low: bool,progress: float) 
 			var size := (249+111*absf(sin(seed_id*5.7)))*(view.y/720)
 			c.sprite(garden,(world%5)*3+variant,Vector2(x,y),size,Color(0.81,0.90,1,0.42),true,sin(t*0.57+idx)*0.013)
 		c.draw_texture_rect(c.art.edge,box,false,Color(colors[6],0.5))
+	c.draw_rect(box,Color(colors[6],0.13))
 	weather(c,offset,view,low)
 
 func weather(c: Ink,offset: Vector2,view: Vector2,low: bool) -> void:

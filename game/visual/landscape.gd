@@ -44,13 +44,13 @@ func _init(terrain: Terrain) -> void:
 			x+=rng.randf_range(183,352)
 	decor.append([Vector2(25,stage.start.y),0,291.0,0.0])
 
-func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour) -> void:
+func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 	var window := Rect2(offset,view).grow(210)
-	for shrub in decor:
+	for shrub in ([] if volume else decor):
 		if window.has_point(shrub[0]) and (not low or shrub[1]!=2):
 			var p: Vector2 = shrub[0]-offset-Vector2(0,7)
 			c.sprite(garden,(world%5)*3+int(shrub[1]),p,shrub[2],Color("f5f5ff"),true,0.021*sin(c.clock*1.85+shrub[3]))
-	for r: Rect2 in joined:
+	for r: Rect2 in ([] if volume else joined):
 		if not window.intersects(r):
 			continue
 		var rect := Rect2(r.position-offset,r.size)
@@ -69,6 +69,7 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour) -> void:
 		var y := box.position.y
 		var w := box.size.x
 		if s.kind in BLOCKS:
+			if volume:continue
 			shadow_box(c,box)
 			c.paint("mechanisms",BLOCKS[s.kind],box.grow(2))
 			continue
@@ -76,6 +77,7 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour) -> void:
 			_arch(c,box)
 			continue
 		if s.kind == "bridge":
+			if volume and s.enabled:continue
 			c.pill(Vector2(x,y+11),Vector2(w,24),Color("0d486fb0"),12)
 			c.pill(Vector2(x,y+7),Vector2(w,18),Ink.MINT if s.enabled else Color("2f6387a0"),9,Color("ceffff"),2)
 			for i in 5:
@@ -112,16 +114,21 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour) -> void:
 				variation = 3
 				color.a = (1-0.47*s.warning) if s.enabled else 0.16
 			"spring":
+				if volume:
+					for dy in [0,14]:
+						c.line_strip([Vector2(x-12,y+17+dy),Vector2(x,y+9+dy),Vector2(x+12,y+17+dy)],Ink.WHITE,4.0)
+					continue
 				c.paint("mechanisms",13,Rect2(x-w*0.41,y-12,w*0.82,102+4*sin(c.clock*6)))
 				c.icon("star",Vector2(x,y+10),27)
 				continue
 		if s.warning>0 and s.enabled:
 			box.position.x += 3*s.warning*sin(37*c.clock)
-		_slab(c,box,variation,height,color,false)
+		if not volume or not s.enabled:
+			_slab(c,box,variation,height,color,false)
 		if s.kind == "belt":
 			var dx := signf(s.speed)
 			for i in floori(w/38):
-				var mid := Vector2(box.position.x+20+fposmod(38*i+g.t*s.speed/60,w-40),y+9)
+				var mid := Vector2(box.position.x+20+fposmod(38*i+g.t*s.speed/60,w-40),y+24)
 				c.line_strip([mid+Vector2(-dx*5,-5),mid+Vector2(dx*4,0),mid+Vector2(-dx*5,5)],Ink.NAVY,4.0)
 		if s.kind in ["crumble","sand","cloud"]:
 			var n:=floori(w/49)
@@ -138,7 +145,7 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour) -> void:
 			c.pill(Vector2(x,y+21),Vector2(64,8),Ink.NAVY,4)
 			c.pill(Vector2(x,y+21),Vector2(62*fuel,5),Ink.MINT if s.enabled else Ink.HONEY,3)
 		if s.kind in ["move","raft"]:
-			var mid := Vector2(x,y+height*0.43)
+			var mid := Vector2(x,y+34)
 			var dir := s.motion.normalized()
 			for signum in [-1,1]:
 				var p: Vector2 =mid+dir*11*signum

@@ -1,0 +1,252 @@
+class_name Diorama
+extends SubViewport
+
+## A single orthographic camera for all 3D terrain. All transforms start at
+## the gameplay plane. Increasing Z comes towards the viewer. Parts further
+## away also scroll more slowly. No work occurs when the field is paused.
+const ENAMEL:=preload("res://game/visual/sculpt/enamel.gdshader")
+const ANGLE:=0.207
+const DEPTH:=2350.0
+const WIDTH:=240.0
+const LEDGE:=176.0
+const SOIL:=0
+const HERBS:=1
+const FOLIAGE:=2
+const MIDDLE:=3
+const DISTANCE:=4
+const METAL:=5
+const LOOT:=6
+const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank"}
+const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
+var lens:=Camera3D.new()
+var paint:Array[ShaderMaterial]=[]
+var common:Sculpture
+var zone:Sculpture
+var view:=Vector2.ZERO
+var o:=Vector2.ZERO
+var pieces:Array[MeshInstance3D]=[]
+var active:=0
+var world:=-1
+var current:Terrain
+var arena:=false
+var ground:Array[Rect2]=[]
+var adornments:Array=[]
+var sparse:=false
+var time:=0.0
+var fog:=Color("8effff")
+var seed_id:=0
+
+func _init()->void:
+	name="Diorama"
+	own_world_3d=true
+	transparent_bg=true
+	render_target_update_mode=UPDATE_DISABLED
+	lens.projection=Camera3D.PROJECTION_ORTHOGONAL
+	lens.position=Vector3(0,sin(ANGLE)*DEPTH,cos(ANGLE)*DEPTH)
+	lens.rotation.x=-ANGLE
+	lens.near=200
+	lens.far=5480
+	add_child(lens)
+	for i in 7:
+		var mat:=ShaderMaterial.new()
+		mat.shader=ENAMEL
+		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
+		mat.set_shader_parameter("haze",[0.0,0.0,0.136,0.30,0.49,0.0,0.0][i])
+		if i in [SOIL,METAL]:
+			mat.set_shader_parameter("oblique",0.000255)
+			mat.set_shader_parameter("ground_shadow",1.0)
+		paint.append(mat)
+
+func _palette(g:Tour,art:ArtBank)->void:
+	world=g.world
+	seed_id=g.id
+	common=art.textures.works
+	zone=art.textures["zone%d"%world]
+	fog=Atlas.palette(world)[6]
+	var sun:=Vector3(-0.49,0.77,0.42)
+	if world in [3,5,9]:
+		sun=Vector3(-0.45,0.62,0.64)
+	if world==8:sun=Vector3(-0.69,0.51,0.51)
+	for m in paint:
+		m.set_shader_parameter("fog_color",Vector3(fog.r,fog.g,fog.b))
+		m.set_shader_parameter("sun",sun)
+		m.set_shader_parameter("fill",Ember.WASH[world])
+		if world==8:m.set_shader_parameter("gleam",Vector3(1.0,0.54,0.24))
+		else:m.set_shader_parameter("gleam",Vector3(1.0,0.93,0.74))
+
+func _index(g:Tour)->void:
+	current=g.stage
+	adornments.clear()
+	ground.clear()
+	var sorted:Array[Rect2]=[]
+	for s in current.all:
+		if s.kind=="land":sorted.append(s.rect)
+	sorted.sort_custom(func(a:Rect2,b:Rect2)->bool:return a.position.x<b.position.x)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=(g.id+12)*754+234
+	# Walkable spans share a mesh until the exact end of a support.
+	for r in sorted:
+		if ground and is_equal_approx(ground[-1].end.x,r.position.x) and ground[-1].position.y==r.position.y:
+			ground[-1].size.x+=r.size.x
+		else:
+			if is_equal_approx(r.position.x,current.start.x-142):
+				r.position.x-=490
+				r.size.x+=490
+			ground.append(r)
+	for r in ground:
+		var y:=r.position.y
+		var x:=r.position.x+rng.randf_range(24,78)
+		while x<r.end.x-18:
+			var id:=rng.randi_range(0,2)
+			adornments.append([x,y,"grass%d"%id,rng.randf_range(0.61,1.08),-73.0,HERBS])
+			x+=rng.randf_range(66,138)
+		x=r.position.x+rng.randf_range(57,134)
+		while x<r.end.x-34:
+			var bush:=rng.randf()>0.4
+			var key:=("bush" if bush else "grove")+str(rng.randi_range(0,1))
+			var scale:=rng.randf_range(0.67,1.21) if bush else rng.randf_range(0.64,1.25)
+			if g.id%10==9 and x>current.goal.x-1750:break
+			if not bush and (absf(current.start.x-x)<893 or absf(current.goal.x-x)<354):
+				key="bush1"
+			if world in [0,5] and rng.randf()>0.71 and x<r.end.x-120 and x>491:
+				key="fences"
+			if x<-191 or x>501 or world!=0:
+				if not bush or world in [0,1,5,6]:adornments.append([x,y+5,key,scale,-214.0,FOLIAGE])
+			x+=rng.randf_range(211,447)
+	if world==0:
+		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
+		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
+
+func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float)->void:
+	if world!=g.world or seed_id!=g.id or not common:_palette(g,art)
+	if current!=g.stage:_index(g)
+	time=clock
+	arena=g.boss and g.boss.active and not g.boss.dead
+	if view!=extent or sparse!=eco:
+		sparse=eco
+		view=extent
+		var render_size:=Vector2i((extent*(0.78 if eco else 1.0)).round())
+		size=render_size.max(Vector2i.ONE*2)
+		lens.size=extent.y
+		msaa_3d=Viewport.MSAA_DISABLED if eco else Viewport.MSAA_2X
+	o=offset
+	paint[SOIL].set_shader_parameter("visible_width",view.x)
+	paint[METAL].set_shader_parameter("visible_width",view.x)
+	paint[HERBS].set_shader_parameter("phase",time)
+	paint[FOLIAGE].set_shader_parameter("phase",time)
+	paint[SOIL].set_shader_parameter("lamp",source/view.y)
+	paint[SOIL].set_shader_parameter("inverse_aspect",Vector2(view.x/view.y,1))
+	paint[SOIL].set_shader_parameter("light_power",power)
+	var before:=active
+	active=0
+	_parallax()
+	_ground()
+	_platforms()
+	_spoils(g)
+	for k in range(active,before):
+		pieces[k].visible=false
+		pieces[k].mesh=null
+	render_target_update_mode=UPDATE_ONCE
+
+func _piece(key:String,x:float,y:float,z:float,s:Vector3,mat:int,rot:=Vector3.ZERO)->void:
+	var part:MeshInstance3D
+	if active==pieces.size():
+		part=MeshInstance3D.new()
+		part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(part)
+		pieces.append(part)
+	else:
+		part=pieces[active]
+	active+=1
+	var mesh:Mesh=zone.meshes.get(key) if zone.meshes.has(key) else common.meshes[key]
+	if part.mesh!=mesh:part.mesh=mesh
+	if part.material_override!=paint[mat]:part.material_override=paint[mat]
+	if not part.visible:part.visible=true
+	var position:=Vector3(x-view.x/2,(view.y/2-y+z*sin(ANGLE))/cos(ANGLE),z)
+	part.transform=Transform3D(Basis.from_euler(rot).scaled_local(s),position)
+
+func _ground()->void:
+	for rect in ground:
+		if rect.end.x<o.x-20 or rect.position.x>o.x+view.x+20:continue
+		var n:=maxi(1,roundi(rect.size.x/WIDTH))
+		var width:=rect.size.x/n
+		var y:=rect.position.y-o.y
+		for i in n:
+			var x:=rect.position.x+i*width-o.x
+			if x+width<0 or x>view.x:continue
+			_piece("ground%d"%posmod(i+int(rect.position.x),3),x,y,0,Vector3(width/WIDTH,1,1),SOIL)
+	for deco in adornments:
+		var x:float=deco[0]-o.x
+		if x<-247 or x>view.x+247:continue
+		if sparse and deco[5]==HERBS and int(deco[0])%2:continue
+		_piece(deco[2],x,deco[1]-o.y-10,deco[4],Vector3.ONE*deco[3],deco[5])
+
+func _platforms()->void:
+	for s in current.all:
+		if s.broken or not s.enabled or s.kind in ["land","gate","ceiling"]:continue
+		var x:=s.rect.position.x-o.x
+		var y:=s.rect.position.y-o.y
+		var width:=s.rect.size.x
+		if x+width<-40 or x>view.x+40 or y<-140 or y>view.y+40:continue
+		if s.kind in EXTRAS:
+			var scale:=1.0-0.21*s.warning
+			_piece(EXTRAS[s.kind],x+width/2,y,87,Vector3(width/LEDGE,scale,0.86),METAL)
+			continue
+		if s.kind in BLOCKS:
+			_piece(BLOCKS[s.kind],x+width/2,y,62,Vector3(width/64,s.rect.size.y/64,1),METAL)
+			continue
+		var n:=maxi(1,ceili(width/372))
+		var step:=width/n
+		for i in n:
+			var shake:=sin(time*37)*s.warning*3
+			_piece("ledge%d"%(s.id%2),x+i*step+shake,y,94,Vector3(step/LEDGE,0.85,0.71),SOIL)
+
+func _spoils(g:Tour)->void:
+	var region:=Rect2(o,view).grow(52)
+	for i in g.data.items.size():
+		var item:Dictionary=g.data.items[i]
+		var key:String=item.type
+		if key not in ["coin","shard"] or g.taken.has(i):continue
+		var pos:=Route.point(item)
+		if not region.has_point(pos):continue
+		var p:=pos-o
+		var rise:=sin(time*3.2+pos.x*0.012)
+		var rot:=Vector3(-ANGLE,0.58+time*3.8+pos.x*0.003,0.024*rise)
+		if key=="shard":rot=Vector3(-0.2,time*3.15,-0.41+0.12*rise)
+		_piece(key,p.x,p.y+rise*3,223,Vector3.ONE,LOOT,rot)
+
+func _parallax()->void:
+	var top:=view.y*0.68-(o.y-current.start.y+view.y*0.67)*0.43
+	var x0:=o.x*0.38
+	var gap:=1223
+	for i in range(floori(x0/gap)-1,ceili((x0+view.x)/gap)+1):
+		var x:=i*gap+519-x0
+		var id:=posmod(i+seed_id,5)
+		var y:=top+54*sin(i+seed_id*2.15)+28
+		if x<-345 or x>view.x+340:continue
+		if world==0:
+			if id in [0,1,3] and not arena:
+				var scale:=0.91 if id==0 else (0.7 if id==1 else 0.79)
+				_piece("hill",x,y+92*scale,-1121,Vector3(1,0.85,1)*scale,MIDDLE)
+				_piece("mill",x,y,-1020,Vector3.ONE*scale,MIDDLE)
+				_piece("sails",x,y-202*scale,-911,Vector3.ONE*scale,MIDDLE,Vector3(-ANGLE,0,time*0.54+i*0.95+0.69))
+			elif not arena:
+				_piece("hill",x,y+172,-902,Vector3.ONE*1.52,MIDDLE)
+				_piece("grove0",x,y+28,-704,Vector3.ONE*1.03,MIDDLE)
+			if not sparse:
+				_piece("balloon",x-286+31*sin(time*0.31+i),top-243+15*sin(time*0.71+i),-1552,Vector3.ONE*0.44,MIDDLE,Vector3(0,time*0.24,0.14*sin(time*1.28)))
+		elif world==7 and not arena:
+			_piece("cog",x,top-136,-1221,Vector3.ONE*1.59,DISTANCE,Vector3(-ANGLE,0,time*0.58))
+			_piece("cog",x+154,top-23,-1218,Vector3.ONE*1.01,DISTANCE,Vector3(-ANGLE,0,-time*0.86))
+		elif world in [2,3,4,5,8,9] and not arena:
+			_piece("grove%d"%(id%2),x,y+155,-840,Vector3.ONE*(1.11+id*0.11),DISTANCE)
+	if sparse or arena or world not in [0,1,5,6]:return
+	var x1:=o.x*0.54
+	var span:=291.0
+	for i in range(floori(x1/span)-1,ceili((x1+view.x)/span)+1):
+		var x:=i*span-x1
+		var y:=top+202+100*sin(i+seed_id)
+		var s:=1.52+sin(i*3.47+seed_id)*0.27
+		_piece("bush%d"%posmod(i,2),x,y,-551,Vector3.ONE*s,DISTANCE)
+

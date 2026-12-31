@@ -48,6 +48,7 @@ func _init() -> void:
 	_request("platforms")
 	_request("cliffs")
 	_request("chart")
+	_request("works","res://assets/models/works.res")
 	prepare(0)
 
 func _font(file: String, weight: int) -> FontVariation:
@@ -83,7 +84,7 @@ func _request(key: String, file := "") -> void:
 	if file == "":
 		file = "res://assets/art/%s.png" % key
 	files[key] = file
-	var err := ResourceLoader.load_threaded_request(file,"Texture2D")
+	var err := ResourceLoader.load_threaded_request(file,"" if file.ends_with(".res") else "Texture2D")
 	if err == OK:
 		stream.append(key)
 	else:
@@ -91,6 +92,7 @@ func _request(key: String, file := "") -> void:
 
 func prepare(world: int) -> void:
 	region = world
+	_request("zone%d"%world,"res://assets/models/zone%d.res"%world)
 	_request(vista(world),"res://assets/worlds/%d.png" % (world+1))
 	_request("fauna_"+family(world))
 	_request("garden_"+family(world))
@@ -100,7 +102,7 @@ func prepare(world: int) -> void:
 
 func _prune() -> void:
 	for key in textures.keys():
-		if (key.begins_with("vista") and key != vista(region)) or (key.begins_with("garden") and key != "garden_"+family(region)) or (key.begins_with("fauna") and key != "fauna_"+family(region)) or (key.begins_with("guardians") and key != boss_family(region)):
+		if (key.begins_with("zone") and key!="zone%d"%region) or (key.begins_with("vista") and key != vista(region)) or (key.begins_with("garden") and key != "garden_"+family(region)) or (key.begins_with("fauna") and key != "fauna_"+family(region)) or (key.begins_with("guardians") and key != boss_family(region)):
 			# A retained CanvasItem may redraw the last frame until its new scenery
 			# is ready. Don't recycle the underlying RID while that frame is live.
 			_retired.append(textures[key])

@@ -3,6 +3,7 @@ extends Ink
 
 var g: Tour
 var figure: Ember
+var depth_stage:Diorama
 var projection:=false
 var animator:=Animator.new()
 var camera:=CameraRig.new()
@@ -83,7 +84,7 @@ func advance(dt: float,screen: Vector2) -> void:
 		if not figure:
 			figure=Ember.new()
 			add_child(figure)
-		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.37
+		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.17
 		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight)
 	var flare:=Vector2(-1000,-1000)
 	if sparkle>0:
@@ -95,6 +96,11 @@ func advance(dt: float,screen: Vector2) -> void:
 			if not g.taken.has(i) and g.data.items[i].type=="star":
 				flare=Route.point(g.data.items[i])-camera.offset
 				break
+	if DisplayServer.get_name()!="headless":
+		if not depth_stage:
+			depth_stage=Diorama.new()
+			add_child(depth_stage)
+		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.9 if sparkle else 0.41)
 	depths.update(self,size,camera.offset,flare,low,g.world)
 	queue_redraw()
 
@@ -103,9 +109,11 @@ func _draw() -> void:
 		return
 	var o:=camera.offset
 	horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x)
-	landscape.draw(self,o,size,g)
+	if depth_stage:
+		draw_texture_rect(depth_stage.get_texture(),Rect2(Vector2.ZERO,size),false)
+	landscape.draw(self,o,size,g,depth_stage!=null)
 	interaction.draw_fields(self,o,size,false)
-	interaction.draw_objects(self,o,size)
+	interaction.draw_objects(self,o,size,depth_stage!=null)
 	actors.inhabitants(self,o,size)
 	actors.guardian(self,o)
 	_player(o)
@@ -153,7 +161,7 @@ func _player(o: Vector2) -> void:
 		for i in 3:
 			draw_arc(center,32+fposmod(clock*94+i*52,146),0,TAU,35,Color("ffba7d5e"),1.4,true)
 	if projection:
-		var ratio:=0.877
+		var ratio:=0.99
 		var pivot:=foot-Vector2(0,Ember.CENTER*ratio-2)
 		var extent:=Vector2.ONE*Ember.UNIT*ratio
 		if h.sliding:pivot.y+=3

@@ -164,12 +164,12 @@ func _timed(c: Ink,f: Dictionary,b: Rect2) -> void:
 		c.pill(base+Vector2(x-w/2,-h*0.5),Vector2(15,h),Color(color,0.85),7)
 		c.pill(base+Vector2(x-w/2,-h*0.38),Vector2(5,h*0.71),Color("fff5d6a5"),4)
 
-func draw_objects(c: Ink,o: Vector2,view: Vector2) -> void:
+func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 	var window := Rect2(o,view).grow(178)
 	var first:=g.stage.start-o
 	var last:=g.stage.goal-o
 	if window.has_point(g.stage.start):
-		c.sprite("mechanisms",6,first+Vector2(55,0),52,Ink.WHITE,true)
+		c.sprite("mechanisms",6,first-Vector2(102,0),64,Ink.WHITE,true)
 	if window.has_point(g.stage.goal):
 		c.shadow(last,101)
 		c.glow(last-Vector2(0,90),169,Color("fff17ba5"))
@@ -201,10 +201,14 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2) -> void:
 			else:
 				var ticks := maxi(0,int(g.timed.get(item.link,0))-g.t)
 				c.txt(str(ceili(ticks/60.0)) if ticks else "!",p-Vector2(0,16),27,color)
+		elif volume and k in ["coin","shard"]:
+			var spark:=cos(6.7*c.clock+at.x*0.011)
+			if spark>0.8:
+				c.starlet(p+Vector2(-9,-12),31*(spark-0.8),Color("fffede"),c.clock)
 		elif k=="coin":
 			c.glow(p,28,Color("ffe23b78"))
 			c.sprite("treasures",0,p+Vector2(0,3*sway),32,Ink.WHITE,false,0,Vector2(0.80+0.20*cos(3*c.clock+at.x*0.004),1))
-		elif k=="flower":
+		elif k=="flower" and not volume:
 			c.sprite("garden_"+ArtBank.family(g.world),g.world%5*3+2,p+Vector2(0,18),68,Ink.WHITE,true,sway*0.092)
 		elif k=="star" or k=="secret":
 			var q:=p+Vector2(0,5*sway)
