@@ -38,6 +38,7 @@ func _init(level: Dictionary) -> void:
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
 		if f.type=="chain":margin+=absf(f.get("travel",114))
+		if f.type=="icicle":margin+=absf(f.get("travel",235))
 		if f.type=="swing":
 			margin+=f.h
 			for j in range(cell(f.x-margin),cell(f.x+f.w+margin)+1):

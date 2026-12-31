@@ -254,7 +254,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				if env.has("frost"):
 					speed *= 0.76
 				var accel := 2550.0 if ground else 1940.0
-				if ground and ground.kind == "ice":
+				if ground and ground.kind in ["ice","floe"]:
 					accel = 710.0 if ax else 300.0
 				vel.x = move_toward(vel.x, ax*speed, accel*STEP)
 			elif sliding > 0 and not hit_stun:

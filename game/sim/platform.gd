@@ -38,7 +38,7 @@ func _init(data: Dictionary, index: int) -> void:
 	phase = int(data.get("phase",0))
 	link = data.get("link","")
 	speed = float(data.get("speed",135))
-	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart","prism"]
+	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart","prism","floe"]
 
 func top(x:float)->float:
 	if not rise:return rect.position.y
@@ -99,10 +99,11 @@ func tick(t: int, switches: Dictionary) -> void:
 			for channel in link.split("+"):
 				on = on and switches.has(channel)
 			enabled = (kind == "bridge") == on
-		"sand","crumble","cloud":
+		"sand","crumble","cloud","floe":
 			if trigger >= 0:
 				var age := t - trigger
 				var limit := 75 if kind == "sand" else (51 if kind == "cloud" else 38)
+				if kind=="floe":limit=clampi(period,14,100)
 				if kind == "sand":
 					rect.position.y = original.position.y + minf(age * 0.78, 60)
 				warning = clampf(float(age)/limit,0,1)
@@ -115,7 +116,7 @@ func tick(t: int, switches: Dictionary) -> void:
 	delta = rect.position - prev
 
 func touch(t: int) -> void:
-	if trigger < 0 and kind in ["sand","crumble","cloud","recoil","cart"]:
+	if trigger < 0 and kind in ["sand","crumble","cloud","recoil","cart","floe"]:
 		trigger = t
 
 func smash() -> void:

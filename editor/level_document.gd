@@ -112,6 +112,10 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.w=426
 					data.h=402
 					data.dy=163
+				"floe":
+					data.w=202
+					data.h=50
+					data.period=33
 				"prism":
 					data.w=186
 					data.h=42
@@ -165,6 +169,12 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.force=-350
 					data.a=0
 				"vine":data.h=370
+				"icicle":
+					data.w=47
+					data.h=105
+					data.dy=248
+					data.travel=235
+					data.period=24
 				"boulder":
 					data.h=174
 					data.w=1744

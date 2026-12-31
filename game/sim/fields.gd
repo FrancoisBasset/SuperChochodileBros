@@ -129,3 +129,14 @@ static func stone(f:Dictionary,age:int)->Vector2:
 	if distance>f.w:rise+=0.012*(distance-f.w)*(distance-f.w)
 	return Route.point(f)+Vector2(distance-f.h*0.5,rise+f.h*0.5-280*(1-fall*fall))
 
+
+static func frost_tip(f:Dictionary,age:int)->Rect2:
+	var rect:=Route.box(f)
+	if age<0:return rect
+	var warning:=maxi(12,int(f.get("period",24)))
+	var descent:=maxi(0,age-warning)
+	if age<=warning:
+		rect.position.x+=2.6*sin(age*1.63)
+	else:rect.position.y+=minf(0.417*descent*descent,f.get("dy",248))
+	return rect
+

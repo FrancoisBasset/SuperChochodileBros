@@ -16,7 +16,7 @@ const MIDDLE:=3
 const DISTANCE:=4
 const METAL:=5
 const LOOT:=6
-const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3"}
+const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
 var paint:Array[ShaderMaterial]=[]
@@ -146,6 +146,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_ground()
 	_platforms()
 	_spoils(g)
+	_ice(g)
 	for index in g.chases:
 		var f:Dictionary=g.data.fields[index]
 		var p:=Fields.stone(f,ticks-g.chases[index])
@@ -242,6 +243,14 @@ func _platforms()->void:
 		for i in n:
 			var shake:=sin(time*37)*s.warning*3
 			_piece("ledge%d"%(s.id%2),x+i*step+shake,y,94,Vector3(step/LEDGE,0.85,0.71),SOIL)
+
+func _ice(g:Tour)->void:
+	for index in g.data.fields.size():
+		var f:Dictionary=g.data.fields[index]
+		if f.type!="icicle" or g.drops.get(index,0)==-1:continue
+		if f.x<o.x-120 or f.x>o.x+view.x+120:continue
+		var b:=Fields.frost_tip(f,g.t-int(g.drops.get(index,g.t+1)))
+		_piece("icicle",b.get_center().x-o.x,b.position.y-o.y,134,Vector3(b.size.x/48,b.size.y/100,1),LOOT)
 
 func _spoils(g:Tour)->void:
 	var region:=Rect2(o,view).grow(52)

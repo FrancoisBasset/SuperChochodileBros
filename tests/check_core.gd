@@ -815,3 +815,31 @@ func test_advanced() -> void:
 	var wave:={"type":"lagoon","x":62,"y":390,"w":548,"h":302,"dy":78,"period":240}
 	check(Fields.bounds(wave,60).position.y==468 and Fields.bounds(wave,180).position.y==312 and Fields.bounds(wave,60).end==Fields.bounds(wave,180).end,"lagoon waterline changes and bed remains fixed")
 
+
+	scene=base()
+	scene.fields=[{"type":"icicle","x":98,"y":239,"w":48,"h":101,"dy":160,"travel":147,"period":22}]
+	g=Tour.new(scene)
+	play(g,22)
+	check(g.hero.hp==4 and g.drops[0]>0,"ice shakes before falling")
+	play(g,25)
+	check(g.hero.hp==3 and g.drops[0]==-1,"standing beneath the fall costs a heart")
+	play(g,110)
+	check(g.hero.hp==3,"shattered ice stays gone")
+	g=Tour.new(scene)
+	play(g,50,1,0)
+	check(g.hero.hp==4 and g.drops[0]==-1,"escape before impact")
+	scene.fields[0].x=240
+	scene.fields[0].y=320
+	scene.fields[0].dy=79
+	g=Tour.new(scene)
+	play(g,19,0,Drive.FIRE|Drive.UP)
+	check(g.drops.get(0)==-1 and g.hero.hp==4,"diagonal flame shatters a hanging icicle")
+	var panel:=Platform.new({"type":"floe","x":123,"y":340,"w":234,"h":30,"period":31},0)
+	panel.touch(27)
+	panel.tick(56,{})
+	check(panel.enabled and panel.warning>0.8,"cracks before breaking")
+	panel.tick(59,{})
+	check(not panel.enabled,"a floe sinks after a short delay")
+	panel.tick(178,{})
+	check(panel.enabled and panel.warning==0,"ice reforms")
+

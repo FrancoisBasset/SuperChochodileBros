@@ -153,8 +153,10 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 					c.draw_circle(origin+s.motion*j/6.0,3.7,Color(0.94,1,1,0.83),true,-1,true)
 				var marker := Vector2(x,y+height*0.85)
 				c.glow(marker,w*0.44,Color("82ffea9c"),0.38)
-			"ice":
+			"ice","floe":
 				variation = 5
+				if s.kind=="floe" and s.warning>0.0:
+					c.glow(Vector2(x,y+21),w*0.61,Color(Ink.RED,s.warning),0.19)
 				height = 91
 			"belt":
 				variation = 7

@@ -42,7 +42,7 @@ func _aim(dx: float, brake := true) -> float:
 	var drift := h.vel.x
 	var decel := 1930.0
 	if h.ground:
-		decel = 710 if h.ground.kind=="ice" else 2550
+		decel = 710 if h.ground.kind in ["ice","floe"] else 2550
 		drift += h.ground.conveyor()
 	var stop := drift*absf(drift)/(2*decel)
 	if brake and absf(dx)<absf(stop)+2 and dx*drift>0:
@@ -299,7 +299,7 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 				horizontal=_aim(center-h.pos.x)
 				return
 			edge=from.rect.end.x-51
-		if from and from.kind in ["move","raft","sand","crumble","cloud","pulse","cart","lift","recoil"]:
+		if from and from.kind in ["move","raft","sand","crumble","cloud","pulse","cart","lift","recoil","floe"]:
 			edge = from.rect.end.x-34
 		var distance := (edge-h.pos.x)*dir
 		horizontal = dir

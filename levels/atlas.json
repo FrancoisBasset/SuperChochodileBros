@@ -401,82 +401,82 @@
   },
   {
     "name": "Première neige",
-    "par": 80,
+    "par": 110,
     "hint": "Sur la glace, commence à freiner avant le bord.",
-    "length": 13907,
-    "coins": 72,
-    "shards": 4
+    "length": 19198,
+    "coins": 85,
+    "shards": 5
   },
   {
     "name": "La combe du givre",
-    "par": 110,
+    "par": 140,
     "hint": "Les zones bleutées ralentissent tes pas sur la neige.",
-    "length": 18873,
-    "coins": 106,
-    "shards": 4
+    "length": 24985,
+    "coins": 121,
+    "shards": 5
   },
   {
     "name": "Le refuge des lucioles",
-    "par": 105,
+    "par": 135,
     "hint": "Cherche la clef cachée sur les corniches du refuge.",
-    "length": 18414,
-    "coins": 101,
+    "length": 23112,
+    "coins": 121,
     "shards": 5
   },
   {
     "name": "La rivière gelée",
-    "par": 115,
+    "par": 140,
     "hint": "Les blocs de glace fissurés disparaissent après ton passage.",
-    "length": 19196,
-    "coins": 86,
-    "shards": 9
+    "length": 23558,
+    "coins": 105,
+    "shards": 10
   },
   {
     "name": "Le téléphérique",
-    "par": 115,
+    "par": 145,
     "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
-    "length": 19700,
-    "coins": 85,
-    "shards": 7
+    "length": 25215,
+    "coins": 102,
+    "shards": 8
   },
   {
     "name": "Sous les stalactites",
-    "par": 110,
+    "par": 140,
     "hint": "Les colonnes d’air annoncent la chute des glaçons.",
-    "length": 18777,
-    "coins": 98,
-    "shards": 4
+    "length": 24237,
+    "coins": 114,
+    "shards": 5
   },
   {
     "name": "Les cascades de brume",
-    "par": 100,
+    "par": 135,
     "hint": "Une liane permet d’atteindre la source derrière la chute.",
-    "length": 16696,
-    "coins": 94,
-    "shards": 9
+    "length": 22616,
+    "coins": 118,
+    "shards": 10
   },
   {
     "name": "Le col des bourrasques",
-    "par": 105,
-    "hint": "Utilise les vents pour franchir les failles de la crête.",
-    "length": 18326,
-    "coins": 110,
-    "shards": 6
-  },
-  {
-    "name": "Au-dessus du blizzard",
     "par": 130,
-    "hint": "Les plus petites corniches offrent un abri entre deux rafales.",
-    "length": 22950,
-    "coins": 120,
+    "hint": "Utilise les vents pour franchir les failles de la crête.",
+    "length": 23728,
+    "coins": 128,
     "shards": 7
   },
   {
+    "name": "Au-dessus du blizzard",
+    "par": 170,
+    "hint": "Les plus petites corniches offrent un abri entre deux rafales.",
+    "length": 31054,
+    "coins": 139,
+    "shards": 8
+  },
+  {
     "name": "Le palais du titan",
-    "par": 85,
+    "par": 95,
     "hint": "Le titan glisse vers toi avant de revenir au fond de la salle.",
-    "length": 7780,
-    "coins": 43,
+    "length": 9888,
+    "coins": 50,
     "shards": 3
   },
   {

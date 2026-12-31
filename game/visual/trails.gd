@@ -33,6 +33,9 @@ func consume(events: Array, accent: Color) -> void:
 				spray(p,11,Color("ee8aff") if e[2] else Ink.MINT,"spark",0.73)
 			"reflect":
 				spray(p,12,Ink.MILK,"star",0.66,false)
+			"ice":
+				spray(p,17,Ink.SKY,"star",1.01,false)
+				shake=maxf(shake,2.4)
 			"surge","wake":
 				spray(p,17,Ink.SKY,"spark",0.96,false)
 			"rolling":

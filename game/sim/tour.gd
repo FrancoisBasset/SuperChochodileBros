@@ -55,6 +55,7 @@ var style_points:=0
 var combo_left:=0
 var rings:={}
 var chases:={}
+var drops:={}
 var fresh:=true
 
 func _init(level: Dictionary, saved := {}) -> void:
@@ -155,6 +156,7 @@ func _restore(s: Dictionary) -> void:
 	combo_left=0
 	rings.clear()
 	chases.clear()
+	drops.clear()
 	stars = int(s.stars)
 	coins = int(s.coins)
 	awarded_coins = int(s.get("awarded_coins",coins/50))
@@ -381,6 +383,7 @@ func _guard_message() -> void:
 func _fields_and_pickups() -> void:
 	Fields.hurt(stage,data,hero,t,switches,events)
 	_roll()
+	_ice()
 	var p := hero.center()
 	near = -1
 	prompt = ""
@@ -495,6 +498,27 @@ func _roll()->void:
 		for enemy in enemies:
 			if not enemy.dead and point.distance_to(enemy.pos-Vector2(0,22))<radius+15:
 				enemy.strike(2,events)
+
+func _ice()->void:
+	for index in stage.fields(hero.pos.x):
+		var f:Dictionary=data.fields[index]
+		if f.type!="icicle" or drops.has(index):continue
+		var point:=Route.box(f).get_center()
+		if absf(hero.pos.x-point.x)<f.get("travel",235) and hero.pos.y>point.y:
+			drops[index]=t
+			events.append(["warn",point])
+	for index in drops:
+		var tick:int=drops[index]
+		if tick<0:continue
+		var f:Dictionary=data.fields[index]
+		var rect:=Fields.frost_tip(f,t-tick)
+		var center:=rect.get_center()
+		var end:=center+Vector2(0,rect.size.y/2)
+		if t-tick>=maxi(12,int(f.get("period",24))) and hero.body().intersects(rect.grow(-5)):
+			hero.hurt(center,events,stage)
+		if rect.position.y>=f.y+f.get("dy",248):
+			drops[index]=-1
+			events.append(["ice",end])
 
 ## Each visible circuit changes once per real launch. A second press thus
 ## restores the initial colour. Leaving a ledge or bouncing does not flip it.
@@ -648,6 +672,16 @@ func _projectiles() -> void:
 				if s.area==Vector2.ZERO:
 					s.dead = true
 			continue
+		for index in stage.fields(s.pos.x):
+			var f:Dictionary=data.fields[index]
+			if f.type!="icicle" or drops.get(index,0)==-1:continue
+			var ice:=Fields.frost_tip(f,t-int(drops.get(index,t+1)))
+			if s.hits(ice):
+				drops[index]=-1
+				events.append(["ice",ice.get_center()])
+				if s.power<=1:s.dead=true
+				break
+		if s.dead:continue
 		for panel: Platform in stage.surfaces(s.pos.x):
 			if not panel.solid or not panel.enabled or not s.hits(panel.rect):
 				continue

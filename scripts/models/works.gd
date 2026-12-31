@@ -310,3 +310,33 @@ func roller()->ArrayMesh:
 	c.emit=0.7
 	c.box(Vector3(0,0,87),Vector3(23,23,6),3.0,Color("fff794"),Vector3(0,0,PI*0.25))
 	return c.bake()
+
+func icicle()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.58
+	c.emit=0.13
+	c.cylinder(Vector3(0,-51,0),22,0.74,97,Color("53cbfa"),Vector3.ZERO,0.57,6)
+	c.cylinder(Vector3(0,-9,0),16,21,19,Color("e4ffff"),Vector3.ZERO,1.26,6)
+	c.ball(Vector3(0,-5,0),Vector3(24,7,23),Color("fffcef"))
+	c.cylinder(Vector3(-6,-46,7),11,1,86,Color("bbf9ff"),Vector3(0.074,0,-0.05),0.61,5)
+	for i in [-1,1]:
+		c.ball(Vector3(i*16,-12,6),Vector3(6,14,9),Color("daefff"),Vector3(0,0,i*0.22))
+		c.box(Vector3(i*7,-22,14),Vector3(12,5,7),2.1,Color("295790"),Vector3(0,0,i*0.41))
+	return c.bake()
+
+func floe()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.39
+	c.box(Vector3(0,-28,0),Vector3(157,43,94),16,Color("537bd5"))
+	c.box(Vector3(0,-19,0),Vector3(175,38,103),11,Color("61dbf5"))
+	c.box(Vector3(0,-5,0),Vector3(177,14,106),6.8,Color("e9ffff"))
+	for i in 7:
+		var x:=(i-3.0)*23
+		c.cylinder(Vector3(x,-37,37),9.2,0.44,23+(i%3)*15,Color("7eefff"),Vector3(0.02,0,0.1*sin(i)),0.3,6)
+		c.box(Vector3(x,-20,52),Vector3(10,21,3.8),1.81,Color("9aeffc"),Vector3(0,0,-0.3))
+		c.box(Vector3(x,2,0),Vector3(5,1.4,86),0.61,Color("def6ff"),Vector3(0,0.27,0))
+	for j in [-1,1]:
+		for i in 3:
+			c.box(Vector3(j*46+2*i,-7-12*i,53),Vector3(5,15,4),1.91,Color("2362b2"),Vector3(0,0,-0.55 if i%2 else 0.62))
+	return c.bake()
+

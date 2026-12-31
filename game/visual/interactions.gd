@@ -16,7 +16,21 @@ func _init(game: Tour) -> void:
 
 func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 	var visible_rect := Rect2(o,view).grow(90)
-	for f in g.data.fields:
+	for index in g.data.fields.size():
+		var f:Dictionary=g.data.fields[index]
+		if f.type=="icicle":
+			if not front and g.drops.get(index,0)!=-1 and f.x>o.x-105 and f.x<o.x+view.x+105:
+				var age:=g.t-int(g.drops.get(index,g.t+1))
+				var r:=Fields.frost_tip(f,age)
+				r.position-=o
+				var foot:=Vector2(r.get_center().x,f.y+f.h+f.get("dy",248)-o.y)
+				if not water_overlay:
+					c.triangle(r.position,r.position+Vector2(r.size.x,0),Vector2(r.get_center().x,r.end.y),Ink.SKY)
+				if age>=0:
+					c.draw_dashed_line(Vector2(foot.x,r.end.y),foot,Color("ef7596c9"),3,10)
+					c.ellipse(foot,r.size.x*0.71,10,Color("ed346eab"))
+					c.txt("!",foot-Vector2(0,51+6*sin(0.31*age)),34,Ink.HONEY,true,6)
+			continue
 		var b := Fields.bounds(f,g.t)
 		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
 			continue
