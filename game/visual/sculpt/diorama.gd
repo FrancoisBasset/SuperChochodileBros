@@ -219,6 +219,14 @@ func _critters(g:Tour)->void:
 ## A shared local transform keeps each pivot attached during turns, recoil
 ## and landing squash. Wing beats, strides and rotors use the simulation clock.
 func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
+	if foe.kind=="roller":
+		var roll:=foe.spin if foe.rolling else -turn*0.125*sin(foe.timer*0.085)
+		var pulse:=sin((ticks+foe.phase)*0.14)*0.054 if not foe.rolling else 0.0
+		var amount:=Vector3(1-pulse,1+pulse,1)*magnify
+		if foe.returning:amount*=smoothstep(4,19,absf(float(foe.returning)-19))
+		if amount.x<=0.01:return
+		_piece("roulon",point.x,point.y-29*amount.y,365,amount,BEAST,Vector3(-ANGLE,turn*0.31,-roll))
+		return
 	if foe.kind=="beat":
 		var lip:=-42.0+foe.squash*34
 		var speed:=sin((ticks+foe.phase)*0.32)*0.62
@@ -397,6 +405,11 @@ func _spoils(g:Tour)->void:
 	for i in g.data.items.size():
 		var item:Dictionary=g.data.items[i]
 		var key:String=item.type
+		if key=="target" and not g.taken.has(i):
+			var mark:=Route.bullseye(item,ticks)
+			if region.has_point(mark):
+				_piece("target",mark.x-o.x,mark.y-o.y,215,Vector3.ONE,LOOT,Vector3(-ANGLE,-0.24,sin(ticks*0.075)*0.09))
+			continue
 		if key=="feather" and not g.hero.feather:
 			var p:=Route.point(item)-o
 			_piece("feather",p.x,p.y+5*sin(time*3),231,Vector3.ONE,LOOT,Vector3(-ANGLE,sin(time*3.71)*0.54,0.49))

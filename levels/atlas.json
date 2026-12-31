@@ -4,7 +4,7 @@
     "par": 50,
     "hint": "Saute une seconde fois en l’air pour atteindre les hauteurs.",
     "length": 9481,
-    "coins": 70,
+    "coins": 71,
     "shards": 3
   },
   {
@@ -33,7 +33,7 @@
   },
   {
     "name": "Le tunnel des taupes",
-    "par": 85,
+    "par": 90,
     "hint": "Au sol, appuie sur Bas pour filer sous les racines.",
     "length": 14945,
     "coins": 79,
@@ -89,7 +89,7 @@
   },
   {
     "name": "Les tam-tams de bois",
-    "par": 110,
+    "par": 115,
     "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
     "length": 18806,
     "coins": 96,
@@ -121,7 +121,7 @@
   },
   {
     "name": "Des feuilles pour radeaux",
-    "par": 130,
+    "par": 135,
     "hint": "Les radeaux oscillent au-dessus du vide. Garde un saut de réserve.",
     "length": 20954,
     "coins": 104,
@@ -177,7 +177,7 @@
   },
   {
     "name": "Le saut du scarabée",
-    "par": 110,
+    "par": 115,
     "hint": "Les dalles dorées te propulsent. Garde une direction enfoncée.",
     "length": 19392,
     "coins": 100,
@@ -220,7 +220,7 @@
     "par": 135,
     "hint": "Transporte l’orbe jusque de l’autre côté du précipice.",
     "length": 23776,
-    "coins": 90,
+    "coins": 91,
     "shards": 10
   },
   {
@@ -249,7 +249,7 @@
   },
   {
     "name": "L’écho des lucioles",
-    "par": 125,
+    "par": 130,
     "hint": "Deux leviers alimentent la porte, même s’ils sont à des hauteurs différentes.",
     "length": 21153,
     "coins": 88,
@@ -297,7 +297,7 @@
   },
   {
     "name": "Les chemins d’améthyste",
-    "par": 150,
+    "par": 155,
     "hint": "Un pont turquoise reste actif quelques secondes après avoir touché sa borne.",
     "length": 26181,
     "coins": 106,
@@ -337,7 +337,7 @@
   },
   {
     "name": "L’épave aux secrets",
-    "par": 135,
+    "par": 140,
     "hint": "Les planches cèdent sous une flamme. Regarde sous la coque.",
     "length": 22236,
     "coins": 101,
@@ -401,7 +401,7 @@
   },
   {
     "name": "Première neige",
-    "par": 110,
+    "par": 115,
     "hint": "Sur la glace, commence à freiner avant le bord.",
     "length": 19198,
     "coins": 85,
@@ -489,7 +489,7 @@
   },
   {
     "name": "Les cerfs-volants",
-    "par": 120,
+    "par": 125,
     "hint": "Attends la fin d’une rafale pour prendre ton élan.",
     "length": 20987,
     "coins": 105,
@@ -545,7 +545,7 @@
   },
   {
     "name": "La spirale des vents",
-    "par": 160,
+    "par": 165,
     "hint": "Combine les impulsions des fleurs avec le vent ascendant.",
     "length": 27504,
     "coins": 136,
@@ -561,7 +561,7 @@
   },
   {
     "name": "Les tapis de cuivre",
-    "par": 120,
+    "par": 125,
     "hint": "Les tapis roulants changent ta vitesse, même quand tu restes immobile.",
     "length": 22584,
     "coins": 93,
@@ -617,7 +617,7 @@
   },
   {
     "name": "Le train des rouages",
-    "par": 180,
+    "par": 185,
     "hint": "Le pont de lumière s’éteint vite. Prends les bottes avant de partir.",
     "length": 33172,
     "coins": 155,
@@ -649,7 +649,7 @@
   },
   {
     "name": "Les bouches du volcan",
-    "par": 125,
+    "par": 130,
     "hint": "Repère les étincelles juste avant l’éruption de chaque geyser.",
     "length": 22678,
     "coins": 137,
@@ -697,7 +697,7 @@
   },
   {
     "name": "La montée du magma",
-    "par": 150,
+    "par": 155,
     "hint": "Utilise les fleurs et les cheminées pour rejoindre le chemin haut.",
     "length": 28976,
     "coins": 169,
@@ -729,7 +729,7 @@
   },
   {
     "name": "Le miroir du temps",
-    "par": 170,
+    "par": 175,
     "hint": "Les portails déplacent aussi la caméra. Repère la sortie avant de repartir.",
     "length": 30366,
     "coins": 120,
@@ -785,7 +785,7 @@
   },
   {
     "name": "La dernière constellation",
-    "par": 230,
+    "par": 235,
     "hint": "Lis les signaux des trois circuits avant le grand portail.",
     "length": 39682,
     "coins": 217,

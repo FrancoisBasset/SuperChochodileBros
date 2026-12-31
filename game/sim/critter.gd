@@ -7,6 +7,12 @@ var pos: Vector2
 var kind: String
 var channel: String
 var strummed := false
+var rolling:=0
+var speed_ball:=Vector2.ZERO
+var spin:=0.0
+var returning:=0
+var counter:=0
+var lock:=Vector2.ZERO
 var skin: int
 var face := -1.0
 var speed: float
@@ -34,7 +40,9 @@ func _init(data: Dictionary, region: int, index: int) -> void:
 	speed = float(data.get("speed",82+region*6))
 	travel = maxf(1.0,data.get("travel",80))
 	phase = int(data.get("phase",index*51+14))
-	if kind=="beat":
+	if kind=="roller":
+		skin=0
+	elif kind=="beat":
 		skin=1
 	elif kind in ["guard","bastion"] or (world >= 7 and skin == 2):
 		hp = 2
@@ -52,6 +60,13 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	ricochet=maxi(0,ricochet-1)
 	cooldown=maxi(0,cooldown-1)
 	hit = maxi(0,hit-1)
+	if counter:
+		counter-=1
+		if not counter:
+			var start:=pos-Vector2(0,49)
+			var bolt:=Shot.new("return",start,lock*(356+world*16),12,95)
+			shots.append(bolt)
+			events.append(["seed",start])
 	var old := pos.x
 	var cycle := (timer+phase) % 156
 	var theta := (timer+phase)*speed*Runner.STEP/travel
@@ -59,6 +74,10 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	telegraph = false
 	squash = 0.0
 	match kind:
+		"roller":
+			if not rolling and not returning:
+				pos.x=home.x+sin(theta)*travel
+				pos.y=home.y
 		"beat":
 			pos.x=home.x+sin(theta)*travel
 			pos.y=home.y+cos((timer+phase)*0.065)*4.0
@@ -130,7 +149,7 @@ func _fire(dir: Vector2, shots: Array[Shot], events: Array) -> void:
 	events.append(["seed",p])
 
 func strike(force: int, events: Array) -> bool:
-	if dead or hit > 0 or kind=="beat":
+	if dead or hit > 0 or kind in ["beat","roller"]:
 		return false
 	hp -= force
 	hit = 9
@@ -140,3 +159,50 @@ func strike(force: int, events: Array) -> bool:
 	else:
 		events.append(["clang",pos-Vector2(0,18)])
 	return dead
+
+## A Roulon ferries a hit to other creatures and distant switches. Missing
+## a shot cannot consume it. It curls up, then hops back to the same perch.
+func send(direction:float,lob:bool,events:Array)->void:
+	face=direction if direction else 1.0
+	speed_ball=Vector2(787*face,-658 if lob else 0)
+	hit=0
+	rolling=110
+	squash=0.0
+	spin=0.0
+	events.append(["kick",pos,face])
+
+func recall(events:Array)->void:
+	rolling=0
+	returning=42
+	spin=0
+	events.append(["petals",pos-Vector2(0,21)])
+
+func roll(stage:Terrain,events:Array)->void:
+	if returning:
+		returning-=1
+		if returning==19:
+			pos=home
+			events.append(["petals",pos-Vector2(0,21)])
+		return
+	rolling-=1
+	if not rolling or absf(pos.x-home.x)>1286 or pos.y>home.y+335:
+		recall(events)
+		return
+	speed_ball.y=minf(speed_ball.y+Runner.GRAVITY*Runner.STEP,889)
+	var next:=pos+speed_ball*Runner.STEP
+	var ball:=Rect2(next.x-23,next.y-47,46,46)
+	for panel:Platform in stage.surfaces(next.x):
+		if not panel.solid or not panel.enabled or not ball.intersects(panel.rect):continue
+		if panel.kind in ["amber","glass","crate","melt","crust"]:
+			events.append(["shatter",panel.rect.get_center()])
+			panel.smash()
+		elif pos.y>panel.rect.position.y+2:
+			recall(events)
+			return
+	var floor_y:=stage.floor_y(Vector2(next.x,pos.y-7))
+	if next.y>=floor_y and speed_ball.y>=0:
+		next.y=floor_y
+		speed_ball.y=0
+	pos=next
+	spin+=face*0.448
+	if rolling%6==0:events.append(["rolling",pos])

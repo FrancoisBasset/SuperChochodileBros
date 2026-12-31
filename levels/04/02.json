@@ -71,7 +71,9 @@
     {"type": "amber", "x": 16280, "y": -14, "w": 62, "h": 381},
     {"type": "ledge", "x": 16489, "y": 274, "w": 215, "h": 44},
     {"type": "ledge", "x": 16713, "y": 229, "w": 181, "h": 44},
-    {"type": "land", "x": 17095, "y": 367, "w": 305, "h": 404}
+    {"type": "land", "x": 17095, "y": 367, "w": 305, "h": 404},
+    {"type": "gate", "x": 4324, "y": -78, "w": 44, "h": 512, "link": "Cible-6"},
+    {"type": "stone", "x": 3747, "y": 365, "w": 65, "h": 69}
   ],
   "fields": [
     {"type": "vine", "x": 6343, "y": 0, "w": 93, "h": 498},
@@ -100,16 +102,16 @@
     {"type": "rune", "x": 2714, "y": 316, "link": "B", "value": 1, "requires": "", "text": "Suis les runes dans l’ordre croissant."},
     {"type": "shard", "x": 2389, "y": 201},
     {"type": "star", "x": 1230, "y": 273, "value": 0},
-    {"type": "coin", "x": 3577, "y": 297},
-    {"type": "coin", "x": 3621, "y": 267},
-    {"type": "coin", "x": 3665, "y": 297},
-    {"type": "coin", "x": 3843, "y": 384},
-    {"type": "coin", "x": 3891, "y": 384},
-    {"type": "coin", "x": 3939, "y": 384},
-    {"type": "coin", "x": 4131, "y": 297},
-    {"type": "coin", "x": 4175, "y": 267},
-    {"type": "coin", "x": 4219, "y": 297},
-    {"type": "heal", "x": 4339, "y": 391},
+    {"type": "coin", "x": 3663, "y": 287},
+    {"type": "coin", "x": 3739, "y": 242},
+    {"type": "coin", "x": 3814, "y": 207},
+    {"type": "coin", "x": 3889, "y": 184},
+    {"type": "coin", "x": 3964, "y": 176},
+    {"type": "coin", "x": 4040, "y": 184},
+    {"type": "coin", "x": 4115, "y": 207},
+    {"type": "coin", "x": 4190, "y": 242},
+    {"type": "coin", "x": 4266, "y": 287},
+    {"type": "heal", "x": 4420, "y": 391},
     {"type": "coin", "x": 4703, "y": 321},
     {"type": "coin", "x": 5033, "y": 337},
     {"type": "coin", "x": 5376, "y": 429},
@@ -202,21 +204,23 @@
     {"type": "beacon", "x": 16081, "y": 329, "text": "Maintiens Feu puis relâche à l’éclat pour briser l’ambre.", "value": 100},
     {"type": "shard", "x": 16392, "y": 319},
     {"type": "coin", "x": 16572, "y": 89},
-    {"type": "coin", "x": 16641, "y": 133}
+    {"type": "coin", "x": 16641, "y": 133},
+    {"type": "target", "x": 3915, "y": 299, "link": "Cible-6", "dy": 73, "period": 140, "phase": 155}
   ],
   "enemies": [
-    {"type": "shoot", "x": 3618, "y": 434, "travel": 86, "skin": 2},
-    {"type": "fly", "x": 3895, "y": 317, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 4172, "y": 434, "travel": 86, "skin": 2},
+    {"type": "fly", "x": 3802, "y": 328, "travel": 24, "skin": 1, "phase": 11},
+    {"type": "fly", "x": 3998, "y": 360, "travel": 42, "skin": 1, "phase": 34},
+    {"type": "guard", "x": 4126, "y": 434, "travel": 42, "skin": 2, "phase": 57},
     {"type": "fly", "x": 6561, "y": 290, "travel": 68, "skin": 1},
     {"type": "float", "x": 6917, "y": -16, "travel": 86, "skin": 1},
     {"type": "fly", "x": 7194, "y": -33, "travel": 86, "skin": 1},
     {"type": "dive", "x": 7471, "y": -50, "travel": 86, "skin": 1},
     {"type": "fly", "x": 17595, "y": 267, "travel": 86, "skin": 1},
     {"type": "orbit", "x": 17872, "y": 250, "travel": 86, "skin": 1},
-    {"type": "bastion", "x": 16557, "y": 274, "travel": 44, "skin": 2, "phase": 53}
+    {"type": "bastion", "x": 16557, "y": 274, "travel": 44, "skin": 2, "phase": 53},
+    {"type": "roller", "x": 3633, "y": 434, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 21153, "y": 425},
-  "par": 125,
+  "par": 130,
   "legacy_rev": 2
 }

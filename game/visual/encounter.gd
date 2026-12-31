@@ -32,6 +32,19 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				c.draw_polyline(arrow,Color("184d69"),8,true)
 				c.draw_polyline(arrow,Color("6dffdb") if j else Ink.WHITE,4,true)
 			continue
+		if foe.kind=="roller":
+			c.shadow(at,33)
+			if not volume:
+				c.draw_circle(at-Vector2(0,24),23,Color("d36bea"),true,-1,true)
+			if not foe.rolling and not foe.returning:
+				var p:=at-Vector2(0,79+sin(phase)*3)
+				var d:=signf(foe.pos.x-g.hero.pos.x)
+				for s in [0,1]:
+					var q:=p+Vector2(s*11*d,0)
+					var a:=PackedVector2Array([q+Vector2(-6*d,9),q+Vector2(2*d,0),q+Vector2(-6*d,-9)])
+					c.draw_polyline(a,Ink.NAVY,9,true)
+					c.draw_polyline(a,Ink.HONEY,5,true)
+			continue
 		var hover := foe.skin==1
 		var n := g.world%5*3+foe.skin
 		var color := Ink.RED if foe.hit>0 else Ink.WHITE
@@ -50,6 +63,12 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				var p:=center+Vector2.from_angle(j*PI/3+phase*0.11)*37
 				c.draw_circle(p,6,Ink.NAVY,true,-1,true)
 				c.draw_circle(p,3.7,pigment,true,-1,true)
+		if foe.counter>0:
+			var src:=at-Vector2(0,49)
+			var radius:=1-foe.counter/32.0
+			c.draw_dashed_line(src,src+foe.lock*318,Color("f2355db4"),3.6,12)
+			c.glow(src,79*radius,Color("ff2b388c"))
+			c.draw_arc(src,36-20*radius,0,TAU,33,Color("ffe173"),4.3,true)
 		if foe.telegraph:
 			if foe.kind=="sniper":
 				c.draw_dashed_line(at-Vector2(0,25),foe.focus-o,Color("ff4848db"),3,10)
@@ -137,6 +156,12 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 				c.glow(p,97,Color("ffb11a98"))
 				for k in 5:c.starlet(p+Vector2.from_angle(k*TAU/5+c.clock*8)*31,8,Ink.HONEY,-c.clock*5)
 			c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
+			continue
+		if s.kind=="return":
+			c.draw_circle(p,15,Color("a9113a"),true,-1,true)
+			c.draw_circle(p,11,Ink.RED,true,-1,true)
+			c.draw_circle(p,7,Ink.MILK,true,-1,true)
+			c.draw_arc(p,18,s.vel.angle()-1,s.vel.angle()+1,13,Ink.HONEY,3.8,true)
 			continue
 		if s.kind=="wave":
 			c.ellipse(p+Vector2(0,s.radius-2),s.radius*1.75,5,Color("fc4d58c9"))

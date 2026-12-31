@@ -58,7 +58,9 @@
     {"type": "recoil", "x": 16588, "y": -449, "w": 114, "h": 40, "dx": 71, "dy": 136},
     {"type": "recoil", "x": 16917, "y": -542, "w": 114, "h": 40, "dx": 2, "dy": 211},
     {"type": "recoil", "x": 17227, "y": -430, "w": 114, "h": 40, "dx": 125, "dy": 179},
-    {"type": "land", "x": 17640, "y": -271, "w": 305, "h": 404}
+    {"type": "land", "x": 17640, "y": -271, "w": 305, "h": 404},
+    {"type": "gate", "x": 14133, "y": -772, "w": 44, "h": 512, "link": "Cible-25"},
+    {"type": "stone", "x": 13556, "y": -329, "w": 65, "h": 69}
   ],
   "fields": [
     {"type": "vine", "x": 2266, "y": 111, "w": 93, "h": 415},
@@ -139,16 +141,16 @@
     {"type": "coin", "x": 12894, "y": -446},
     {"type": "coin", "x": 12959, "y": -446},
     {"type": "coin", "x": 13024, "y": -398},
-    {"type": "coin", "x": 13375, "y": -310},
-    {"type": "coin", "x": 13423, "y": -310},
-    {"type": "coin", "x": 13471, "y": -310},
-    {"type": "coin", "x": 13663, "y": -397},
-    {"type": "coin", "x": 13707, "y": -427},
-    {"type": "coin", "x": 13751, "y": -397},
-    {"type": "coin", "x": 13929, "y": -310},
-    {"type": "coin", "x": 13977, "y": -310},
-    {"type": "coin", "x": 14025, "y": -310},
-    {"type": "heal", "x": 14148, "y": -303},
+    {"type": "coin", "x": 13472, "y": -407},
+    {"type": "coin", "x": 13548, "y": -452},
+    {"type": "coin", "x": 13623, "y": -487},
+    {"type": "coin", "x": 13698, "y": -510},
+    {"type": "coin", "x": 13774, "y": -518},
+    {"type": "coin", "x": 13849, "y": -510},
+    {"type": "coin", "x": 13924, "y": -487},
+    {"type": "coin", "x": 13999, "y": -452},
+    {"type": "coin", "x": 14075, "y": -407},
+    {"type": "heal", "x": 14229, "y": -303},
     {"type": "coin", "x": 14506, "y": -357},
     {"type": "coin", "x": 14554, "y": -357},
     {"type": "coin", "x": 14847, "y": -275},
@@ -205,19 +207,21 @@
     {"type": "coin", "x": 16703, "y": -501},
     {"type": "coin", "x": 17240, "y": -494},
     {"type": "coin", "x": 17291, "y": -503},
-    {"type": "coin", "x": 17342, "y": -482}
+    {"type": "coin", "x": 17342, "y": -482},
+    {"type": "target", "x": 13724, "y": -395, "link": "Cible-25", "dy": 79, "period": 128, "phase": 305}
   ],
   "enemies": [
     {"type": "hop", "x": 6412, "y": -260, "travel": 88, "skin": 0},
-    {"type": "dive", "x": 13427, "y": -360, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 13704, "y": -260, "travel": 86, "skin": 2},
-    {"type": "dash", "x": 13981, "y": -260, "travel": 86, "skin": 0},
+    {"type": "fly", "x": 13611, "y": -366, "travel": 24, "skin": 1, "phase": 11},
+    {"type": "fly", "x": 13807, "y": -334, "travel": 42, "skin": 1, "phase": 34},
+    {"type": "guard", "x": 13935, "y": -260, "travel": 42, "skin": 2, "phase": 57},
     {"type": "guard", "x": 18450, "y": -271, "travel": 133, "skin": 2},
     {"type": "orbit", "x": 8226, "y": -550, "travel": 89, "skin": 1},
     {"type": "dive", "x": 8617, "y": -892, "travel": 96, "skin": 1, "phase": 45},
-    {"type": "orbit", "x": 16755, "y": -331, "travel": 77, "skin": 1}
+    {"type": "orbit", "x": 16755, "y": -331, "travel": 77, "skin": 1},
+    {"type": "roller", "x": 13442, "y": -260, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 20987, "y": -650},
-  "par": 120,
+  "par": 125,
   "legacy_rev": 2
 }

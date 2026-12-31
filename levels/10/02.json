@@ -68,7 +68,8 @@
     {"type": "land", "x": 9661, "y": 264, "w": 305, "h": 404},
     {"type": "land", "x": 20146, "y": 274, "w": 117, "h": 404},
     {"type": "ledge", "x": 21052, "y": 222, "w": 126, "h": 44},
-    {"type": "land", "x": 21605, "y": 274, "w": 305, "h": 404}
+    {"type": "land", "x": 21605, "y": 274, "w": 305, "h": 404},
+    {"type": "gate", "x": 15477, "y": -247, "w": 44, "h": 512, "link": "Cible-22"}
   ],
   "fields": [
     {"type": "gravity", "x": 15874, "y": -595, "w": 1494, "h": 1170, "force": 0.56},
@@ -152,12 +153,12 @@
     {"type": "coin", "x": 14531, "y": 219},
     {"type": "coin", "x": 14579, "y": 219},
     {"type": "coin", "x": 14627, "y": 219},
-    {"type": "coin", "x": 14996, "y": 215},
-    {"type": "coin", "x": 15044, "y": 215},
-    {"type": "coin", "x": 15092, "y": 215},
-    {"type": "coin", "x": 15284, "y": 128},
-    {"type": "coin", "x": 15328, "y": 98},
-    {"type": "coin", "x": 15372, "y": 128},
+    {"type": "coin", "x": 15115, "y": 224},
+    {"type": "coin", "x": 15162, "y": 224},
+    {"type": "coin", "x": 15209, "y": 224},
+    {"type": "coin", "x": 15256, "y": 224},
+    {"type": "coin", "x": 15303, "y": 224},
+    {"type": "coin", "x": 15350, "y": 224},
     {"type": "checkpoint", "x": 15840, "y": 265},
     {"type": "flower", "x": 15743, "y": 249},
     {"type": "coin", "x": 15897, "y": 225},
@@ -257,15 +258,17 @@
     {"type": "ring", "x": 20554, "y": 115},
     {"type": "coin", "x": 20812, "y": 117},
     {"type": "coin", "x": 20868, "y": 113},
-    {"type": "coin", "x": 20924, "y": 141}
+    {"type": "coin", "x": 20924, "y": 141},
+    {"type": "target", "x": 15413, "y": 190, "link": "Cible-22", "dy": 85, "period": 116, "phase": 455}
   ],
   "enemies": [
     {"type": "guard", "x": 6961, "y": 264, "travel": 133, "skin": 2},
-    {"type": "hop", "x": 15048, "y": 265, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 15325, "y": 265, "travel": 86, "skin": 2},
-    {"type": "sniper", "x": 21570, "y": 77, "travel": 72, "skin": 1}
+    {"type": "guard", "x": 15183, "y": 265, "travel": 35, "skin": 2, "phase": 0},
+    {"type": "guard", "x": 15298, "y": 265, "travel": 41, "skin": 2, "phase": 26},
+    {"type": "sniper", "x": 21570, "y": 77, "travel": 72, "skin": 1},
+    {"type": "roller", "x": 15063, "y": 265, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 30366, "y": -301},
-  "par": 170,
+  "par": 175,
   "legacy_rev": 2
 }

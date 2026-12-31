@@ -50,7 +50,7 @@ func reset(data:Dictionary,file:String) -> void:
 func _safe(candidate:Dictionary) -> bool:
 	var errors:=Route.validate(candidate,false)
 	for message in errors:
-		if message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
+		if message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
 			continue
 		last_error=message
 		return false
@@ -248,7 +248,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 						if not level.items.any(func(o): return o.type=="star" and o.value==i):
 							data.value=i
 							break
-				"lever","key","orb","socket","torch","plate","gong":data.link="A"
+				"lever","key","orb","socket","torch","plate","gong","target":data.link="A"
 				"rune","switch":
 					data.link="A"
 					data.value=1 if kind=="rune" else 354
@@ -258,7 +258,8 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
 			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)
-			data.travel=86
+			data.travel=33 if kind=="beat" else 86
+			if kind=="roller":data.travel=24
 	remember()
 	level[group].append(data)
 	select(group,level[group].size()-1)

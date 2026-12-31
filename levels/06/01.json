@@ -52,7 +52,8 @@
     {"type": "land", "x": 9406, "y": 459, "w": 305, "h": 404},
     {"type": "land", "x": 12937, "y": 365, "w": 1269, "h": 404},
     {"type": "ice", "x": 14368, "y": 241, "w": 225, "h": 44},
-    {"type": "land", "x": 14885, "y": 365, "w": 305, "h": 404}
+    {"type": "land", "x": 14885, "y": 365, "w": 305, "h": 404},
+    {"type": "gate", "x": 18750, "y": -93, "w": 44, "h": 512, "link": "Cible-33"}
   ],
   "fields": [
     {"type": "frost", "x": 2276, "y": 460, "w": 124, "h": 80},
@@ -142,12 +143,12 @@
     {"type": "coin", "x": 17508, "y": 375},
     {"type": "coin", "x": 17561, "y": 375},
     {"type": "star", "x": 17970, "y": 378, "value": 2},
-    {"type": "coin", "x": 18269, "y": 369},
-    {"type": "coin", "x": 18317, "y": 369},
-    {"type": "coin", "x": 18365, "y": 369},
-    {"type": "coin", "x": 18546, "y": 369},
-    {"type": "coin", "x": 18594, "y": 369},
-    {"type": "coin", "x": 18642, "y": 369},
+    {"type": "coin", "x": 18388, "y": 378},
+    {"type": "coin", "x": 18435, "y": 378},
+    {"type": "coin", "x": 18482, "y": 378},
+    {"type": "coin", "x": 18529, "y": 378},
+    {"type": "coin", "x": 18576, "y": 378},
+    {"type": "coin", "x": 18623, "y": 378},
     {"type": "coin", "x": 18964, "y": 373},
     {"type": "coin", "x": 19014, "y": 341},
     {"type": "coin", "x": 19064, "y": 341},
@@ -168,16 +169,18 @@
     {"type": "shard", "x": 13654, "y": 314},
     {"type": "coin", "x": 13855, "y": 301},
     {"type": "coin", "x": 13909, "y": 291},
-    {"type": "coin", "x": 13963, "y": 315}
+    {"type": "coin", "x": 13963, "y": 315},
+    {"type": "target", "x": 18686, "y": 344, "link": "Cible-33", "dy": 77, "period": 132, "phase": 250}
   ],
   "enemies": [
     {"type": "walk", "x": 3124, "y": 524, "travel": 86, "skin": 0},
     {"type": "hop", "x": 12065, "y": 365, "travel": 86, "skin": 0},
     {"type": "guard", "x": 12342, "y": 365, "travel": 86, "skin": 2},
-    {"type": "dash", "x": 18321, "y": 419, "travel": 86, "skin": 0},
-    {"type": "dash", "x": 18598, "y": 419, "travel": 86, "skin": 0}
+    {"type": "guard", "x": 18456, "y": 419, "travel": 35, "skin": 2, "phase": 0},
+    {"type": "guard", "x": 18571, "y": 419, "travel": 41, "skin": 2, "phase": 26},
+    {"type": "roller", "x": 18336, "y": 419, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 19198, "y": 419},
-  "par": 110,
+  "par": 115,
   "legacy_rev": 2
 }

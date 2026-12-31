@@ -951,3 +951,38 @@ func test_advanced() -> void:
 	g.step(1,Drive.JUMP)
 	play(g,8,1,Drive.USE)
 	check(g.hero.fx.has("space") and g.hero.vel.x==Runner.FLASH_SPEED,"entering space preserves a dash")
+	scene=base()
+	scene.enemies=[{"type":"roller","x":231,"y":500,"travel":1},{"type":"guard","x":421,"y":500,"travel":1,"skin":2}]
+	scene.items=[{"type":"target","x":642,"y":464,"link":"B"}]
+	scene.surfaces.append({"type":"gate","x":712,"y":40,"w":40,"h":460,"link":"B"})
+	g=Tour.new(scene)
+	play(g,27,1,Drive.DOWN)
+	check(g.enemies[0].rolling>0 and g.enemies[1].dead,"sliding launches a Roulon through a guard")
+	play(g,21)
+	check(g.taken.has(0) and g.switches.has("B") and not g.stage.all[1].enabled,"Roulon activates a target")
+	play(g,60)
+	check(g.enemies[0].pos.distance_to(g.enemies[0].home)<2 and not g.enemies[0].rolling,"Roulon returns")
+	scene.items[0].y=365
+	scene.items[0].x=515
+	g=Tour.new(scene)
+	play(g,36,0,Drive.FIRE)
+	play(g,32)
+	check(g.switches.has("B") and not g.enemies[1].dead,"a charged launch arcs over the guard")
+	g=Tour.new(scene)
+	play(g,110,1,Drive.DOWN)
+	check(not g.taken.has(0) and g.stage.all[1].enabled and not g.enemies[0].returning and not g.enemies[0].rolling,"a missed target is recoverable")
+	scene=base()
+	scene.id=20
+	scene.enemies=[{"type":"guard","x":410,"y":500,"travel":1,"skin":2}]
+	g=Tour.new(scene)
+	g.step(0,Drive.FIRE)
+	play(g,33)
+	check(g.enemies[0].counter>0 and g.shots.is_empty(),"a guard signals its riposte")
+	play(g,80)
+	check(g.hero.hits==1,"a guard punishes a stationary attacker")
+	g=Tour.new(scene)
+	g.step(0,Drive.FIRE)
+	play(g,77)
+	g.step(1,Drive.DOWN)
+	play(g,12,1)
+	check(g.hero.hits==0 and g.enemies[0].counter==0,"slide beneath the riposte")

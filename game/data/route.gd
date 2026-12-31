@@ -3,9 +3,9 @@ extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula"]
-const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat"]
+const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
 
 static func load_file(file: String) -> Dictionary:
@@ -27,6 +27,10 @@ static func point(obj: Dictionary) -> Vector2:
 
 static func box(obj: Dictionary) -> Rect2:
 	return Rect2(obj.x, obj.y, obj.w, obj.h)
+
+static func bullseye(obj:Dictionary,t:int)->Vector2:
+	var offset:=Vector2(obj.get("dx",0),obj.get("dy",0))
+	return point(obj)+offset*sin(TAU*(t+obj.get("phase",0))/maxf(obj.get("period",180),1))
 
 static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	var errors := PackedStringArray()
@@ -60,6 +64,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	var edges:={}
 	var secrets := 0
 	var checkpoints := 0
+	var rollers:=false
+	var targets:=false
 	var channels := {}
 	var gates := []
 	for key in ["surfaces","items","fields","enemies"]:
@@ -100,8 +106,9 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 							stars[int(obj.value)] = true
 					if obj.type=="rune" and not obj.has("value"):
 						errors.append("Numéro de rune manquant")
-					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong"] and obj.get("link","").strip_edges().is_empty():
+					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong","target"] and obj.get("link","").strip_edges().is_empty():
 						errors.append("Circuit manquant pour "+obj.type)
+					if obj.type=="target":targets=true
 					if obj.type=="orb":orbs[obj.get("link","")]=true
 					if obj.type=="socket":sockets[obj.get("link","")]=true
 					if obj.get("requires",""):
@@ -114,7 +121,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						secrets += 1
 					if obj.type == "checkpoint":
 						checkpoints += 1
-					if obj.type in ["key","lever","socket","torch","plate","switch","rune","gong"]:
+					if obj.type in ["key","lever","socket","torch","plate","switch","rune","gong","target"]:
 						channels[obj.get("link","")] = true
 					if obj.type in ["portal","warp"] and not obj.has_all(["to_x","to_y"]):
 						errors.append("Destination absente")
@@ -128,10 +135,12 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 					if not FIELDS.has(obj.type):
 						errors.append("Zone inconnue " + obj.type)
 				"enemies":
+					if obj.type=="roller":rollers=true
 					if obj.type=="beat" and obj.get("link",""):channels[obj.link]=true
 					var skin:float=obj.get("skin",0)
 					if not STYLES.has(obj.type) or skin<0 or skin>2 or skin!=int(skin):
 						errors.append("Ennemi inconnu")
+	if targets and not rollers:errors.append("Ajoute un Roulon pour viser la cible")
 	for line in gates:
 		for link in line.split("+"):
 			if link.is_empty() or not channels.has(link):

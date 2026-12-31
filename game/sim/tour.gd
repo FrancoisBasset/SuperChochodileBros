@@ -11,7 +11,7 @@ const CLUES := {
 	"lever":"Action • Basculer le levier","orb":"Action • Porter l’orbe",
 	"socket":"Action • Déposer l’orbe","portal":"Action • Traverser","warp":"Action • Explorer",
 	"switch":"Action • Alimenter le pont","rune":"Action • Lire la rune",
-	"plate":"Plonge sur la dalle","torch":"Vise la vasque avec une flamme",
+	"target":"Vise le centre avec un Roulon.","plate":"Plonge sur la dalle","torch":"Vise la vasque avec une flamme",
 	"gong":"Frappe le gong en glissant","sign":"Action • Lire"
 }
 var hero := Runner.new()
@@ -434,6 +434,9 @@ func _fields_and_pickups() -> void:
 			"heal":
 				if hero.hp>=Runner.MAX_HP:
 					continue
+			"target":
+				if dist<107:prompt=CLUES.target
+				continue
 			"plate":
 				if hero.pulse > 0 and hero.pos.distance_to(at)<88:
 					_activate(i)
@@ -705,9 +708,21 @@ func _projectiles() -> void:
 		if s.dead or s.wait > 0:
 			continue
 		if not s.ally:
+			if s.kind=="return":
+				for panel:Platform in stage.surfaces(s.pos.x):
+					if panel.enabled and panel.solid and s.hits(panel.rect):
+						s.dead=true
+						break
+				if s.dead:continue
 			if s.hits(hero.body()):
 				if hero.dash and s.area==Vector2.ZERO and s.radius<29:
-					if boss and boss.active and not boss.dead:
+					if s.kind=="return":
+						s.ally=true
+						s.vel=-s.vel.normalized()*827
+						s.power=3
+						s.kind="fire"
+						s.age=0
+					elif boss and boss.active and not boss.dead:
 						s.ally=true
 						s.kind="fire"
 						s.power=2
@@ -769,10 +784,21 @@ func _projectiles() -> void:
 		if s.dead:
 			continue
 		for foe in enemies:
-			if not foe.dead and foe.kind!="beat" and s.hits(foe.rect()):
-				if foe.armored() and s.power==1:
+			if not foe.dead and foe.kind!="beat" and not foe.returning and s.hits(foe.rect()):
+				if foe.kind=="roller":
+					if foe.rolling:continue
+					if s.power>1:_send(foe,signf(s.vel.x),true)
+					elif not foe.ricochet:
+						foe.ricochet=36
+						events.append(["clang",s.pos])
+					s.dead=true
+				elif foe.armored() and s.power==1:
 					if foe.ricochet==0:
 						foe.ricochet=36
+						if foe.counter<=0 and foe.cooldown<=0 and world>=1 and absf(s.vel.x)>75:
+							foe.counter=32-world
+							foe.cooldown=127
+							foe.lock=Vector2(-signf(s.vel.x),0)
 						events.append(["clang",s.pos])
 					s.dead=true
 				else:
@@ -815,9 +841,12 @@ func _drum(foe:Critter)->void:
 
 func _enemies() -> void:
 	for foe in enemies:
-		if foe.dead or absf(foe.home.x-hero.pos.x) > 1020:
+		if foe.dead or (absf(foe.home.x-hero.pos.x)>1020 and not foe.rolling and not foe.returning):
 			continue
 		foe.step(hero,shots,events)
+		if foe.kind=="roller":
+			_ball(foe)
+			continue
 		if foe.kind=="beat":
 			_drum(foe)
 			continue
@@ -845,3 +874,42 @@ func _guardian() -> void:
 			return
 	if boss.body().intersects(hero.body()) and boss.transition == 0 and boss.stagger == 0:
 		hero.hurt(boss.pos,events,stage)
+
+func _send(foe:Critter,dir:float,lob:bool)->void:
+	foe.send(dir,lob,events)
+	# Kick events for a wall jump include style points. A reusable Roulon
+	# awards those only on its first launch and on real impacts.
+	if foe.strummed:events[-1][0]="slide"
+	foe.strummed=true
+
+func _ball(foe:Critter)->void:
+	if foe.returning or foe.rolling:
+		foe.roll(stage,events)
+		if not foe.rolling:return
+		var point:=foe.pos-Vector2(0,25)
+		for index in stage.items(point.x):
+			var item:Dictionary=data.items[index]
+			if item.type!="target" or taken.has(index):continue
+			if point.distance_to(Route.bullseye(item,t))<=51:
+				_activate(index)
+				events.append(["strike",point])
+				foe.recall(events)
+				return
+		for other in enemies:
+			if not other.dead and other!=foe and other.rect().grow(23).has_point(point):
+				if other.strike(3,events):defeated+=1
+		for shot in shots:
+			if not shot.ally and not shot.wait and shot.area==Vector2.ZERO and shot.pos.distance_to(point)<shot.radius+21:
+				shot.dead=true
+				events.append(["parry",shot.pos])
+		return
+	var distance:=foe.pos-hero.pos
+	if absf(distance.x)<168 and absf(distance.y)<81 and not prompt:
+		prompt="Glisse pour le lancer • Feu chargé pour le lober"
+	if not foe.rect().grow(5).intersects(hero.body()):return
+	if hero.sliding or hero.dash:
+		_send(foe,hero.face,false)
+	elif hero.diving or (hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP<=foe.pos.y-28):
+		_send(foe,hero.face,true)
+		hero.bounce(847)
+		events.append(["bounce",hero.pos])

@@ -59,7 +59,9 @@
     {"type": "raft", "x": 7344, "y": 287, "w": 159, "h": 41, "dx": 114, "dy": -37, "period": 211, "phase": 78},
     {"type": "land", "x": 7720, "y": 434, "w": 305, "h": 404},
     {"type": "cart", "x": 11993, "y": -185, "w": 207, "h": 45, "dx": 912, "dy": -185, "period": 187},
-    {"type": "land", "x": 13270, "y": -226, "w": 305, "h": 404}
+    {"type": "land", "x": 13270, "y": -226, "w": 305, "h": 404},
+    {"type": "gate", "x": 16746, "y": -716, "w": 44, "h": 512, "link": "Cible-33"},
+    {"type": "stone", "x": 16446, "y": -273, "w": 65, "h": 69}
   ],
   "fields": [
     {"type": "current", "x": 3334, "y": 464, "w": 940, "h": 276, "force": 97},
@@ -155,12 +157,12 @@
     {"type": "coin", "x": 15745, "y": 12},
     {"type": "coin", "x": 15745, "y": -55},
     {"type": "coin", "x": 15745, "y": -122},
-    {"type": "coin", "x": 16265, "y": -254},
-    {"type": "coin", "x": 16313, "y": -254},
-    {"type": "coin", "x": 16361, "y": -254},
-    {"type": "coin", "x": 16553, "y": -341},
-    {"type": "coin", "x": 16597, "y": -371},
-    {"type": "coin", "x": 16641, "y": -341},
+    {"type": "coin", "x": 16355, "y": -371},
+    {"type": "coin", "x": 16423, "y": -427},
+    {"type": "coin", "x": 16491, "y": -458},
+    {"type": "coin", "x": 16559, "y": -458},
+    {"type": "coin", "x": 16627, "y": -427},
+    {"type": "coin", "x": 16695, "y": -371},
     {"type": "coin", "x": 17125, "y": -265},
     {"type": "coin", "x": 17173, "y": -265},
     {"type": "coin", "x": 17491, "y": -303},
@@ -204,21 +206,24 @@
     {"type": "coin", "x": 12438, "y": -303},
     {"type": "coin", "x": 12552, "y": -326},
     {"type": "coin", "x": 12780, "y": -373},
-    {"type": "coin", "x": 12894, "y": -396}
+    {"type": "coin", "x": 12894, "y": -396},
+    {"type": "target", "x": 16614, "y": -339, "link": "Cible-33"},
+    {"type": "beacon", "x": 16140, "y": -242, "text": "Plonge sur le Roulon ou tire avec Feu chargé.", "value": 114}
   ],
   "enemies": [
     {"type": "float", "x": 3660, "y": 576, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 3947, "y": 552, "travel": 83, "skin": 1},
     {"type": "fly", "x": 9253, "y": 252, "travel": 68, "skin": 1},
-    {"type": "hop", "x": 16317, "y": -204, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 16594, "y": -204, "travel": 86, "skin": 2},
+    {"type": "fly", "x": 16501, "y": -310, "travel": 24, "skin": 1, "phase": 11},
+    {"type": "fly", "x": 16697, "y": -278, "travel": 42, "skin": 1, "phase": 34},
     {"type": "float", "x": 19280, "y": -128, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 19574, "y": -152, "travel": 83, "skin": 1},
     {"type": "orbit", "x": 7059, "y": 520, "travel": 79, "skin": 1, "phase": 94},
     {"type": "float", "x": 7402, "y": 468, "travel": 73, "skin": 0, "phase": 25},
-    {"type": "hop", "x": 13371, "y": -226, "travel": 51, "skin": 0}
+    {"type": "hop", "x": 13371, "y": -226, "travel": 51, "skin": 0},
+    {"type": "roller", "x": 16332, "y": -204, "travel": 14, "skin": 0, "speed": 45}
   ],
   "goal": {"x": 20954, "y": -482},
-  "par": 130,
+  "par": 135,
   "legacy_rev": 2
 }

@@ -522,3 +522,40 @@ func fin()->ArrayMesh:
 		c.ball(Vector3(13-2*i,14-12*i,0),Vector3(21-i*2.3,7,5.3),Color("fffed4").darkened(i*0.069),Vector3(0,0,(1-i)*0.328),12,8)
 	c.ball(Vector3(-2,1,1),Vector3(8,9,8),Color("72fbef"))
 	return c.bake()
+
+func roulon()->ArrayMesh:
+	var c:=Clay.new()
+	var ink:=Color("391e63")
+	var honey:=Color("ffb821")
+	var cream:=Color("fff1ba")
+	c.gloss=0.25
+	c.ball(Vector3.ZERO,Vector3(32,29,30),ink,Vector3.ZERO,20,16)
+	for i in 9:
+		var r:=float(i)*TAU/9
+		c.frame=Transform3D(Basis(Vector3.BACK,r),Vector3.ZERO)
+		c.ball(Vector3(0,23,1),Vector3(8.7,8,22),Color("b260ff") if i%3 else Color("eb85f5"))
+		c.ball(Vector3(0,26,12),Vector3(4,4,3.8),cream)
+	c.frame=Transform3D.IDENTITY
+	c.cylinder(Vector3(0,0,20),26,28,8,honey,Vector3(PI*0.5,0,0),3.7,20)
+	c.ball(Vector3(0,0,24),Vector3(23,21,13),cream)
+	c.ball(Vector3(0,-5,37),Vector3(4,2.4,2),ink)
+	for s in [-1,1]:
+		c.ball(Vector3(s*10,3,36),Vector3(3.9,8,2.3),ink)
+		c.ball(Vector3(s*10-1,6,38),Vector3.ONE*1.52,Color.WHITE)
+		c.ball(Vector3(s*15,-5,34),Vector3(4.3,2.5,1.9),Color("ff8555"))
+		c.ball(Vector3(s*19,24,16),Vector3(7,11,6),ink,Vector3(0,0,-0.41*s))
+		c.ball(Vector3(s*19,24,20),Vector3(5,8,5),honey,Vector3(0,0,-0.41*s))
+	return c.bake()
+
+func target()->ArrayMesh:
+	var c:=Clay.new()
+	var rot:=Vector3(PI/2,0,0)
+	c.gloss=0.31
+	for j in 6:
+		var col:Color=[Color("65355a"),Color("ffb926"),Color("fff8e4"),Color("f63441"),Color("fff5d5"),Color("f22649")][j]
+		var r:float=[41,38,33,27,19,10][j]
+		c.cylinder(Vector3(0,0,j*3),r,r+1.5,14 if not j else 9,col,rot,2.3,24)
+	for i in 6:
+		var a:=i*TAU/6
+		c.ball(Vector3(sin(a)*37,cos(a)*37,7),Vector3.ONE*3,Color("fff6c4"))
+	return c.bake()

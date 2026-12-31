@@ -56,7 +56,8 @@
     {"type": "land", "x": 13825, "y": 431, "w": 250, "h": 404},
     {"type": "crumble", "x": 14264, "y": 378, "w": 151, "h": 44},
     {"type": "crumble", "x": 14586, "y": 250, "w": 151, "h": 44},
-    {"type": "land", "x": 14976, "y": 431, "w": 305, "h": 404}
+    {"type": "land", "x": 14976, "y": 431, "w": 305, "h": 404},
+    {"type": "gate", "x": 16765, "y": -299, "w": 44, "h": 512, "link": "Cible-29"}
   ],
   "fields": [
     {"type": "mist", "x": 9678, "y": 244, "w": 195, "h": 170},
@@ -146,16 +147,16 @@
     {"type": "coin", "x": 15336, "y": 193},
     {"type": "coin", "x": 15399, "y": 129},
     {"type": "coin", "x": 15462, "y": 193},
-    {"type": "coin", "x": 16018, "y": 76},
-    {"type": "coin", "x": 16062, "y": 46},
-    {"type": "coin", "x": 16106, "y": 76},
-    {"type": "coin", "x": 16284, "y": 163},
-    {"type": "coin", "x": 16332, "y": 163},
-    {"type": "coin", "x": 16380, "y": 163},
-    {"type": "coin", "x": 16572, "y": 76},
-    {"type": "coin", "x": 16616, "y": 46},
-    {"type": "coin", "x": 16660, "y": 76},
-    {"type": "heal", "x": 16780, "y": 170},
+    {"type": "coin", "x": 16126, "y": 172},
+    {"type": "coin", "x": 16173, "y": 172},
+    {"type": "coin", "x": 16220, "y": 172},
+    {"type": "coin", "x": 16267, "y": 172},
+    {"type": "coin", "x": 16314, "y": 172},
+    {"type": "coin", "x": 16361, "y": 172},
+    {"type": "coin", "x": 16408, "y": 172},
+    {"type": "coin", "x": 16455, "y": 172},
+    {"type": "coin", "x": 16502, "y": 172},
+    {"type": "heal", "x": 16861, "y": 170},
     {"type": "coin", "x": 17117, "y": 64},
     {"type": "coin", "x": 17165, "y": 64},
     {"type": "coin", "x": 17434, "y": -28},
@@ -187,20 +188,23 @@
     {"type": "coin", "x": 14287, "y": 326},
     {"type": "coin", "x": 14335, "y": 308},
     {"type": "coin", "x": 14383, "y": 326},
-    {"type": "shard", "x": 14652, "y": 200}
+    {"type": "shard", "x": 14652, "y": 200},
+    {"type": "target", "x": 16701, "y": 138, "link": "Cible-29", "dy": 71, "period": 144, "phase": 110},
+    {"type": "beacon", "x": 15882, "y": 175, "text": "Observe le mouvement de la cible avant de glisser.", "value": 114}
   ],
   "enemies": [
     {"type": "hop", "x": 3443, "y": 307, "travel": 86, "skin": 0},
     {"type": "guard", "x": 3720, "y": 307, "travel": 86, "skin": 2},
     {"type": "walk", "x": 9942, "y": -252, "travel": 79, "skin": 0},
     {"type": "fly", "x": 10810, "y": 303, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 16059, "y": 213, "travel": 86, "skin": 2},
-    {"type": "fly", "x": 16336, "y": 96, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 16613, "y": 213, "travel": 86, "skin": 2},
+    {"type": "guard", "x": 16194, "y": 213, "travel": 35, "skin": 2, "phase": 0},
+    {"type": "guard", "x": 16349, "y": 213, "travel": 41, "skin": 2, "phase": 26},
+    {"type": "guard", "x": 16504, "y": 213, "travel": 47, "skin": 2, "phase": 52},
     {"type": "orbit", "x": 5868, "y": 482, "travel": 77, "skin": 1},
-    {"type": "hound", "x": 15078, "y": 431, "travel": 77, "skin": 0}
+    {"type": "hound", "x": 15078, "y": 431, "travel": 77, "skin": 0},
+    {"type": "roller", "x": 16074, "y": 213, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 19392, "y": 233},
-  "par": 110,
+  "par": 115,
   "legacy_rev": 2
 }

@@ -36,7 +36,8 @@
     {"type": "crate", "x": 5081, "y": 353, "w": 61, "h": 61},
     {"type": "crate", "x": 5203, "y": 353, "w": 61, "h": 61},
     {"type": "ledge", "x": 5495, "y": 482, "w": 190, "h": 44},
-    {"type": "land", "x": 5877, "y": 556, "w": 305, "h": 404}
+    {"type": "land", "x": 5877, "y": 556, "w": 305, "h": 404},
+    {"type": "crate", "x": 6778, "y": 488, "w": 77, "h": 68}
   ],
   "fields": [
     {"type": "veil", "x": 7232, "y": 444, "w": 177, "h": 119}
@@ -87,12 +88,12 @@
     {"type": "coin", "x": 4984, "y": 509},
     {"type": "coin", "x": 5048, "y": 480},
     {"type": "coin", "x": 5112, "y": 509},
-    {"type": "coin", "x": 6336, "y": 419},
-    {"type": "coin", "x": 6380, "y": 389},
-    {"type": "coin", "x": 6424, "y": 419},
-    {"type": "coin", "x": 6613, "y": 419},
-    {"type": "coin", "x": 6657, "y": 389},
-    {"type": "coin", "x": 6701, "y": 419},
+    {"type": "coin", "x": 6444, "y": 515},
+    {"type": "coin", "x": 6491, "y": 515},
+    {"type": "coin", "x": 6538, "y": 515},
+    {"type": "coin", "x": 6585, "y": 515},
+    {"type": "coin", "x": 6632, "y": 515},
+    {"type": "coin", "x": 6679, "y": 515},
     {"type": "beacon", "x": 7074, "y": 520, "text": "Certaines caisses cachent une relique.", "value": 95},
     {"type": "secret", "x": 7303, "y": 516},
     {"type": "shard", "x": 7459, "y": 508},
@@ -123,15 +124,18 @@
     {"type": "coin", "x": 5345, "y": 498},
     {"type": "coin", "x": 5407, "y": 408},
     {"type": "coin", "x": 5469, "y": 389},
-    {"type": "coin", "x": 5531, "y": 439}
+    {"type": "coin", "x": 5531, "y": 439},
+    {"type": "coin", "x": 6813, "y": 522},
+    {"type": "beacon", "x": 6200, "y": 518, "text": "Glisse sur le Roulon violet pour balayer la piste.", "value": 114}
   ],
   "enemies": [
     {"type": "walk", "x": 2707, "y": 500, "travel": 86, "skin": 0},
-    {"type": "walk", "x": 6377, "y": 556, "travel": 86, "skin": 0},
-    {"type": "walk", "x": 6654, "y": 556, "travel": 86, "skin": 0},
+    {"type": "walk", "x": 6512, "y": 556, "travel": 35, "skin": 0, "phase": 0},
+    {"type": "walk", "x": 6627, "y": 556, "travel": 41, "skin": 0, "phase": 26},
     {"type": "hop", "x": 1014, "y": 555, "travel": 60, "skin": 0, "phase": 67},
     {"type": "walk", "x": 5295, "y": 556, "travel": 45, "skin": 0},
-    {"type": "fly", "x": 5887, "y": 417, "travel": 65, "skin": 1, "phase": 124}
+    {"type": "fly", "x": 5887, "y": 417, "travel": 65, "skin": 1, "phase": 124},
+    {"type": "roller", "x": 6392, "y": 556, "travel": 14, "skin": 0, "speed": 45}
   ],
   "goal": {"x": 9481, "y": 490},
   "par": 50,

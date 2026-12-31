@@ -61,7 +61,9 @@
     {"type": "ledge", "x": 13373, "y": 296, "w": 155, "h": 44},
     {"type": "ledge", "x": 13696, "y": 212, "w": 155, "h": 44},
     {"type": "ledge", "x": 14019, "y": 311, "w": 155, "h": 44},
-    {"type": "land", "x": 14409, "y": 390, "w": 305, "h": 404}
+    {"type": "land", "x": 14409, "y": 390, "w": 305, "h": 404},
+    {"type": "gate", "x": 4086, "y": -12, "w": 44, "h": 512, "link": "Cible-5"},
+    {"type": "stone", "x": 3509, "y": 431, "w": 65, "h": 69}
   ],
   "fields": [
     {"type": "vine", "x": 7981, "y": 111, "w": 93, "h": 415},
@@ -85,16 +87,16 @@
     {"type": "shard", "x": 2727, "y": 569},
     {"type": "coin", "x": 3028, "y": 453},
     {"type": "coin", "x": 3076, "y": 453},
-    {"type": "coin", "x": 3328, "y": 450},
-    {"type": "coin", "x": 3376, "y": 450},
-    {"type": "coin", "x": 3424, "y": 450},
-    {"type": "coin", "x": 3616, "y": 363},
-    {"type": "coin", "x": 3660, "y": 333},
-    {"type": "coin", "x": 3704, "y": 363},
-    {"type": "coin", "x": 3882, "y": 450},
-    {"type": "coin", "x": 3930, "y": 450},
-    {"type": "coin", "x": 3978, "y": 450},
-    {"type": "heal", "x": 4101, "y": 457},
+    {"type": "coin", "x": 3425, "y": 353},
+    {"type": "coin", "x": 3501, "y": 308},
+    {"type": "coin", "x": 3576, "y": 273},
+    {"type": "coin", "x": 3651, "y": 250},
+    {"type": "coin", "x": 3726, "y": 242},
+    {"type": "coin", "x": 3802, "y": 250},
+    {"type": "coin", "x": 3877, "y": 273},
+    {"type": "coin", "x": 3952, "y": 308},
+    {"type": "coin", "x": 4028, "y": 353},
+    {"type": "heal", "x": 4182, "y": 457},
     {"type": "plate", "x": 4445, "y": 495, "link": "B"},
     {"type": "coin", "x": 4493, "y": 454},
     {"type": "star", "x": 746, "y": 101, "value": 0},
@@ -192,12 +194,14 @@
     {"type": "coin", "x": 13492, "y": 244},
     {"type": "coin", "x": 14042, "y": 259},
     {"type": "coin", "x": 14090, "y": 241},
-    {"type": "coin", "x": 14138, "y": 259}
+    {"type": "coin", "x": 14138, "y": 259},
+    {"type": "target", "x": 3677, "y": 365, "link": "Cible-5"},
+    {"type": "beacon", "x": 3203, "y": 462, "text": "Garde Feu enfoncé, puis relâche pour le lancer en cloche.", "value": 114}
   ],
   "enemies": [
-    {"type": "hop", "x": 3380, "y": 500, "travel": 86, "skin": 0},
-    {"type": "walk", "x": 3657, "y": 500, "travel": 86, "skin": 0},
-    {"type": "hop", "x": 3934, "y": 500, "travel": 86, "skin": 0},
+    {"type": "fly", "x": 3564, "y": 394, "travel": 24, "skin": 1, "phase": 11},
+    {"type": "fly", "x": 3760, "y": 426, "travel": 42, "skin": 1, "phase": 34},
+    {"type": "guard", "x": 3888, "y": 500, "travel": 42, "skin": 2, "phase": 57},
     {"type": "hop", "x": 5781, "y": 500, "travel": 86, "skin": 0},
     {"type": "fly", "x": 6058, "y": 383, "travel": 86, "skin": 1},
     {"type": "shoot", "x": 14909, "y": 390, "travel": 86, "skin": 2},
@@ -207,9 +211,10 @@
     {"type": "fly", "x": 18206, "y": 207, "travel": 86, "skin": 1},
     {"type": "hound", "x": 1570, "y": 500, "travel": 69, "skin": 0},
     {"type": "fly", "x": 7366, "y": 214, "travel": 83, "skin": 1},
-    {"type": "hound", "x": 14511, "y": 390, "travel": 77, "skin": 0}
+    {"type": "hound", "x": 14511, "y": 390, "travel": 77, "skin": 0},
+    {"type": "roller", "x": 3395, "y": 500, "travel": 14, "skin": 0, "speed": 45}
   ],
   "goal": {"x": 18806, "y": 324},
-  "par": 110,
+  "par": 115,
   "legacy_rev": 2
 }

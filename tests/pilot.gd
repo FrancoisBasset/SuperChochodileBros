@@ -77,6 +77,35 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"bowl":
+			var roller:Critter=game.enemies[int(target.ball)]
+			var lob:bool=target.lob
+			buttons=0
+			if (target.link and game.switches.has(target.link)) or (not target.link and roller.rolling):
+				next()
+			elif roller.rolling or roller.returning:
+				horizontal=_aim(dx)
+			elif launch<0:
+				if absf(dx)<14 and h.ground:
+					horizontal=0
+					if absf(h.vel.x)<54:launch=game.t
+			elif launch>=0:
+				if h.face<0:horizontal=1
+				elif absf(dx)<15:horizontal=0
+				if lob and h.charge<Runner.CHARGE_TICKS:
+					buttons=Drive.FIRE
+				else:
+					var window:=true
+					if target.link:
+						var obj:Dictionary=game.data.items[int(target.ring)]
+						var delay:=int((roller.pos.x-h.pos.x-48)/(14.3 if lob else 7.42)+(obj.x-roller.pos.x)/13.12)
+						var future:=Route.bullseye(obj,game.t+delay)
+						var cross:=h.pos.y-25-(111 if lob else 0)
+						window=absf(cross-future.y)<23
+					if window:
+						launch=-1
+						if not lob:buttons=Drive.DOWN
+					elif lob:buttons=Drive.FIRE
 		"drumbeat":
 			buttons=0
 			if target.has("pad"):

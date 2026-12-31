@@ -4,7 +4,7 @@ extends RefCounted
 const HARDWARE := {"portal":4,"warp":5,"sign":6,"checkpoint":7,"lever":8,"torch":9,"socket":10,"orb":11,"plate":12,"gong":15}
 const SIZES := {"portal":107,"warp":96,"sign":64,"checkpoint":133,"lever":68,"torch":58,"socket":72,"orb":55,"plate":69,"gong":61}
 const NAMES := {"lever":"ACTION","socket":"ACTION","orb":"ACTION","portal":"ACTION","warp":"ACTION","plate":"BAS","torch":"FEU","gong":"BAS","switch":"ACTION","rune":"ACTION"}
-const KEEP := ["lever","socket","torch","plate","gong","rune"]
+const KEEP := ["lever","socket","torch","plate","gong","rune","target"]
 var g: Tour
 var has_volume:=false
 var low:=false
@@ -374,6 +374,17 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				c.draw_circle(p+a*s,9,Ink.NAVY,true,-1,true)
 				c.draw_circle(p+a*s,6,Ink.HONEY,true,-1,true)
 			c.starlet(p+a*sway*0.7,8,Ink.WHITE,c.clock*0.8)
+		elif k=="target":
+			var hit:=Route.bullseye(item,g.t)-o if not taken else p
+			if p.distance_to(hit)>7:
+				c.draw_line(p,hit,Color("44283a"),9,true)
+				c.draw_line(p,hit,Ink.HONEY,5,true)
+			if not volume or taken:
+				for j in 4:
+					var colors:=[Ink.NAVY,Ink.RED,Ink.WHITE,Ink.RED]
+					c.draw_circle(hit,35-j*8,colors[j] if not taken else [Ink.NAVY,Ink.MINT,Ink.WHITE,Ink.MINT][j],true,-1,true)
+			if not taken:c.glow(hit,63,Color("fb6c3e55"))
+			else:c.starlet(hit,9,Ink.WHITE)
 		elif k=="ring":
 			if not volume:c.draw_arc(p,40,0,TAU,32,Ink.MINT,8,true)
 			if int(g.rings.get(i,0))<=g.t:

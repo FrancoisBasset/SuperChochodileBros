@@ -47,7 +47,8 @@
     {"type": "amber", "x": 5635, "y": 53, "w": 62, "h": 381},
     {"type": "ledge", "x": 5844, "y": 341, "w": 215, "h": 44},
     {"type": "ledge", "x": 6068, "y": 278, "w": 181, "h": 44},
-    {"type": "land", "x": 6474, "y": 434, "w": 305, "h": 404}
+    {"type": "land", "x": 6474, "y": 434, "w": 305, "h": 404},
+    {"type": "gate", "x": 3562, "y": -78, "w": 44, "h": 512, "link": "Cible-5"}
   ],
   "fields": [
     {"type": "thorn", "x": 2575, "y": 406, "w": 88, "h": 33},
@@ -75,12 +76,12 @@
     {"type": "coin", "x": 2595, "y": 262},
     {"type": "coin", "x": 2644, "y": 262},
     {"type": "coin", "x": 2693, "y": 342},
-    {"type": "coin", "x": 3092, "y": 297},
-    {"type": "coin", "x": 3136, "y": 267},
-    {"type": "coin", "x": 3180, "y": 297},
-    {"type": "coin", "x": 3369, "y": 297},
-    {"type": "coin", "x": 3413, "y": 267},
-    {"type": "coin", "x": 3457, "y": 297},
+    {"type": "coin", "x": 3200, "y": 393},
+    {"type": "coin", "x": 3247, "y": 393},
+    {"type": "coin", "x": 3294, "y": 393},
+    {"type": "coin", "x": 3341, "y": 393},
+    {"type": "coin", "x": 3388, "y": 393},
+    {"type": "coin", "x": 3435, "y": 393},
     {"type": "coin", "x": 3902, "y": 414},
     {"type": "coin", "x": 3941, "y": 414},
     {"type": "coin", "x": 3980, "y": 414},
@@ -153,15 +154,18 @@
     {"type": "beacon", "x": 5436, "y": 396, "text": "Maintiens Feu puis relâche à l’éclat pour briser l’ambre.", "value": 100},
     {"type": "shard", "x": 5747, "y": 386},
     {"type": "coin", "x": 5927, "y": 156},
-    {"type": "coin", "x": 5996, "y": 200}
+    {"type": "coin", "x": 5996, "y": 200},
+    {"type": "target", "x": 3498, "y": 398, "link": "Cible-5"},
+    {"type": "beacon", "x": 2956, "y": 396, "text": "Glisse sur le Roulon et vise la cible.", "value": 114}
   ],
   "enemies": [
-    {"type": "guard", "x": 3133, "y": 434, "travel": 86, "skin": 2},
-    {"type": "guard", "x": 3410, "y": 434, "travel": 86, "skin": 2},
+    {"type": "guard", "x": 3268, "y": 434, "travel": 35, "skin": 2, "phase": 0},
+    {"type": "guard", "x": 3383, "y": 434, "travel": 41, "skin": 2, "phase": 26},
     {"type": "walk", "x": 9314, "y": 204, "travel": 86, "skin": 0},
-    {"type": "bastion", "x": 5912, "y": 341, "travel": 44, "skin": 2, "phase": 53}
+    {"type": "bastion", "x": 5912, "y": 341, "travel": 44, "skin": 2, "phase": 53},
+    {"type": "roller", "x": 3148, "y": 434, "travel": 14, "skin": 0, "speed": 45}
   ],
   "goal": {"x": 14945, "y": 498},
-  "par": 85,
+  "par": 90,
   "legacy_rev": 2
 }
