@@ -2,15 +2,15 @@
 
 [Retour au jeu](../README.md) · [Planche actuelle](../assets/hero/chochodile.png) · [Animations](../assets/hero/animations.json) · [Lecteur d’animations](../game/visual/animator.gd)
 
-Le jeu utilise 24 poses adaptées de la planche de référence fournie pour le projet. Le dessin du personnage, les accessoires et la physique sont séparés. Une pose peut donc changer de taille sans modifier les sauts ou la taille des passages.
+En partie, le jeu propose deux représentations de Chochodile. Par défaut, le modèle articulé reprend la silhouette et les couleurs de la planche fournie. Pour voir tes sprites, désactive **Paramètres → Héros en 3D**. Le jeu utilise alors 24 poses adaptées de cette planche. Le titre animé, l’avatar des îles, le fantôme et la vitrine de costumes gardent leur modèle. Les vignettes dans l’interface sont également indépendantes du fichier PNG. Le dessin du personnage, les accessoires et la physique sont séparés. Une pose peut donc changer de taille sans modifier les sauts ou la taille des passages.
 
 ## Remplacer le dessin
 
 1. Préparer un PNG RGBA à fond transparent, sans légendes, grille ni ombre portée. Le personnage regarde vers la droite. Le jeu le retourne pour le déplacement vers la gauche. Les flammes, l’orbe, la liane, l’ombre au sol et les costumes sont dessinés par le moteur.
 2. Déposer le PNG dans `assets/hero/`. Conserver le nom `chochodile.png` avec des rectangles identiques pour un remplacement direct. Si les cadres changent, conserver une marge transparente autour de chaque silhouette et définir `regions` dans `animations.json`.
-3. Définir les séquences de `clips` et les correctifs de cadrage si nécessaire. Au moins une pose `idle` doit exister. Une séquence manquante ou vide utilise le repos dans le jeu, les portraits, le chargement et l’atelier.
+3. Définir les séquences de `clips` et les correctifs de cadrage si nécessaire. Au moins une pose `idle` doit exister. Une séquence manquante ou vide utilise le repos dans le lecteur de sprites.
 4. Réimporter avec Godot. Sélectionner la texture dans l’éditeur, garder la transparence et activer les mipmaps pour les petites tailles. Utiliser le filtrage linéaire.
-5. Contrôler au moins un mouvement dans chaque sens, les pieds à l’atterrissage, le passage bas et l’alignement de tous les accessoires dans **Collection**.
+5. Contrôler au moins un mouvement dans chaque sens, les pieds à l’atterrissage, le passage bas et l’alignement de tous les accessoires dans un niveau après avoir choisi le costume dans **Collection**.
 
 La planche actuelle mesure 1 536 × 1 024 et occupe six colonnes sur quatre lignes. Les 24 rectangles précis sont dans l’entrée `chochodile` de [regions.json](../assets/art/regions.json). Le bloc `regions` directement dans le manifeste du héros a priorité. Chaque rectangle utilise `[x, y, largeur, hauteur]`, en pixels, depuis le coin supérieur gauche du PNG. La première pose porte le numéro 0. Le script `scripts/inspect_atlas.gd` reconstruit l’ensemble des atlas à partir de grilles spécifiques aux dessins d’origine. Un remplacement du héros seul se fait dans le manifeste.
 
@@ -59,6 +59,18 @@ Dans `anchors`, indiquer la jonction entre la crête et le front pour chaque pos
 | `roll` | Rotation du double saut | 8 |
 
 `fps` désigne le nombre d’images de la séquence par seconde. Répéter un indice prolonge sa durée. Les clips bouclent par défaut. La cadence avance avec le temps de simulation et reste identique en mode économie. Le moteur ajoute l’inclinaison, le rebond de course et le tour du double saut. Les images du titre et de l’icône restent des illustrations indépendantes dans `assets/art/title.png` et `assets/hero/icon.png`.
+
+## Modifier le modèle animé
+
+Le [modeleur du héros](../scripts/models/chochodile.gd) produit les parties du corps, les six costumes et les éléments des pouvoirs Tatou, Givre et Bulle. [Ember](../game/visual/sculpt/ember.gd) construit le squelette en mémoire, anime ses articulations et positionne le costume. [Regalia](../game/visual/sculpt/regalia.gd) fixe les équipements temporaires aux mêmes articulations. Les trois lecteurs du modèle en jeu, dans les menus et pour le fantôme partagent les mêmes maillages.
+
+Après avoir modifié les formes ou les couleurs, régénérer la banque et les portraits dans cet ordre. Le second script nécessite un écran et réécrit l’image des portraits. Une nouvelle importation permet de la voir dans le jeu.
+
+```bash
+godot --headless -s scripts/models/chochodile.gd
+godot --audio-driver Dummy -s scripts/models/portraits.gd
+godot --headless --import
+```
 
 ## Vérifier l’intégration
 

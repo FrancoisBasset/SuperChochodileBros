@@ -1,6 +1,6 @@
 SUPER CHOCHODILE BROS
 La constellation des Brasiers
-Jeu de plateforme et d’aventure • 1 joueur • Français
+Version 2.0.0 • Jeu de plateforme et d’aventure • 1 joueur • Français
 
 Une pluie d’étoiles a brisé la constellation des Brasiers. Traverse les
 dix mondes, récupère les trois étoiles de chaque niveau et reprends
@@ -14,6 +14,8 @@ Android 7 ou plus récent avec OpenGL ES 3
   Si Android le demande, autorise temporairement l’application qui
   ouvre le fichier à installer cette version. Révoque cette autorisation
   après l’installation. Garde le téléphone en mode paysage.
+  Si tu joues déjà à la version 1.x, choisis Mettre à jour sans
+  désinstaller l’application afin de conserver ta progression.
 
 Windows x64
   Extrais toute l’archive dans un dossier et ouvre SuperChochodileBros.exe.
@@ -39,7 +41,7 @@ COMMANDES
   Marcher               Maj + direction        Stick légèrement incliné
   Saut et double saut   Espace                  A
   Flamme                F ou X                  X ou RB
-  Action                E ou C                  Y
+  Action et ruée        E ou C                  Y
   Glissade ou plongeon  Bas ou S                Bas ou LB
   Monter, nager         Haut ou Z ou W          Haut
   Pause                 Échap ou P             Start
@@ -47,19 +49,52 @@ COMMANDES
   Confirmer             Entrée ou Espace       A
   Retour                Échap                  B
 
-Sur écran tactile, maintiens la direction pour courir. Relâche Saut avant
-de sauter une deuxième fois. Garde Feu enfoncé pour tirer en continu.
-Le bouton Action apparaît près des objets utilisables. Le mode gaucher
-inverse les deux groupes de commandes.
+Pour courir, tiens une direction. Maintiens Saut pour monter et relâche
+avant le second saut. Sur un mur strié, pousse vers le mur et saute pour
+repartir en sens inverse. Plonge, puis saute à l’impact pour gagner de la
+hauteur. Maintiens la direction et appuie sur Action en plein vol pour
+une ruée. Vise un petit projectile avec la ruée pour le renvoyer.
 
-Le drapeau te rend tes cœurs et enregistre la partie. Reprendre te ramène
-au dernier drapeau. Recommencer repart du début du niveau. Tu gagnes
-une vie toutes les 50 pièces ramassées dans une même traversée. Passe
-le portail doré pour valider tes trouvailles et tes records.
+Au sol, Action permet d’utiliser un levier, de prendre un orbe ou de
+franchir un portail. Loin des mécanismes, Action déclenche une glissade.
+Maintiens Feu une demi-seconde, puis relâche à l’éclat pour tirer fort.
+Sur mobile, fais glisser le pouce de Feu vers Saut ou Action pour garder
+ta charge. Le mode gaucher inverse les deux groupes de commandes.
 
-Côté performances, le mode Économie réduit les effets et limite le rendu
-à 30 images par seconde. La physique conserve sa cadence de 60 pas par
-seconde. Le jeu s’interrompt automatiquement en arrière-plan.
+Guide → S’entraîner donne accès à 24 exercices avec démonstrations. Tu
+peux aussi t’y entraîner depuis la pause sans perdre ta place.
+
+AVENTURE
+
+Les drapeaux rendent un cœur et enregistrent ta progression. Reprendre
+te ramène au dernier drapeau. Recommencer repart du début du niveau.
+Chaque tranche de 50 pièces ramassées dans une traversée te donne une
+vie. Rejoins la sortie pour valider tes trouvailles. Les pièces et les
+fragments déjà inscrits au carnet ne comptent qu’une fois. Sur la carte,
+choisis un niveau déjà terminé pour compléter sa collection. La pause
+affiche le plan du secteur, les étoiles à chercher et les passages.
+
+Un portail violet mène à un sanctuaire. Au niveau 1-3, prends les trois
+étoiles en une seule traversée, puis cherche une arche bleue ailée près
+de la sortie. Pose les pieds sur les balises dans l’ordre pour ouvrir
+un raccourci. Il en existe un par monde. Garde un œil sur le chrono.
+
+BRASIER
+
+Depuis le menu ou la carte, choisis Brasier pour jouer un défi sur un
+niveau ouvert. Une seule vie, un chrono et une consigne par niveau.
+Un coup coûte une seconde et une vie trouvée ajoute deux secondes.
+Les drapeaux soignent sans sauvegarder. Garde tes essais en Aventure
+pour compléter ta collection. Les records des deux modes sont séparés.
+Pars du début et termine sans mourir pour courir contre ton fantôme.
+
+AFFICHAGE
+
+Paramètres → Rendu 3D propose Auto, Qualité, Fluide ou Éco 30. Auto
+adapte les détails au temps de rendu. Fluide limite les effets en visant
+60 images par seconde. Éco 30 limite aussi l’affichage à 30 images par
+seconde. Le jeu se met en pause en arrière-plan. Héros en 3D permet de
+passer du modèle animé à la planche de sprites pendant les niveaux.
 
 CRÉDITS
 

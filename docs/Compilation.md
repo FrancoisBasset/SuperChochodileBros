@@ -4,7 +4,7 @@
 
 ## Outils
 
-Les commandes ci-dessous s’exécutent depuis la racine du dépôt. La machine de compilation de référence utilise Linux x86_64, Bash, Python 3.11 ou ultérieur et Godot 4.7.2 Standard. Les scripts Python utilisent la bibliothèque standard. Le jeu fonctionne ensuite sans ces outils.
+Les commandes ci-dessous s’exécutent depuis la racine du dépôt. La machine de compilation de référence utilise Linux x86_64, Bash, Python 3.11 ou ultérieur et Godot 4.7.2 Standard. Les scripts de distribution utilisent la bibliothèque standard. Les [outils de modélisation](Architecture.md#reconstruire-les-modèles) permettent de modifier les formes dans le dépôt. Seule la reconstruction du lettrage nécessite des paquets Python supplémentaires. Le jeu fonctionne ensuite sans ces outils.
 
 | Besoin | Installation |
 | --- | --- |
@@ -30,12 +30,17 @@ Le premier import crée les caches dans `.godot/`. Après une modification de te
 bash scripts/test.sh logic
 bash scripts/test.sh display
 bash scripts/test.sh coins
+bash scripts/test.sh devices
+bash scripts/test_upgrade.sh
 ```
 
-Pour une passe complète sur un serveur Linux sans écran, utiliser la commande suivante.
+Le mode `devices` utilise une fenêtre pour rejouer la campagne avec un clavier, une croix directionnelle et un stick simulés. Le script de migration utilise `git archive` avec la révision 1.0.1. Si le clone est superficiel, exécuter au préalable `git fetch origin tag v1.0.1`.
+
+La CI exécute les groupes `logic`, `display` et `coins` en parallèle après un seul import. Le mode par défaut les exécute dans l’ordre. Sur un serveur Linux sans écran, lancer la suite avec Xvfb.
 
 ```bash
-LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh ci
+bash scripts/test_upgrade.sh
 ```
 
 ## Exports de bureau
@@ -68,7 +73,7 @@ Le script utilise une configuration Godot séparée dans `build/godot-config/` s
 
 L’application publiée porte l’identifiant `io.github.francoisbasset.superchochodilebros`. **Toute mise à jour Android doit conserver cet identifiant et sa clé de signature.** La clé privée et son mot de passe restent en dehors du dépôt, des journaux, des archives et des artefacts GitHub Actions. Conserver une sauvegarde privée indépendante de chacun des deux fichiers.
 
-Empreinte SHA-256 du certificat public des versions 1.0.0 et 1.0.1, à distinguer de l’empreinte du fichier APK.
+Empreinte SHA-256 du certificat public des versions 1.0.0, 1.0.1 et 2.0.0, à distinguer de l’empreinte du fichier APK.
 
 ```text
 064a8987c95388409298358128410f8d21ea42deae49f8689c65c0093d358131
@@ -134,7 +139,7 @@ python3 scripts/package.py
 (cd dist && sha256sum --check SHA256SUMS.txt)
 ```
 
-[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. La vidéo de présentation reste disponible avec la version 1.0.0. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
+[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. La vidéo de démonstration est jointe à la publication séparément. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
 
 L’export [iOS](iOS.md) contient le projet Xcode, le paquet Godot, la déclaration de confidentialité et les bibliothèques pour appareil et simulateur. Le paramètre de signature Apple est laissé vide. Les certificats de distribution Windows et Apple sont à gérer séparément si une publication en boutique est prévue.
 
