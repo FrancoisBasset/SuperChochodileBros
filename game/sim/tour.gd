@@ -16,6 +16,7 @@ const CLUES := {
 }
 var hero := Runner.new()
 var stage: Terrain
+var foam:=Foam.new()
 var sanctuary:Sanctuary
 var boss: Guardian
 var enemies: Array[Critter] = []
@@ -83,6 +84,7 @@ func _init(level: Dictionary, saved := {}, trial:=false) -> void:
 		hero.lives = int(saved.lives)
 
 func _create_stage() -> void:
+	foam=Foam.new()
 	stage = Terrain.new(data)
 	enemies.clear()
 	for i in data.enemies.size():
@@ -261,6 +263,7 @@ func step(axis: float, held: int) -> void:
 				break
 	var previous:=hero.pos
 	hero.tick(t,control,stage,env,events)
+	if hero.suds or foam.ttl:foam.tick(hero,previous,events)
 	if boss and boss.locked():
 		boss.ward.contact(hero,previous,stage,events)
 	var jumped:=false
@@ -414,6 +417,7 @@ func _breathe(p: Vector2, d: float,charged:bool) -> void:
 	if hero.planet>=0:v=v.rotated(hero.angle)
 	var flame:=Shot.new("fire",p,v,12,44)
 	if charged:
+		if hero.suds:foam.blow(hero,stage,events)
 		flame.power=3
 		flame.radius=22
 		flame.time=58
@@ -480,10 +484,19 @@ func _fields_and_pickups() -> void:
 					# coin that brushes the head should not require another jump.
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
+			"bubble":
+				if dist<58 and hero.suds<=60:
+					hero.shell=0
+					hero.suds=int(item.get("value",600))
+					if hero.ground:foam.tick(hero,hero.pos,events)
+					events.append(["suds",at])
+				continue
 			"armadillo":
 				# The shrine regrows. Waiting, taking a hit or exploring a
 				# wrong tunnel can never lock a relic behind a broken power-up.
 				if dist<58 and hero.shell<=60:
+					hero.suds=0
+					foam=Foam.new()
 					hero.shell=int(item.get("value",480))
 					events.append(["armor",at])
 				continue
@@ -743,6 +756,7 @@ func locked(item:Dictionary)->bool:
 
 func transport(dest:Vector2)->void:
 	if sanctuary:sanctuary.relocate(self,dest)
+	foam=Foam.new()
 	hero.arrive(dest,stage)
 	camera_cut=true
 	events.append(["arrive",dest])

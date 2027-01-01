@@ -51,6 +51,13 @@ const MANUAL := [
 		["Lob","Plonge ou utilise Feu chargé","Le Roulon franchit un mur"],
 		["Tambour ailé","Prends appui sur son dos","Plonge pour un rebond géant"]
 	]],
+	["Bulle","La couronne de nacre",[
+		["Viser","Maintiens Feu face au vide","La bulle indique le point de rebond"],
+		["Créer une bulle","Relâche Feu puis saute dessus","Un tir bref garde ta flamme"],
+		["Rebond géant","Juste avant de toucher la bulle","Appuie sur Bas pour plonger"],
+		["Encore plus haut","Au sommet du rebond","Utilise ton double saut"],
+		["Recharge","Pose les pieds sur une plateforme","Ta prochaine bulle est prête"]
+	]],
 	["Tatou","La carapace du Tatou",[
 		["Casque turquoise","Attrape le médaillon","Le pouvoir dure quelques secondes"],
 		["Roulade","Maintiens Action au sol","Freine avec la direction opposée"],

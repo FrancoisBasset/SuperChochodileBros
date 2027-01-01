@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
@@ -122,8 +122,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 							errors.append("Numéro d’étoile attendu entre 0 et 2")
 						else:
 							stars[int(obj.value)] = true
-					if obj.type=="armadillo" and (obj.get("value",480)<120 or obj.get("value",480)>1500):
-						errors.append("Carapace • durée entre 120 et 1 500 images")
+					if obj.type in ["armadillo","bubble"] and (obj.get("value",480)<120 or obj.get("value",480)>1500):
+						errors.append("Transformation • durée entre 120 et 1 500 images")
 					if obj.type=="rune" and not obj.has("value"):
 						errors.append("Numéro de rune manquant")
 					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong","target"] and obj.get("link","").strip_edges().is_empty():

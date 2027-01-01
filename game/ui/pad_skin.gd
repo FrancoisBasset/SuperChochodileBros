@@ -47,6 +47,10 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 		elif h.wall_coyote:label="Mur"
 	var disabled:=not label or (label=="Vrille" and h.glide_cool>0) or (name=="fire" and (h.bud>=0 or h.tumble or h.pollen)) or (name=="use" and label=="Propulsion" and h.surge_time>0)
 	var base:Color=TINT[name] if not disabled else Ink.NAVY
+	var bubble:=name=="fire" and c.game.foam.ready(h) and not disabled
+	if bubble:
+		base=Color("147edd")
+		label="Bulle"
 	var hot:=name=="use" and label=="Action"
 	var p:=at+Vector2.DOWN*(5 if held else 0)
 	if held:base=base.lightened(0.19)
@@ -66,7 +70,8 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 			if power==1:
 				c.glow(p,r*1.33,Color(1.0,0.84,0.23,alpha*0.55))
 				label="Relâche !"
-		c.icon("fire",p+Vector2(1,-1),r*1.42,color)
+		if bubble:Lustre.bead(c,p,.62*r,alpha)
+		else:c.icon("fire",p+Vector2(1,-1),r*1.42,color)
 	elif name=="jump":
 		Glyph.draw(c,name,p,r,color)
 		if h.bud>=0:

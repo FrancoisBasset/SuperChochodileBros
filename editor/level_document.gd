@@ -298,6 +298,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.to_x=data.x+430
 					data.to_y=data.y
 				"armadillo":data.value=480
+				"bubble":data.value=600
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
 			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)

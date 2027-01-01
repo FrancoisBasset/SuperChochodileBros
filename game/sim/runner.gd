@@ -64,6 +64,7 @@ var surge_time:=0
 var jet:=Vector2.ZERO
 var attack := 0
 var shell:=0
+var suds:=0
 var charge := 0
 var queued:=0
 var dash := 0
@@ -177,6 +178,7 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	dive_age = 0
 	attack = 0
 	shell = 0
+	suds = 0
 	charge = 0
 	queued=0
 	dash = 0
@@ -233,12 +235,22 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			tumble=maxi(tumble,4)
 		rotation=wrapf(rotation+absf(vel.x)*STEP/33.0,0,TAU)
 		tumble-=1
-		if pad.axis*face< -0.32 or (shell and sliding and not pad.held & (Drive.USE|Drive.DOWN) and sliding<=4) or hit_stun or env.has("water") or (ground and not sliding):
+		var reverse:=pad.axis*face< -0.32
+		if reverse or (shell and sliding and not pad.held & (Drive.USE|Drive.DOWN) and sliding<=4) or hit_stun or env.has("water") or (ground and not sliding):
 			tumble=0
-			if not floor_set.head_blocked(pos,HEIGHT):sliding=0
+			if not floor_set.head_blocked(pos,HEIGHT):
+				sliding=0
+			elif reverse:
+				# A narrow passage still needs a way back if the next
+				# block requires a power that expired in the tunnel.
+				sliding=2
+				face=-face
 		elif ground and ground.grade()*face>0.04:
 			sliding=maxi(sliding,9)
 			tumble=ROLL_FRAMES
+	if sliding and not tumble and pad.axis*face< -.32 and floor_set.head_blocked(pos,HEIGHT):
+		face=-face
+		sliding=2
 	var ax := pad.axis if hit_stun <= 0 and not recoil and not dash else 0.0
 	if absf(ax) > 0.13 and not sliding:
 		if face != signf(ax):
@@ -706,6 +718,7 @@ func forward_time() -> void:
 	attack = maxi(0,attack-1)
 	buffer = maxi(0,buffer-1)
 	shell=maxi(0,shell-1)
+	suds=maxi(0,suds-1)
 	shield = maxi(0,shield-1)
 	magnet = maxi(0,magnet-1)
 	haste = maxi(0,haste-1)

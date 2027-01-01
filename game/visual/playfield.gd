@@ -210,6 +210,7 @@ func _draw() -> void:
 	actors.inhabitants(self,o,size,depth_stage!=null)
 	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null)
 	ribbon.draw(self,o,low)
+	if g.hero.suds or g.foam.ttl:Lustre.draw(self,g,o,low,projection)
 	if opacity>0:_rival(o)
 	_player(o)
 	actors.projectiles(self,o,size)

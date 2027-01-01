@@ -9,9 +9,9 @@
   },
   {
     "name": "Les tournesols voyageurs",
-    "par": 73,
-    "hint": "Une traînée de pièces indique souvent la courbe d’un saut.",
-    "length": 13495,
+    "par": 81,
+    "hint": "Garde Feu enfoncé, puis relâche pour créer un tremplin avec la tenue Bulle.",
+    "length": 13946,
     "coins": 75,
     "shards": 4
   },
@@ -49,10 +49,10 @@
   },
   {
     "name": "À dos de roseau",
-    "par": 110,
+    "par": 121,
     "hint": "Une plateforme qui tangue te transporte tant que tu gardes les pieds dessus.",
-    "length": 17958,
-    "coins": 83,
+    "length": 18861,
+    "coins": 84,
     "shards": 7
   },
   {
@@ -113,10 +113,10 @@
   },
   {
     "name": "La ronde des lianes",
-    "par": 145,
+    "par": 159,
     "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
-    "length": 22624,
-    "coins": 128,
+    "length": 23093,
+    "coins": 133,
     "shards": 8
   },
   {
@@ -137,10 +137,10 @@
   },
   {
     "name": "Le nid des ronces",
-    "par": 155,
+    "par": 169,
     "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 24825,
-    "coins": 139,
+    "length": 26062,
+    "coins": 145,
     "shards": 6
   },
   {
@@ -265,10 +265,10 @@
   },
   {
     "name": "La mine inversée",
-    "par": 140,
+    "par": 154,
     "hint": "Les surfaces violettes réduisent la gravité. Relâche Saut pour redescendre plus tôt.",
-    "length": 24386,
-    "coins": 113,
+    "length": 25679,
+    "coins": 118,
     "shards": 8
   },
   {
@@ -305,10 +305,10 @@
   },
   {
     "name": "Le dernier reflet",
-    "par": 196,
+    "par": 210,
     "hint": "Les voûtes cachent une relique au-dessus du chemin principal.",
-    "length": 35081,
-    "coins": 134,
+    "length": 36499,
+    "coins": 138,
     "shards": 10
   },
   {
@@ -377,10 +377,10 @@
   },
   {
     "name": "Les jardins flottants",
-    "par": 145,
+    "par": 162,
     "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
-    "length": 24936,
-    "coins": 103,
+    "length": 25689,
+    "coins": 113,
     "shards": 12
   },
   {
@@ -401,10 +401,10 @@
   },
   {
     "name": "Première neige",
-    "par": 120,
+    "par": 134,
     "hint": "Sur la glace, commence à freiner avant le bord.",
-    "length": 19790,
-    "coins": 87,
+    "length": 21053,
+    "coins": 92,
     "shards": 5
   },
   {
@@ -457,10 +457,10 @@
   },
   {
     "name": "Le col des bourrasques",
-    "par": 150,
+    "par": 167,
     "hint": "Utilise les vents pour franchir les failles de la crête.",
-    "length": 25304,
-    "coins": 139,
+    "length": 26249,
+    "coins": 150,
     "shards": 7
   },
   {
@@ -481,10 +481,10 @@
   },
   {
     "name": "Le moulin des nuages",
-    "par": 135,
+    "par": 149,
     "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
-    "length": 22833,
-    "coins": 154,
+    "length": 24307,
+    "coins": 159,
     "shards": 9
   },
   {
@@ -529,10 +529,10 @@
   },
   {
     "name": "Les voiles de nacre",
-    "par": 175,
+    "par": 198,
     "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
-    "length": 30368,
-    "coins": 144,
+    "length": 31217,
+    "coins": 158,
     "shards": 14
   },
   {
@@ -545,10 +545,10 @@
   },
   {
     "name": "La spirale des vents",
-    "par": 190,
+    "par": 207,
     "hint": "Combine les impulsions des fleurs avec le vent ascendant.",
-    "length": 29554,
-    "coins": 150,
+    "length": 31609,
+    "coins": 161,
     "shards": 4
   },
   {
@@ -585,10 +585,10 @@
   },
   {
     "name": "La ligne d’assemblage",
-    "par": 155,
+    "par": 172,
     "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
-    "length": 28024,
-    "coins": 90,
+    "length": 29726,
+    "coins": 102,
     "shards": 11
   },
   {
@@ -625,10 +625,10 @@
   },
   {
     "name": "Minuit moins une",
-    "par": 216,
+    "par": 236,
     "hint": "Les leviers, les runes et les vasques commandent des portes indépendantes.",
-    "length": 40869,
-    "coins": 175,
+    "length": 42227,
+    "coins": 194,
     "shards": 3
   },
   {
@@ -713,10 +713,10 @@
   },
   {
     "name": "Le taureau de feu",
-    "par": 85,
+    "par": 99,
     "hint": "Écarte-toi du point d’impact et frappe le noyau en fusion.",
-    "length": 8471,
-    "coins": 42,
+    "length": 9994,
+    "coins": 50,
     "shards": 3
   },
   {
@@ -737,10 +737,10 @@
   },
   {
     "name": "La ronde des planètes",
-    "par": 140,
+    "par": 163,
     "hint": "Une faible pesanteur et des îles mobiles changent ton point de chute.",
-    "length": 24991,
-    "coins": 137,
+    "length": 26813,
+    "coins": 159,
     "shards": 3
   },
   {
@@ -769,10 +769,10 @@
   },
   {
     "name": "L’ultime cargaison",
-    "par": 177,
+    "par": 200,
     "hint": "Le feu reste utilisable quand tu portes un orbe.",
-    "length": 34956,
-    "coins": 132,
+    "length": 37039,
+    "coins": 156,
     "shards": 12
   },
   {

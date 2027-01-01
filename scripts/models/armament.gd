@@ -5,6 +5,9 @@ extends RefCounted
 
 func forge(lib:Sculpture)->void:
 	lib.meshes.talisman=token()
+	lib.meshes.diver=diver()
+	lib.meshes.quay=quay()
+	lib.meshes.oyster=oyster()
 	lib.meshes.shale=shale()
 	lib.meshes.doline=doline()
 	lib.meshes.seam=seam()
@@ -79,4 +82,49 @@ func seam()->ArrayMesh:
 	c.emit=.69
 	c.cylinder(Vector3(0,33,41),11,10,21,Regalia.METAL,Vector3.ZERO,2)
 	c.cylinder(Vector3(0,34,44),10,10,14,Regalia.LEMON,Vector3.ZERO,3)
+	return c.bake()
+
+func diver()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.32
+	c.cylinder(Vector3(0,0,-1),35,33,13,Regalia.ABYSS,Regalia.FACE,3.8,24)
+	c.cylinder(Vector3(0,0,1),33,34,14,Regalia.BERRY,Regalia.FACE,3.48,24)
+	c.cylinder(Vector3(0,0,2),29.7,30,15,Regalia.PEARL,Regalia.FACE,2,24)
+	c.cylinder(Vector3(0,0,3),27,27.3,15,Regalia.ABYSS,Regalia.FACE,3,24)
+	Regalia.pearl(c,Vector3(0,-2,14),19.7)
+	for side:int in [-1,1]:
+		c.ball(Vector3(7*side,-4,32.2),Vector3(2.6,4.9,1.9),Regalia.COAL)
+		c.ball(Vector3(12*side,-9,29),Vector3(3.2,2.1,2.6),Regalia.BERRY)
+		Regalia.pearl(c,Vector3(16*side,13,15),7.8)
+	for i in 4:
+		var a:=i*PI*.5
+		c.ball(Vector3(sin(a)*31,cos(a)*31,8),Vector3.ONE*3.1,Regalia.METAL,Vector3.ZERO,10,6)
+	return c.bake()
+
+func quay()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.19
+	c.box(Vector3(0,-20,0),Vector3(175,46,99),16.7,Regalia.ABYSS)
+	c.box(Vector3(0,-13,1),Vector3(181,29,100),13.1,Color("2778de"))
+	c.box(Vector3(0,-9,2),Vector3(180,18,101),8.65,Regalia.POOL)
+	c.box(Vector3(0,-3,3),Vector3(171,13,102),5.66,Regalia.PEARL)
+	for i in 7:
+		var x:=(i-3)*22.5
+		c.ball(Vector3(x,-18,45),Vector3(13,11.75,8),Regalia.POOL,Vector3.ZERO,12,8)
+		c.ball(Vector3(x,-17,46),Vector3(12,9.3,8.5),Regalia.PEARL,Vector3.ZERO,12,8)
+		c.ball(Vector3(x,-36,38),Vector3(4.6,4.6,5),Regalia.METAL,Vector3.ZERO,10,6)
+	for s:int in [-1,1]:
+		c.ball(Vector3(s*78,-34,3),Vector3(9,8,35),Regalia.BERRY)
+		c.ball(Vector3(s*74,-21,46),Vector3(9,9,10),Regalia.BERRY)
+	return c.bake()
+
+func oyster()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.32
+	for i in range(-2,3):
+		var tilt:=-.5*i
+		var at:=Vector3(sin(-tilt)*11,cos(tilt)*11,-abs(i)*.83)
+		c.ball(at,Vector3(7,15,5),Color("8d247b"),Vector3(0,0,tilt))
+		c.ball(at+Vector3(0,0,1.7),Vector3(6,14,4.6),Regalia.BERRY.lightened(.12*(2-abs(i))),Vector3(0,0,tilt),13,9)
+	Regalia.pearl(c,Vector3(0,4,6),10.85)
 	return c.bake()

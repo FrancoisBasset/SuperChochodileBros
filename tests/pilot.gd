@@ -77,6 +77,32 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"foam":
+			buttons=0
+			if ready:
+				next()
+			elif launch<0:
+				var offset:float=target.edge-h.pos.x
+				horizontal=_aim(offset)
+				if absf(offset)<32 and absf(h.vel.x)<80 and h.ground:
+					if h.face!=target.dir:horizontal=target.dir
+					else:horizontal=0.0
+					if h.charge==Runner.CHARGE_TICKS and h.face==target.dir and not h.sliding:
+						launch=game.t
+					else:buttons=Drive.FIRE
+				else:buttons=Drive.FIRE
+			elif not twice:
+				var elapsed:=game.t-launch
+				if game.foam.spent:
+					twice=true
+					second_tick=game.t+int(target.get("second",31))
+				elif not game.foam.ttl and elapsed>6:
+					error="rebond manqué"
+				else:
+					horizontal=_aim(game.foam.spot.x-h.pos.x)
+					if elapsed<28:buttons=Drive.JUMP
+					elif target.get("dive",false) and elapsed==37:buttons=Drive.DOWN
+			elif target.get("boost",false) and game.t>=second_tick:buttons=Drive.JUMP
 		"excavate":
 			buttons=0
 			if ready and not h.sliding:

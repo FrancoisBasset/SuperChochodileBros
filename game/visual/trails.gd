@@ -29,6 +29,16 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"suds":
+				callouts.append({"text":"Bulle !","at":p,"age":0.0})
+				spray(p,17,Regalia.POOL,"bead",1.3,false)
+				spray(p,11,Regalia.BERRY,"star",1.03,false)
+			"blow":
+				spray(p,7,Regalia.POOL,"spark",.94,false)
+			"foam":
+				spray(p,16,Regalia.POOL,"bead",1.27,false)
+				spray(p,12,Regalia.BERRY,"star",1.04)
+				if e[2]:shake=maxf(3.12,shake)
 			"armor":
 				callouts.append({"text":"Tatou !","at":p,"age":0.0})
 				spray(p,22,Color("3af8be"),"star",1.17,false)
@@ -159,6 +169,8 @@ func draw(c: Ink,offset: Vector2,box: Rect2) -> void:
 		var col: Color = f.color
 		col.a = minf(1,k*1.72)
 		match f.style:
+			"bead":
+				Lustre.bead(c,pos,f.size*k,col.a,false)
 			"dust":
 				col.a *= 0.72
 				c.draw_circle(pos,f.size*(2.1-k),col,true,-1,true)

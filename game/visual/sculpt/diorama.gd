@@ -419,6 +419,10 @@ func _platforms()->void:
 				_piece("axle",pivot.x,pivot.y,13,Vector3.ONE,LOOT,Vector3(-ANGLE,0,-segment.angle()))
 			_piece("spoke",pivot.x,pivot.y,-23,Vector3(segment.length()/120,1,1),LOOT,Vector3(-ANGLE,0,-segment.angle()))
 		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+(537 if s.link=="mine" else 40):continue
+		if s.kind=="ledge" and s.link=="marina":
+			_piece("quay",x+width*.5,y+5,84,Vector3(width/181.0,1,1),METAL)
+			_piece("oyster",x+width*.5,y+28+2*sin(4*time+s.id),165,Vector3.ONE,LOOT,Vector3(-ANGLE,.23*sin(2.9*time+s.id),.07*cos(time*3.4+s.id)))
+			continue
 		if s.kind=="shale":
 			var cols:=maxi(1,roundi(width/66))
 			var rows:=maxi(1,roundi(s.rect.size.y/66))
@@ -617,10 +621,11 @@ func _spoils(g:Tour)->void:
 				"sign":
 					_piece("board",p.x,p.y+36,123,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12,0))
 			continue
-		if key=="armadillo":
+		if key in ["armadillo","bubble"]:
 			var p:=Route.point(item)-o
-			if region.has_point(Route.point(item)) and g.hero.shell<=60:
-				_piece("talisman",p.x,p.y+5*sin(time*3.2+item.x*.012),230,Vector3.ONE,LOOT,Vector3(-ANGLE+.09*sin(time*3),.4*sin(time*4),.11*sin(time*2.7)))
+			var diver:=key=="bubble"
+			if region.has_point(Route.point(item)) and (g.hero.suds if diver else g.hero.shell)<=60:
+				_piece("diver" if diver else "talisman",p.x,p.y+5*sin(time*3.2+item.x*.012),230,Vector3.ONE,LOOT,Vector3(-ANGLE+.09*sin(time*3),.4*sin(time*4),.11*sin(time*2.7)))
 			continue
 		if key=="target" and not g.taken.has(i):
 			var mark:=Route.bullseye(item,ticks)

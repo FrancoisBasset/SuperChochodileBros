@@ -11,6 +11,10 @@ const LEMON:=Color("fff5a2")
 const METAL:=Color("ffb01c")
 const BELT:=Color("ad4631")
 const MILK:=Color("fff0d4")
+const PEARL:=Color("d8fbff")
+const POOL:=Color("27d9ff")
+const BERRY:=Color("fc5fb2")
+const ABYSS:=Color("323298")
 const FACE:=Vector3(PI*.5,0,0)
 
 var style:=0
@@ -19,15 +23,16 @@ var packs:={}
 var lamp:MeshInstance3D
 
 func dress(body:Ember,h:Runner)->void:
-	var choice:=1 if h.shell else 0
+	var choice:=1 if h.shell else (2 if h.suds else 0)
 	if choice and not helms.has(choice):
-		var cap:=helmet()
+		var cap:=helmet() if choice==1 else diadem()
 		helms[choice]=cap.attach(body.head,body.varnish)
-		var light:=Clay.new()
-		light.emit=.91
-		light.ball(Vector3(0,25.4,29.4),Vector3.ONE*6.37,Color.WHITE)
-		lamp=light.attach(body.head,body.varnish)
-		var shield:=armor()
+		if choice==1:
+			var light:=Clay.new()
+			light.emit=.91
+			light.ball(Vector3(0,25.4,29.4),Vector3.ONE*6.37,Color.WHITE)
+			lamp=light.attach(body.head,body.varnish)
+		var shield:=armor() if choice==1 else flippers()
 		packs[choice]=shield.attach(body.back,body.varnish)
 	if choice!=style:
 		if style:
@@ -37,11 +42,11 @@ func dress(body:Ember,h:Runner)->void:
 		if style:
 			helms[style].visible=true
 			packs[style].visible=true
-	if lamp:lamp.visible=style and h.drilling()
+	if lamp:lamp.visible=style==1 and h.drilling()
 	if body.accessory:body.accessory.visible=style==0
 	body.ears.visible=not style and (body.suit<3 or body.suit==5)
 	if style:
-		var boost:=0.08 if h.drilling() else 0.0
+		var boost:=.08 if h.drilling() else (h.charge*.004 if style==2 else 0.0)
 		packs[style].scale=Vector3.ONE*(1.0+boost)
 		helms[style].scale=Vector3.ONE*(1.0+boost*.5)
 
@@ -87,4 +92,51 @@ static func armor()->Clay:
 		c.ball(p+Vector3(0,3,-.6),Vector3(25.4,7.75,17.5)*k,TEAL,rot,19,10,.8)
 		for s:int in [-1,1]:
 			c.ball(p+Vector3(s*20*k,2,-10.4),Vector3(3.3,3.3,3.1),METAL,Vector3.ZERO,10,6)
+	return c
+
+## Pearl divers carry a finned reservoir. The glass bubbles on the
+## crown and tanks visibly inflate while the breath is held.
+static func diadem()->Clay:
+	var c:=Clay.new()
+	c.gloss=.36
+	c.ball(Vector3(0,13,-6),Vector3(26.55,17.57,24.83),ABYSS,Vector3(.32,0,0),25,13)
+	c.ball(Vector3(0,16,-7),Vector3(26.14,16.75,24.82),POOL,Vector3(.26,0,0),26,14)
+	c.ball(Vector3(0,15,-5),Vector3(27.27,5.23,26.6),BERRY,Vector3(-.25,0,0),26,8)
+	c.ball(Vector3(0,18,-6),Vector3(27.31,4.84,26.7),PEARL,Vector3(-.25,0,0),26,8)
+	for s:int in [-1,1]:
+		var rot:=Vector3(0,.27*s,-.41*s)
+		c.ball(Vector3(s*24,9,-4),Vector3(5,11,9),ABYSS,rot)
+		c.ball(Vector3(s*26.7,9,-4),Vector3(4.4,9,7),BERRY,rot)
+		c.ball(Vector3(s*29.8,9,-4),Vector3(2.84,5.4,5.4),LEMON,rot)
+		c.stroke([Vector3(s*24,8,-9),Vector3(s*29,10,-16),Vector3(s*32,15,-22),Vector3(s*33,21,-24)],
+			[Vector2(3.4,3.8),Vector2(5.3,7.1),Vector2(2.7,4.1),Vector2.ZERO],POOL,Vector3.UP,11)
+		c.stroke([Vector3(7*s,22,-4),Vector3(9*s,29,-5),Vector3(16*s,37,-12),Vector3(23*s,38,-18),Vector3(27*s,42,-25)],
+			[Vector2(5,4),Vector2(7.5,6.6),Vector2(7.7,7),Vector2(3.9,4),Vector2.ZERO],BERRY,Vector3.RIGHT,13)
+	pearl(c,Vector3(0,30,9),11.7)
+	pearl(c,Vector3(-12,33,1),6.6)
+	pearl(c,Vector3(11,28,5),6)
+	return c
+
+static func pearl(c:Clay,at:Vector3,r:float)->void:
+	var old:=c.emit
+	c.emit=.13
+	c.ball(at,Vector3.ONE*r,ABYSS)
+	c.ball(at+Vector3.UP*r*.13,Vector3.ONE*r*.96,POOL)
+	c.emit=.77
+	c.ball(at+Vector3(-.42,.57,.53)*r,Vector3(.29,.29,.27)*r,Color.WHITE,Vector3.ZERO,10,7)
+	c.ball(at+Vector3(.64,-.42,.39)*r,Vector3(.27,.2,.26)*r,Color("ffbaff"),Vector3.ZERO,10,6)
+	c.emit=old
+
+static func flippers()->Clay:
+	var c:=Clay.new()
+	c.gloss=.44
+	c.ball(Vector3(0,13,-14),Vector3(21,21.5,12),ABYSS,Vector3(.35,0,0))
+	for side:int in [-1,1]:
+		var d:=Vector3(side*12.6,13,-21)
+		var r:=Vector3(.34,0,.24*side)
+		c.ball(d,Vector3(11.4,21.9,12.4),ABYSS,r,20,10)
+		c.ball(d+Vector3(0,.5,-2.5),Vector3(11.6,20.8,12),POOL,r,20,12)
+		c.ball(d+Vector3(0,-1,-1.6),Vector3(12.6,5.2,13.4),BERRY,r)
+		c.ball(d+Vector3(.4,1,-1.8),Vector3(12.9,2.4,13.7),PEARL,r)
+		pearl(c,d+Vector3(-side*4,20,5),6.8)
 	return c

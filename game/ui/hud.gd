@@ -26,14 +26,22 @@ static func play(c: Interface) -> void:
 		c.pill(point,Vector2(134,35),Color("111b39ef"),17)
 		c.txt(label,point,22,Ink.MINT if race.difference<=0 else Color("ffac73"))
 	var col:=0
-	for entry in ["shield","magnet","haste","shell"]:
+	for entry in ["shield","magnet","haste","shell","suds"]:
 		var left: int=h.get(entry)
 		if left>0:
 			var at:=Vector2(x+35+91*col,y+63)
 			if entry=="shell":
 				c.draw_circle(at,20,Regalia.COAL,true,-1,true)
 				c.draw_arc(at,18,0,TAU,35,Regalia.METAL,3,true)
-				c.icon("shield",at,31,Regalia.MINT)
+				c.ellipse(at,13,11,Regalia.TEAL)
+				c.ellipse(at+Vector2(0,4),11,7,Regalia.MILK)
+				c.pill(at-Vector2(0,2),Vector2(29,6),Regalia.SEA,3)
+				c.draw_circle(at-Vector2(0,8),5,Regalia.METAL,true,-1,true)
+				c.draw_circle(at-Vector2(0,8),3,Ink.WHITE,true,-1,true)
+				for s:int in [-1,1]:c.ellipse(at+Vector2(s*5,4),1.9,3.8,Ink.NAVY)
+			elif entry=="suds":
+				c.draw_circle(at,20,Regalia.ABYSS,true,-1,true)
+				Lustre.bead(c,at,18)
 			else:c.icon(entry,at,42)
 			c.txt("%d s"%ceili(left/60.0),at+Vector2(25,-3),19,Ink.WHITE,true,4,Ink.NAVY,59,1)
 			col+=1
