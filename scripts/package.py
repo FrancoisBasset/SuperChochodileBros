@@ -77,6 +77,7 @@ def linux_bundle(dest: Path, executable: Path) -> None:
 
 
 def assemble(folder: Path) -> None:
+    print(run(sys.executable, "scripts/check_exports.py").strip(), flush=True)
     version = re.search(r'^config/version="(\d+\.\d+\.\d+)"$', (ROOT / "project.godot").read_text(), re.M)
     if version is None:
         raise ValueError("Version absente dans project.godot")

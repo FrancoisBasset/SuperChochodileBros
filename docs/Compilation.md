@@ -139,9 +139,15 @@ python3 scripts/package.py
 (cd dist && sha256sum --check SHA256SUMS.txt)
 ```
 
-[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. La vidéo de démonstration est jointe à la publication séparément. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
+[package.py](../scripts/package.py) refuse les certificats de test de la CI et le certificat Android Debug. Il vérifie les archives, le droit d’exécution Linux et le contenu de l’APK. Le répertoire `dist/` reçoit les quatre paquets et `SHA256SUMS.txt`. Le manifeste ne couvre que les paquets natifs. Le guide de poche et la vidéo de démonstration sont joints séparément. Un téléchargement individuel peut être vérifié sous Linux en utilisant `sha256sum --check --ignore-missing SHA256SUMS.txt` dans le dossier contenant l’archive et le manifeste.
 
 L’export [iOS](iOS.md) contient le projet Xcode, le paquet Godot, la déclaration de confidentialité et les bibliothèques pour appareil et simulateur. Le paramètre de signature Apple est laissé vide. Les certificats de distribution Windows et Apple sont à gérer séparément si une publication en boutique est prévue.
+
+### Vérifier que les quatre exports correspondent
+
+Le [contrôle des ressources](../scripts/check_exports.py) est exécuté par la CI après la signature de test et au début de l’assemblage de la publication. Il peut aussi être lancé avec `python3 scripts/check_exports.py` après les quatre exports et la signature Android. Il compare le paquet inclus dans l’exécutable Linux, celui de Windows, celui d’iOS et les fichiers de jeu dans l’APK signé. Il vérifie l’option d’affichage de l’écran de démarrage propre à iOS et ignore les métadonnées d’initialisation du moteur Android. Si un export est resté sur une version précédente, le rapport donne les premiers chemins qui diffèrent.
+
+Le format lu est celui de Godot 4.7.2, paquet PCK v4 avec répertoire en clair. Le nœud racine de la [scène principale](../game/main.tscn) conserve son identifiant pour stabiliser l’export. L’empreinte affichée porte sur les ressources communes triées par chemin, indépendamment des horodatages des archives. Utiliser le manifeste de publication pour vérifier les fichiers téléchargés.
 
 ## Préparer une mise à jour
 

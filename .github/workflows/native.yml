@@ -49,6 +49,9 @@ jobs:
           ! grep -Eq 'ERROR:|leaked at exit' build/logs/check-linux.log
       - name: Vérifier l’APK avec un certificat éphémère
         run: bash scripts/check_ci_signature.sh
+      - name: Comparer les données embarquées des quatre applications
+        shell: bash
+        run: python3 scripts/check_exports.py | tee build/logs/check-exports.log
       - name: Conserver les journaux
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
