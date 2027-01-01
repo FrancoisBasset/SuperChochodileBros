@@ -5,6 +5,7 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
+	"rime":"heal","carom":"double","thaw":"break","freeze":"shard","splinter":"break",
 	"brace":"warn","split":"break","charge":"slide","skid":"land",
 	"suds":"heal","blow":"splash","foam":"double","armor":"checkpoint","bore":"impact","takeoff":"double","perch":"land","twirl":"slide","thread":"shard","bloom":"double","feed":"shard","resist":"warn","dispel":"checkpoint","wisp":"shard","weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
 	"petal":"shard","catch":"heal","tumble":"slide","launch":"double","bowl":"strike","burst":"impact","attach":"switch","switch_line":"switch","surge":"splash","feather":"heal","ice":"break","reflect":"shard","flip":"switch","sling":"double","grip":"tap","vault":"double","dash":"slide","prize":"star","kick":"jump",
@@ -154,7 +155,7 @@ func react(g:Tour,pad:Controls) -> void:
 			"spring","bounce":pitch=1.18
 			"blow":pitch=1.68
 			"foam":pitch=1.55 if e[2] else 1.23
-			"chime":pitch=[0.89,1.0,1.12,1.33,1.49][mini(4,maxi(0,g.combo-1))]
+			"chime","carom":pitch=[0.89,1.0,1.12,1.33,1.49][mini(4,maxi(0,g.combo-1))]
 		effect(EVENTS[kind],pitch,clampf(1.0-(distance-410)/760,0.18,1))
 
 func silence() -> void:

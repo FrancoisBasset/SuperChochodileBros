@@ -21,6 +21,7 @@ func _init() -> void:
 	test_tunnel_clearance()
 	test_damage()
 	test_lancers()
+	test_ice()
 	test_mechanisms()
 	test_sanctuaries()
 	test_water()
@@ -396,6 +397,51 @@ func test_damage() -> void:
 	check(beam.hits(target),"delayed area hits")
 	for i in 6:beam.update(Vector2.ZERO)
 	check(not beam.hits(target),"area expires")
+
+func test_ice()->void:
+	var level:=base()
+	level.items=[{"type":"snowdrop","x":137,"y":475,"value":342}]
+	level.enemies=[{"type":"chomper","x":321,"y":475,"travel":33,"dy":31,"period":163,"link":"Givre"}]
+	level.surfaces.append({"type":"gate","x":849,"y":0,"w":49,"h":500,"link":"Givre"})
+	var g:=Tour.new(level)
+	var f:=g.enemies[0]
+	g.step(0,0)
+	check(g.hero.rime==342 and has_event(g,"rime"),"frost crown")
+	g.step(0,Drive.FIRE)
+	play(g,21)
+	check(f.chill>0 and not f.dead and not f.strike(3,g.events),"croquepom can be iced but not killed")
+	var pin:=f.pos
+	play(g,75)
+	check(pin==f.pos and f.chill>0,"ice stops the orbit")
+	play(g,81)
+	check(pin!=f.pos and not f.chill,"defrost and fly again")
+	g.step(0,Drive.FIRE)
+	play(g,24)
+	g.hero.pos=f.pos-Vector2(0,67)
+	g.hero.ground=null
+	g.hero.vel.y=468
+	g.step(0,0)
+	check(g.hero.vel.y< -770 and not f.chill and f.strummed and has_event(g,"carom"),"frozen carom")
+	g.step(0,0)
+	check(not g.stage.all[-1].enabled and g.hero.dashes==1,"spring opens route")
+	g.hero.spawn(Vector2(137,500),g.stage)
+	check(not g.hero.rime,"revoke after death")
+	g.step(0,0)
+	check(g.hero.rime>0,"crown regrows")
+	g=Tour.new(level)
+	f=g.enemies[0]
+	g.step(0,0)
+	g.hero.pos=f.pos
+	g.step(0,0)
+	check(g.hero.hits==1,"unfrozen teeth hurt")
+	level.enemies=[{"type":"guard","x":296,"y":500,"travel":15}]
+	g=Tour.new(level)
+	g.step(0,0)
+	play(g,30,0,Drive.FIRE)
+	check(g.enemies[0].chill and not g.enemies[0].dead,"crown freezes armor")
+	g.step(1,Drive.DOWN)
+	play(g,29,1,Drive.DOWN)
+	check(g.enemies[0].dead and g.defeated==1,"slide shatters frozen armor")
 
 func test_lancers()->void:
 	var level:=base()

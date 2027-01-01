@@ -299,10 +299,14 @@ func add(group:String,kind:String,at:Vector2) -> void:
 					data.to_y=data.y
 				"armadillo":data.value=480
 				"bubble":data.value=600
+				"snowdrop":data.value=650
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
 			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)
-			data.travel=33 if kind=="beat" else (167 if kind=="lancer" else 86)
+			data.travel=33 if kind in ["beat","chomper"] else (167 if kind=="lancer" else 86)
+			if kind=="chomper":
+				data.dy=19
+				data.period=182
 			if kind=="roller":data.travel=24
 	remember()
 	if group=="surfaces" and kind=="pulley":

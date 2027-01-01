@@ -3,9 +3,9 @@ extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble","snowdrop"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
-const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer"]
+const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer","chomper"]
 const CATALOG := "res://levels/atlas.json"
 
 static func load_file(file: String) -> Dictionary:
@@ -122,7 +122,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 							errors.append("Numéro d’étoile attendu entre 0 et 2")
 						else:
 							stars[int(obj.value)] = true
-					if obj.type in ["armadillo","bubble"] and (obj.get("value",480)<120 or obj.get("value",480)>1500):
+					if obj.type in ["armadillo","bubble","snowdrop"] and (obj.get("value",480)<120 or obj.get("value",480)>1500):
 						errors.append("Transformation • durée entre 120 et 1 500 images")
 					if obj.type=="rune" and not obj.has("value"):
 						errors.append("Numéro de rune manquant")
@@ -187,7 +187,9 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						errors.append("Zone inconnue " + obj.type)
 				"enemies":
 					if obj.type=="roller":rollers=true
-					if obj.type in ["beat","lancer"] and obj.get("link",""):channels[obj.link]=true
+					if obj.type=="chomper" and (absf(obj.get("dy",19))>112 or obj.get("period",182)<88 or obj.get("travel",80)<0 or obj.get("travel",80)>122):
+						errors.append("Croquepom • course de 0 à 122, amplitude ≤ 112, période ≥ 88")
+					if obj.type in ["beat","lancer","chomper"] and obj.get("link",""):channels[obj.link]=true
 					if obj.type=="lancer" and (obj.get("travel",80)<68 or obj.get("travel",80)>358):
 						errors.append("Pavois • charge entre 68 et 358")
 					var skin:float=obj.get("skin",0)

@@ -18,6 +18,7 @@ const METAL:=5
 const LOOT:=6
 const BEAST:=7
 const HURT:=8
+const FROZEN:=9
 const EXTRAS:={"pulley":"scale_pan","move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
@@ -56,18 +57,19 @@ func _init()->void:
 	lens.near=200
 	lens.far=5480
 	add_child(lens)
-	for i in 9:
+	for i in 10:
 		var mat:=ShaderMaterial.new()
 		mat.shader=ENAMEL
-		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0][i])
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
 		if i>=BEAST:
 			mat.set_shader_parameter("edge",0.51)
 			if i==HURT:mat.set_shader_parameter("flash",0.68)
+			if i==FROZEN:mat.set_shader_parameter("echo",.87)
 		paint.append(mat)
 
 func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
@@ -258,6 +260,25 @@ func _critters(g:Tour)->void:
 ## A shared local transform keeps each pivot attached during turns, recoil
 ## and landing squash. Wing beats, strides and rotors use the simulation clock.
 func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
+	if foe.chill:
+		_piece("ice_cap",point.x,point.y-(64 if foe.kind=="chomper" else 45)*magnify,382,Vector3.ONE*magnify*(1.0 if foe.kind=="chomper" else .76),LOOT)
+	if foe.kind=="chomper":
+		var spin:=sin(foe.timer*.29)
+		var flap:=spin*.32
+		var open:=.36+spin*.21 if foe.telegraph else .09+spin*.05
+		if foe.chill:
+			open=.03
+			flap=.39
+		var squash:=sin(foe.hit*PI/21)*.33
+		var deform:=Vector3(1+squash*.53,1-squash,1)*magnify
+		var pivot:=point.y-32*deform.y
+		var yaw:=turn*.49
+		for s:int in [-1,1]:
+			_piece("leaf_rotor",point.x+s*27*deform.x,pivot,332,Vector3(s*magnify,magnify,magnify),FROZEN if foe.chill else BEAST,Vector3(-ANGLE,0,s*flap))
+		var mat:=FROZEN if foe.chill else BEAST
+		_piece("croque",point.x,pivot,365,deform,mat,Vector3(-ANGLE-open*.64,yaw,0))
+		_piece("pit",point.x,pivot,365,deform,mat,Vector3(-ANGLE+open*.82,yaw,0))
+		return
 	if foe.kind=="lancer":
 		_lancer(foe,point,turn,magnify)
 		return
@@ -300,7 +321,7 @@ func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
 	if aerial and foe.kind=="dive":roll-=0.31*turn*foe.squash
 	var factor:=magnify*speed
 	var deform:=Vector3(1+squash,1-squash,1.0)*factor
-	var palette:=HURT if foe.hit>0 else BEAST
+	var palette:=FROZEN if foe.chill else (HURT if foe.hit>0 else BEAST)
 	var root_basis:=Basis(Vector3.RIGHT,-ANGLE+0.061)*Basis(Vector3.BACK,roll)*Basis(Vector3.UP,yaw)
 	_piece("beast%d"%skin,point.x,point.y-height*factor,365.0,Vector3.ONE,palette)
 	var model:=pieces[active-1]
@@ -624,11 +645,12 @@ func _spoils(g:Tour)->void:
 				"sign":
 					_piece("board",p.x,p.y+36,123,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12,0))
 			continue
-		if key in ["armadillo","bubble"]:
+		if key in ["armadillo","bubble","snowdrop"]:
 			var p:=Route.point(item)-o
 			var diver:=key=="bubble"
-			if region.has_point(Route.point(item)) and (g.hero.suds if diver else g.hero.shell)<=60:
-				_piece("diver" if diver else "talisman",p.x,p.y+5*sin(time*3.2+item.x*.012),230,Vector3.ONE,LOOT,Vector3(-ANGLE+.09*sin(time*3),.4*sin(time*4),.11*sin(time*2.7)))
+			var left:=g.hero.rime if key=="snowdrop" else (g.hero.suds if diver else g.hero.shell)
+			if region.has_point(Route.point(item)) and left<=60:
+				_piece("snowdrop" if key=="snowdrop" else ("diver" if diver else "talisman"),p.x,p.y+5*sin(time*3.2+item.x*.012),230,Vector3.ONE,LOOT,Vector3(-ANGLE+.09*sin(time*3),.4*sin(time*4),.11*sin(time*2.7)))
 			continue
 		if key=="target" and not g.taken.has(i):
 			var mark:=Route.bullseye(item,ticks)

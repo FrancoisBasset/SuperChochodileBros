@@ -65,6 +65,7 @@ var jet:=Vector2.ZERO
 var attack := 0
 var shell:=0
 var suds:=0
+var rime:=0
 var charge := 0
 var queued:=0
 var dash := 0
@@ -179,6 +180,7 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	attack = 0
 	shell = 0
 	suds = 0
+	rime = 0
 	charge = 0
 	queued=0
 	dash = 0
@@ -693,7 +695,7 @@ func _breath(pad:Drive,events:Array)->void:
 		idle=0
 	else:
 		charge=0
-	if release or (attack==0 and (queued or (haste and pad.held & Drive.FIRE))):
+	if release or (attack==0 and (queued or ((haste or rime) and pad.held & Drive.FIRE))):
 		queued=0
 		attack=24 if release else (13 if haste else 20)
 		idle=0
@@ -719,6 +721,7 @@ func forward_time() -> void:
 	buffer = maxi(0,buffer-1)
 	shell=maxi(0,shell-1)
 	suds=maxi(0,suds-1)
+	rime=maxi(0,rime-1)
 	shield = maxi(0,shield-1)
 	magnet = maxi(0,magnet-1)
 	haste = maxi(0,haste-1)

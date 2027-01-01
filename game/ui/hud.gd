@@ -26,11 +26,14 @@ static func play(c: Interface) -> void:
 		c.pill(point,Vector2(134,35),Color("111b39ef"),17)
 		c.txt(label,point,22,Ink.MINT if race.difference<=0 else Color("ffac73"))
 	var col:=0
-	for entry in ["shield","magnet","haste","shell","suds"]:
+	for entry in ["shield","magnet","haste","shell","suds","rime"]:
 		var left: int=h.get(entry)
 		if left>0:
 			var at:=Vector2(x+35+91*col,y+63)
-			if entry=="shell":
+			if entry=="rime":
+				c.draw_circle(at,20,Regalia.ABYSS,true,-1,true)
+				Regalia.flake(c,at,15)
+			elif entry=="shell":
 				c.draw_circle(at,20,Regalia.COAL,true,-1,true)
 				c.draw_arc(at,18,0,TAU,35,Regalia.METAL,3,true)
 				c.ellipse(at,13,11,Regalia.TEAL)

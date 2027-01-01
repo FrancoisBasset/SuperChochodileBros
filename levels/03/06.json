@@ -63,8 +63,8 @@
     {"type": "ceiling", "x": 20144, "y": 23, "w": 185, "h": 377},
     {"type": "land", "x": 20570, "y": 439, "w": 432, "h": 404},
     {"type": "gate", "x": 20717, "y": -114, "w": 46, "h": 553, "link": "O"},
-    {"type": "land", "x": 21002, "y": 439, "w": 441, "h": 404},
-    {"type": "land", "x": 21443, "y": 439, "w": 378, "h": 404},
+    {"type": "land", "x": 21002, "y": 439, "w": 218, "h": 404},
+    {"type": "land", "x": 22834, "y": 439, "w": 378, "h": 404},
     {"type": "land", "x": 409, "y": 500, "w": 305, "h": 404},
     {"type": "wall", "x": 673, "y": -81, "w": 87, "h": 581},
     {"type": "wall", "x": 381, "y": -204, "w": 80, "h": 554},
@@ -83,12 +83,13 @@
     {"type": "ledge", "x": 17634, "y": 44, "w": 235, "h": 44},
     {"type": "amber", "x": 17440, "y": -268, "w": 64, "h": 413},
     {"type": "sand", "x": 17582, "y": 658, "w": 181, "h": 44},
-    {"type": "land", "x": 17849, "y": 744, "w": 305, "h": 404}
+    {"type": "land", "x": 17849, "y": 744, "w": 305, "h": 404},
+    {"type": "land", "x": 22608, "y": 439, "w": 226, "h": 404}
   ],
   "fields": [
     {"type": "veil", "x": 11555, "y": 731, "w": 177, "h": 119},
     {"type": "vine", "x": 18213, "y": 355, "w": 93, "h": 415},
-    {"type": "thorn", "x": 21067, "y": 411, "w": 98, "h": 33},
+    {"type": "thorn", "x": 21222, "y": 643, "w": 1384, "h": 44},
     {"type": "chain", "x": 1151, "y": 104, "w": 26, "h": 26, "travel": 134, "period": 188, "phase": 24, "speed": -1},
     {"type": "mist", "x": 17217, "y": 560, "w": 229, "h": 201},
     {"type": "chain", "x": 17754, "y": 577, "w": 26, "h": 26, "travel": 129, "period": 169, "phase": 35, "speed": 1}
@@ -191,14 +192,14 @@
     {"type": "coin", "x": 20469, "y": 396},
     {"type": "gong", "x": 20218, "y": 417, "link": "O"},
     {"type": "star", "x": 17783, "y": -1, "value": 2},
-    {"type": "coin", "x": 21038, "y": 347},
-    {"type": "coin", "x": 21090, "y": 267},
-    {"type": "coin", "x": 21142, "y": 267},
-    {"type": "coin", "x": 21194, "y": 347},
-    {"type": "coin", "x": 21497, "y": 393},
-    {"type": "coin", "x": 21547, "y": 361},
-    {"type": "coin", "x": 21597, "y": 361},
-    {"type": "coin", "x": 21647, "y": 393},
+    {"type": "coin", "x": 21687, "y": 178},
+    {"type": "coin", "x": 21687, "y": 223},
+    {"type": "coin", "x": 21442, "y": 295},
+    {"type": "coin", "x": 21442, "y": 340},
+    {"type": "coin", "x": 22888, "y": 393},
+    {"type": "coin", "x": 22938, "y": 361},
+    {"type": "coin", "x": 22988, "y": 361},
+    {"type": "coin", "x": 23038, "y": 393},
     {"type": "beacon", "x": 366, "y": 462, "text": "Pousse contre la paroi bleue et saute d’un mur à l’autre.", "value": 130},
     {"type": "coin", "x": 612, "y": 5},
     {"type": "coin", "x": 932, "y": 1},
@@ -224,7 +225,13 @@
     {"type": "coin", "x": 7540, "y": 705},
     {"type": "coin", "x": 7590, "y": 674},
     {"type": "coin", "x": 7640, "y": 653},
-    {"type": "coin", "x": 7622, "y": 948}
+    {"type": "coin", "x": 7622, "y": 948},
+    {"type": "snowdrop", "x": 21069, "y": 387, "value": 617},
+    {"type": "coin", "x": 21988, "y": 169},
+    {"type": "coin", "x": 21988, "y": 124},
+    {"type": "coin", "x": 22371, "y": 367},
+    {"type": "coin", "x": 22371, "y": 322},
+    {"type": "shard", "x": 22696, "y": 399}
   ],
   "enemies": [
     {"type": "hop", "x": 14597, "y": 744, "travel": 86, "skin": 0},
@@ -237,9 +244,13 @@
     {"type": "dash", "x": 17648, "y": 658, "travel": 47, "skin": 0},
     {"type": "walk", "x": 7070, "y": 688, "travel": 21, "skin": 0, "phase": 0},
     {"type": "guard", "x": 7209, "y": 764, "travel": 21, "skin": 2, "phase": 77},
-    {"type": "walk", "x": 7347, "y": 839, "travel": 21, "skin": 0, "phase": 154}
+    {"type": "walk", "x": 7347, "y": 839, "travel": 21, "skin": 0, "phase": 154},
+    {"type": "chomper", "x": 21438, "y": 472, "travel": 17, "skin": 1, "period": 188, "dy": 31, "phase": 172},
+    {"type": "chomper", "x": 21683, "y": 355, "travel": 17, "skin": 1, "period": 182, "dy": 22, "phase": 67},
+    {"type": "chomper", "x": 21984, "y": 301, "travel": 35, "skin": 1, "period": 176, "dy": 19, "phase": 141},
+    {"type": "chomper", "x": 22367, "y": 499, "travel": 46, "skin": 1, "period": 170, "dy": 40, "phase": 36}
   ],
-  "goal": {"x": 21731, "y": 439},
-  "par": 140,
+  "goal": {"x": 23122, "y": 439},
+  "par": 148,
   "legacy_rev": 2
 }

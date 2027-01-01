@@ -19,6 +19,29 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			continue
 		var at := foe.pos-o
 		var phase := (g.t+foe.phase)*0.16
+		if foe.chill:
+			var hit:=foe.rect()
+			var middle:=hit.get_center()-o
+			var pulse:=foe.chill>36 or foe.chill%9>=4
+			var ice:=Color("82ecff") if pulse else Ink.HONEY
+			c.glow(middle,92,Color(ice,.59))
+			var width:=hit.size.x/2+9
+			c.draw_arc(middle,width+6,-PI*.5,TAU*minf(1,foe.chill/144.0)-PI*.5,31,ice,3,true)
+			for j in 3:
+				c.starlet(middle+Vector2.from_angle(phase*.26+TAU*j/3)*width,6,Ink.WHITE,phase*.24)
+			if not volume:c.pill(middle,hit.size+Vector2(12,9),Color(ice,.56),14)
+		if foe.kind=="chomper":
+			if not volume:
+				c.draw_circle(at-Vector2(0,32),34,Color("ff6431"),true,-1,true)
+				c.ellipse(at-Vector2(0,28),31,12,Ink.NAVY)
+			if foe.chill:
+				var p:=at-Vector2(0,100+sin(phase)*5)
+				var q:=PackedVector2Array([p+Vector2(-13,9),p,p+Vector2(13,9)])
+				c.draw_polyline(q,Ink.NAVY,9,true)
+				c.draw_polyline(q,Ink.WHITE,5,true)
+			elif foe.telegraph and not foe.hit:
+				c.glow(at-Vector2(0,29),81,Color("ff665863"))
+			continue
 		if foe.kind=="lancer":
 			_lancer(c,foe,at,o,volume)
 			continue
@@ -232,6 +255,7 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 		if p.x< -72 or p.x>view.x+72:
 			continue
 		var color:Color=Color("ff9c2c") if s.ally else DANGER[g.world]
+		if s.cold:color=Regalia.POOL
 		if s.wait>0:
 			var foot:=Vector2(p.x,s.floor_y-o.y)
 			c.txt("!",foot-Vector2(0,33),34,Ink.HONEY,true,5)
@@ -241,6 +265,10 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 			for j in 4:
 				c.draw_circle(p-dir*j*8,s.radius*(1.0-j*0.14),Color(color,0.57-j*0.12),true,-1,true)
 		c.glow(p,s.radius*4.5,Color(color,0.65))
+		if s.cold:
+			c.draw_circle(p,s.radius*.86,Regalia.ABYSS,true,-1,true)
+			Regalia.flake(c,p,s.radius*1.45,Ink.WHITE,c.clock*4)
+			continue
 		if s.ally:
 			if s.power>1:
 				c.glow(p,97,Color("ffb11a98"))

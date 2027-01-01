@@ -23,16 +23,16 @@ var packs:={}
 var lamp:MeshInstance3D
 
 func dress(body:Ember,h:Runner)->void:
-	var choice:=1 if h.shell else (2 if h.suds else 0)
+	var choice:=1 if h.shell else (2 if h.suds else (3 if h.rime else 0))
 	if choice and not helms.has(choice):
-		var cap:=helmet() if choice==1 else diadem()
+		var cap:=helmet() if choice==1 else (diadem() if choice==2 else tiara())
 		helms[choice]=cap.attach(body.head,body.varnish)
 		if choice==1:
 			var light:=Clay.new()
 			light.emit=.91
 			light.ball(Vector3(0,25.4,29.4),Vector3.ONE*6.37,Color.WHITE)
 			lamp=light.attach(body.head,body.varnish)
-		var shield:=armor() if choice==1 else flippers()
+		var shield:=armor() if choice==1 else (flippers() if choice==2 else stole())
 		packs[choice]=shield.attach(body.back,body.varnish)
 	if choice!=style:
 		if style:
@@ -140,3 +140,40 @@ static func flippers()->Clay:
 		c.ball(d+Vector3(.4,1,-1.8),Vector3(12.9,2.4,13.7),PEARL,r)
 		pearl(c,d+Vector3(-side*4,20,5),6.8)
 	return c
+
+static func tiara()->Clay:
+	var c:=Clay.new()
+	c.gloss=.37
+	c.ball(Vector3(0,14,-4),Vector3(26.55,14.57,24.83),ABYSS,Vector3(.32,0,0),25,13)
+	c.ball(Vector3(0,19,-6),Vector3(26.14,13.75,24.82),POOL,Vector3(.21,0,0),23,12)
+	c.ball(Vector3(0,17,-4),Vector3(28,5.23,26.6),PEARL,Vector3(-.25,0,0),26,8)
+	c.emit=.21
+	for i in 5:
+		var theta:=(i-2)*.69
+		var p:=Vector3(21*sin(theta),22,18*cos(theta)-5)
+		var axis:=Vector3(.59*sin(theta),1,.21*cos(theta))
+		var col:=PEARL if i%2 else POOL
+		c.stroke([p,p+axis*11,p+axis*(25-absf(i-2)*4)],[Vector2(7,7),Vector2(10,9),Vector2.ZERO],col,Vector3.FORWARD,6)
+		c.ball(p+Vector3(2*sin(theta),-2,7*cos(theta)),Vector3.ONE*5.3,METAL)
+		c.ball(p+Vector3(5*sin(theta),-2,10*cos(theta)),Vector3.ONE*4.2,PEARL)
+	return c
+
+static func stole()->Clay:
+	var c:=Clay.new()
+	c.gloss=.26
+	c.ball(Vector3(0,9,-14),Vector3(19,15,12),ABYSS)
+	for s:int in [-1,1]:
+		var root:=Vector3(s*5,12,-16)
+		for j in 3:
+			var offset:=Vector3(s*(18+j*6),13-16*j,-26+j*5)
+			c.stroke([root,root+offset*.55,root+offset],[Vector2(5,3),Vector2(12,6),Vector2.ZERO],PEARL if j==1 else POOL,Vector3.UP,7)
+	return c
+
+static func flake(c:Ink,p:Vector2,r:float,hue:Color=Color.WHITE,rot:=0.0)->void:
+	for j in 6:
+		var a:=Vector2.from_angle(j*TAU/6+rot)*r
+		c.draw_line(p,p+a,hue,r*.13,true)
+		var b:=p+a*.53
+		for k:int in [-1,1]:
+			c.draw_line(b,b+a.rotated(.93*k)*.32,hue,r*.1,true)
+		c.draw_circle(p+a,r*.11,hue,true,-1,true)

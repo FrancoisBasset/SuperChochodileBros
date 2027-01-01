@@ -30,6 +30,9 @@ var squash := 0.0
 var ricochet:=0
 var cooldown:=0
 var focus:=Vector2.ZERO
+var chill:=0
+var cycle_length:=182
+var lift:=0.0
 var rush:=0
 var rest:=0
 var crack:=0
@@ -46,7 +49,11 @@ func _init(data: Dictionary, region: int, index: int) -> void:
 	speed = float(data.get("speed",82+region*6))
 	travel = maxf(1.0,data.get("travel",80))
 	phase = int(data.get("phase",index*51+14))
-	if kind in ["roller","lancer"]:
+	if kind=="chomper":
+		skin=1
+		lift=float(data.get("dy",19))
+		cycle_length=maxi(1,int(data.get("period",182)))
+	elif kind in ["roller","lancer"]:
 		skin=0
 		braced=kind=="lancer"
 	elif kind=="beat":
@@ -58,10 +65,16 @@ func armored()->bool:
 	return kind in ["bastion","guard"] or (kind=="shield" and timer%163<118)
 
 func rect() -> Rect2:
+	if kind=="chomper":return Rect2(pos-Vector2(39,64),Vector2(78,61))
 	return Rect2(pos-Vector2(22,42), Vector2(44,42))
 
 func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	if dead:
+		return
+	if chill>0:
+		chill-=1
+		hit=maxi(0,hit-1)
+		if not chill:events.append(["thaw",pos-Vector2(0,32)])
 		return
 	timer += 1
 	ricochet=maxi(0,ricochet-1)
@@ -81,6 +94,13 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	telegraph = false
 	squash = 0.0
 	match kind:
+		"chomper":
+			var wave:=(timer+phase)*TAU/cycle_length
+			pos=home+Vector2(sin(wave)*travel,cos(wave)*lift)
+			if absf(dist.x)>22:face=signf(dist.x)
+			squash=.13+.09*sin(wave*3)
+			telegraph=dist.length_squared()<183*183
+			return
 		"lancer":
 			_lancer(dist,events)
 			return
@@ -204,7 +224,7 @@ func _fire(dir: Vector2, shots: Array[Shot], events: Array) -> void:
 	events.append(["seed",p])
 
 func strike(force: int, events: Array) -> bool:
-	if dead or hit > 0 or kind in ["beat","roller"]:
+	if dead or hit > 0 or kind in ["beat","roller","chomper"]:
 		return false
 	hp -= force
 	hit = 9

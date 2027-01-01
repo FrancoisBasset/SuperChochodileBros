@@ -35,6 +35,14 @@ func consume(events: Array, accent: Color) -> void:
 				spray(p,13,Ink.HONEY,"star",1.01,false)
 				spray(p,12,Ink.MINT,"spark",.98)
 				shake=maxf(2.93,shake)
+			"rime":
+				callouts.append({"text":"Givre !","at":p,"age":0.0})
+				spray(p,17,Regalia.PEARL,"star",1.01,false)
+				spray(p,12,Regalia.POOL,"spark",1.26)
+			"freeze","thaw","carom","splinter":
+				spray(p,12,Regalia.POOL,"spark",1.19,false)
+				spray(p,7,Regalia.PEARL,"star",1.09)
+				if e[0] in ["carom","splinter"]:shake=maxf(2.91,shake)
 			"suds":
 				callouts.append({"text":"Bulle !","at":p,"age":0.0})
 				spray(p,17,Regalia.POOL,"bead",1.3,false)

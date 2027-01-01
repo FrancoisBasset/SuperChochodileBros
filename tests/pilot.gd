@@ -256,6 +256,26 @@ func update() -> void:
 						launch=-1
 						if not lob:buttons=Drive.DOWN
 					elif lob:buttons=Drive.FIRE
+		"carom":
+			buttons=Drive.FIRE if target.has("pad") else 0
+			var delta:=game.t-launch
+			if launch<0:
+				if not h.ground or h.pos.x>=target.get("edge",0)-7:
+					launch=game.t
+					delta=0
+				else:horizontal=1
+			if launch>=0:
+				if not target.get("short",false) and (not target.has("again") or delta<22 or delta>=target.again):
+					buttons|=Drive.JUMP
+				if target.has("pad"):
+					var bud:Critter=game.enemies[int(target.pad)]
+					var drift:=bud.pos.x-h.pos.x
+					if bud.hit>=19:next()
+					elif drift>29:horizontal=1.0
+					else:
+						horizontal=_aim(drift+11)
+						if target.get("dive",false) and bud.chill and not h.ground:buttons|=Drive.DOWN
+				elif ready:next()
 		"drumbeat":
 			buttons=0
 			if target.has("pad"):

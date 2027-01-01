@@ -65,6 +65,13 @@ const MANUAL := [
 		["Encore plus haut","Au sommet du rebond","Utilise ton double saut"],
 		["Recharge","Pose les pieds sur une plateforme","Ta prochaine bulle est prête"]
 	]],
+	["Givre","Les Croquepoms",[
+		["Flocon","Ramasse la couronne de givre","Son socle la régénère"],
+		["Geler","Maintiens Feu face à la plante","Les tirs la visent en plein saut"],
+		["Ressort","Atterris sur la coque gelée","Maintiens Saut pour monter"],
+		["Ricochet","Le rebond fait fondre la coque","Plonge pour bondir plus haut"],
+		["Armure","Un ennemi gelé est vulnérable","Percute-le pour le briser"]
+	]],
 	["Tatou","La carapace du Tatou",[
 		["Casque turquoise","Attrape le médaillon","Le pouvoir dure quelques secondes"],
 		["Roulade","Maintiens Action au sol","Freine avec la direction opposée"],

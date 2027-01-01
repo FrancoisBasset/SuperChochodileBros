@@ -389,15 +389,17 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 		if taken and k not in KEEP:
 			continue
 		var sway:=sin(c.clock*3.2+at.x*0.012)
-		if k in ["armadillo","bubble"]:
+		if k in ["armadillo","bubble","snowdrop"]:
 			var wet:=k=="bubble"
-			if (g.hero.suds if wet else g.hero.shell)>60:
+			var left:=g.hero.rime if k=="snowdrop" else (g.hero.suds if wet else g.hero.shell)
+			if left>60:
 				c.draw_arc(p,28,0,TAU,33,Color("3efcf08b"),2,true)
 				c.starlet(p,8,Ink.MINT)
 			else:
 				c.glow(p,97,Color("6cebff96") if wet else Color("7dffba86"))
 				if not volume:
 					if wet:Lustre.bead(c,p,36)
+					elif k=="snowdrop":Regalia.flake(c,p,35)
 					else:c.icon("shield",p,53)
 				for j in 3:
 					var a:=c.clock*2.2+j*TAU/3

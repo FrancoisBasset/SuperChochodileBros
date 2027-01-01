@@ -48,7 +48,10 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 	var disabled:=not label or (label=="Vrille" and h.glide_cool>0) or (name=="fire" and (h.bud>=0 or h.tumble or h.pollen)) or (name=="use" and label=="Propulsion" and h.surge_time>0)
 	var base:Color=TINT[name] if not disabled else Ink.NAVY
 	var bubble:=name=="fire" and c.game.foam.ready(h) and not disabled
-	if bubble:
+	if h.rime and name=="fire" and not disabled:
+		base=Color("008fdd")
+		label="Givre"
+	elif bubble:
 		base=Color("147edd")
 		label="Bulle"
 	var hot:=name=="use" and label=="Action"
@@ -67,10 +70,11 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 		if h.charge:
 			var power:=float(h.charge)/Runner.CHARGE_TICKS
 			c.draw_arc(p,r+5,-PI*0.5,TAU*power-PI*0.5,46,Color(Ink.HONEY,alpha),6,true)
-			if power==1:
+			if power==1 and not h.rime:
 				c.glow(p,r*1.33,Color(1.0,0.84,0.23,alpha*0.55))
 				label="Relâche !"
-		if bubble:Lustre.bead(c,p,.62*r,alpha)
+		if h.rime:Regalia.flake(c,p,.57*r,color,c.clock*.44)
+		elif bubble:Lustre.bead(c,p,.62*r,alpha)
 		else:c.icon("fire",p+Vector2(1,-1),r*1.42,color)
 	elif name=="jump":
 		Glyph.draw(c,name,p,r,color)
@@ -85,7 +89,7 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 			c.draw_arc(p,r+5,-PI*.5,TAU*(1-h.glide_cool/float(Zephyr.RECOVERY))-PI*.5,44,Color(Ink.MINT,alpha),6,true)
 		if label=="Propulsion" and h.surge_time:
 			c.draw_arc(p,r+5,-PI*0.5,TAU*(1-h.surge_time/57.0)-PI*0.5,44,Color(Ink.MINT,alpha),7,true)
-	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label in ["Relâche !","Envol","Vrille","Monter","Rouler"]):
+	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label in ["Relâche !","Envol","Vrille","Monter","Rouler","Givre"]):
 		c.txt(label,p-Vector2(0,r+17),18,Ink.WHITE,true,4,Ink.NAVY,119.0)
 
 ## A shot, a live enemy or a seal must never disappear under a thumb pad.

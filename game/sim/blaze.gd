@@ -5,6 +5,7 @@ extends RefCounted
 ## clock, technique counters and completion rules never depend on the view.
 const FILE := "res://levels/brasier.json"
 const TECHNIQUES := {
+	"carom":["Fruits givrés","Prends le flocon et maintiens Feu. Rebondis sur chaque Croquepom après l’avoir gelé."],
 	"split":["Écus brisés","Garde Feu enfoncé, puis relâche face à un Pavois avant sa charge. Chaque Pavois ne compte qu’une fois."],
 	"combo":["Enchaînement","Enchaîne les prouesses à moins de 2,25 s d’intervalle. Touche des ennemis, brise l’ambre ou rebondis sur les murs."],
 	"perfect":["Sans dégâts","Termine le parcours sans perdre un seul cœur. Un bouclier te laisse le droit à l’erreur."],

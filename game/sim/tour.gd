@@ -382,7 +382,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore","carom","splinter":
 				add+=1
 	if add:
 		combo+=add
@@ -418,10 +418,27 @@ func _breathe(p: Vector2, d: float,charged:bool) -> void:
 				if diff.x*d>31 and absf(diff.y)<171 and diff.length()<best:
 					v=diff.normalized()*692
 					best=diff.length()
+	var track:=-1
+	if hero.rime:
+		# Prefer a living spring in front, even during a high rebound.
+		# Frozen flowers are transparent to subsequent ice shots.
+		var gap:=762.0 if charged else 568.0
+		for n in enemies.size():
+			var mouth:Critter=enemies[n]
+			if mouth.kind!="chomper" or mouth.chill or mouth.dead:continue
+			var diff:=mouth.pos-Vector2(0,34)-p
+			var distance:=diff.length()
+			if diff.x*d>=-16 and absf(diff.y)<564 and distance<gap:
+				gap=distance
+				track=n
+				v=diff.normalized()*798
 	if control.held & Drive.UP and not hero.climbing:
 		v=Vector2(d*491,-497)
+		track=-1
 	if hero.planet>=0:v=v.rotated(hero.angle)
 	var flame:=Shot.new("fire",p,v,12,44)
+	flame.cold=hero.rime>0
+	flame.fruit=track
 	if charged:
 		if hero.suds:foam.blow(hero,stage,events)
 		flame.power=3
@@ -490,9 +507,18 @@ func _fields_and_pickups() -> void:
 					# coin that brushes the head should not require another jump.
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
+			"snowdrop":
+				if dist<58 and hero.rime<=60:
+					hero.shell=0
+					hero.suds=0
+					foam=Foam.new()
+					hero.rime=int(item.get("value",650))
+					events.append(["rime",at])
+				continue
 			"bubble":
 				if dist<58 and hero.suds<=60:
 					hero.shell=0
+					hero.rime=0
 					hero.suds=int(item.get("value",600))
 					if hero.ground:foam.tick(hero,hero.pos,events)
 					events.append(["suds",at])
@@ -503,6 +529,7 @@ func _fields_and_pickups() -> void:
 				if dist<58 and hero.shell<=60:
 					hero.suds=0
 					foam=Foam.new()
+					hero.rime=0
 					hero.shell=int(item.get("value",480))
 					events.append(["armor",at])
 				continue
@@ -795,6 +822,11 @@ func _collect(i: int) -> void:
 func _projectiles() -> void:
 	var killed := false
 	for s in shots:
+		if s.fruit>=0:
+			var fruit:=enemies[s.fruit]
+			var aim:=fruit.rect().get_center()-s.pos
+			if fruit.chill or aim.dot(s.vel)<=0:s.fruit=-1
+			else:s.vel=aim.normalized()*s.vel.length()
 		s.update(hero.center())
 		if s.dead or s.wait > 0:
 			continue
@@ -895,7 +927,19 @@ func _projectiles() -> void:
 			continue
 		for foe in enemies:
 			if not foe.dead and foe.kind!="beat" and not foe.returning and s.hits(foe.rect()):
-				if foe.kind=="roller":
+				if foe.kind=="chomper" or (s.cold and foe.kind!="roller"):
+					if foe.chill:continue
+					if s.cold:
+						foe.chill=243 if s.power>1 else 144
+						foe.counter=0
+						foe.telegraph=false
+						events.append(["freeze",foe.rect().get_center()])
+						s.power-=1
+						s.dead=s.power<=0
+					else:
+						events.append(["clang",s.pos])
+						s.dead=true
+				elif foe.kind=="roller":
 					if foe.rolling:continue
 					if s.power>1:_send(foe,signf(s.vel.x),true)
 					elif not foe.ricochet:
@@ -940,6 +984,27 @@ func _projectiles() -> void:
 			if shots[i].dead:
 				shots.remove_at(i)
 
+## A Croquepom is a hazard until flash-frozen. A successful vault
+## releases it immediately. Only the first vault advances a trial.
+func _chomper(foe:Critter)->void:
+	if foe.hit:return
+	if not foe.chill:
+		if foe.rect().intersects(hero.body()):hero.hurt(foe.pos,events,stage)
+		return
+	var top:=foe.pos.y-64
+	if hero.ground or hero.vel.y<=0 or absf(hero.pos.x-foe.pos.x)>61:return
+	if hero.pos.y<top or hero.pos.y-hero.vel.y*Runner.STEP>top+16:return
+	hero.pos.y=top
+	hero.bounce(1154 if hero.diving else (941 if control.held & Drive.JUMP else 806))
+	hero.buffer=0
+	foe.hit=21
+	foe.chill=0
+	if foe.channel and not switches.has(foe.channel):
+		switches[foe.channel]=true
+		_check_circuits(foe.channel)
+	events.append(["carom" if not foe.strummed else "thaw",hero.pos])
+	foe.strummed=true
+
 ## A drum is harmless from below. Sweep the feet through the skin, even
 ## during a dive. Its first note can energise a bridge and starts a combo.
 func _drum(foe:Critter)->void:
@@ -978,6 +1043,9 @@ func _enemies() -> void:
 		if foe.kind=="roller":
 			_ball(foe)
 			continue
+		if foe.kind=="chomper":
+			_chomper(foe)
+			continue
 		if foe.kind=="beat":
 			_drum(foe)
 			continue
@@ -985,6 +1053,13 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
+		if foe.chill:
+			if above or hero.dash or hero.sliding or hero.diving or hero.tumble:
+				if foe.strike(2,events):
+					defeated+=1
+					events.append(["splinter",foe.rect().get_center()])
+					if above or hero.diving:hero.bounce(840)
+			continue
 		if foe.kind=="lancer" and not above and not hero.diving and not hero.shell and foe.deflects(foe.pos.x-hero.pos.x):
 			if hero.dash or hero.tumble or hero.sliding:
 				hero.bounce(487)

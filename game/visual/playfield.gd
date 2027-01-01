@@ -272,6 +272,13 @@ func _player(o: Vector2) -> void:
 		for i in 7:
 			var t:=fposmod(g.t*0.06+i*0.47,1.0)
 			starlet(center-h.vel*t*0.23+Vector2(12*cos(i*83),19*sin(i*8)),6,Color(MINT,1.0-t),clock)
+	if h.rime:
+		var pulse:float=1.0 if h.rime>99 else .52+.48*cos(g.time*.17)
+		glow(center,85,Color(Regalia.POOL,.44*pulse))
+		if not projection:Regalia.flake(self,center-Vector2(0,53),15,Regalia.PEARL,clock*.77)
+		for j in 3:
+			var a:=g.t*.056+TAU*j/3.
+			starlet(center+Vector2.from_angle(a)*51-h.vel*.032,4.7,Color(Regalia.PEARL,pulse),a)
 	if h.shell:
 		var at:=center-Vector2(0,7)
 		var pulse:float=1.0 if h.shell>121 else .5+.5*absf(sin(g.time*.17))
@@ -316,9 +323,9 @@ func _player(o: Vector2) -> void:
 	if h.charge>9:
 		var f:=clampf(h.charge/float(Runner.CHARGE_TICKS),0,1)
 		var jaw:=center+Vector2(40*h.face,-16 if not h.sliding else -1).rotated(h.angle if h.planet>=0 else 0.0)
-		glow(jaw,48*f,Color("ff7322c5"))
-		draw_circle(jaw,13*f,Color("ff9f19"),true,-1,true)
-		draw_circle(jaw-Vector2(2,1),8*f,Color("fff6ad"),true,-1,true)
+		glow(jaw,48*f,Color("37e3ffc5") if h.rime else Color("ff7322c5"))
+		draw_circle(jaw,13*f,Regalia.POOL if h.rime else Color("ff9f19"),true,-1,true)
+		draw_circle(jaw-Vector2(2,1),8*f,Regalia.PEARL if h.rime else Color("fff6ad"),true,-1,true)
 		for i in 4:
 			starlet(jaw+Vector2.from_angle(clock*7+i*PI/2)*(17+14*(1-f)),(6+2*sin(clock*34))*f,Ink.MILK,clock*5)
 	if h.haste or h.shield or sparkle:

@@ -51,6 +51,11 @@ func _init(level: Dictionary) -> void:
 		var f: Dictionary = level.fields[i]
 		var margin := absf(f.get("dx",0)) + 70
 		if f.type=="planet":margin+=119
+		# Adjacent launch flowers may occupy different horizontal cells.
+		# Allow the full descent on either side while crossing the gap.
+		if f.type=="lotus" and not room.has_point(Route.point(f)):
+			for j in range(cell(f.x-225),cell(f.x+f.w+225)+1):
+				voids[j]=maxf(voids.get(j,-INF),f.y+f.h+346)
 		if f.type=="chain":margin+=absf(f.get("travel",114))
 		if f.type=="icicle":margin+=absf(f.get("travel",235))
 		var local:=room.has_point(Route.point(f))

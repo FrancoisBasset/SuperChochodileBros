@@ -25,9 +25,9 @@
   },
   {
     "name": "L’atelier des abeilles",
-    "par": 99,
+    "par": 103,
     "hint": "Garde Feu enfoncé, puis relâche à l’éclat pour briser les blocs ambrés.",
-    "length": 16525,
+    "length": 16982,
     "coins": 79,
     "shards": 8
   },
@@ -49,9 +49,9 @@
   },
   {
     "name": "À dos de roseau",
-    "par": 121,
+    "par": 126,
     "hint": "Une plateforme qui tangue te transporte tant que tu gardes les pieds dessus.",
-    "length": 18861,
+    "length": 19627,
     "coins": 84,
     "shards": 7
   },
@@ -65,11 +65,11 @@
   },
   {
     "name": "La course au crépuscule",
-    "par": 140,
+    "par": 146,
     "hint": "Ramasse les bottes pour accélérer dans la dernière ligne droite.",
-    "length": 22022,
-    "coins": 111,
-    "shards": 9
+    "length": 23060,
+    "coins": 113,
+    "shards": 10
   },
   {
     "name": "Les spores royales",
@@ -81,9 +81,9 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 118,
+    "par": 123,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-    "length": 18351,
+    "length": 19097,
     "coins": 128,
     "shards": 7
   },
@@ -105,11 +105,11 @@
   },
   {
     "name": "Fruits de braise",
-    "par": 124,
+    "par": 134,
     "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
-    "length": 17934,
-    "coins": 92,
-    "shards": 9
+    "length": 19786,
+    "coins": 96,
+    "shards": 11
   },
   {
     "name": "La ronde des lianes",
@@ -121,10 +121,10 @@
   },
   {
     "name": "Des feuilles pour radeaux",
-    "par": 145,
+    "par": 152,
     "hint": "Les radeaux oscillent au-dessus du vide. Garde un saut de réserve.",
-    "length": 20954,
-    "coins": 104,
+    "length": 22058,
+    "coins": 106,
     "shards": 7
   },
   {
@@ -137,18 +137,18 @@
   },
   {
     "name": "Le nid des ronces",
-    "par": 169,
+    "par": 178,
     "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 26062,
-    "coins": 145,
+    "length": 27582,
+    "coins": 149,
     "shards": 6
   },
   {
     "name": "La cime écarlate",
-    "par": 187,
+    "par": 198,
     "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
-    "length": 27021,
-    "coins": 165,
+    "length": 29049,
+    "coins": 169,
     "shards": 8
   },
   {
@@ -177,10 +177,10 @@
   },
   {
     "name": "Le saut du scarabée",
-    "par": 129,
+    "par": 136,
     "hint": "Les dalles dorées te propulsent. Garde une direction enfoncée.",
-    "length": 19392,
-    "coins": 100,
+    "length": 20512,
+    "coins": 102,
     "shards": 7
   },
   {
@@ -201,11 +201,11 @@
   },
   {
     "name": "Sous les pyramides",
-    "par": 140,
+    "par": 148,
     "hint": "Cherche le plafond bas qui protège un scarabée.",
-    "length": 21731,
-    "coins": 106,
-    "shards": 7
+    "length": 23122,
+    "coins": 110,
+    "shards": 8
   },
   {
     "name": "Les colonnes englouties",
@@ -281,10 +281,10 @@
   },
   {
     "name": "Les deux versants",
-    "par": 164,
+    "par": 175,
     "hint": "Les portes jumelles relient des cavernes très éloignées.",
-    "length": 24942,
-    "coins": 118,
+    "length": 27092,
+    "coins": 124,
     "shards": 7
   },
   {
@@ -361,10 +361,10 @@
   },
   {
     "name": "Les sept courants",
-    "par": 168,
+    "par": 177,
     "hint": "Les raccourcis passent parfois derrière une nappe d’écume.",
-    "length": 27367,
-    "coins": 143,
+    "length": 28958,
+    "coins": 147,
     "shards": 12
   },
   {
@@ -409,10 +409,10 @@
   },
   {
     "name": "La combe du givre",
-    "par": 170,
+    "par": 178,
     "hint": "Les zones bleutées ralentissent tes pas sur la neige.",
-    "length": 28026,
-    "coins": 149,
+    "length": 29427,
+    "coins": 153,
     "shards": 6
   },
   {
@@ -457,11 +457,11 @@
   },
   {
     "name": "Le col des bourrasques",
-    "par": 167,
+    "par": 180,
     "hint": "Utilise les vents pour franchir les failles de la crête.",
-    "length": 26249,
-    "coins": 150,
-    "shards": 7
+    "length": 28774,
+    "coins": 158,
+    "shards": 9
   },
   {
     "name": "Au-dessus du blizzard",
@@ -497,11 +497,11 @@
   },
   {
     "name": "L’escalier du levant",
-    "par": 119,
+    "par": 129,
     "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
-    "length": 20519,
-    "coins": 87,
-    "shards": 7
+    "length": 22367,
+    "coins": 93,
+    "shards": 8
   },
   {
     "name": "Les îles vagabondes",
@@ -641,10 +641,10 @@
   },
   {
     "name": "Le sentier des braises",
-    "par": 115,
+    "par": 127,
     "hint": "Les braises blessent au contact. Conserve une impulsion pour le second bassin.",
-    "length": 19040,
-    "coins": 119,
+    "length": 21267,
+    "coins": 127,
     "shards": 4
   },
   {
