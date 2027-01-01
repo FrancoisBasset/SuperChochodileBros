@@ -79,14 +79,7 @@ func update(c:Interface)->void:
 	showpiece=c.screen=="title" or c.screen=="menu"
 	paint[HERBS].set_shader_parameter("phase",time)
 	var extent:=c.box.size
-	var eco:bool=c.journal.prefs.power
-	if view!=extent or sparse!=eco:
-		view=extent
-		lens.size=view.y
-		sparse=eco
-		var budget:=minf(1.0,1984.0/extent.x)
-		size=Vector2i((extent*(.77 if eco else 1.0)*budget).round()).max(Vector2i.ONE*2)
-		msaa_3d=Viewport.MSAA_DISABLED if eco else Viewport.MSAA_2X
+	configure_buffer(extent,c.detail())
 	seat.visible=showpiece
 	if showpiece:
 		_welcome(c)

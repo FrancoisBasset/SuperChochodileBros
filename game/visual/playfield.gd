@@ -24,6 +24,7 @@ var actors: Encounter
 var depths := Depth.new()
 var suit:=0
 var low:=false
+var cadence:=Cadence.new()
 var prefs: Dictionary
 var size:=Vector2(1280,720)
 var victory_time:=0
@@ -109,7 +110,8 @@ func advance(dt: float,screen: Vector2) -> void:
 		return
 	size=screen
 	clock += dt
-	low=prefs.power
+	cadence.configure(prefs.graphics)
+	low=cadence.tier==2
 	landscape.low=low
 	interaction.low=low
 	trails.low=low
@@ -150,7 +152,7 @@ func advance(dt: float,screen: Vector2) -> void:
 		if not depth_stage:
 			depth_stage=Diorama.new()
 			add_child(depth_stage)
-		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.63 if sparkle else 0.41,horizon.light,figure if projection else null)
+		depth_stage.present(g,art,camera.offset,size,cadence.tier,clock,flare,0.63 if sparkle else 0.41,horizon.light,figure if projection else null)
 	_basins()
 	depths.update(self,size,camera.offset,flare,low,g.world,horizon.light,g.hero.center()-camera.offset)
 	queue_redraw()

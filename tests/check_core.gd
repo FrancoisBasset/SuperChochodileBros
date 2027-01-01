@@ -32,6 +32,7 @@ func _init() -> void:
 	test_wards()
 	test_controls()
 	test_camera()
+	test_cadence()
 	test_save()
 	test_album()
 	test_trials()
@@ -916,6 +917,7 @@ func test_save() -> void:
 	j.prefs.touch=1
 	j.prefs.music=0
 	j.prefs.sound=38
+	j.prefs.graphics=Cadence.Preset.SPEED
 	j.prefs.rumble=false
 	j.deaths=12
 	j.played=4370
@@ -931,6 +933,7 @@ func test_save() -> void:
 	check(j.save(),"profile persisted")
 	j=Journal.new(path)
 	check(j.costume==1 and j.deaths==12 and j.played==4370 and j.wins==3,"profile round trip")
+	check(j.prefs.graphics==Cadence.Preset.SPEED,"saved frame preference")
 	check(j.prefs.sound==38 and j.prefs.music==0 and j.prefs.touch==1 and not j.prefs.rumble,"prefs round trip")
 	var r:=Tour.new(d,j.checkpoint)
 	check(r.flag==3 and r.hero.pos==Vector2(386,500) and r.coins==1 and r.stars==4,"resume progress")
@@ -2057,3 +2060,45 @@ func test_azure()->void:
 	document.blank(98)
 	document.add("fields","shortcut",Vector2(490,-4750))
 	check(document.last_error!="" and not document.level.fields,"no room after penultimate course")
+
+func test_cadence()->void:
+	var clock:=Cadence.new()
+	var now:=1000000
+	clock.update(now)
+	for i in 64:
+		now+=39998 if i%10==0 else 16667
+		clock.update(now)
+	check(clock.tier==0,"a few late frames do not reduce quality")
+	for q in [1,2]:
+		for i in 64:
+			now+=25000
+			clock.update(now)
+		check(clock.tier==q and clock.target()==60,"automatic render scale "+str(q))
+	for i in 1100:
+		now+=16667
+		clock.update(now)
+	check(clock.tier==2,"no upward oscillation during a jump")
+	clock.begin_level()
+	check(clock.tier==1,"try higher detail on scene change")
+	for mode in [Cadence.Preset.QUALITY,Cadence.Preset.SPEED,Cadence.Preset.BATTERY]:
+		clock.configure(mode)
+		for j in 128:
+			now+=50000
+			clock.update(now)
+		check(clock.target()==(30 if mode==Cadence.Preset.BATTERY else 60),"cap "+str(mode))
+		check(clock.tier==(0 if mode==Cadence.Preset.QUALITY else 2),"forced scale "+str(mode))
+	clock.configure(Cadence.Preset.AUTO)
+	check(clock.target()==60 and not clock.tier,"reset auto")
+	check(Cadence.buffer(Vector2(1280,720),0)==Vector2i(1280,720),"full buffer")
+	check(Cadence.buffer(Vector2(1280,720),1)==Vector2i(1152,648),"balanced buffer")
+	check(Cadence.buffer(Vector2(2880,1152),2).x<1600,"ultrawide budget")
+	var path:=temp+"power.save"
+	for econ in [true,false]:
+		var old:=Journal.new(path)
+		old.prefs.erase("graphics")
+		old.prefs.power=econ
+		check(old.save(),"save 1.x power")
+		var renewed:=Journal.new(path)
+		check(renewed.prefs.graphics==(Cadence.Preset.BATTERY if econ else Cadence.Preset.AUTO),"1.x power")
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path+".bak")

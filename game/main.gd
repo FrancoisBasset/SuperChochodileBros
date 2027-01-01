@@ -7,6 +7,7 @@ var adventure:Tour
 var bank:ArtBank
 var ui:Presentation
 var playfield:Playfield
+var cadence:=Cadence.new()
 var training:Playfield
 var training_book:Journal
 var journal:Journal
@@ -46,6 +47,7 @@ func _ready() -> void:
 		journal.checkpoint.clear()
 	bank=ArtBank.new()
 	playfield=Playfield.new()
+	playfield.cadence=cadence
 	add_child(playfield)
 	mixer=Soundscape.new()
 	add_child(mixer)
@@ -97,6 +99,7 @@ func _notification(what:int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT:
 			active=false
+			cadence.reset()
 			mixer.suspend(true)
 			pad.clear()
 			ui.holding.clear()
@@ -165,6 +168,9 @@ func _process(dt:float) -> void:
 	if not ui:return
 	var ready:=bank.poll()
 	if not active:return
+	if ready and not fading and (ui.screen in ["play","training"] or ui.screen in Frontispiece.SCREENS):
+		cadence.update(Time.get_ticks_usec())
+	elif cadence.last:cadence.reset()
 	ui.tick(dt)
 	if fading>0:
 		ui.switch_alpha=minf(1,ui.switch_alpha+dt*4.62)
@@ -298,6 +304,7 @@ func _install() -> void:
 	ui.loading_name=""
 	ui.paused_from=false
 	mixer.set_scene(adventure.world)
+	cadence.begin_level()
 	playfield.bind(adventure,bank,journal,get_viewport_rect().size)
 	_show("play")
 	if awaiting_focus:_pause()
@@ -474,7 +481,9 @@ func _command(action:String) -> void:
 			if what!="volume":journal.save()
 		"save_prefs":journal.save()
 		"toggle":
-			if arg=="touch":
+			if arg=="graphics":
+				journal.prefs.graphics=(int(journal.prefs.graphics)+1)%Cadence.LABELS.size()
+			elif arg=="touch":
 				journal.prefs.touch=(int(journal.prefs.touch)+1)%3
 			else:
 				journal.prefs[arg]=not journal.prefs[arg]
@@ -483,7 +492,8 @@ func _command(action:String) -> void:
 			journal.save()
 
 func _apply_settings() -> void:
-	Engine.max_fps=30 if journal.prefs.power else 60
+	cadence.configure(journal.prefs.graphics)
+	Engine.max_fps=cadence.target()
 	ui.resize()
 
 ## Practice freezes the active scene, including the replay and its
@@ -497,6 +507,7 @@ func _open_lesson()->void:
 	training_book.costume=journal.costume
 	training_book.ribbon=journal.ribbon
 	training=Playfield.new()
+	training.cadence=cadence
 	add_child(training)
 	move_child(training,ui.get_index())
 	playfield.visible=false

@@ -62,9 +62,11 @@ var preview_only := false
 var expert := false
 var scene:Frontispiece
 
+func _init()->void:
+	add_child(iris)
+
 func setup(bank: ArtBank,storage: Journal,controls: Controls,levels: Array) -> void:
 	art=bank
-	add_child(iris)
 	journal=storage
 	pad=controls
 	routes=levels
@@ -102,6 +104,10 @@ func show_screen(target: String) -> void:
 	hits.clear()
 	page=0
 	queue_redraw()
+
+func detail()->int:
+	if field:return field.cadence.tier
+	return 2 if journal.prefs.graphics>=Cadence.Preset.SPEED else 0
 
 func tick(dt: float) -> void:
 	clock+=dt
@@ -351,7 +357,7 @@ func sky(world_specific := false) -> void:
 	motes()
 
 func motes() -> void:
-	for i in (12 if journal.prefs.power else 34):
+	for i in (12 if detail()==2 else 34):
 		var p := Vector2(fposmod(831.5*i+clock*7,box.size.x),fposmod(147.9*i-clock*11,box.size.y))
 		var k:=0.6+0.39*sin(i+clock*1.78)
 		starlet(p,2+5*k,Color(1,1,1,k*0.8),i*0.9)

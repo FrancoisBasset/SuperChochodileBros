@@ -57,7 +57,7 @@ static func _stage(c:Interface,won:bool)->void:
 	if not ready or not c.journal.prefs.model:
 		if not ready:c.sprite("islands",c.world,at+Vector2(0,182),218)
 		c.sprite(c.art.sheet.atlas,c.art.pose("win" if won else "hurt",int(c.screen_time*60)),at,211)
-	if won and not c.journal.prefs.power:
+	if won and c.detail()!=2:
 		var palette:=[Ink.MINT,Ink.HONEY,Ink.MILK,Ink.RED,Ink.SKY]
 		for i in 46:
 			var point:=Vector2(fposmod(819*i+37*cos(c.clock*3+i),c.box.size.x),fposmod(133*i+155*c.clock,c.box.size.y))

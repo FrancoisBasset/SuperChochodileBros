@@ -203,7 +203,7 @@ static func settings(c: Interface) -> void:
 		c.draw_circle(point,9,Interface.SKY_BLUE,true,-1,true)
 		c.txt("%d%%"%val,mid+Vector2(439,y-mid.y),21,Ink.SKY,false)
 	c.draw_line(mid+Vector2(-442,-97),mid+Vector2(442,-97),Color("668ab4"),1.8,true)
-	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["power","Économie (30 i/s)"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"],["mirror","Fantôme du record"],["splits","Écarts aux drapeaux"]]
+	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["graphics","Rendu 3D"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"],["mirror","Fantôme du record"],["splits","Écarts aux drapeaux"]]
 	for i in toggles.size():
 		var pair:Array=toggles[i]
 		var key:String=pair[0]
@@ -212,7 +212,9 @@ static func settings(c: Interface) -> void:
 		c.register(name,Rect2(p-Vector2(210,30),Vector2(420,60)))
 		c.pill(p,Vector2(418,60),Interface.SURF.lightened(0.13) if c.hot(name) else Interface.SURF,19,Ink.HONEY if c.hot(name) else Ink.NAVY,2)
 		c.txt(pair[1],p-Vector2(188,1),22,Ink.MILK,false,0,Ink.DARK,248,1)
-		if key=="touch":
+		if key=="graphics":
+			c.txt(Cadence.LABELS[int(prefs.graphics)],p+Vector2(128,0),24,Ink.HONEY)
+		elif key=="touch":
 			c.txt(["Auto","Oui","Non"][int(prefs.touch)],p+Vector2(138,0),24,Ink.HONEY)
 		else:
 			var button:=p+Vector2(146,0)

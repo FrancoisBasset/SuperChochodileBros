@@ -30,7 +30,7 @@ func advance(c:Interface)->void:
 	art=c.art
 	clock=c.clock
 	extent=c.box.size
-	cheap=c.journal.prefs.power
+	cheap=c.detail()==2
 	trim=Color("ff7043") if c.expert else Color(Atlas.COLORS[w][5])
 	var pivot:=c.center
 	if c.loading_name:

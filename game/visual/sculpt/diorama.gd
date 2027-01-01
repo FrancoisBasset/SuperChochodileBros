@@ -43,6 +43,7 @@ var interior:=false
 var ground:Array[Rect2]=[]
 var adornments:Array=[]
 var sparse:=false
+var quality:=-1
 var time:=0.0
 var fog:=Color("8effff")
 var seed_id:=0
@@ -78,6 +79,15 @@ func _init()->void:
 			if i==HURT:mat.set_shader_parameter("flash",0.68)
 			if i==FROZEN:mat.set_shader_parameter("echo",.87)
 		paint.append(mat)
+
+func configure_buffer(extent:Vector2,detail:int)->void:
+	if view==extent and quality==detail:return
+	view=extent
+	quality=detail
+	sparse=quality==2
+	size=Cadence.buffer(extent,quality)
+	lens.size=extent.y
+	msaa_3d=Viewport.MSAA_DISABLED if quality>0 else Viewport.MSAA_2X
 
 func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 	world=g.world
@@ -170,19 +180,13 @@ func _index(g:Tour)->void:
 		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
-func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight,hero:Ember=null)->void:
+func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,detail:int,clock:float,source:Vector2,power:float,light:Skylight,hero:Ember=null)->void:
 	if world!=g.world or seed_id!=g.id or not common or exposure!=light.revision or interior!=g.in_room():_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
 	ticks=g.t
 	arena=not g.in_room() and Arena.visible(g.boss,offset,extent)
-	if view!=extent or sparse!=eco:
-		sparse=eco
-		view=extent
-		var render_size:=Vector2i((extent*(0.78 if eco else 1.0)).round())
-		size=render_size.max(Vector2i.ONE*2)
-		lens.size=extent.y
-		msaa_3d=Viewport.MSAA_DISABLED if eco else Viewport.MSAA_2X
+	configure_buffer(extent,detail)
 	o=offset
 	paint[SOIL].set_shader_parameter("visible_width",view.x)
 	paint[METAL].set_shader_parameter("visible_width",view.x)

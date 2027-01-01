@@ -62,7 +62,11 @@ func _start() -> void:
 				check(app.journal.prefs.music==value+10,"music")
 				await click("less/music",screen)
 				swipe_volume()
-				for key in ["power","shake","hints","rumble","lefty","mirror","splits"]:
+				for preset in [Cadence.Preset.QUALITY,Cadence.Preset.SPEED,Cadence.Preset.BATTERY,Cadence.Preset.AUTO]:
+					await click("toggle/graphics",screen)
+					check(app.journal.prefs.graphics==preset and app.cadence.preset==preset,"quality "+str(preset))
+					check(Engine.max_fps==(30 if preset==Cadence.Preset.BATTERY else 60),"frame cap")
+				for key in ["model","guide","shake","hints","rumble","lefty","mirror","splits"]:
 					var old:bool=app.journal.prefs[key]
 					await click("toggle/"+key,screen)
 					check(app.journal.prefs[key]!=old,key+" toggle")

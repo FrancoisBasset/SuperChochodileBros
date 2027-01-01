@@ -29,7 +29,7 @@ func _start()->void:
 	print("DEVICE ",RenderingServer.get_video_adapter_name()," / ",OS.get_name()," / ",root.size)
 	for id in sample:
 		for eco in [false,true]:
-			book.prefs.power=eco
+			book.prefs.graphics=Cadence.Preset.SPEED if eco else Cadence.Preset.QUALITY
 			var p:=await open_stage(id)
 			var g:=p.game
 			var seek:int=CASES.get(id,180)
@@ -71,7 +71,7 @@ func _sample(p:CampaignPilot,limit:int)->void:
 	if n<12:
 		problems+=1
 		return
-	var stats:={"id":g.id,"eco":book.prefs.power,"start":case_time,"frames":n}
+	var stats:={"id":g.id,"eco":book.prefs.graphics==Cadence.Preset.SPEED,"start":case_time,"frames":n}
 	for key in series:
 		var list:Array=series[key]
 		list.sort()

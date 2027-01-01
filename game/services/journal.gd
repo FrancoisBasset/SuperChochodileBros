@@ -5,7 +5,7 @@ extends RefCounted
 ## One previous generation is retained if the app stops in the middle of a write.
 const VERSION := 1
 const DEFAULTS := {
-	"music": 65, "sound": 85, "rumble": true, "touch": 0, "power": false, "shake": true,
+	"music": 65, "sound": 85, "rumble": true, "touch": 0, "graphics": 0, "shake": true,
 	"lefty": false, "hints": true, "model": true, "guide": true, "mirror": true, "splits": true
 }
 var path: String
@@ -85,7 +85,9 @@ func _read(file_name: String) -> bool:
 			if typeof(DEFAULTS[key]) == TYPE_BOOL:
 				if value is bool:prefs[key] = value
 			elif typeof(value) in [TYPE_INT, TYPE_FLOAT]:
-				prefs[key] = clampi(int(value), 0, 2 if key == "touch" else 100)
+				prefs[key] = clampi(int(value), 0, 2 if key=="touch" else (3 if key=="graphics" else 100))
+		if not d.prefs.has("graphics") and d.prefs.get("power") is bool and d.prefs.power:
+			prefs.graphics=Cadence.Preset.BATTERY
 	checkpoint = d.checkpoint if d.get("checkpoint") is Dictionary else {}
 	if not _integer(checkpoint.get("id"),99) or not _integer(checkpoint.get("flag"),1999):
 		checkpoint = {}

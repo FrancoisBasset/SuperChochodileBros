@@ -40,7 +40,7 @@ func _start() -> void:
 		book.prefs.touch=1
 		args.erase("--touch")
 	if args.has("--eco"):
-		book.prefs.power=true
+		book.prefs.graphics=Cadence.Preset.BATTERY
 		args.erase("--eco")
 	if not args:
 		for w in 10:
