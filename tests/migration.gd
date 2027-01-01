@@ -1,12 +1,12 @@
 extends SceneTree
 
-## The writer is run by the archived 1.0.1 project. The reader runs with
+## The writer runs inside the archived project (1.0.1 or 2.0.0). The reader runs with
 ## the current code and its own control markers for the new geometry.
 var folder:=OS.get_environment("SCB_UPGRADE").trim_suffix("/")
 var saves:=0
 var failures:=0
 var ticks:=0
-var wins:={}
+var history:=Journal.new("")
 var finishes:=0
 var retries:=0
 var phases:={}
@@ -45,17 +45,20 @@ func record(id:int,d:Dictionary,data:Array)->void:
 		if game.flag!=prev:
 			prev=game.flag
 			var profile:=Journal.new(folder+"/%d-%d.save"%[id,prev])
+			if profile.prefs.has("model"):profile.prefs.model=(id%2==0)
 			profile.prefs.music=75
 			profile.prefs.lefty=true
-			profile.levels=wins.duplicate(true)
-			profile.wins=wins.size()
+			profile.levels=history.levels.duplicate(true)
+			profile.wins=history.wins
 			profile.refresh()
 			profile.played=game.time
 			profile.checkpoint=game.last_save.duplicate(true)
 			if not profile.save():failures+=1
 			saves+=1
 	if game.state!=Tour.State.WON:failures+=1
-	wins[str(id)]=game.result()
+	# Persist the archived game's own record format. A raw level result can
+	# include sentinel values such as shortcut = -1 which never go to disk.
+	history.finish(id,game.result())
 
 func resume(id:int,d:Dictionary,data:Array,trace:bool)->void:
 	for index in d.items.size():
@@ -64,6 +67,9 @@ func resume(id:int,d:Dictionary,data:Array,trace:bool)->void:
 		var file:="%d-%d.save"%[id,index]
 		var profile:=Journal.new(folder+"/"+file)
 		var snap:=profile.checkpoint
+		if profile.prefs.has("model") or profile.prefs.get("outline")!=false:
+			printerr("FAIL legacy hero setting ",file)
+			failures+=1
 		if not profile.open(id) or profile.wins!=id or profile.stats.stars!=3*id or profile.recovered or not profile.prefs.lefty or profile.prefs.music!=75 or not Tour.accepts(d,snap) or snap.flag!=index:
 			printerr("FAIL profile ",file)
 			failures+=1

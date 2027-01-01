@@ -39,6 +39,12 @@ with zipfile.ZipFile(apk) as archive:
                  "notices/Godot-LICENSE.txt", "assets/fonts/Fredoka-OFL.txt",
                  "assets/fonts/Nunito-OFL.txt"]:
         require("assets/" + path in names, path)
+    sheet = json.loads(archive.read("assets/assets/hero/animations.json"))
+    require(sheet == json.loads(Path("assets/hero/animations.json").read_bytes()), "Animations")
+    for image in (sheet["texture"].removeprefix("res://"), "assets/art/portraits.png",
+                  "assets/hero/powers.png", "assets/art/title.png"):
+        require("assets/" + image + ".import" in names, image)
+    require("assets/assets/models/chochodile.res" not in names, "Ancien modèle encore présent")
     for path in Path("levels").rglob("*.json"):
         require(json.loads(archive.read("assets/" + path.as_posix())) == json.loads(path.read_bytes()), path)
     require(sum(bool(re.fullmatch(r"assets/levels/\d\d/\d\d.json", n)) for n in names) == 100, "Campagne")
@@ -46,7 +52,7 @@ with zipfile.ZipFile(apk) as archive:
         require("assets/" + path.as_posix() + ".import" in names, path)
     require(sum(n.endswith(".oggvorbisstr") for n in names) >= 49, "Données audio")
     models = {f"{prefix}{i}" for i in range(10) for prefix in ("zone", "lord")}
-    models.update(("works", "signature", "chochodile"))
+    models.update(("works", "signature"))
     for model in models:
         path = f"assets/assets/models/{model}.res"
         require(path in names and archive.getinfo(path).file_size > 0, path)
@@ -55,4 +61,4 @@ with zipfile.ZipFile(apk) as archive:
     require(not any(n.startswith(("assets/tests/", "assets/scripts/", "assets/editor/", "assets/docs/"))
                     or n.lower().endswith((".keystore", ".p12", ".jks", ".pem")) for n in names),
             "Fichiers de développement inclus")
-print("ANDROID OK • trois ABI, 100 niveaux, 23 banques 3D, ressources locales et vibration uniquement")
+print("ANDROID OK • trois ABI, 100 niveaux, 22 banques 3D, ressources locales et vibration uniquement")

@@ -17,12 +17,13 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(GEOMETRY |CORE |CAMPAIGN |BRASIER |RECORDS |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE |PRACTICE |LESSONS )' "$log" || true
+    grep -E '^(GEOMETRY |CORE |SPRITES |CAMPAIGN |BRASIER |RECORDS |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE |PRACTICE |LESSONS )' "$log" || true
 }
 
 logic() {
     run_test geometry " checks, 0 problems" --headless -s tests/geometry.gd
     run_test core " checks, 0 problems" --headless -s tests/check_core.gd
+    run_test sprites "SPRITES 100/100 starts" --headless -s tests/sprites.gd
     run_test assets "INSTALLATION OK" --headless -- --verify-installation
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME 325/325 checkpoints' build/logs/campaign.log

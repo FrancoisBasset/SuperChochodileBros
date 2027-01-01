@@ -3,10 +3,15 @@
 # connection and in a new directory. Neither build opens a player's profile.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-base=069a0e678d434f5441f432b9902cc19bb737dabc
+edition=${1:-2.0.0}
+case "$edition" in
+    1.0.1) base=069a0e678d434f5441f432b9902cc19bb737dabc ;;
+    2.0.0) base=3eafc893db56b70cb11983220f5040240220c198 ;;
+    *) echo "Usage: $0 [1.0.1|2.0.0]" >&2; exit 2 ;;
+esac
 engine=${GODOT:-godot}
 if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-    echo "La révision 1.0.1 est absente. Lancez git fetch origin tag v1.0.1 puis relancez le test." >&2
+    echo "La révision $edition est absente. Lancez git fetch origin tag v$edition puis relancez le test." >&2
     exit 2
 fi
 mkdir -p build/logs
@@ -28,5 +33,5 @@ verify() {
     fi
     grep -E '^(MIGRATION |LEGACY )' "$log"
 }
-verify 101 "$tmp/old" write
-verify current "$PWD" read
+verify "$edition" "$tmp/old" write
+verify "from-$edition" "$PWD" read
