@@ -5,6 +5,7 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
+	"awaken":"seal","kindle":"star","align":"seal",
 	"rime":"heal","carom":"double","thaw":"break","freeze":"shard","splinter":"break",
 	"brace":"warn","split":"break","charge":"slide","skid":"land",
 	"suds":"heal","blow":"splash","foam":"double","armor":"checkpoint","bore":"impact","takeoff":"double","perch":"land","twirl":"slide","thread":"shard","bloom":"double","feed":"shard","resist":"warn","dispel":"checkpoint","wisp":"shard","weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
@@ -147,11 +148,12 @@ func react(g:Tour,pad:Controls) -> void:
 		if distance>980:continue
 		var pitch:=1.0
 		match kind:
+			"kindle":pitch=[.78,.93,1.04,1.17,1.23,1.39,1.56,1.75,1.95][e[2]-1]
 			"wisp":pitch=[0.78,0.93,1.04,1.17,1.39,1.56,1.75,1.95][mini(7,int(e[2])-1)]
 			"coin":pitch+=0.038*(g.coins%6)
 			"star":pitch+=0.045*Journal.count(g.stars)
 			"roar","guardian":pitch=1.04-0.032*g.world
-			"fall","phase","seed":pitch=0.78
+			"fall","phase","align","seed":pitch=0.78
 			"spring","bounce":pitch=1.18
 			"blow":pitch=1.68
 			"foam":pitch=1.55 if e[2] else 1.23

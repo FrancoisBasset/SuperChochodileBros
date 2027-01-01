@@ -107,3 +107,109 @@ static func beacons(c:Ink,b:Guardian,o:Vector2,eco:bool)->void:
 			for j in 3:
 				var a:=-PI/2+j*TAU/3+b.age*.052
 				c.starlet(p+Vector2.from_angle(a)*46,11*attack,Ink.MILK,a)
+
+static func dais_scale(sky:Constellation)->float:
+	var grow:=smoothstep(4,Constellation.DELAY,sky.beat)
+	var slide:=sin(PI*grow)
+	return (grow if sky.part==0 else (1.0-.65*slide))*(1-smoothstep(0,39,sky.finale))
+
+static func daises(d:Diorama,sky:Constellation)->void:
+	var focus:=sky.goal()
+	var u:=dais_scale(sky)
+	if u<.01:return
+	for tile:Platform in sky.tiles:
+		var at:=Vector2(tile.rect.get_center().x,tile.rect.position.y)-d.o
+		var active:=tile==focus
+		var key:="cosmic1" if active else "cosmic0"
+		var phase:=1.0 if tile.enabled and active else .0
+		_model(d,key,at,102,Vector3(tile.rect.size.x/162,1,1)*u,Diorama.LOOT,0,0)
+		if active:
+			_model(d,"cosmic_pin",at-Vector2(0,74+sin(sky.time*.091)*7),138,Vector3.ONE*(.53+.32*phase)*u,Diorama.LOOT,.44*sin(sky.time*.09),sky.time*.027)
+
+static func tint(b:Guardian)->Color:
+	return [Ink.HONEY,Ink.MINT,Color("ff73b7")][b.sky.part]
+
+static func point(sky:Constellation,j:int)->Vector2:
+	return sky.origin-Vector2(414,313)+Vector2(88*(j-4),-67*sin(PI*j/8.0))
+
+## The nine relics fly in one by one. The guide moves with the solid
+## top of the current platform, including when a new set spins in.
+static func asterism(c:Ink,b:Guardian,o:Vector2,eco:bool)->void:
+	var sky:=b.sky
+	var pin:=sky.point()-o
+	var p:=b.pos-o-Vector2(0,146)
+	var t:=sky.time/60.0
+	var a:=tint(b)
+	var rise:=smoothstep(0,64,sky.time)
+	var end:=smoothstep(8,Constellation.FINISH,sky.finale)
+	var destination:=Vector2.ZERO
+	for j in 9:
+		var star:=point(sky,j)-o
+		star.y+=5*sin(t*3.4+j)+32*(1-rise)
+		var prev:=j<sky.count
+		if j>0:
+			var hue:=Color(a,.68*rise) if prev else Color(Ink.MILK,.19*rise)
+			c.draw_line(destination,star,Color(Ink.DARK,.61*rise),7,true)
+			c.draw_line(destination,star,hue,3,true)
+		var k:=1.0
+		if sky.chime and j==sky.count-1:
+			k=1-smoothstep(0,29,sky.chime)
+			var flying:Vector2=(sky.last-o).lerp(star,k)-Vector2(0,sin(k*PI)*64)
+			c.glow(flying,66,Color("ffdd5ab7"))
+			c.starlet(flying,28-sin(k*PI)*10,Ink.WHITE,k*PI)
+		var size:=8+6*rise+7*k*int(prev)
+		var col:=Ink.MINT if prev else a
+		if prev:
+			var radius:float=size*(1+.18*sin(9*t+j*2))
+			c.glow(star,44,Color(col,.66*rise))
+			c.draw_circle(star,radius+4,Ink.NAVY,true,-1,true)
+			c.draw_arc(star,radius+2,0,TAU,32,col,3,true)
+			c.sprite("treasures",10+j,star,1.71*radius,Ink.WHITE,false,.11*sin(t*3+j))
+		else:
+			c.draw_circle(star,size+4,Color(Ink.NAVY,rise*.89),true,-1,true)
+			c.draw_circle(star,size,Color(col,.43*rise),false,2,true)
+			c.starlet(star,size*.85,Color(Ink.MILK,.62*rise),t*.53)
+		destination=star
+	if sky.finale:
+		_beams(c,b,p,o,end,eco)
+		return
+	if sky.beat>=Constellation.DELAY-12:
+		var width:=sky.goal().rect.size.x
+		var blink:=.76+.24*sin(t*9.3)
+		c.glow(pin-Vector2(0,45),112,Color(Ink.HONEY,.64*blink))
+		c.pill(pin,Vector2(width,8),Color(Ink.MILK,.96*blink),4)
+		for s:int in [-1,1]:
+			var x:=pin+Vector2(s*(.55*width+sin(t*5)*4),-36)
+			var v:=PackedVector2Array([x+Vector2(8*s,-11),x-Vector2(8*s,0),x+Vector2(8*s,11)])
+			c.draw_polyline(v,Ink.NAVY,9,true)
+			c.draw_polyline(v,Ink.HONEY,4,true)
+		var source:=point(sky,sky.count)-o
+		for j in (5 if eco else 13):
+			var u:=fposmod(t*.67+float(j)/13,1.0)
+			var q:Vector2=source.lerp(pin-Vector2(0,77),u)
+			q.x+=sin(u*PI)*34
+			c.draw_circle(q,1+2.9*u,Color(Ink.HONEY,.79*u+.17),true,-1,true)
+	var force:=clampf(1-sky.beat/62.0,0,1)
+	if force>0:c.draw_arc(p,(1-force)*581,0,TAU,93,Color(a,force*.67),4+force*5,true)
+
+static func _beams(c:Ink,b:Guardian,p:Vector2,o:Vector2,end:float,eco:bool)->void:
+	var sky:=b.sky
+	var flash:=sin(PI*end)
+	for j in 9:
+		var u:=smoothstep(.043*j,.043*j+.36,end)
+		var star:=point(sky,j)-o
+		var dest:=star.lerp(p,u)
+		var hue:Color=GLOW[j]
+		if u<.01:continue
+		c.draw_line(star,dest,Color(hue,.78),6+4*flash,true)
+		c.draw_line(star,dest,Ink.MILK,1.5+3*flash,true)
+		c.glow(dest,109,Color(hue,.7))
+		c.starlet(dest,24*flash,hue,sky.time*.16+j)
+	for j in (8 if eco else 27):
+		var dir:=Vector2.from_angle(2.399*j+.021*sky.time)
+		var side:=dir.orthogonal()
+		var q:=p+dir*(81+83*end)
+		var ray:=p+dir*(340+124*cos(j*22))
+		c.triangle(q-side*9,ray,q+side*9,Color(GLOW[j%9],.56*flash))
+	c.glow(p,384*end,Color(1,1,.91,.75*end))
+	c.draw_arc(p,235*(1-end)+11,0,TAU,66,Color(1,.91,.36,.91),7+9*flash,true)

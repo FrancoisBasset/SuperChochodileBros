@@ -35,6 +35,13 @@ func consume(events: Array, accent: Color) -> void:
 				spray(p,13,Ink.HONEY,"star",1.01,false)
 				spray(p,12,Ink.MINT,"spark",.98)
 				shake=maxf(2.93,shake)
+			"kindle":
+				spray(p,21,Ink.HONEY,"star",1.14,false)
+				shake=maxf(3.47,shake)
+			"align","awaken":
+				spray(p,23,Ink.SKY,"spark",1.37)
+				spray(p,36,Color("d187ff"),"star",1.42,false)
+				shake=maxf(8.7,shake)
 			"rime":
 				callouts.append({"text":"Givre !","at":p,"age":0.0})
 				spray(p,17,Regalia.PEARL,"star",1.01,false)

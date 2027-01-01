@@ -111,6 +111,8 @@ func inspect_models(bank:ArtBank,w:int)->void:
 			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])
 			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
 		if key==master:
+			if w==9:
+				for piece in ["cosmic0","cosmic1","cosmic_pin"]:verify(lib.meshes.has(piece),"finale "+piece)
 			for prop in ["wall","vista","signal","dial"]:
 				verify(lib.meshes.has("arena_"+prop),"arena "+prop+" "+master)
 			verify(lib.forms.size()==(3 if w==9 else 1),"forms "+master)

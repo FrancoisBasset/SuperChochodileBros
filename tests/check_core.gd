@@ -26,6 +26,7 @@ func _init() -> void:
 	test_sanctuaries()
 	test_water()
 	test_guardians()
+	test_constellation()
 	test_wards()
 	test_controls()
 	test_camera()
@@ -627,6 +628,44 @@ func test_guardians() -> void:
 				check(b.hit(b.weak(),2 if b.tough() else 1,threats,signals),"seal exposed")
 				check(not b.hit(b.weak(),1,threats,signals),"no repeat hit in stun")
 		check(b.dead and b.hp==0 and phases.size()==3 and threats.is_empty(),"3 phase victory "+str(world))
+
+func test_constellation()->void:
+	var d:=base()
+	d.boss={"x":1050,"y":500}
+	d.id=99
+	d.surfaces.append({"type":"move","x":420,"y":320,"w":172,"h":42,"dx":56})
+	var g:=Tour.new(d)
+	var b:=g.boss
+	var sky:=b.sky
+	var h:=g.hero
+	b.hp=1
+	b.active=true
+	b.phase=2
+	b.open=true
+	check(b.hit(b.weak(),2,g.shots,g.events),"last seal starts the constellation")
+	check(b.aligning() and not b.dead and has_event(g,"awaken"),"the sky is still locked")
+	h.hp=1
+	for i in 9:
+		if i%3==0:h.ground=sky.goal()
+		sky.contact(h,g.shots,g.events)
+		check(sky.count==i,"no early or repeated hits on a hidden platform")
+		for t in (81 if i%3==0 else 21):b.step(h,g.shots,g.events)
+		check(sky.goal().enabled and not sky.old[0].enabled,"only the new platforms are active")
+		check(not g.shots.is_empty(),"the constellation fires back")
+		check(not b.hit(b.weak(),2,g.shots,g.events),"charged shots cannot skip the jumps")
+		h.ground=sky.tiles[(Constellation.ORDER[i]+1)%3]
+		sky.contact(h,g.shots,g.events)
+		check(sky.count==i,"unlit dais has no effect")
+		h.ground=sky.goal()
+		h.pos=sky.point()
+		sky.contact(h,g.shots,g.events)
+		check(sky.count==i+1 and not b.dead,"a lit dais powers one island")
+		if i%3==2:
+			check(h.hp==mini(Runner.MAX_HP,2+i/3) and g.shots.is_empty(),"a trio heals and cancels all shots")
+	check(sky.goal()==null and has_event(g,"align"),"all nine islands are lit")
+	for t in Constellation.FINISH-1:b.step(h,g.shots,g.events)
+	check(b.dead and b.hp==0 and has_event(g,"seal"),"final victory after the light beams")
+	check(not sky.active and sky.old[0].enabled and not sky.tiles[1].enabled,"restore arena after the finale")
 
 func test_wards()->void:
 	var g:=Tour.new(base())

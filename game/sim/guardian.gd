@@ -58,6 +58,7 @@ var tail := 0
 var seal_time:=0
 var floor_y: float
 var ward:Ritual
+var sky:Constellation
 
 func _init(world_index: int, origin: Vector2,arena:=false) -> void:
 	world = world_index
@@ -68,6 +69,9 @@ func _init(world_index: int, origin: Vector2,arena:=false) -> void:
 	max_hp = [7,9,10,12,13,14,15,16,17,20][world]
 	hp = max_hp
 	action = PATTERNS[world][0]
+
+func aligning()->bool:
+	return sky!=null and sky.active
 
 func locked()->bool:
 	return ward and not ward.kind.is_empty()
@@ -90,7 +94,7 @@ func casts(at:int)->bool:
 	return at==36 or (phase>=1 and at==78) or (phase==2 and world>=7 and at==100)
 
 func warning()->float:
-	if not active or dead or locked() or transition:return 0
+	if not active or dead or locked() or aligning() or transition:return 0
 	for release_at:int in [36,78,100]:
 		if timer<=release_at and casts(release_at):
 			return smoothstep(release_at-(33 if release_at==36 else 20),release_at,timer)
@@ -115,6 +119,20 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	age += 1
 	stagger = maxi(0, stagger-1)
 	fx = Vector2.ZERO
+	if aligning():
+		sky.advance(hero,shots,events)
+		var rising:=smoothstep(0,52,sky.time)
+		var fall:=smoothstep(0,Constellation.FINISH,sky.finale)
+		pos=anchor+Vector2(29,(-113+sin(age*.049)*21)*rising-65*fall)
+		tilt=.063*sin(age*.041)+fall*TAU
+		pulse=.017*sin(.086*age)+.17*fall
+		if sky.finale>=Constellation.FINISH:
+			sky.release()
+			hp=0
+			dead=true
+			shots.clear()
+			events.append(["seal",pos-Vector2(0,80)])
+		return
 	if ward:ward.tick(hero,shots,events)
 	if transition > 0:
 		transition -= 1
@@ -294,7 +312,7 @@ func tough()->bool:
 	return (world==7 and phase==2) or (world==8 and phase==1) or (world==9 and phase>0)
 
 func hit(point: Vector2, strength: int, shots: Array[Shot], events: Array) -> bool:
-	if not active or dead or locked() or not open or stagger>0 or point.distance_to(weak()) > weak_radius()+15:
+	if not active or dead or locked() or aligning() or not open or stagger>0 or point.distance_to(weak()) > weak_radius()+15:
 		return false
 	if tough() and strength<2:
 		events.append(["clang",point])
@@ -304,6 +322,13 @@ func hit(point: Vector2, strength: int, shots: Array[Shot], events: Array) -> bo
 	open = false
 	events.append(["strike",weak()])
 	if hp == 0:
+		if sky:
+			hp=1
+			timer=0
+			seal_time=0
+			shots.clear()
+			sky.begin(weak(),events)
+			return true
 		dead = true
 		shots.clear()
 		events.append(["seal",pos-Vector2(0,80)])

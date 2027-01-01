@@ -98,6 +98,7 @@ static func _clearance(g:Tour,p:Vector2,r:float)->float:
 	var space:=p.distance_to(g.hero.center())-r-14
 	if g.boss and g.boss.active and not g.boss.dead:
 		if g.boss.locked():space=minf(space,p.distance_to(g.boss.ward.at)-r-18)
+		if g.boss.aligning():space=minf(space,p.distance_to(g.boss.sky.point()-Vector2(0,42))-r-42)
 		space=minf(space,p.distance_to(g.boss.weak())-r-20)
 		space=minf(space,p.distance_to(g.boss.pos-Vector2(0,93))-r-35)
 	for i in g.stage.fields(p.x):

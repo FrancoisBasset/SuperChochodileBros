@@ -64,8 +64,9 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				if left> -135 and left<view.x+135 and y> -135 and y<view.y+135:
 					c.glow(Vector2(left,y),96,Color("ffb76265"))
 				left+=step*2
-		if s.kind == "land" or not window.intersects(s.rect):
+		if s.kind in ["land","constellation"] or not window.intersects(s.rect):
 			continue
+		if g.boss and g.boss.aligning() and s in g.boss.sky.old:continue
 		var box := s.rect
 		box.position -= offset
 		if s.kind == "gate":

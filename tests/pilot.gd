@@ -671,6 +671,9 @@ func battle() -> void:
 	if not b.active:
 		horizontal = 1
 		return
+	if b.aligning():
+		align_stars(b.sky)
+		return
 	if b.locked():
 		boss_timer=0
 		ritual(b,b.ward)
@@ -713,6 +716,33 @@ func battle() -> void:
 	if boss_timer > 0:
 		buttons |= Drive.JUMP
 		boss_timer -= 1
+
+func align_stars(sky:Constellation)->void:
+	buttons=0
+	if sky.finale:
+		horizontal=_aim(sky.origin.x-311-h.pos.x)
+		return
+	var pin:=sky.point()
+	var dx:=pin.x-h.pos.x
+	var rise:=h.pos.y-pin.y
+	var dist:=absf(dx)
+	var held:=bool(game.control.held&Drive.JUMP)
+	horizontal=_aim(dx)
+	if verbose and (sky.beat%24==0 or sky.chime==29):
+		print("SKY ",sky.count," ",sky.beat," ",h.pos-sky.origin," -> ",pin-sky.origin," v",h.vel," hold ",held," hp",h.hp," jump ",h.jumping)
+	if sky.beat<Constellation.DELAY-10:
+		if sky.part>0:
+			var spot:=sky.position(Constellation.ORDER[sky.count])
+			horizontal=_aim(spot.x+58-h.pos.x)
+		return
+	if h.hit_stun:return
+	if h.ground:
+		if not held and dist<366:
+			buttons=Drive.JUMP
+	elif held and h.vel.y< -131:buttons=Drive.JUMP
+	elif h.jumping<2 and not held and h.vel.y> -137 and (rise> -39 or dist>155):buttons=Drive.JUMP
+	elif h.vel.y>0 and h.pos.y<pin.y-10 and dist<32 and sky.beat>Constellation.DELAY+9:
+		buttons=Drive.DOWN
 
 func ritual(b:Guardian,w:Ritual)->void:
 	var dx:=w.at.x-h.pos.x

@@ -106,6 +106,12 @@ func take(id:int,mark:String,delay:int,label:String) -> void:
 			if g.boss.locked() and g.boss.ward.kind==mark and g.boss.ward.beat>=delay:
 				ready=true
 				break
+		elif mark in ["align","finish"]:
+			if g.boss.aligning():
+				var sky:=g.boss.sky
+				if (mark=="align" and sky.count==delay and sky.beat>=54 and sky.chime<=13) or (mark=="finish" and sky.finale>0 and sky.finale==delay):
+					ready=true
+					break
 		elif mark=="reflected":
 			if g.boss.ward.reflected and g.boss.ward.burst==35-delay:
 				ready=true

@@ -114,7 +114,7 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 				c.draw_circle(dot,4.4,Ink.RED,true,-1,true)
 				c.draw_circle(dot-Vector2(1.3,1.3),1.85,Ink.MILK,true,-1,true)
 
-func guardian(c: Ink,o: Vector2,volume:=false) -> void:
+func guardian(c: Ink,o: Vector2,volume:=false,eco:=false) -> void:
 	var b:=g.boss
 	if not b:
 		return
@@ -146,6 +146,9 @@ func guardian(c: Ink,o: Vector2,volume:=false) -> void:
 	var hop := sin(c.clock*4.6)*(7 if g.world in [0,1,3,4,6,9] else 2)
 	if not volume:c.sprite(art,frame,p-Vector2(0,absf(hop)),size,blend,true,b.tilt,squeeze)
 	if not b.active:
+		return
+	if b.aligning():
+		Arena.asterism(c,b,o,eco)
 		return
 	if b.ward:_ritual(c,b,o)
 	var seal:=b.weak()-o
@@ -363,7 +366,7 @@ func _windup(c:Ink,b:Guardian,o:Vector2)->void:
 ## visible at the centre, where both collision tests take place.
 func outline(c:Ink,o:Vector2)->void:
 	var b:=g.boss
-	if not b or not b.active or b.dead or b.transition:return
+	if not b or not b.active or b.dead or b.transition or b.aligning():return
 	var p:=b.weak()-o
 	var r:=b.weak_radius()+2.1
 	var angle:=g.t*0.031
@@ -401,6 +404,7 @@ func arena(c:Ink,o:Vector2,extent:Vector2,eco:bool)->void:
 	var sky:=Rect2(Vector2.ZERO,extent)
 	var ambient:=palette[5]
 	if g.world==9:ambient=[Color("fad658"),Color("53edff"),Color("ff4141")][current]
+	if b.aligning():ambient=Arena.tint(b)
 	var alpha:=light*(0.14+current*0.063+0.12*pulse)
 	c.draw_rect(sky,Color("22113d",alpha))
 	c.draw_texture_rect(c.art.edge,sky,false,Color(ambient,0.13*light))

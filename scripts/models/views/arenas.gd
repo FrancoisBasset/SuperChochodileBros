@@ -484,7 +484,45 @@ func _forge()->void:
 	knot([Vector3(0,-29,0),Vector3(0,-11,0),Vector3(-6,13,0),Vector3(8,41,0)],[9,27,16,.21],HOT)
 	gem(Vector3(0,-6,16),Vector3(13,28,2),LIGHT)
 
+func _altar()->void:
+	for charge in 2:
+		begin("cosmic%d"%charge)
+		var gold:=SUN if charge else GRAPE
+		var hue:=LIGHT if charge else BLUE
+		c.gloss=.48
+		block(0,-29,-14,116,43,69,11,BLACKBERRY)
+		block(0,-23,-10,156,22,77,9,gold)
+		block(0,-13,-6,162,20,78,8,LINEN if charge else SILVER)
+		block(0,-5,-4,161,10,78,5,IVORY)
+		for s:int in [-1,1]:
+			var x:=s*62
+			for i in 3:
+				block((26+13*i)*s,-26,31,9,17,7,3,INK,-.48*s)
+			gem(Vector3(x,-31,17),Vector3(13,25,2),gold,5)
+		plate(0,-23,41,21,26,24,gold)
+		plate(0,-23,51,13,22,23,INK)
+		c.emit=.57
+		gem(Vector3(0,-23,59),Vector3(14,18,3),hue)
+		pile(0,-47,0,9,51,42,gold,2,12)
+		pile(0,-53,0,11,31,25,hue,4,12)
+	begin("cosmic_pin")
+	c.gloss=.56
+	c.emit=.43
+	for j in 4:
+		frame(Vector3.ZERO,Vector3(0,0,j*PI*.5))
+		block(0,33,12,24,4,7,2,SUN)
+		bead(Vector3(0,33,12),6,LIGHT)
+		gem(Vector3(0,45,11),Vector3(6,11,1),IVORY,5)
+	frame()
+	plate(0,0,3,8,32,34,SUN,28)
+	plate(0,0,7,7,29,30,SPACE,24)
+	plate(0,0,13,11,22,24,BRASS,24)
+	gem(Vector3(0,0,17),Vector3(18,29,2),LIGHT,5)
+	gem(Vector3(0,0,24),Vector3(25,16,2),SUN,5)
+	gem(Vector3(0,0,29),Vector3(11,14,2),IVORY,5)
+
 func _orrery()->void:
+	_altar()
 	begin("arena_wall")
 	for j in 3:
 		pile(0,25+j*71,0,41,31,43,GRAPE,6,7)

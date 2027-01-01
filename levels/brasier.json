@@ -98,5 +98,5 @@
   {"time": 154, "goal": "thread", "need": 10},
   {"time": 169, "goal": "coins", "need": 150},
   {"time": 197, "goal": "drum", "need": 7},
-  {"time": 100, "goal": "nova", "need": 10}
+  {"time": 119, "goal": "nova", "need": 10}
 ]

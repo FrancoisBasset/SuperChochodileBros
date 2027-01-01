@@ -246,6 +246,16 @@ static func _advice(c:Interface,boss:bool)->void:
 		if g.boss.ward.kind=="fuse" and g.boss.ward.age%243>113:
 			text="Le magma monte ! Prends de la hauteur."
 			call=false
+	if boss and g.boss.aligning():
+		call=true
+		title=""
+		var sky:=g.boss.sky
+		if sky.finale:text="Les neuf sceaux sont réunis !"
+		elif sky.beat<Constellation.DELAY:text="Constellation   •   "+["La couronne","Les ailes","L’éclipse"][sky.part]
+		elif hints:
+			text=["Atterris sur la dalle dorée pour rallumer un sceau.","Vise la dalle dorée et évite les pluies d’étoiles.","Ruée en plein vol pour esquiver les météores."][sky.part]
+		else:text=""
+		life=100
 	if hints and g.id==0 and not touch and g.hero.pos.x<730 and not call:
 		text="Stick gauche   •   A   Saut   •   X   Flamme   •   Y   Action" if gamepad else "Flèches    •    Espace   Saut    •    F   Flamme    •    E   Action"
 		life=100
@@ -283,10 +293,12 @@ static func _boss(c:Interface,x:float,y:float)->void:
 	c.pill(mid,Vector2(size,92),Color("151e40ea"),21,Color("ffd885"),2)
 	c.txt(Atlas.BOSSES[b.world],Vector2(x,y-10),23,Ink.MILK,true,0,Ink.NAVY,size-31)
 	var fill:=float(b.hp)/b.max_hp
+	if b.aligning():fill=b.sky.count/9.
 	var center:=Vector2(x,y+18)
 	var color:=Color("ff6439") if b.open else Color("8c93f0")
+	if b.aligning():color=Arena.tint(b)
 	c.pill(center,Vector2(bar_width+4,18),Ink.DARK,9)
-	if b.hp:
+	if fill>0.0:
 		var at:=center+Vector2((fill-1)*bar_width*0.5,0)
 		c.pill(at,Vector2(bar_width*fill,14),color,7)
 		c.pill(at-Vector2(0,3),Vector2(bar_width*fill-4,5),color.lightened(0.39),3)
@@ -297,7 +309,9 @@ static func _boss(c:Interface,x:float,y:float)->void:
 	if b.tough():state="Feu chargé" if b.open else "Charge Feu"
 	if b.transition:state="Transformation"
 	if b.locked():state="%s   %d/%d"%[Ritual.LABEL[b.ward.kind],b.ward.index+1,b.ward.route.size()]
-	c.txt("PHASE %d    •    %s"%[b.phase+1,state],Vector2(x,y+40),17,Ink.HONEY if b.open else Ink.SKY,false,0,Ink.DARK,size-15)
+	var info:="PHASE %d    •    %s"%[b.phase+1,state]
+	if b.aligning():info="CONSTELLATION    •    %d/9"%b.sky.count
+	c.txt(info,Vector2(x,y+40),17,Ink.HONEY if b.open or b.aligning() else Ink.SKY,false,0,Ink.DARK,size-15)
 
 static func pause(c: Interface) -> void:
 	c.draw_rect(c.box,Color("0f183caa"))

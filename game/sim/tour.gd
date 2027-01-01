@@ -106,6 +106,7 @@ func _create_stage() -> void:
 			break
 	if data.has("boss"):
 		boss = Guardian.new(world,Route.point(data.boss),true)
+		if world==9:boss.sky=Constellation.new(boss.anchor,stage)
 	shots.clear()
 	stage.tick(0,{})
 
@@ -270,6 +271,7 @@ func step(axis: float, held: int) -> void:
 	var previous:=hero.pos
 	hero.tick(t,control,stage,env,events)
 	if hero.suds or foam.ttl:foam.tick(hero,previous,events)
+	if boss and boss.aligning():boss.sky.contact(hero,shots,events)
 	if boss and boss.locked():
 		boss.ward.contact(hero,previous,stage,events)
 	var jumped:=false
@@ -383,7 +385,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore","carom","splinter":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore","kindle","carom","splinter":
 				add+=1
 	if add:
 		combo+=add
@@ -396,7 +398,7 @@ func _chain()->void:
 
 func _breathe(p: Vector2, d: float,charged:bool) -> void:
 	var v := Vector2(d*692,0)
-	if boss and boss.active and not boss.dead and not boss.locked() and (boss.weak().x-p.x)*d>0 and (p.distance_to(boss.weak())<ASSIST_RANGE or (charged and p.distance_to(boss.weak())<673.0)):
+	if boss and boss.active and not boss.dead and not boss.locked() and not boss.aligning() and (boss.weak().x-p.x)*d>0 and (p.distance_to(boss.weak())<ASSIST_RANGE or (charged and p.distance_to(boss.weak())<673.0)):
 		v = p.direction_to(boss.weak())*706
 	else:
 		var best := 315.0
@@ -977,7 +979,7 @@ func _projectiles() -> void:
 			if s.pos.distance_to(boss.weak()) <= boss.weak_radius()+s.radius:
 				s.dead = true
 				if boss.hit(s.pos,2 if s.power>1 else 1,shots,events):
-					killed = boss.dead or boss.transition>0
+					killed = boss.dead or boss.transition>0 or boss.aligning()
 					if killed:
 						break
 				else:
@@ -1095,6 +1097,7 @@ func _enemies() -> void:
 			hero.hurt(foe.pos,events,stage)
 
 func _guardian() -> void:
+	if boss.aligning():return
 	if hero.diving and hero.pos.distance_to(boss.weak())<boss.weak_radius()+12:
 		if boss.hit(hero.pos,2,shots,events):
 			hero.bounce(620)

@@ -182,7 +182,9 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_devices(g)
 	_critters(g)
 	sovereign=art.textures.get("lord%d"%g.world) if g.boss else null
-	if sovereign and arena:Arena.build(self,g.boss)
+	if sovereign and arena:
+		Arena.build(self,g.boss)
+		if g.boss.aligning():Arena.daises(self,g.boss.sky)
 	if sovereign and Rect2(o,view).grow(356).has_point(g.boss.pos):
 		animator.draw(self,sovereign,g.boss,g.boss.pos-o)
 	if g.boss and g.boss.locked():_ward(g.boss.ward)
@@ -413,7 +415,7 @@ func _platforms()->void:
 	_rigging()
 	var centers:={}
 	for s in current.all:
-		if s.broken or (s.kind=="land" and s.link!="mine") or (not s.enabled and s.kind not in ["gate","sunbud"]):continue
+		if s.broken or s.kind=="constellation" or (s.kind=="land" and s.link!="mine") or (not s.enabled and s.kind not in ["gate","sunbud"]):continue
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x

@@ -209,7 +209,7 @@ func _draw() -> void:
 	interaction.draw_fields(self,o,size,false)
 	interaction.draw_objects(self,o,size,depth_stage!=null)
 	actors.inhabitants(self,o,size,depth_stage!=null)
-	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null)
+	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null,low)
 	ribbon.draw(self,o,low)
 	if g.hero.suds or g.foam.ttl:Lustre.draw(self,g,o,low,projection)
 	if opacity>0:_rival(o)
