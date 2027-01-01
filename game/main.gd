@@ -426,6 +426,8 @@ func _command(action:String) -> void:
 			else:
 				ui.toast("Encore %d %s pour débloquer ce costume"%[suit.need-journal.stats[suit.what],Atlas.MEASURES[suit.what]])
 		"pause":_pause()
+		"region_left","region_right":
+			if ui.survey:ui.survey.survey(ui.survey.section+(1 if what=="region_right" else -1))
 		"resume":_show("play")
 		"retry":_start(adventure.id,false,false)
 		"next":

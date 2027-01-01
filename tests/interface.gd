@@ -117,6 +117,21 @@ func _start() -> void:
 	check(app.pad.pointers.is_empty(),"cleared pointers")
 	await capture("pause")
 	var tick:=app.adventure.t
+	var chart:=menu.survey
+	check(chart and chart.sections==2 and chart.here==0,"chart opens at player")
+	await click("region_left","pause")
+	check(menu.survey.section==1 and not menu.survey.local,"backwards wrap")
+	await capture("pause-east")
+	await click("region_right","pause")
+	check(menu.survey.section==0,"forwards wrap")
+	menu.focus="resume"
+	menu.navigate("left")
+	check(menu.focus=="region_right","chart from gamepad")
+	menu.navigate("enter")
+	await frame()
+	check(menu.survey.section==1,"browse with controller")
+	menu.navigate("right")
+	check(menu.focus=="resume","return to controls")
 	await click("guide","guide")
 	await click("back","pause")
 	await click("settings","settings")
@@ -419,6 +434,12 @@ func check_music()->void:
 		check(not song.stream and desk.bookmark>=position and desk.bookmark>0,"crossfade bookmark "+str(id))
 		var saved:=desk.bookmark
 		await capture("hall-"+str(id))
+		await click("pause","pause")
+		check(menu.survey.local and menu.survey.sections==g.stage.flags.size()+2,"chart private room")
+		await capture("hall-map-"+str(id))
+		await click("region_right","pause")
+		check(menu.survey.section==0 and not menu.survey.local,"room wraps to entry")
+		await click("resume","play")
 		check(app.playfield.camera.offset.distance_to(g.hero.pos)<app.get_viewport_rect().size.x,"arrival visible")
 		for tick in 27:app._physics_process(Runner.STEP)
 		app.pad.pressed["test"]="use"

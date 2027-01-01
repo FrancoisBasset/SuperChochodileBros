@@ -38,6 +38,7 @@ var index := 0
 var page := 0
 var result := {}
 var previous := {}
+var survey:Cartography
 var new_costume := -1
 var new_ribbon := -1
 var notice := ""
@@ -82,6 +83,7 @@ func resize() -> void:
 
 func show_screen(target: String) -> void:
 	screen=target
+	survey=Cartography.new(self) if target=="pause" and game else null
 	if scene and not target in Frontispiece.SCREENS:
 		scene.queue_free()
 		scene=null

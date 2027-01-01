@@ -313,20 +313,25 @@ static func _boss(c:Interface,x:float,y:float)->void:
 	if b.aligning():info="CONSTELLATION    •    %d/9"%b.sky.count
 	c.txt(info,Vector2(x,y+40),17,Ink.HONEY if b.open or b.aligning() else Ink.SKY,false,0,Ink.DARK,size-15)
 
-static func pause(c: Interface) -> void:
-	c.draw_rect(c.box,Color("0f183caa"))
+static func pause(c:Interface)->void:
+	c.draw_rect(c.box,Color("101b40b2"))
 	var mid:=c.center
-	c.card(mid,Vector2(624,556))
-	c.txt("Brasier" if c.game.blaze else "En pause",mid-Vector2(0,207),54,Ink.MILK)
-	c.txt(Atlas.label(c.game.id)+"   •   "+c.game.data.name,mid-Vector2(0,150),24,Ink.SKY,false,0,Ink.DARK,553)
-	c.button("resume",mid+Vector2(0,-68),398,73,"Reprendre",Interface.GOLD,"play",true,33)
-	c.button("retry",mid+Vector2(-129,31),232,61,"Recommencer",Interface.CORAL,"reload",false,22)
-	c.button("map",mid+Vector2(129,31),232,61,"Retour atelier" if c.preview_only else "Niveaux",Interface.SKY_BLUE,"compass",false,24)
-	c.button("guide",mid+Vector2(-129,119),232,61,"Commandes",Interface.SURF,"help",false,22)
-	c.button("settings",mid+Vector2(129,119),232,61,"Réglages",Interface.SURF,"settings",false,22)
-	var label:="Essai sans sauvegarde" if c.preview_only else ("Dernier drapeau enregistré" if c.game.flag>=0 else "Aucun drapeau atteint")
-	if c.game.blaze:label=c.game.blaze.status()+"    •    "+Atlas.clock(c.game.blaze.remaining,true)+" restantes"
-	c.txt(label,mid+Vector2(0,214),20,Interface.MUTED,false)
+	var g:=c.game
+	var left:=mid-Vector2(216,0)
+	var right:=mid+Vector2(366,0)
+	c.card(left,Vector2(718,560))
+	c.card(right,Vector2(413,560),Color("2e1f4bf4") if g.blaze else Interface.PLATE)
+	c.txt(Atlas.label(g.id)+"   •   "+g.data.name,left-Vector2(0,231),36,Ink.MILK,true,4,Ink.NAVY,644)
+	c.survey.paint(c,left)
+	c.txt("Brasier" if g.blaze else "En pause",right-Vector2(0,226),47,Ink.MILK)
+	var label:="Essai sans sauvegarde" if c.preview_only else ("Drapeau enregistré" if g.flag>=0 else "Aucun drapeau atteint")
+	if g.blaze:label=g.blaze.status()+"    •    "+Atlas.clock(g.blaze.remaining,true)
+	c.txt(label,right-Vector2(0,170),22,Ink.MINT,false,0,Ink.DARK,378)
+	c.button("resume",right+Vector2(0,-95),336,73,"Reprendre",Interface.GOLD,"play",true,33)
+	c.button("guide",right+Vector2(0,-1),315,61,"Commandes",Interface.SURF,"help",false,26)
+	c.button("settings",right+Vector2(0,84),315,61,"Réglages",Interface.SURF,"settings",false,26)
+	c.button("retry",right+Vector2(0,169),315,61,"Recommencer",Interface.CORAL,"reload",false,25)
+	c.button("map",right+Vector2(0,240),303,48,"Retour atelier" if c.preview_only else "Choix du niveau",Interface.SKY_BLUE,"compass",false,21)
 
 static func victory(c: Interface) -> void:
 	# Let the victory animation and the shower of sparks play before the tally.

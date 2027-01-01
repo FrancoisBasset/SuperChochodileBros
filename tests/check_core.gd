@@ -38,6 +38,7 @@ func _init() -> void:
 	test_ribbons()
 	test_editor()
 	test_campaign()
+	test_survey()
 	var folder:=DirAccess.open(temp)
 	if folder:
 		for file in folder.get_files():
@@ -1880,3 +1881,25 @@ func test_foam()->void:
 	check(not g.foam.ttl and g.hero.suds>0,"warp keeps suit and drops spring")
 	d.items[0].value=7200
 	check(not Route.validate(d,false).is_empty(),"check maximum bubble duration")
+
+func test_survey()->void:
+	var menu:=Interface.new()
+	menu.journal=Journal.new("")
+	menu.routes=JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
+	for i in 100:
+		menu.game=Tour.new(Route.read(i))
+		var chart:=Cartography.new(menu)
+		check(chart.sections==menu.game.stage.flags.size()+1 and chart.here==0,"sections %d"%i)
+		var items:={}
+		for j in chart.sections:
+			chart.survey(j)
+			check(chart.area.has_area() and chart.area.is_finite() and chart.advice()!="","pause section %d/%d"%[i,j])
+			for item in menu.game.data.items:
+				if item.type=="star" and chart.includes(Route.point(item)):items[int(item.value)]=true
+		check(items.size()==3,"all stars represented %d"%i)
+		var room:=menu.game.sanctuary
+		if room:
+			menu.game.transport(room.bounds.get_center())
+			var page:=Cartography.new(menu)
+			check(page.local and page.sections==chart.sections+1 and page.includes(room.prize),"survey indoors %d"%i)
+	menu.free()
