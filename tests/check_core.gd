@@ -17,6 +17,7 @@ func _init() -> void:
 	test_tunnel_clearance()
 	test_damage()
 	test_mechanisms()
+	test_sanctuaries()
 	test_water()
 	test_guardians()
 	test_wards()
@@ -1370,3 +1371,91 @@ func test_ribbons()->void:
 	t.hero.pos.x+=192
 	strand.trace(t)
 	check(strand.path.size()==1,"no streak across a portal")
+
+func test_sanctuaries()->void:
+	var counts:={}
+	for id in 100:
+		var route:=Route.read(id)
+		var g:=Tour.new(route)
+		var hall:=g.sanctuary
+		if not hall:continue
+		var exits:=[]
+		var start:=Vector2.ZERO
+		for entry:Dictionary in route.items:
+			if entry.type!="warp":continue
+			if hall.bounds.has_point(Route.point(entry)):
+				exits.append(entry)
+			elif hall.bounds.has_point(Vector2(entry.to_x,entry.to_y)):
+				start=Vector2(entry.to_x,entry.to_y)
+		var span:=Vector2(g.stage.left,g.stage.right)
+		check(exits.size()==2 and start!=Vector2.ZERO and hall.total>0,"two-way room "+str(id))
+		check(Soundscape.theme(g.world,false,hall)==g.world,"outside music "+str(id))
+		g.transport(start)
+		var cue:=Soundscape.theme(g.world,false,hall)
+		counts[cue]=counts.get(cue,0)+1
+		check(g.in_room() and g.stage.left==hall.bounds.position.x+Runner.HALF,"room bounds "+str(id))
+		g.hero.pos=hall.prize+Vector2(0,39)
+		g.step(0,0)
+		check(not g.secret,"sealed relic "+str(id))
+		for exit:Dictionary in exits:
+			g.transport(start)
+			g.hero.arrive(Route.point(exit)+Vector2(0,43),g.stage)
+			g.hero.warp=0
+			g.step(0,0)
+			g.step(0,Drive.USE)
+			check(not g.in_room() and g.hero.pos==Vector2(exit.to_x,exit.to_y) and span==Vector2(g.stage.left,g.stage.right),"restore bounds "+str(id))
+			check(Soundscape.theme(g.world,false,hall)==g.world,"restore music "+str(id))
+	check(counts=={12:23,13:18,14:11},"three distinct types of sanctuaries")
+	check(Soundscape.theme(7,true)==10 and Soundscape.theme(9,true)==11,"boss music")
+	var data:=Route.read(7)
+	var g:=Tour.new(data)
+	var hall:=g.sanctuary
+	var entrance:Dictionary=data.items.filter(func(f):return f.type=="warp" and f.y>0)[0]
+	g.hero.pos=Route.point(entrance)+Vector2(0,48)
+	g.step(0,Drive.USE)
+	check(g.in_room() and g.camera_cut and hall.age==1,"action warps into hall")
+	var pt:=func(i:int)->Vector2:return Route.point(data.items[hall.wisps[i]])+Vector2(0,37)
+	g.hero.pos=pt.call(1)
+	hall.tick(g)
+	check(hall.progress==0 and not hall.remaining,"skip ahead does not start clock")
+	g.hero.pos=pt.call(0)
+	hall.tick(g)
+	check(hall.progress==1 and hall.remaining==hall.window,"first wisp starts clock")
+	g.hero.pos=hall.start
+	for i in hall.window:hall.tick(g)
+	check(not hall.progress and not hall.solved and not hall.done and has_event(g,"arrive"),"timeout and free retry")
+	for i in hall.total:
+		g.hero.pos=pt.call(i)
+		hall.tick(g)
+	check(hall.solved and not hall.remaining and has_event(g,"dispel") and g.switches.has(hall.channel),"ordered wisps break seal")
+	g.hero.pos.y=hall.bounds.end.y+2
+	hall.tick(g)
+	check(g.in_room() and g.hero.pos==hall.start and hall.solved,"fall after release")
+	g.hero.pos=hall.prize+Vector2(0,37)
+	g.step(0,0)
+	check(g.secret,"claim freed relic")
+	for key in ["link","x","value"]:
+		var bad:=data.duplicate(true)
+		var w:Dictionary=bad.items[hall.wisps[1]]
+		w[key]="?" if key=="link" else (0 if key=="x" else 1)
+		check(not Route.validate(bad).is_empty(),"malformed wisp "+key)
+	var removed:=data.duplicate(true)
+	removed.items=removed.items.filter(func(f):return f.type!="warp" or f.y>=0)
+	check(not Route.validate(removed).is_empty(),"missing sanctuary exit")
+	data=Route.read(79)
+	g=Tour.new(data)
+	hall=g.sanctuary
+	g.hero.carrying="outside"
+	g.transport(hall.bounds.position+Vector2(114,1030))
+	var orb:int=data.items.find_custom(func(x):return x.type=="orb" and x.y< -5000)
+	var socket:int=data.items.find_custom(func(x):return x.type=="socket" and x.y< -5000)
+	check(not g.hero.carrying and hall.held_outside=="outside","outer carry slot protected")
+	g._use(orb)
+	var spawn:=hall.start
+	g.transport(g.start)
+	check(g.hero.carrying=="outside" and not g.taken.has(orb),"unplaced orb returns to its pedestal")
+	g.transport(spawn)
+	g._use(orb)
+	g._use(socket)
+	g.transport(g.start)
+	check(g.hero.carrying=="outside" and g.taken.has(orb) and g.taken.has(socket),"mechanism keeps deposited orb")

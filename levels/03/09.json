@@ -30,7 +30,7 @@
     {"type": "ledge", "x": 9798, "y": 503, "w": 171, "h": 47},
     {"type": "gate", "x": 10297, "y": 14, "w": 46, "h": 553, "link": "B+C+D"},
     {"type": "land", "x": 10584, "y": 567, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 10670, "y": -88, "w": 846, "h": 60},
+    {"type": "ledge", "x": 10591, "y": -5710, "w": 915, "h": 74},
     {"type": "land", "x": 11625, "y": 567, "w": 283, "h": 404},
     {"type": "sand", "x": 13604, "y": 575, "w": 196, "h": 404, "phase": 0, "period": 214},
     {"type": "sand", "x": 13934, "y": 593, "w": 196, "h": 404, "phase": 116, "period": 214},
@@ -82,7 +82,12 @@
     {"type": "land", "x": 19109, "y": 561, "w": 305, "h": 404},
     {"type": "ledge", "x": 8763, "y": 711, "w": 114, "h": 52},
     {"type": "amber", "x": 8973, "y": 391, "w": 68, "h": 176},
-    {"type": "gate", "x": 26962, "y": -55, "w": 54, "h": 685, "link": "P57"}
+    {"type": "gate", "x": 26962, "y": -55, "w": 54, "h": 685, "link": "P57"},
+    {"type": "ledge", "x": 11636, "y": -5635, "w": 954, "h": 74},
+    {"type": "ledge", "x": 11903, "y": -5729, "w": 550, "h": 52},
+    {"type": "ledge", "x": 11660, "y": -5729, "w": 217, "h": 52},
+    {"type": "ledge", "x": 12722, "y": -5547, "w": 876, "h": 74},
+    {"type": "ledge", "x": 13732, "y": -5530, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "saw", "x": 6227, "y": 416, "w": 80, "h": 80, "dx": 30, "dy": 34, "period": 134, "phase": 0},
@@ -93,7 +98,10 @@
     {"type": "spark", "x": 12201, "y": 142, "w": 33, "h": 601},
     {"type": "spark", "x": 12473, "y": 141, "w": 35, "h": 612},
     {"type": "chain", "x": 12982, "y": 621, "w": 26, "h": 26, "travel": 147, "period": 168, "phase": 86, "speed": 1},
-    {"type": "spikes", "x": 26469, "y": 423, "w": 99, "h": 61}
+    {"type": "spikes", "x": 26469, "y": 423, "w": 99, "h": 61},
+    {"type": "chain", "x": 11558, "y": -5637, "w": 26, "h": 26, "travel": 141, "period": 200, "phase": 0, "speed": 1},
+    {"type": "chain", "x": 12643, "y": -5562, "w": 26, "h": 26, "travel": 141, "period": 200, "phase": 53, "speed": 1},
+    {"type": "sanctuary", "x": 10591, "y": -6740, "w": 3624, "h": 1496, "period": 540, "text": "La garde des tombeaux", "link": "Cœur"}
   ],
   "items": [
     {"type": "coin", "x": 341, "y": 451},
@@ -144,14 +152,14 @@
     {"type": "coin", "x": 9982, "y": 474},
     {"type": "rune", "x": 9875, "y": 461, "link": "D", "value": 3, "requires": "C", "text": "Suis les runes dans l’ordre croissant."},
     {"type": "star", "x": 10466, "y": 526, "value": 1},
-    {"type": "warp", "x": 10769, "y": 519, "to_x": 10760, "to_y": -88},
-    {"type": "secret", "x": 11073, "y": -128},
-    {"type": "life", "x": 11200, "y": -134},
-    {"type": "shard", "x": 10851, "y": -136},
-    {"type": "coin", "x": 10918, "y": -141},
-    {"type": "coin", "x": 10966, "y": -141},
-    {"type": "coin", "x": 11014, "y": -141},
-    {"type": "warp", "x": 11376, "y": -131, "to_x": 11401, "to_y": 567},
+    {"type": "warp", "x": 10769, "y": 519, "to_x": 10705, "to_y": -5710},
+    {"type": "secret", "x": 13849, "y": -5573, "requires": "Cœur"},
+    {"type": "life", "x": 13958, "y": -5577, "requires": "Cœur"},
+    {"type": "shard", "x": 10880, "y": -5756},
+    {"type": "coin", "x": 10745, "y": -5763},
+    {"type": "coin", "x": 10784, "y": -5768},
+    {"type": "coin", "x": 10823, "y": -5763},
+    {"type": "warp", "x": 14093, "y": -5573, "to_x": 11401, "to_y": 567},
     {"type": "coin", "x": 10830, "y": 519},
     {"type": "coin", "x": 10877, "y": 505},
     {"type": "coin", "x": 10924, "y": 493},
@@ -265,10 +273,13 @@
     {"type": "coin", "x": 26506, "y": 154},
     {"type": "coin", "x": 26580, "y": 200},
     {"type": "coin", "x": 26914, "y": 579},
-    {"type": "coin", "x": 27047, "y": 583}
+    {"type": "coin", "x": 27047, "y": 583},
+    {"type": "warp", "x": 10633, "y": -5759, "to_x": 10681, "to_y": 567, "text": "Retour"},
+    {"type": "heal", "x": 10928, "y": -5756},
+    {"type": "heal", "x": 12524, "y": -5684}
   ],
   "enemies": [
-    {"type": "walk", "x": 10952, "y": -88, "travel": 79, "skin": 0},
+    {"type": "bastion", "x": 11095, "y": -5710, "travel": 22, "skin": 2, "speed": 94, "phase": 79, "link": "Cœur"},
     {"type": "shoot", "x": 16257, "y": 561, "travel": 86, "skin": 2},
     {"type": "fly", "x": 16534, "y": 444, "travel": 86, "skin": 1},
     {"type": "shoot", "x": 16811, "y": 561, "travel": 86, "skin": 2},
@@ -278,9 +289,14 @@
     {"type": "hound", "x": 18807, "y": 670, "travel": 65, "skin": 0},
     {"type": "walk", "x": 7865, "y": 391, "travel": 21, "skin": 0, "phase": 0},
     {"type": "guard", "x": 8078, "y": 495, "travel": 21, "skin": 2, "phase": 77},
-    {"type": "walk", "x": 8292, "y": 601, "travel": 21, "skin": 0, "phase": 154}
+    {"type": "walk", "x": 8292, "y": 601, "travel": 21, "skin": 0, "phase": 154},
+    {"type": "bastion", "x": 11299, "y": -5710, "travel": 22, "skin": 2, "speed": 94, "phase": 158, "link": "Cœur"},
+    {"type": "guard", "x": 12020, "y": -5729, "travel": 38, "skin": 2, "speed": 83, "phase": 237, "link": "Cœur"},
+    {"type": "orbit", "x": 12224, "y": -5770, "travel": 44, "skin": 1, "speed": 86, "phase": 316, "link": "Cœur"},
+    {"type": "shield", "x": 13106, "y": -5547, "travel": 51, "skin": 2, "speed": 79, "phase": 395, "link": "Cœur"},
+    {"type": "shoot", "x": 13310, "y": -5547, "travel": 1, "skin": 2, "speed": 115, "phase": 474, "link": "Cœur"}
   ],
   "goal": {"x": 27412, "y": 630},
-  "par": 170,
+  "par": 184,
   "legacy_rev": 2
 }

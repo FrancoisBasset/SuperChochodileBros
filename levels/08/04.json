@@ -206,7 +206,7 @@
     {"type": "coin", "x": 27840, "y": 112},
     {"type": "coin", "x": 27890, "y": 112},
     {"type": "coin", "x": 27940, "y": 144},
-    {"type": "beacon", "x": 299, "y": 462, "text": "Sous le toit de glace, glisse et saute avant le vide.", "value": 100},
+    {"type": "beacon", "x": 299, "y": 462, "text": "Glisse sous le toit. Sur la glace, saute avant le vide.", "value": 100},
     {"type": "coin", "x": 1056, "y": 389},
     {"type": "beacon", "x": 5758, "y": 420, "text": "Passe au vert. Les flèches rouges annoncent la descente.", "value": 100},
     {"type": "shard", "x": 6341, "y": 412},

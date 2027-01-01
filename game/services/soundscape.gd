@@ -5,7 +5,7 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
-	"weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
+	"dispel":"checkpoint","wisp":"shard","weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
 	"petal":"shard","catch":"heal","tumble":"slide","launch":"double","bowl":"strike","burst":"impact","attach":"switch","switch_line":"switch","surge":"splash","feather":"heal","ice":"break","reflect":"shard","flip":"switch","sling":"double","grip":"tap","vault":"double","dash":"slide","prize":"star","kick":"jump",
 	"jump":"jump","double":"double","fire":"fire","slide":"slide","dive":"slide","land":"land",
 	"coin":"coin","shard":"shard","star":"star","heal":"heal","hurt":"hurt","break":"break",
@@ -28,6 +28,7 @@ var beds:Array[AudioStreamPlayer]=[]
 var slot:=0
 var cue:=-1
 var region:=-1
+var bookmark:=0.0
 var current_song:=0
 var current_bed:=0
 var cooldown:={}
@@ -55,21 +56,41 @@ func setup(prefs: Dictionary) -> void:
 				sounds[key]=load(file)
 	set_scene(0)
 
-func _play_track(player: AudioStreamPlayer,path:String) -> void:
+func _play_track(player:AudioStreamPlayer,path:String,offset:=0.0) -> void:
 	player.stop()
 	player.volume_linear=0.0
 	player.stream=null
 	if path and ResourceLoader.exists(path):
 		player.stream=load(path)
-		player.play()
+		player.play(offset)
 		player.stream_paused=suspended
 
-func set_scene(world:int, fighting:=false) -> void:
-	var track:=(11 if world==9 else 10) if fighting else world
+static func theme(world:int,fighting:bool,room:Sanctuary=null)->int:
+	if room and room.inside:
+		if room.wisps:return 12
+		if room.wardens:return 13
+		return 14
+	if fighting:return 11 if world==9 else 10
+	return world
+
+func set_scene(world:int,fighting:=false,room:Sanctuary=null) -> void:
+	var track:=theme(world,fighting,room)
 	if cue!=track:
+		var offset:=0.0
+		if cue==world and track>=12:
+			bookmark=songs[current_song].get_playback_position()
+		elif cue>=12 and track==region:
+			offset=bookmark
+			bookmark=0.0
+		else:
+			bookmark=0.0
 		cue=track
 		current_song=1-current_song
-		_play_track(songs[current_song],"res://assets/music/%d.ogg"%track)
+		var path:="res://assets/music/%d.ogg"%track
+		var voice:=songs[current_song]
+		# A player can turn back before the first crossfade has finished.
+		if not voice.stream or voice.stream.resource_path!=path or not voice.playing:
+			_play_track(voice,path,offset)
 	if region!=world:
 		region=world
 		current_bed=1-current_bed
@@ -124,6 +145,7 @@ func react(g:Tour,pad:Controls) -> void:
 		if distance>980:continue
 		var pitch:=1.0
 		match kind:
+			"wisp":pitch=[0.78,0.93,1.04,1.17,1.39,1.56,1.75,1.95][mini(7,int(e[2])-1)]
 			"coin":pitch+=0.038*(g.coins%6)
 			"star":pitch+=0.045*Journal.count(g.stars)
 			"roar","guardian":pitch=1.04-0.032*g.world

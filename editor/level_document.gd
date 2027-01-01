@@ -50,7 +50,7 @@ func reset(data:Dictionary,file:String) -> void:
 func _safe(candidate:Dictionary) -> bool:
 	var errors:=Route.validate(candidate,false)
 	for message in errors:
-		if message.begins_with("Associe deux plateaux") or message.begins_with("Les deux plateaux") or message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
+		if message.begins_with("Sanctuaire incomplet") or message.begins_with("Numérote les lucioles") or message.begins_with("Luciole hors") or message.begins_with("Associe deux plateaux") or message.begins_with("Les deux plateaux") or message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
 			continue
 		last_error=message
 		return false
@@ -154,6 +154,12 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"sanctuary":
+					data.w=1830
+					data.h=1100
+					data.text="Sanctuaire"
+					data.link="Salle"
+					data.period=530
 				"lotus":
 					data.w=156
 					data.h=156
@@ -253,6 +259,12 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				data.phase=0
 		"items":
 			match kind:
+				"wisp":
+					data.link="Salle"
+					for field in level.fields:
+						if field.type=="sanctuary":data.link=field.link
+					data.value=1
+					while level.items.any(func(other):return other.type=="wisp" and other.value==data.value):data.value+=1
 				"mirror":
 					data.a=1
 				"star":

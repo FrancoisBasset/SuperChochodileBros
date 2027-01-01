@@ -16,6 +16,7 @@ const CLUES := {
 }
 var hero := Runner.new()
 var stage: Terrain
+var sanctuary:Sanctuary
 var boss: Guardian
 var enemies: Array[Critter] = []
 var shots: Array[Shot] = []
@@ -92,6 +93,10 @@ func _create_stage() -> void:
 					foe.slope=ramp
 					break
 		enemies.append(foe)
+	for field in data.fields:
+		if field.type=="sanctuary":
+			sanctuary=Sanctuary.new(field,data,enemies)
+			break
 	if data.has("boss"):
 		boss = Guardian.new(world,Route.point(data.boss),true)
 	shots.clear()
@@ -236,7 +241,7 @@ func step(axis: float, held: int) -> void:
 	stage.tick(t,switches,hero,events)
 	_catapult()
 	var env := Fields.environment(stage,data,hero,t,switches)
-	if boss:
+	if boss and not in_room():
 		boss.step(hero,shots,events)
 		if boss.active and not boss.dead:
 			stage.left = boss.anchor.x-830
@@ -276,6 +281,7 @@ func step(axis: float, held: int) -> void:
 	_fields_and_pickups()
 	_projectiles()
 	_enemies()
+	if in_room():sanctuary.tick(self)
 	if boss and boss.active and not boss.dead:
 		_guardian()
 		# Projectiles emitted by the defence close with it. An already
@@ -298,14 +304,14 @@ func step(axis: float, held: int) -> void:
 		if blaze.failure:
 			_failed_trial(blaze.failure)
 			return
-	if hero.hp <= 0 or stage.fell(hero.pos):
+	if hero.hp <= 0 or (not in_room() and stage.fell(hero.pos)):
 		_fall()
 		return
 	if _checkpoint_pending:
 		_checkpoint_pending = false
 		last_save = snapshot()
 		events.append(["checkpoint",start])
-	if hero.pos.x >= stage.goal.x-35 and absf(hero.pos.y-stage.goal.y)<176 and (not boss or boss.dead):
+	if not in_room() and hero.pos.x >= stage.goal.x-35 and absf(hero.pos.y-stage.goal.y)<176 and (not boss or boss.dead):
 		if blaze and not blaze.done():
 			_failed_trial("goal")
 			return
@@ -367,7 +373,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel":
 				add+=1
 	if add:
 		combo+=add
@@ -443,7 +449,9 @@ func _fields_and_pickups() -> void:
 		var at := Route.point(item)
 		var dist := p.distance_to(at)
 		var r := 42 if item.type=="star" else 38
+		if item.type in ["secret","life"] and locked(item):continue
 		match item.type:
+			"wisp":continue
 			"checkpoint":
 				if absf(hero.pos.x-at.x)<48 and absf(hero.pos.y-at.y)<144 and i!=flag and at.x >= start.x:
 					flag = i
@@ -519,6 +527,10 @@ func _fields_and_pickups() -> void:
 			_collect(i)
 	if near >= 0:
 		prompt = CLUES[data.items[near].type]
+		if data.items[near].type=="warp" and sanctuary:
+			if in_room():prompt="Action • Retour au niveau"
+			elif sanctuary.bounds.has_point(Vector2(data.items[near].to_x,data.items[near].to_y)):
+				prompt="Action • "+sanctuary.name
 		if control.pressed & Drive.USE:
 			_use(near)
 	elif prompt.is_empty():
@@ -529,7 +541,7 @@ func _fields_and_pickups() -> void:
 func _roll()->void:
 	for index in stage.fields(hero.pos.x):
 		var f:Dictionary=data.fields[index]
-		if f.type!="boulder" or f.x<start.x or f.x>hero.pos.x or chases.has(index):continue
+		if f.type!="boulder" or absf(f.y-hero.pos.y)>1380 or f.x<start.x or f.x>hero.pos.x or chases.has(index):continue
 		if hero.pos.x>f.x+f.w:continue
 		chases[index]=t
 		events.append(["roar",Route.point(f)])
@@ -589,7 +601,7 @@ func lava_rect(index:int)->Rect2:
 func _eruption()->void:
 	for index in stage.fields(hero.pos.x):
 		var f:Dictionary=data.fields[index]
-		if f.type!="eruption" or switches.has(f.get("link","")):continue
+		if f.type!="eruption" or absf(f.y-hero.pos.y)>f.h+1024 or switches.has(f.get("link","")):continue
 		if not volcanoes.has(index):
 			if hero.pos.x<f.x or hero.pos.x>=f.x+f.w:continue
 			volcanoes[index]=t
@@ -605,7 +617,7 @@ func _ice()->void:
 		var f:Dictionary=data.fields[index]
 		if f.type!="icicle" or drops.has(index):continue
 		var point:=Route.box(f).get_center()
-		if absf(hero.pos.x-point.x)<f.get("travel",235) and hero.pos.y>point.y:
+		if absf(hero.pos.x-point.x)<f.get("travel",235) and hero.pos.y>point.y and hero.pos.y<point.y+f.get("dy",248)+700:
 			drops[index]=t
 			events.append(["warn",point])
 	for index in drops:
@@ -695,32 +707,25 @@ func _use(i: int) -> void:
 		"portal","warp":
 			if hero.warp <= 0:
 				events.append(["warp",hero.pos])
-				hero.pos = Vector2(item.to_x,item.to_y)
-				hero.vel = Vector2.ZERO
-				hero.ground = stage.on_surface(hero.pos)
-				hero.warp = 26
-				hero.invul = maxi(36,hero.invul)
-				hero.diving = false
-				hero.sliding = 0
-				hero.climbing = false
-				hero.swing=-1
-				hero.jumping = 0
-				hero.dashes=1
-				hero.wall=0.0
-				hero.wall_coyote=0
-				hero.recoil=0
-				hero.dash=0
-				hero.tumble=0
-				hero.bud=-1
-				hero.pollen=0
-				camera_cut = true
-				events.append(["arrive",hero.pos])
+				transport(Vector2(item.to_x,item.to_y))
 		"sign":
 			say(item.get("text",""),210)
 			events.append(["sign",Route.point(item)])
 		_:
 			_activate(i)
 	prompt = ""
+
+func in_room()->bool:
+	return sanctuary!=null and sanctuary.inside
+
+func locked(item:Dictionary)->bool:
+	return item.get("requires","")!="" and not switches.has(item.requires)
+
+func transport(dest:Vector2)->void:
+	if sanctuary:sanctuary.relocate(self,dest)
+	hero.arrive(dest,stage)
+	camera_cut=true
+	events.append(["arrive",dest])
 
 func _collect(i: int) -> void:
 	var item: Dictionary = data.items[i]
@@ -899,6 +904,7 @@ func _drum(foe:Critter)->void:
 
 func _enemies() -> void:
 	for foe in enemies:
+		if sanctuary and in_room()!=sanctuary.bounds.has_point(foe.home):continue
 		if foe.dead or (absf(foe.home.x-hero.pos.x)>1020 and not foe.rolling and not foe.returning):
 			continue
 		foe.step(hero,shots,events)

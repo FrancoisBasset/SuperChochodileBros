@@ -12,11 +12,12 @@ static func play(c: Interface) -> void:
 	_collectibles(c,Vector2(right-242,y))
 	_stop(c,Vector2(right-32,y))
 	var center:=clampf(c.center.x+34,x+531,right-439)
-	if boss:
+	if g.in_room():_sanctuary(c,Vector2(center,y))
+	elif boss:
 		_boss(c,center,y)
 	elif not g.blaze:
 		_progress(c,Vector2(center,y))
-	if g.blaze:_trial(c,Vector2(center,y),boss)
+	if g.blaze:_trial(c,Vector2(center,y),boss or g.in_room())
 	if c.field and c.field.race and c.field.race.split_ticks and c.journal.prefs.splits:
 		var race:=c.field.race
 		var point:=Vector2(center,y+(122 if boss and g.blaze else (92 if boss else 63)))
@@ -148,6 +149,44 @@ static func _trial(c:Interface,p:Vector2,boss:bool)->void:
 		if success:Glyph.draw(c,"check",watch+Vector2(w*0.5-27,0),25,Ink.MINT)
 	if b.flash:
 		c.txt(("+%d s" if b.delta>0 else "%d s")%b.delta,watch+Vector2(-w*0.26,65-b.flash*0.38),26,Ink.MINT if b.delta>0 else Color("ff8b79"),true,6)
+
+static func _sanctuary(c:Interface,p:Vector2)->void:
+	var hall:=c.game.sanctuary
+	var max_width:=clampf(c.safe.size.x-865,176,363)
+	var heading:=hall.name
+	var text:=hall.goal()
+	var scale_factor:=1.0+sin(PI*hall.sparked/14.0)*.05
+	var color:=Color("391e40ea") if hall.remaining and hall.remaining<144 else Color("161d3ee6")
+	c.pill(p,Vector2(max_width+27,67),color,30)
+	if hall.cleared:
+		c.draw_arc(p+Vector2(max_width*.49,0),17,0,TAU,33,Ink.MINT,3,true)
+		Glyph.draw(c,"check",p+Vector2(max_width*.49,0),24,Ink.MINT)
+	var tint:=Ink.MINT if hall.solved else Ink.HONEY
+	if not hall.solved:text+="   %d/%d"%[hall.done,hall.total]
+	if hall.remaining:
+		if hall.remaining<144:tint=Color("ff8563")
+		text+="    •    %.1f s"%(ceilf(hall.remaining/6.0)/10.0)
+	c.txt(heading,p-Vector2(0,14),24,Ink.MILK,true,5,Ink.NAVY,max_width)
+	c.txt(text.replace(".",","),p+Vector2(0,15),roundi(23*scale_factor),tint,true,5,Ink.NAVY,max_width-5)
+	if hall.remaining:
+		var ratio:=float(hall.remaining)/hall.window
+		var field:=p+Vector2(0,35)
+		c.pill(field,Vector2(max_width+6,10),Ink.DARK,5)
+		c.pill(field-Vector2((1-ratio)*max_width*0.5,0),Vector2(max_width*ratio,5),tint,3)
+	if not hall.solved and hall.progress<hall.wisps.size() and c.field:
+		var target:=Route.point(c.game.data.items[hall.wisps[hall.progress]])-c.field.camera.offset
+		var frame:=c.safe.grow_individual(-38,-114,-38,-53)
+		if frame.has_point(target):return
+		# Keep the compass clear of the thumbs, including on the left-handed layout.
+		var at:=target.clamp(frame.position,frame.end)
+		if c.pad.visible:at.y=minf(at.y,c.safe.end.y-316)
+		var heading_to:=at.direction_to(target)
+		c.draw_circle(at,20,Ink.DARK,true,-1,true)
+		c.draw_arc(at,18,0,TAU,33,Ink.MINT,3,true)
+		var tip:=at+heading_to*(32+sin(c.clock*7)*4)
+		var side:=heading_to.orthogonal()*7
+		c.draw_colored_polygon(PackedVector2Array([tip+heading_to*8,tip-heading_to*6+side,tip-heading_to*6-side]),Ink.MINT)
+		c.txt(str(hall.progress+1),at,22,Ink.MINT)
 
 static func _advice(c:Interface,boss:bool)->void:
 	var g:=c.game

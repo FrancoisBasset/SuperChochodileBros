@@ -24,8 +24,8 @@
     {"type": "land", "x": 8236, "y": 335, "w": 461, "h": 404},
     {"type": "ledge", "x": 8819, "y": 335, "w": 311, "h": 60},
     {"type": "land", "x": 9130, "y": 335, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 9216, "y": -320, "w": 846, "h": 60},
-    {"type": "crate", "x": 9462, "y": -382, "w": 60, "h": 62},
+    {"type": "ledge", "x": 9137, "y": -5710, "w": 391, "h": 74},
+    {"type": "ledge", "x": 9583, "y": -5780, "w": 200, "h": 50},
     {"type": "land", "x": 10171, "y": 335, "w": 373, "h": 404},
     {"type": "bridge", "x": 10659, "y": 335, "w": 180, "h": 60, "link": "F"},
     {"type": "bridge", "x": 10954, "y": 335, "w": 180, "h": 60, "link": "F"},
@@ -59,13 +59,18 @@
     {"type": "ledge", "x": 12277, "y": 198, "w": 128, "h": 44},
     {"type": "land", "x": 12150, "y": 335, "w": 57, "h": 404},
     {"type": "cloud", "x": 12456, "y": -4, "w": 143, "h": 44},
-    {"type": "land", "x": 12855, "y": 335, "w": 305, "h": 404}
+    {"type": "land", "x": 12855, "y": 335, "w": 305, "h": 404},
+    {"type": "ledge", "x": 9855, "y": -5867, "w": 192, "h": 50},
+    {"type": "ledge", "x": 10149, "y": -5782, "w": 205, "h": 50},
+    {"type": "ledge", "x": 10435, "y": -5694, "w": 180, "h": 50},
+    {"type": "ledge", "x": 10771, "y": -5653, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "thorn", "x": 8301, "y": 307, "w": 94, "h": 33},
     {"type": "mist", "x": 9234, "y": 176, "w": 195, "h": 170},
     {"type": "chain", "x": 697, "y": 490, "w": 26, "h": 26, "travel": 140, "period": 231, "phase": 54, "speed": -1},
-    {"type": "chain", "x": 992, "y": 362, "w": 26, "h": 26, "travel": 140, "period": 231, "phase": 127, "speed": 1}
+    {"type": "chain", "x": 992, "y": 362, "w": 26, "h": 26, "travel": 140, "period": 231, "phase": 127, "speed": 1},
+    {"type": "sanctuary", "x": 9137, "y": -6740, "w": 2117, "h": 1496, "period": 535, "text": "Le chemin des abeilles", "link": "Cœur"}
   ],
   "items": [
     {"type": "coin", "x": 369, "y": 451},
@@ -117,14 +122,14 @@
     {"type": "coin", "x": 8734, "y": 208},
     {"type": "coin", "x": 8799, "y": 208},
     {"type": "coin", "x": 8864, "y": 279},
-    {"type": "warp", "x": 9315, "y": 287, "to_x": 9306, "to_y": -320},
-    {"type": "secret", "x": 9619, "y": -360},
-    {"type": "life", "x": 9746, "y": -366},
-    {"type": "shard", "x": 9397, "y": -368},
-    {"type": "coin", "x": 9464, "y": -373},
-    {"type": "coin", "x": 9512, "y": -373},
-    {"type": "coin", "x": 9560, "y": -373},
-    {"type": "warp", "x": 9922, "y": -363, "to_x": 9947, "to_y": 335},
+    {"type": "warp", "x": 9315, "y": 287, "to_x": 9251, "to_y": -5710},
+    {"type": "secret", "x": 10888, "y": -5696, "requires": "Cœur"},
+    {"type": "life", "x": 10997, "y": -5700, "requires": "Cœur"},
+    {"type": "shard", "x": 9426, "y": -5756},
+    {"type": "coin", "x": 9291, "y": -5763},
+    {"type": "coin", "x": 9330, "y": -5768},
+    {"type": "coin", "x": 9369, "y": -5763},
+    {"type": "warp", "x": 11132, "y": -5696, "to_x": 9947, "to_y": 335},
     {"type": "coin", "x": 9376, "y": 287},
     {"type": "coin", "x": 9423, "y": 273},
     {"type": "coin", "x": 9470, "y": 261},
@@ -193,7 +198,12 @@
     {"type": "shard", "x": 6373, "y": 245},
     {"type": "beacon", "x": 11824, "y": 297, "text": "Saute, plonge avec Bas, puis saute dès l’impact.", "value": 154},
     {"type": "coin", "x": 11949, "y": 26},
-    {"type": "coin", "x": 11998, "y": -30}
+    {"type": "coin", "x": 11998, "y": -30},
+    {"type": "warp", "x": 9179, "y": -5759, "to_x": 9227, "to_y": 335, "text": "Retour"},
+    {"type": "wisp", "x": 9683, "y": -5821, "link": "Cœur", "value": 1},
+    {"type": "wisp", "x": 9951, "y": -5908, "link": "Cœur", "value": 2},
+    {"type": "wisp", "x": 10251, "y": -5823, "link": "Cœur", "value": 3},
+    {"type": "wisp", "x": 10525, "y": -5735, "link": "Cœur", "value": 4}
   ],
   "enemies": [
     {"type": "guard", "x": 3600, "y": 335, "travel": 86, "skin": 2},
@@ -206,6 +216,6 @@
     {"type": "hop", "x": 7026, "y": 335, "travel": 51, "skin": 0}
   ],
   "goal": {"x": 18758, "y": 335},
-  "par": 110,
+  "par": 120,
   "legacy_rev": 2
 }

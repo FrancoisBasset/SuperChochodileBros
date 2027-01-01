@@ -192,6 +192,7 @@ func _start() -> void:
 	app.pad.pressed["test"]="right"
 	for i in 23:app._physics_process(Runner.STEP)
 	await capture("ribbon-run")
+	await check_music()
 	check(app.bank.problems.is_empty(),"all requested data loaded")
 	app.mixer.silence()
 	await create_timer(0.12).timeout
@@ -352,3 +353,42 @@ func check_trial(last:int)->void:
 		if FileAccess.file_exists(name):DirAccess.remove_absolute(name)
 	await click("mode","levels")
 	check(not menu.expert and menu.index==0,"switch to adventure")
+
+func check_music()->void:
+	var desk:=app.mixer
+	app.pad.clear()
+	for id in [5,7,24]:
+		await click("pause","pause")
+		await click("map","levels")
+		if menu.world!=id/10:
+			await click("back","worlds")
+			await click("world/"+str(id/10),"levels")
+		if menu.index!=id:await click("select/"+str(id),"levels")
+		await click("level","play")
+		var g:=app.adventure
+		var hall:=g.sanctuary
+		var channel:int={5:13,7:12,24:14}[id]
+		var portal:Dictionary=g.data.items.filter(func(f):return f.type=="warp" and f.to_y< -5000)[0]
+		var song:=desk.songs[desk.current_song]
+		var bed:=desk.current_bed
+		await create_timer(.14).timeout
+		var position:=song.get_playback_position()
+		check(desk.cue==g.world and song.playing,"region music "+str(id))
+		g.hero.spawn(Route.point(portal)+Vector2(0,48),g.stage)
+		app.pad.pressed["test"]="use"
+		app._physics_process(Runner.STEP)
+		app.pad.clear()
+		check(g.camera_cut and g.in_room() and app.playfield.camera.snap,"camera follows room entry")
+		check(desk.cue==channel and desk.songs[desk.current_song].playing and desk.current_bed==bed,"room music "+str(id))
+		desk._process(1.0)
+		check(not song.stream and desk.bookmark>=position and desk.bookmark>0,"crossfade bookmark "+str(id))
+		var saved:=desk.bookmark
+		await capture("hall-"+str(id))
+		check(app.playfield.camera.offset.distance_to(g.hero.pos)<app.get_viewport_rect().size.x,"arrival visible")
+		for tick in 27:app._physics_process(Runner.STEP)
+		app.pad.pressed["test"]="use"
+		app._physics_process(Runner.STEP)
+		app.pad.clear()
+		check(g.camera_cut and not g.in_room(),"action returns to level")
+		await create_timer(.12).timeout
+		check(desk.cue==g.world and song.playing and song.get_playback_position()>=saved-.04,"resume music "+str(id))

@@ -34,8 +34,8 @@
     {"type": "move", "x": 16897, "y": 724, "w": 222, "h": 60, "dx": 0, "dy": 57, "period": 221, "phase": 0},
     {"type": "land", "x": 17242, "y": 724, "w": 268, "h": 404},
     {"type": "land", "x": 17510, "y": 724, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 17596, "y": 69, "w": 846, "h": 60},
-    {"type": "crate", "x": 17842, "y": 7, "w": 60, "h": 62},
+    {"type": "ledge", "x": 17517, "y": -5710, "w": 391, "h": 74},
+    {"type": "floe", "x": 18051, "y": -5788, "w": 160, "h": 50, "period": 39},
     {"type": "ice", "x": 18667, "y": 748, "w": 361, "h": 404, "speed": 152},
     {"type": "ice", "x": 19201, "y": 729, "w": 378, "h": 404, "speed": 152},
     {"type": "ice", "x": 19752, "y": 753, "w": 395, "h": 404, "speed": 152},
@@ -77,7 +77,11 @@
     {"type": "prism", "x": 22124, "y": 831, "w": 124, "h": 39, "phase": 1, "link": "N3-prism"},
     {"type": "land", "x": 22523, "y": 753, "w": 305, "h": 404},
     {"type": "ledge", "x": 10111, "y": 967, "w": 114, "h": 52},
-    {"type": "amber", "x": 10321, "y": 647, "w": 68, "h": 176}
+    {"type": "amber", "x": 10321, "y": 647, "w": 68, "h": 176},
+    {"type": "ledge", "x": 18490, "y": -5878, "w": 152, "h": 50},
+    {"type": "floe", "x": 18791, "y": -5926, "w": 165, "h": 50, "period": 39},
+    {"type": "ledge", "x": 19193, "y": -5761, "w": 140, "h": 50},
+    {"type": "ledge", "x": 19509, "y": -5720, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "frost", "x": 2347, "y": 460, "w": 124, "h": 80},
@@ -91,7 +95,10 @@
     {"type": "thorn", "x": 23331, "y": 244, "w": 102, "h": 33},
     {"type": "boulder", "x": 6146, "y": 327, "w": 1645, "h": 202, "speed": 566, "dy": 235, "travel": 30},
     {"type": "saw", "x": 14013, "y": 675, "w": 54, "h": 54, "dy": 56, "period": 154},
-    {"type": "chain", "x": 22320, "y": 770, "w": 26, "h": 26, "travel": 158, "period": 186, "phase": 18, "speed": 1}
+    {"type": "chain", "x": 22320, "y": 770, "w": 26, "h": 26, "travel": 158, "period": 186, "phase": 18, "speed": 1},
+    {"type": "icicle", "x": 18270, "y": -6249, "w": 44, "h": 86, "dy": 398, "period": 34, "travel": 147},
+    {"type": "icicle", "x": 18990, "y": -6297, "w": 44, "h": 86, "dy": 398, "period": 34, "travel": 147},
+    {"type": "sanctuary", "x": 17517, "y": -6740, "w": 2475, "h": 1496, "period": 473, "text": "Les pas du chamois", "link": "Cœur"}
   ],
   "items": [
     {"type": "coin", "x": 494, "y": 497},
@@ -155,14 +162,14 @@
     {"type": "coin", "x": 16474, "y": 651},
     {"type": "coin", "x": 16528, "y": 731},
     {"type": "shard", "x": 17346, "y": 678},
-    {"type": "warp", "x": 17695, "y": 676, "to_x": 17686, "to_y": 69},
-    {"type": "secret", "x": 17999, "y": 29},
-    {"type": "life", "x": 18126, "y": 23},
-    {"type": "shard", "x": 17777, "y": 21},
-    {"type": "coin", "x": 17844, "y": 16},
-    {"type": "coin", "x": 17892, "y": 16},
-    {"type": "coin", "x": 17940, "y": 16},
-    {"type": "warp", "x": 18302, "y": 26, "to_x": 18327, "to_y": 724},
+    {"type": "warp", "x": 17695, "y": 676, "to_x": 17631, "to_y": -5710},
+    {"type": "secret", "x": 19626, "y": -5763, "requires": "Cœur"},
+    {"type": "life", "x": 19735, "y": -5767, "requires": "Cœur"},
+    {"type": "shard", "x": 17806, "y": -5756},
+    {"type": "coin", "x": 17671, "y": -5763},
+    {"type": "coin", "x": 17710, "y": -5768},
+    {"type": "coin", "x": 17749, "y": -5763},
+    {"type": "warp", "x": 19870, "y": -5763, "to_x": 18327, "to_y": 724},
     {"type": "coin", "x": 17756, "y": 676},
     {"type": "coin", "x": 17803, "y": 662},
     {"type": "coin", "x": 17850, "y": 650},
@@ -270,7 +277,12 @@
     {"type": "coin", "x": 9955, "y": 693},
     {"type": "coin", "x": 10005, "y": 683},
     {"type": "coin", "x": 9985, "y": 994},
-    {"type": "coin", "x": 10164, "y": 926}
+    {"type": "coin", "x": 10164, "y": 926},
+    {"type": "warp", "x": 17559, "y": -5759, "to_x": 17607, "to_y": 724, "text": "Retour"},
+    {"type": "wisp", "x": 18131, "y": -5829, "link": "Cœur", "value": 1},
+    {"type": "wisp", "x": 18566, "y": -5919, "link": "Cœur", "value": 2},
+    {"type": "wisp", "x": 18873, "y": -5967, "link": "Cœur", "value": 3},
+    {"type": "wisp", "x": 19263, "y": -5802, "link": "Cœur", "value": 4}
   ],
   "enemies": [
     {"type": "walk", "x": 2983, "y": 505, "travel": 43, "skin": 0},
@@ -289,6 +301,6 @@
     {"type": "guard", "x": 9662, "y": 881, "travel": 37, "skin": 2, "phase": 231}
   ],
   "goal": {"x": 28026, "y": 32},
-  "par": 160,
+  "par": 170,
   "legacy_rev": 2
 }

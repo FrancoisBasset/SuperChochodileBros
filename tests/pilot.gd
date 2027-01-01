@@ -77,6 +77,37 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"light":
+			buttons=0
+			if game.switches.has(target.channel):next()
+			elif h.face<0:horizontal=1
+			elif not (game.control.held & Drive.FIRE):buttons=Drive.FIRE
+		"pearl":
+			buttons=0
+			if game.switches.has(target.get("channel","")) or (target.get("limit",false) and close and absf(dy)<27):
+				next()
+			else:
+				if dy< -19:buttons=Drive.UP
+				if dy>21:buttons=Drive.DOWN
+				if absf(dy)>116 and absf(dx)<197:horizontal=_aim(dx*0.04)
+		"duel":
+			buttons=0
+			var guards:=game.sanctuary.wardens
+			var foe:Critter
+			for i in int(target.count):
+				if not guards[i].dead:
+					foe=guards[i]
+					break
+			if not foe:
+				next()
+			else:
+				var side:=signf(foe.pos.x-h.pos.x)
+				if h.face!=side:horizontal=side
+				elif absf(dx)<35:horizontal=0
+				if h.face!=side or h.charge<Runner.CHARGE_TICKS:buttons=Drive.FIRE
+				elif foe.kind in ["hop","orbit","hound"]:
+					var dy_enemy:=h.pos.y-foe.pos.y
+					if dy_enemy>54 and age%73<59:buttons=Drive.FIRE
 		"petals":
 			buttons=0
 			var index:=int(target.get("lotus",-1))
@@ -530,7 +561,7 @@ func battle() -> void:
 		return
 	if verbose and (b.stagger==19 or h.hit_stun==15 or b.transition==67 or b.timer==1):
 		print("BOSS ", game.t," ", b.action," ", b.hp, " hp=",h.hp, " angle=",h.face, " pos ",h.pos)
-	var distance:int=[372,372,372,372,372,372,444,420,558,621][b.world]
+	var distance:int=[372,372,372,372,372,372,444,420,558,501][b.world]
 	if b.world==9 and not game.fresh:distance=717
 	var target := b.anchor.x - (distance+variant*24)
 	# Judge the lead from a visible position and the wind-up. Keep the

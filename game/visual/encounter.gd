@@ -45,6 +45,11 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 					c.draw_polyline(a,Ink.NAVY,9,true)
 					c.draw_polyline(a,Ink.HONEY,5,true)
 			continue
+		if g.in_room() and foe.channel==g.sanctuary.channel:
+			var p:=at-Vector2(0,(142 if foe.telegraph else 109)+4*sin(phase))
+			var chevrons:=PackedVector2Array([p+Vector2(-11,-9),p,p+Vector2(11,-9)])
+			c.draw_polyline(chevrons,Ink.NAVY,9,true)
+			c.draw_polyline(chevrons,Ink.HONEY,5,true)
 		var hover := foe.skin==1
 		var n := g.world%5*3+foe.skin
 		var color := Ink.RED if foe.hit>0 else Ink.WHITE

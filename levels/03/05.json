@@ -28,9 +28,9 @@
     {"type": "land", "x": 9832, "y": 570, "w": 198, "h": 408},
     {"type": "ledge", "x": 9392, "y": 695, "w": 132, "h": 50},
     {"type": "land", "x": 10030, "y": 570, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 10116, "y": -85, "w": 846, "h": 60},
-    {"type": "glass", "x": 10352, "y": -147, "w": 60, "h": 62},
-    {"type": "glass", "x": 10565, "y": -147, "w": 60, "h": 62},
+    {"type": "ledge", "x": 10037, "y": -5710, "w": 1264, "h": 52},
+    {"type": "ledge", "x": 10381, "y": -5862, "w": 174, "h": 52},
+    {"type": "ledge", "x": 10649, "y": -6011, "w": 174, "h": 52},
     {"type": "land", "x": 11071, "y": 570, "w": 283, "h": 404},
     {"type": "land", "x": 13214, "y": 570, "w": 430, "h": 404},
     {"type": "ledge", "x": 13778, "y": 468, "w": 165, "h": 60},
@@ -81,7 +81,9 @@
     {"type": "spring", "x": 17158, "y": 267, "w": 149, "h": 56},
     {"type": "ledge", "x": 17388, "y": 47, "w": 192, "h": 44},
     {"type": "recoil", "x": 17754, "y": 267, "w": 175, "h": 40, "dx": 54, "dy": 95},
-    {"type": "land", "x": 18249, "y": 570, "w": 305, "h": 404}
+    {"type": "land", "x": 18249, "y": 570, "w": 305, "h": 404},
+    {"type": "ledge", "x": 10918, "y": -5864, "w": 174, "h": 52},
+    {"type": "ledge", "x": 11301, "y": -5710, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "mist", "x": 10134, "y": 411, "w": 195, "h": 170},
@@ -90,7 +92,8 @@
     {"type": "chain", "x": 17956, "y": 205, "w": 26, "h": 26, "travel": 117, "period": 193, "phase": 14, "speed": 1},
     {"type": "lotus", "x": 8224, "y": 317, "w": 150, "h": 150, "a": -42, "travel": 58, "period": 186, "phase": 77, "speed": 1009, "link": "L19-0"},
     {"type": "lotus", "x": 8614, "y": 78, "w": 150, "h": 150, "a": 16, "travel": 58, "period": 197, "phase": 144, "speed": 1043, "link": "L19-1", "dx": 16, "dy": 58},
-    {"type": "lotus", "x": 9071, "y": 309, "w": 150, "h": 150, "a": -17, "travel": 58, "period": 186, "phase": 25, "speed": 1009, "link": "L19-2", "dx": 16, "dy": 58}
+    {"type": "lotus", "x": 9071, "y": 309, "w": 150, "h": 150, "a": -17, "travel": 58, "period": 186, "phase": 25, "speed": 1009, "link": "L19-2", "dx": 16, "dy": 58},
+    {"type": "sanctuary", "x": 10037, "y": -6740, "w": 1747, "h": 1496, "period": 540, "text": "L’échelle des trois lunes", "link": "Cœur", "requires": "S1+S2+S3"}
   ],
   "items": [
     {"type": "coin", "x": 675, "y": 455},
@@ -138,14 +141,14 @@
     {"type": "shard", "x": 9741, "y": 525},
     {"type": "coin", "x": 9839, "y": 523},
     {"type": "coin", "x": 9894, "y": 523},
-    {"type": "warp", "x": 10215, "y": 522, "to_x": 10206, "to_y": -85},
-    {"type": "secret", "x": 10519, "y": -125},
-    {"type": "life", "x": 10646, "y": -131},
-    {"type": "shard", "x": 10297, "y": -133},
-    {"type": "coin", "x": 10364, "y": -138},
-    {"type": "coin", "x": 10412, "y": -138},
-    {"type": "coin", "x": 10460, "y": -138},
-    {"type": "warp", "x": 10822, "y": -128, "to_x": 10847, "to_y": 570},
+    {"type": "warp", "x": 10215, "y": 522, "to_x": 10151, "to_y": -5710},
+    {"type": "secret", "x": 11418, "y": -5753, "requires": "Cœur"},
+    {"type": "life", "x": 11527, "y": -5757, "requires": "Cœur"},
+    {"type": "shard", "x": 10326, "y": -5756},
+    {"type": "coin", "x": 10191, "y": -5763},
+    {"type": "coin", "x": 10230, "y": -5768},
+    {"type": "coin", "x": 10269, "y": -5763},
+    {"type": "warp", "x": 11662, "y": -5753, "to_x": 10847, "to_y": 570},
     {"type": "coin", "x": 10276, "y": 522},
     {"type": "coin", "x": 10323, "y": 508},
     {"type": "coin", "x": 10370, "y": 496},
@@ -231,7 +234,11 @@
     {"type": "coin", "x": 8844, "y": 207},
     {"type": "coin", "x": 8918, "y": 244},
     {"type": "coin", "x": 8991, "y": 280},
-    {"type": "coin", "x": 9457, "y": 639}
+    {"type": "coin", "x": 9457, "y": 639},
+    {"type": "warp", "x": 10079, "y": -5759, "to_x": 10127, "to_y": 570, "text": "Retour"},
+    {"type": "rune", "x": 10468, "y": -5908, "link": "S1", "value": 1},
+    {"type": "rune", "x": 10736, "y": -6057, "link": "S2", "value": 2, "requires": "S1", "text": "Touche les runes dans l’ordre."},
+    {"type": "rune", "x": 11005, "y": -5910, "link": "S3", "value": 3, "requires": "S2", "text": "Touche les runes dans l’ordre."}
   ],
   "enemies": [
     {"type": "shoot", "x": 4524, "y": 494, "travel": 86, "skin": 2},
@@ -243,6 +250,6 @@
     {"type": "orbit", "x": 17658, "y": 158, "travel": 78, "skin": 1}
   ],
   "goal": {"x": 25112, "y": 564},
-  "par": 155,
+  "par": 168,
   "legacy_rev": 2
 }

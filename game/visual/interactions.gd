@@ -154,7 +154,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				if not has_volume:_spikes(c,b,f.type=="thorn")
 			"lava":
 				_lava(c,b)
-			_:
+			"steam","storm","geyser","meteor","laser","jet":
 				_timed(c,f,b)
 
 func _lotus(c:Ink,f:Dictionary,i:int,p:Vector2)->void:
@@ -385,6 +385,18 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 		if taken and k not in KEEP:
 			continue
 		var sway:=sin(c.clock*3.2+at.x*0.012)
+		if k=="wisp":
+			if g.sanctuary:_wisp(c,p,item,volume)
+			continue
+		if k in ["secret","life"] and g.locked(item):
+			c.glow(p,64,Color("be73ff6c"))
+			if k=="life":
+				c.icon(k,p,44,Color("a7aad867"))
+				c.icon("lock",p+Vector2(14,12),29)
+			else:
+				c.sprite("treasures",g.world+10,p,48,Color("bfb2ee98"))
+				c.icon("lock",p+Vector2(1,-38),30)
+			continue
 		if volume and k in ["sign","checkpoint","portal","warp"]:
 			_portal(c,k,p,i)
 		elif k in HARDWARE:
@@ -457,10 +469,26 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			var size := 34 if k=="shard" else 47
 			c.glow(p,45,Color("beffef94"))
 			c.icon(k,p+Vector2(0,5*sway),size,Ink.WHITE,sway*0.09)
-		if not taken and k in NAMES and absf(p.x+o.x-g.hero.pos.x)<284 and g.near!=i:
+		if not taken and k in NAMES and p.distance_to(g.hero.center()-o)<284 and g.near!=i:
 			var pos:=p-Vector2(0,98 if k in ["portal","warp"] else 75)
 			c.pill(pos,Vector2(78,26),Color(Ink.DARK,0.8),11)
 			c.txt(NAMES[k],pos,14,Ink.MILK,false)
+
+func _wisp(c:Ink,p:Vector2,item:Dictionary,volume:bool)->void:
+	var hall:=g.sanctuary
+	if hall.solved or hall.progress>=int(item.value):return
+	var next_in_line:=int(item.value)==hall.progress+1
+	if not volume:c.icon("star",p,48,Ink.MINT)
+	var here:=p-Vector2(0,58)
+	var tint:=Ink.MINT if next_in_line else Color("c2cdf3")
+	if next_in_line:
+		c.glow(p,85,Color("5afebe77"))
+		var t:=c.clock*2.7
+		for j in 3:
+			c.starlet(p+Vector2.from_angle(t+j*TAU/3)*36,5,Ink.WHITE,c.clock*3)
+	c.draw_circle(here,18,Ink.NAVY,true,-1,true)
+	c.draw_arc(here,17,0,TAU,33,tint,3,true)
+	c.txt(str(int(item.value)),here,19,tint)
 
 func _boulders(c:Ink,o:Vector2,volume:bool)->void:
 	for index in g.chases:

@@ -155,7 +155,7 @@
     {"type": "coin", "x": 19606, "y": 341},
     {"type": "coin", "x": 19656, "y": 341},
     {"type": "coin", "x": 19706, "y": 373},
-    {"type": "beacon", "x": 327, "y": 462, "text": "Sous le toit de glace, glisse et saute avant le vide.", "value": 100},
+    {"type": "beacon", "x": 327, "y": 462, "text": "Glisse sous le toit. Sur la glace, saute avant le vide.", "value": 100},
     {"type": "coin", "x": 1053, "y": 389},
     {"type": "beacon", "x": 7783, "y": 421, "text": "La glace se fend. Garde ton élan pour le prochain saut.", "value": 100},
     {"type": "coin", "x": 8280, "y": 314},

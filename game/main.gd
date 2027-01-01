@@ -19,7 +19,6 @@ var active:=true
 var return_from_intro:="menu"
 var catalog:Array
 var awaiting_focus:=false
-var boss_music:=false
 var exiting:=false
 
 func _ready() -> void:
@@ -182,11 +181,9 @@ func _physics_process(_dt:float) -> void:
 	playfield.motion()
 	if water!=g.hero.swimming:mixer.effect("splash",1.14 if water else 1.0)
 	mixer.react(g,pad)
-	if g.boss:
-		var fighting:=g.boss.active and not g.boss.dead
-		if fighting!=boss_music:
-			boss_music=fighting
-			mixer.set_scene(g.world,fighting)
+	if g.boss or g.sanctuary:
+		var fighting:bool=g.boss!=null and g.boss.active and not g.boss.dead
+		mixer.set_scene(g.world,fighting,g.sanctuary)
 	for event in g.events:
 		match event[0]:
 			"checkpoint":
@@ -277,7 +274,6 @@ func _install() -> void:
 	ui.game=adventure
 	ui.loading_name=""
 	ui.paused_from=false
-	boss_music=false
 	mixer.set_scene(adventure.world)
 	playfield.bind(adventure,bank,journal,get_viewport_rect().size)
 	_show("play")

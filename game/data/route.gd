@@ -3,8 +3,8 @@ extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
 
@@ -67,6 +67,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	var rollers:=false
 	var targets:=false
 	var pulleys:={}
+	var room:Dictionary={}
 	var channels := {}
 	var gates := []
 	for key in ["surfaces","items","fields","enemies"]:
@@ -119,11 +120,15 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						errors.append("Numéro de rune manquant")
 					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong","target"] and obj.get("link","").strip_edges().is_empty():
 						errors.append("Circuit manquant pour "+obj.type)
+					if obj.type=="wisp" and (obj.get("link","").is_empty() or obj.get("value",0)<1 or obj.value!=int(obj.value)):
+						errors.append("Numéro ou circuit manquant pour la luciole")
 					if obj.type=="target":targets=true
 					if obj.type=="orb":orbs[obj.get("link","")]=true
 					if obj.type=="socket":sockets[obj.get("link","")]=true
 					if obj.get("requires",""):
-						if not obj.type in ["lever","rune","torch","plate","gong","key","switch"]:
+						if obj.type in ["secret","life"]:
+							dependencies.append(obj.requires)
+						elif not obj.type in ["lever","rune","torch","plate","gong","key","switch"]:
 							errors.append("Prérequis de circuit non pris en charge pour "+obj.type)
 						else:
 							dependencies.append(obj.requires)
@@ -139,6 +144,18 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"fields":
 					if obj.type in ["water","current","lagoon"] and (obj.get("w",0) < 120 or obj.get("h",0)<60):
 						errors.append("Bassin trop petit")
+					if obj.type=="sanctuary":
+						if room or obj.get("link","").strip_edges().is_empty() or "+" in obj.get("link",""):
+							errors.append("Un seul sanctuaire avec un identifiant unique est autorisé")
+						elif obj.w<423 or obj.h<526 or obj.get("period",540)<120:
+							errors.append("Salle trop petite ou durée inférieure à deux secondes")
+						else:
+							room=obj
+							channels[room.link]=true
+							if room.get("requires",""):
+								for condition in room.requires.split("+"):
+									dependencies.append(condition)
+									if condition==room.link:errors.append("Le sanctuaire dépend de lui-même")
 					if obj.type=="lotus":
 						if obj.w!=obj.h or obj.w<112 or obj.w>216 or obj.get("period",216)<64:
 							errors.append("Un lotus nécessite un diamètre de 112 à 216 et une période d’au moins 64")
@@ -166,6 +183,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 			errors.append("Les deux plateaux doivent partager vitesse et course")
 		if minf(a.x+a.w,b.x+b.w)>=maxf(a.x,b.x):
 			errors.append("Sépare les deux plateaux de la poulie "+line)
+	if errors.is_empty():
+		_check_room(d,room,errors)
 	if targets and not rollers:errors.append("Ajoute un Roulon pour viser la cible")
 	for line in gates:
 		for link in line.split("+"):
@@ -211,3 +230,37 @@ static func summary(d: Dictionary) -> Dictionary:
 		if item.type=="coin":coins+=1
 		if item.type=="shard":shards+=1
 	return {"name":d.name,"par":int(d.par),"hint":d.hint,"length":roundi(d.goal.x),"coins":coins,"shards":shards}
+
+static func _check_room(d:Dictionary,room:Dictionary,errors:PackedStringArray)->void:
+	var area:=box(room) if room else Rect2()
+	var enters:=false
+	var leaves:=false
+	var numbers:={}
+	var enemies:=0
+	var prize:=false
+	for entry in d.items:
+		var within:=area.has_point(point(entry))
+		if entry.type=="wisp":
+			if not within or entry.link!=room.link or numbers.has(int(entry.value)):
+				errors.append("Luciole hors du sanctuaire, circuit différent ou numéro en double")
+			numbers[int(entry.value)]=true
+		if not room:continue
+		if entry.type=="checkpoint" and within:errors.append("Place le drapeau hors du sanctuaire")
+		if entry.type in ["warp","portal"]:
+			var dest:=area.has_point(Vector2(entry.to_x,entry.to_y))
+			enters=enters or (dest and not within)
+			leaves=leaves or (within and not dest)
+		if entry.type=="secret" and within and entry.get("requires","")==room.link:prize=true
+	if not room:return
+	for actor in d.enemies:
+		if actor.get("link","")==room.link and actor.type not in ["beat","roller"]:
+			enemies+=1
+			if not area.has_point(point(actor)):errors.append("Garde hors du sanctuaire")
+	for i in numbers.size():
+		if not numbers.has(i+1):
+			errors.append("Numérote les lucioles de 1 à %d"%numbers.size())
+			break
+	if not (enters and leaves and prize):
+		errors.append("Sanctuaire incomplet • entrée, sortie ou relique à lier")
+	if not (numbers or enemies or room.get("requires","")):
+		errors.append("Sanctuaire incomplet • définis un objectif")

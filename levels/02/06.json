@@ -34,8 +34,8 @@
     {"type": "move", "x": 14052, "y": 74, "w": 164, "h": 60, "dx": 28, "dy": -61, "period": 242, "phase": 50},
     {"type": "land", "x": 14331, "y": 74, "w": 268, "h": 404},
     {"type": "land", "x": 14599, "y": 74, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 14685, "y": -581, "w": 846, "h": 60},
-    {"type": "crate", "x": 14931, "y": -643, "w": 60, "h": 62},
+    {"type": "ledge", "x": 14606, "y": -5710, "w": 391, "h": 74},
+    {"type": "ledge", "x": 15036, "y": -5636, "w": 192, "h": 50},
     {"type": "land", "x": 15640, "y": 74, "w": 224, "h": 404},
     {"type": "ledge", "x": 15784, "y": -204, "w": 338, "h": 60},
     {"type": "land", "x": 16122, "y": -204, "w": 784, "h": 404},
@@ -61,7 +61,11 @@
     {"type": "cart", "x": 11993, "y": -185, "w": 207, "h": 45, "dx": 912, "dy": -185, "period": 187},
     {"type": "land", "x": 13270, "y": -226, "w": 305, "h": 404},
     {"type": "gate", "x": 16746, "y": -716, "w": 44, "h": 512, "link": "Cible-33"},
-    {"type": "stone", "x": 16446, "y": -273, "w": 65, "h": 69}
+    {"type": "stone", "x": 16446, "y": -273, "w": 65, "h": 69},
+    {"type": "move", "x": 15363, "y": -5766, "w": 184, "h": 50, "dy": 33, "period": 210, "phase": 42},
+    {"type": "ledge", "x": 15632, "y": -5655, "w": 197, "h": 50},
+    {"type": "ledge", "x": 15955, "y": -5838, "w": 172, "h": 50},
+    {"type": "ledge", "x": 16226, "y": -5739, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "current", "x": 3334, "y": 464, "w": 940, "h": 276, "force": 97},
@@ -74,7 +78,10 @@
     {"type": "water", "x": 18946, "y": -240, "w": 963, "h": 376, "force": 0},
     {"type": "vine", "x": 20243, "y": -566, "w": 93, "h": 388},
     {"type": "current", "x": 6679, "y": 398, "w": 1081, "h": 380, "force": 108},
-    {"type": "chain", "x": 12539, "y": -516, "w": 26, "h": 26, "travel": 142, "period": 295, "phase": 42, "speed": 1}
+    {"type": "chain", "x": 12539, "y": -516, "w": 26, "h": 26, "travel": 142, "period": 295, "phase": 42, "speed": 1},
+    {"type": "thorn", "x": 15238, "y": -5601, "w": 146, "h": 52},
+    {"type": "thorn", "x": 15838, "y": -5620, "w": 132, "h": 52},
+    {"type": "sanctuary", "x": 14606, "y": -6740, "w": 2103, "h": 1496, "period": 505, "text": "Les quatre nids", "link": "Cœur"}
   ],
   "items": [
     {"type": "coin", "x": 490, "y": 479},
@@ -137,14 +144,14 @@
     {"type": "coin", "x": 11900, "y": -362},
     {"type": "coin", "x": 11961, "y": -322},
     {"type": "shard", "x": 14435, "y": 28},
-    {"type": "warp", "x": 14784, "y": 26, "to_x": 14775, "to_y": -581},
-    {"type": "secret", "x": 15088, "y": -621},
-    {"type": "life", "x": 15215, "y": -627},
-    {"type": "shard", "x": 14866, "y": -629},
-    {"type": "coin", "x": 14933, "y": -634},
-    {"type": "coin", "x": 14981, "y": -634},
-    {"type": "coin", "x": 15029, "y": -634},
-    {"type": "warp", "x": 15391, "y": -624, "to_x": 15416, "to_y": 74},
+    {"type": "warp", "x": 14784, "y": 26, "to_x": 14720, "to_y": -5710},
+    {"type": "secret", "x": 16343, "y": -5782, "requires": "Cœur"},
+    {"type": "life", "x": 16452, "y": -5786, "requires": "Cœur"},
+    {"type": "shard", "x": 14895, "y": -5756},
+    {"type": "coin", "x": 14760, "y": -5763},
+    {"type": "coin", "x": 14799, "y": -5768},
+    {"type": "coin", "x": 14838, "y": -5763},
+    {"type": "warp", "x": 16587, "y": -5782, "to_x": 15416, "to_y": 74},
     {"type": "coin", "x": 14845, "y": 26},
     {"type": "coin", "x": 14892, "y": 12},
     {"type": "coin", "x": 14939, "y": 0},
@@ -208,7 +215,12 @@
     {"type": "coin", "x": 12780, "y": -373},
     {"type": "coin", "x": 12894, "y": -396},
     {"type": "target", "x": 16614, "y": -339, "link": "Cible-33"},
-    {"type": "beacon", "x": 16140, "y": -242, "text": "Plonge sur le Roulon ou tire avec Feu chargé.", "value": 114}
+    {"type": "beacon", "x": 16140, "y": -242, "text": "Plonge sur le Roulon ou tire avec Feu chargé.", "value": 114},
+    {"type": "warp", "x": 14648, "y": -5759, "to_x": 14696, "to_y": 74, "text": "Retour"},
+    {"type": "wisp", "x": 15132, "y": -5677, "link": "Cœur", "value": 1},
+    {"type": "wisp", "x": 15455, "y": -5807, "link": "Cœur", "value": 2},
+    {"type": "wisp", "x": 15730, "y": -5696, "link": "Cœur", "value": 3},
+    {"type": "wisp", "x": 16041, "y": -5879, "link": "Cœur", "value": 4}
   ],
   "enemies": [
     {"type": "float", "x": 3660, "y": 576, "travel": 94, "skin": 1},
@@ -224,6 +236,6 @@
     {"type": "roller", "x": 16332, "y": -204, "travel": 14, "skin": 0, "speed": 45}
   ],
   "goal": {"x": 20954, "y": -482},
-  "par": 135,
+  "par": 145,
   "legacy_rev": 2
 }

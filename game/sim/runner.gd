@@ -94,6 +94,37 @@ func body() -> Rect2:
 func center() -> Vector2:
 	return pos-Vector2(0,height()*0.5)
 
+## Crossing a portal releases every hold but preserves damage, power-ups
+## and the carried orb. A destination cannot inherit a slide or a dive.
+func arrive(where:Vector2,terrain:Terrain)->void:
+	pos=where
+	vel=Vector2.ZERO
+	ground=terrain.on_surface(where)
+	_reset_motion()
+	ignore=null
+	climbing=false
+	swing=-1
+	bud=-1
+	pollen=0
+	pollination=0
+	rail=-1
+	latch=0
+	planet=-1
+	repel=0
+	angle=0
+	surge=0
+	gliding=false
+	swimming=false
+	jumping=0
+	grace=6 if ground else 0
+	dashes=1
+	spring=0
+	momentum=0
+	buffer=0
+	hit_stun=0
+	warp=26
+	invul=maxi(36,invul)
+
 func spawn(where: Vector2, terrain: Terrain) -> void:
 	pos = where
 	vel = Vector2.ZERO

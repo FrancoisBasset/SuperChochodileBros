@@ -33,9 +33,9 @@
     {"type": "crumble", "x": 13492, "y": 1234, "w": 160, "h": 60, "phase": 348, "period": 214},
     {"type": "land", "x": 13774, "y": 1234, "w": 281, "h": 404},
     {"type": "land", "x": 14055, "y": 1234, "w": 1041, "h": 404},
-    {"type": "ledge", "x": 14141, "y": 579, "w": 846, "h": 60},
-    {"type": "glass", "x": 14377, "y": 517, "w": 60, "h": 62},
-    {"type": "glass", "x": 14590, "y": 517, "w": 60, "h": 62},
+    {"type": "ledge", "x": 14062, "y": -5710, "w": 1030, "h": 52},
+    {"type": "stone", "x": 14943, "y": -5970, "w": 57, "h": 260},
+    {"type": "ledge", "x": 15261, "y": -5710, "w": 824, "h": 52},
     {"type": "ice", "x": 15212, "y": 1258, "w": 327, "h": 404, "speed": 152},
     {"type": "ice", "x": 15712, "y": 1239, "w": 344, "h": 404, "speed": 152},
     {"type": "ice", "x": 16229, "y": 1263, "w": 361, "h": 404, "speed": 152},
@@ -73,7 +73,13 @@
     {"type": "floe", "x": 20673, "y": 1102, "w": 159, "h": 47, "period": 37},
     {"type": "land", "x": 21092, "y": 1263, "w": 305, "h": 404},
     {"type": "ledge", "x": 7856, "y": 1270, "w": 114, "h": 52},
-    {"type": "amber", "x": 8066, "y": 950, "w": 68, "h": 176}
+    {"type": "amber", "x": 8066, "y": 950, "w": 68, "h": 176},
+    {"type": "crust", "x": 15604, "y": -5851, "w": 178, "h": 47},
+    {"type": "amber", "x": 15847, "y": -5796, "w": 66, "h": 86},
+    {"type": "ledge", "x": 16254, "y": -5710, "w": 823, "h": 52},
+    {"type": "ceiling", "x": 16509, "y": -5943, "w": 231, "h": 195},
+    {"type": "crate", "x": 16863, "y": -5780, "w": 59, "h": 70},
+    {"type": "ledge", "x": 17077, "y": -5710, "w": 483, "h": 69}
   ],
   "fields": [
     {"type": "meteor", "x": 2761, "y": 87, "w": 60, "h": 60, "period": 148, "phase": 0, "travel": 390},
@@ -90,7 +96,8 @@
     {"type": "icicle", "x": 1238, "y": 165, "w": 61, "h": 130, "dy": 205, "travel": 167, "period": 25},
     {"type": "icicle", "x": 1490, "y": 138, "w": 61, "h": 148, "dy": 214, "travel": 171, "period": 25},
     {"type": "icicle", "x": 2145, "y": 57, "w": 52, "h": 105, "dy": 377, "period": 31, "travel": 145},
-    {"type": "chain", "x": 20908, "y": 1228, "w": 26, "h": 26, "travel": 149, "period": 186, "phase": 67, "speed": -1}
+    {"type": "chain", "x": 20908, "y": 1228, "w": 26, "h": 26, "travel": 149, "period": 186, "phase": 67, "speed": -1},
+    {"type": "sanctuary", "x": 14062, "y": -6740, "w": 3498, "h": 1496, "period": 540, "text": "La cloche prisonnière", "link": "Cœur", "requires": "S1+S2+S3"}
   ],
   "items": [
     {"type": "coin", "x": 487, "y": 436},
@@ -149,14 +156,14 @@
     {"type": "coin", "x": 12945, "y": 1155},
     {"type": "coin", "x": 13252, "y": 1114},
     {"type": "coin", "x": 13572, "y": 1191},
-    {"type": "warp", "x": 14240, "y": 1186, "to_x": 14231, "to_y": 579},
-    {"type": "secret", "x": 14544, "y": 539},
-    {"type": "life", "x": 14671, "y": 533},
-    {"type": "shard", "x": 14322, "y": 531},
-    {"type": "coin", "x": 14389, "y": 526},
-    {"type": "coin", "x": 14437, "y": 526},
-    {"type": "coin", "x": 14485, "y": 526},
-    {"type": "warp", "x": 14847, "y": 536, "to_x": 14872, "to_y": 1234},
+    {"type": "warp", "x": 14240, "y": 1186, "to_x": 14176, "to_y": -5710},
+    {"type": "secret", "x": 17194, "y": -5753, "requires": "Cœur"},
+    {"type": "life", "x": 17303, "y": -5757, "requires": "Cœur"},
+    {"type": "shard", "x": 14351, "y": -5756},
+    {"type": "coin", "x": 14216, "y": -5763},
+    {"type": "coin", "x": 14255, "y": -5768},
+    {"type": "coin", "x": 14294, "y": -5763},
+    {"type": "warp", "x": 17438, "y": -5753, "to_x": 14872, "to_y": 1234},
     {"type": "coin", "x": 14301, "y": 1186},
     {"type": "coin", "x": 14348, "y": 1172},
     {"type": "coin", "x": 14395, "y": 1160},
@@ -229,7 +236,7 @@
     {"type": "coin", "x": 11754, "y": 903},
     {"type": "coin", "x": 11805, "y": 894},
     {"type": "coin", "x": 11856, "y": 915},
-    {"type": "beacon", "x": 19652, "y": 1225, "text": "Sous le toit de glace, glisse et saute avant le vide.", "value": 100},
+    {"type": "beacon", "x": 19652, "y": 1225, "text": "Glisse sous le toit. Sur la glace, saute avant le vide.", "value": 100},
     {"type": "coin", "x": 20303, "y": 1152},
     {"type": "coin", "x": 20356, "y": 1138},
     {"type": "coin", "x": 20409, "y": 1152},
@@ -241,7 +248,12 @@
     {"type": "coin", "x": 7728, "y": 960},
     {"type": "coin", "x": 7778, "y": 962},
     {"type": "coin", "x": 7739, "y": 1299},
-    {"type": "coin", "x": 7909, "y": 1229}
+    {"type": "coin", "x": 7909, "y": 1229},
+    {"type": "warp", "x": 14104, "y": -5759, "to_x": 14152, "to_y": 1234, "text": "Retour"},
+    {"type": "mirror", "x": 14834, "y": -5742, "a": 1},
+    {"type": "torch", "x": 14834, "y": -6008, "link": "S1"},
+    {"type": "plate", "x": 15693, "y": -5719, "link": "S2"},
+    {"type": "gong", "x": 16646, "y": -5729, "link": "S3"}
   ],
   "enemies": [
     {"type": "walk", "x": 15924, "y": 1239, "travel": 43, "skin": 0},
@@ -253,6 +265,6 @@
     {"type": "guard", "x": 7385, "y": 1155, "travel": 37, "skin": 2, "phase": 231}
   ],
   "goal": {"x": 24714, "y": 1084},
-  "par": 145,
+  "par": 164,
   "legacy_rev": 1
 }

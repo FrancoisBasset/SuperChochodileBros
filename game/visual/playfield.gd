@@ -29,6 +29,8 @@ var size:=Vector2(1280,720)
 var victory_time:=0
 var _victory_elapsed:=0.0
 var sparkle := 0
+var arrival:=-30
+var arrival_pos:=Vector2.ZERO
 
 func _init() -> void:
 	sky.show_behind_parent=true
@@ -60,6 +62,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	interaction.has_volume=true
 	actors=Encounter.new(g)
 	victory_time=0
+	arrival=-30
 	_victory_elapsed=0
 	sparkle=0
 	size=screen
@@ -78,6 +81,9 @@ func motion() -> void:
 	trails.consume(g.events,horizon.colors[5])
 	for event in g.events:
 		if event[0]=="fire" or event[0]=="nova":sparkle=8
+		if event[0]=="arrive":
+			arrival=g.time
+			arrival_pos=g.hero.center()
 	sparkle=maxi(0,sparkle-1)
 	if g.hero.ground and absf(g.hero.vel.x)>280 and g.t%9==0:
 		trails.spray(g.hero.pos-Vector2(21*g.hero.face,2),2,horizon.colors[0],"dust",0.31)
@@ -192,7 +198,8 @@ func _draw() -> void:
 	if not g:
 		return
 	var o:=camera.offset
-	horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x,true)
+	if g.in_room():Cloister.backdrop(self,o,size,g,low)
+	else:horizon.background(self,o,size,low,g.hero.pos.x/g.stage.goal.x,true)
 	if g.boss and g.boss.active:
 		actors.arena(self,o,size,low)
 	if depth_stage:
@@ -208,9 +215,11 @@ func _draw() -> void:
 	actors.projectiles(self,o,size)
 	actors.outline(self,o)
 	interaction.draw_fields(self,o,size,true)
-	if not low:
+	if not low and not g.in_room():
 		horizon.near(self,o,size)
 	trails.draw(self,o,Rect2(Vector2.ZERO,size))
+	if g.time>=arrival and g.time<arrival+18:
+		Cloister.passage(self,arrival_pos-o,size,(g.time-arrival)/18.0,low)
 
 func _player(o: Vector2) -> void:
 	var h:=g.hero

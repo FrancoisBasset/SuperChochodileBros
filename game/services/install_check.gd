@@ -96,6 +96,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 				expected.append("ward_"+ritual)
 			expected.append_array(Diorama.EXTRAS.values())
 			expected.append_array(Diorama.BLOCKS.values())
+			expected.append_array(["tablet","arcade","pendant","rose_window","sunwheel","seal","wisp0","wisp1","wing0","wing1"])
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])
 			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])
 			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
@@ -145,7 +146,7 @@ func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 		verify(bank.textures.get(key) is Texture2D,key)
 	for file in ["notices/Godot-COPYRIGHT.txt","notices/Godot-LICENSE.txt","assets/fonts/Nunito-OFL.txt","assets/fonts/Fredoka-OFL.txt"]:
 		verify(FileAccess.file_exists("res://"+file),file)
-	for i in 12:
+	for i in 15:
 		inspect_stream("res://assets/music/%d.ogg"%i,true)
 	for i in 10:
 		inspect_stream("res://assets/sounds/amb%d.ogg"%i,true)
@@ -154,7 +155,7 @@ func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 		if not sounds.has(name):
 			inspect_stream("res://assets/sounds/%s.ogg"%name,false)
 			sounds[name]=true
-	verify(audio_count==46,"audio resources")
+	verify(audio_count==49,"audio resources")
 	verify(catalog.size()==100,"level index")
 	verify(Blaze.rules.size()==100,"challenge index")
 	for id in 100:

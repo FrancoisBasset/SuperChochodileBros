@@ -32,6 +32,7 @@ var ticks:=0
 var world:=-1
 var current:Terrain
 var arena:=false
+var interior:=false
 var ground:Array[Rect2]=[]
 var adornments:Array=[]
 var sparse:=false
@@ -71,6 +72,7 @@ func _init()->void:
 
 func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 	world=g.world
+	interior=g.in_room()
 	seed_id=g.id
 	common=art.textures.works
 	zone=art.textures["zone%d"%world]
@@ -81,7 +83,11 @@ func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 		var strength:=0.94 if i in [FOLIAGE,MIDDLE,DISTANCE] else (0.32 if i>=LOOT else 0.69)
 		var ambience:Vector3=Ember.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
 		if i in [FOLIAGE,MIDDLE,DISTANCE]:ambience*=1-light.dark*0.13
-		m.set_shader_parameter("fog_color",fog_light)
+		var tint:=fog_light
+		if interior and i in [FOLIAGE,MIDDLE,DISTANCE]:
+			tint=Skylight.rgb(Cloister.TINT[world])*0.78
+			ambience*=Vector3(0.7,0.65,0.82)
+		m.set_shader_parameter("fog_color",tint)
 		m.set_shader_parameter("sun",light.sun)
 		m.set_shader_parameter("fill",ambience)
 		m.set_shader_parameter("gleam",light.rim if world!=8 else Vector3(1.0,0.53,0.28))
@@ -141,7 +147,7 @@ func _index(g:Tour)->void:
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
 func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight)->void:
-	if world!=g.world or seed_id!=g.id or not common:_palette(g,art,light)
+	if world!=g.world or seed_id!=g.id or not common or interior!=g.in_room():_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
 	ticks=g.t
@@ -163,8 +169,10 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	paint[SOIL].set_shader_parameter("light_power",power)
 	var before:=active
 	active=0
-	_parallax()
-	_ground()
+	if g.in_room():Cloister.gallery(self,g.sanctuary)
+	else:
+		_parallax()
+		_ground()
 	_platforms()
 	_spoils(g)
 	_devices(g)
@@ -551,6 +559,9 @@ func _spoils(g:Tour)->void:
 	for i in g.data.items.size():
 		var item:Dictionary=g.data.items[i]
 		var key:String=item.type
+		if key=="wisp" and g.in_room():
+			Cloister.wisp(self,item,g.sanctuary)
+			continue
 		if key in ["star","portal","warp","checkpoint","sign"] and not g.taken.has(i):
 			var p:=Route.point(item)-o
 			if p.x< -106 or p.x>view.x+96 or p.y< -70 or p.y>view.y+159:continue

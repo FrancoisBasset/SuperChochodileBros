@@ -25,6 +25,11 @@ func _init(level: Dictionary) -> void:
 	left = start.x - 110
 	right = goal.x + 168
 	world = floori(level.id / 10.0)
+	var room:=Rect2()
+	for field in level.fields:
+		if field.type=="sanctuary":
+			room=Route.box(field)
+			break
 	var pairs:={}
 	for o in level.surfaces:
 		var s := Platform.new(o,all.size())
@@ -37,7 +42,7 @@ func _init(level: Dictionary) -> void:
 		var a := s.rect.position.x - absf(s.motion.x)
 		var b := s.rect.end.x + absf(s.motion.x)
 		_store(_cells, a-80,b+80,s)
-		if s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache"]:
+		if not room.has_point(s.rect.position) and s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache"]:
 			for j in range(cell(a-230),cell(b+230)+1):
 				voids[j] = maxf(voids.get(j,-INF), maxf(s.rect.position.y,s.rect.position.y+s.rise) + absf(s.motion.y) + 375)
 	for i in level.fields.size():
@@ -46,15 +51,16 @@ func _init(level: Dictionary) -> void:
 		if f.type=="planet":margin+=119
 		if f.type=="chain":margin+=absf(f.get("travel",114))
 		if f.type=="icicle":margin+=absf(f.get("travel",235))
-		if f.type=="swing":
-			margin+=f.h
+		var local:=room.has_point(Route.point(f))
+		if f.type=="swing":margin+=f.h
+		if f.type=="swing" and not local:
 			for j in range(cell(f.x-margin),cell(f.x+f.w+margin)+1):
 				voids[j]=maxf(voids.get(j,-INF),f.y+f.h+416)
 		_store(_fields,f.x-margin,f.x+f.w+margin,i)
 		if f.type in ["water","current","lagoon"]:
 			var pool := Route.box(f)
 			pools.append(pool.grow_individual(-40,-36,-40,0))
-		if f.type in ["water","vine","wind","well","current","lagoon","rail","planet","nebula","lotus"]:
+		if not local and f.type in ["water","vine","wind","well","current","lagoon","rail","planet","nebula","lotus"]:
 			for j in range(cell(f.x),cell(f.x+f.w)+1):
 				voids[j] = maxf(voids.get(j,-INF), f.y + f.h + 180)
 	for i in level.items.size():
