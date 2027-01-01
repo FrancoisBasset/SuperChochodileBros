@@ -81,6 +81,11 @@ func _init(level: Dictionary, saved := {}, trial:=false) -> void:
 	if not trial and accepts(level,saved):
 		fresh=false
 		last_save = saved.duplicate(true)
+		if saved.rev!=_version:
+			# Items still have their original indices. Some crates and panes have
+			# become platforms underneath optional paths that must remain usable.
+			last_save.broken=last_save.broken.filter(func(i):return data.surfaces[int(i)].type in ["crate","glass","melt","crust"])
+			last_save.rev=_version
 		_restore(last_save)
 		time = int(saved.time)
 		deaths = int(saved.deaths)
@@ -119,8 +124,8 @@ func _create_stage() -> void:
 static func accepts(level: Dictionary,s: Dictionary) -> bool:
 	if not level.has_all(["id","enemies","surfaces","items"]) or s.get("id",-1)!=level.id:
 		return false
-	# v2 preserves each old object and index. Custom edits invalidate
-	# checkpoints unless a matching migration was explicitly supplied.
+	# Campaign edits preserve pickup and flag indices. Workshop integrations
+	# invalidate old checkpoints unless an explicit migration is supplied.
 	var version:=str(level.get("rev",1))
 	var previous:bool=level.has("legacy_rev") and s.get("rev","")==str(level.legacy_rev)
 	if s.get("rev","")!=version and not previous:
