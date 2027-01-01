@@ -373,6 +373,9 @@ func _showroom(c:Interface)->void:
 			dir=signf(c.fitting_angle)
 	elif turn>1.55:dir=-1.0
 	elif turn>.48:pose="look"
+	# Return to eye contact even from a selected running or sleeping preview.
+	# The stored pose and angle remain available on the next gesture.
+	if c.quiet>=Runner.LOOK_SECONDS:pose="look"
 	if pose=="win":s*=.88
 	elif pose=="run":s*=.94
 	suit=c.fitting

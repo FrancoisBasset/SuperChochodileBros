@@ -2,7 +2,7 @@
 
 [![Tests et compilation](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml/badge.svg?branch=master)](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml)
 
-**[Télécharger le jeu](https://github.com/FrancoisBasset/SuperChochodileBros/releases/latest)** · [Le regard en 20 secondes](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Regard.mp4) · [Voir les 10 mondes en vidéo](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Gameplay.mp4) · [Guide de poche](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Guide.pdf) · [Commandes](#commandes) · [Mondes](#les-dix-mondes) · [Créer un niveau](docs/Atelier.md) · [Changer les sprites](docs/Sprites.md) · [Compilation](docs/Compilation.md)
+**[Télécharger le jeu](https://github.com/FrancoisBasset/SuperChochodileBros/releases/latest)** · [Le regard en 20 secondes](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Regard.mp4) · [Voir les 10 mondes en vidéo](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Gameplay.mp4) · [Guide de poche](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Guide.pdf) · [Commandes](#commandes) · [Mondes](#les-dix-mondes) · [Créer un niveau](docs/Atelier.md) · [Changer les sprites](docs/Sprites.md) · [Compilation](docs/Compilation.md)
 
 ![Super Chochodile Bros, écran de démarrage animé](docs/images/titre.png)
 
@@ -10,7 +10,7 @@ Le Gobe-pont dévore la passerelle dans ton dos. Deux choix s’offrent à toi. 
 
 **Super Chochodile Bros** est un jeu de plateforme et d’aventure en 2,5D pour un joueur. Les applications natives fonctionnent en français, en paysage et hors connexion dès l’installation.
 
-La [version 2.1.0](docs/versions/2.1.0.md) donne à Chochodile **21 poses** tirées de sa nouvelle planche. Relâche les commandes pendant **10 secondes** et il te regarde. Sa petite tête à côté des cœurs se tourne aussi. Reprends la main et il repart aussitôt.
+La [version 2.1.1](docs/versions/2.1.1.md) donne à Chochodile **21 poses** tirées de sa nouvelle planche. Relâche les commandes pendant **10 secondes** et il te regarde. Son portrait près des cœurs se tourne aussi. Reprends la main et il repart aussitôt. Dans le vestiaire, le regard fonctionne aussi après une mise en veille, sans perdre ta pose ni ta tenue.
 
 Choisis l’Aventure pour explorer les **52 sanctuaires**, ou **Brasier** pour jouer avec une seule vie et un compte à rebours. La carte et les records te permettent de passer de l’un à l’autre.
 
@@ -20,16 +20,16 @@ Choisis l’Aventure pour explorer les **52 sanctuaires**, ou **Brasier** pour j
 
 ## Installer et jouer
 
-| Appareil | Version 2.1.0 | Installation |
+| Appareil | Version 2.1.1 | Installation |
 | --- | --- | --- |
-| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
-| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
-| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
-| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
+| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
+| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
+| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
+| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SuperChochodileBros-2.1.1-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
 
-**Mise à jour Android** — Si tu joues déjà à la version 1.0.0, 1.0.1 ou 2.0.0, ouvre le nouvel APK directement et choisis **Mettre à jour**. Garde l’application installée pour conserver ta sauvegarde.
+**Mise à jour Android** — Si tu joues déjà à la version 1.0.0, 1.0.1, 2.0.0 ou 2.1.0, ouvre le nouvel APK directement et choisis **Mettre à jour**. Garde l’application installée pour conserver ta sauvegarde.
 
-Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
+Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.1/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
 
 Pour commencer, choisis **Commencer → Jouer → En route !**. **Mondes** ouvre la carte des îles. **Guide → S’entraîner** propose 24 exercices avec des démonstrations au ralenti, également accessibles depuis la pause. Le jeu utilise le moteur natif Godot et se distribue par GitHub Releases. Il n’existe aucune cible navigateur, PWA ou GitHub Pages.
 
@@ -144,7 +144,7 @@ godot --path .
 | Rejouer la campagne au clavier, à la croix puis au stick simulés | `bash scripts/test.sh devices` |
 | Exécuter les suites logique, pièces et affichage en parallèle | `bash scripts/test.sh ci` |
 | Tester les sprites et les dix secondes d’attente sur les 100 départs | `godot --headless -s tests/sprites.gd` |
-| Reprendre les sauvegardes des versions 1.0.1 et 2.0.0 | `bash scripts/test_upgrade.sh 1.0.1` puis `bash scripts/test_upgrade.sh 2.0.0` |
+| Reprendre les sauvegardes des versions 1.0.1, 2.0.0 et 2.1.0 | `bash scripts/test_upgrade.sh 1.0.1`, `bash scripts/test_upgrade.sh 2.0.0`, `bash scripts/test_upgrade.sh 2.1.0` |
 | Exporter une cible | `bash scripts/export.sh Linux` ou `Windows`, `Android`, `iOS` |
 | Signer et valider l’APK | `bash scripts/sign_android.sh` avec les [variables privées](docs/Compilation.md#signature-android) |
 | Assembler les quatre paquets après signature | `python3 scripts/package.py` |
@@ -187,4 +187,4 @@ Décors, éléments graphiques et illustrations créés ou adaptés avec OpenAI 
 - [Godot Engine, licence MIT](notices/Godot-LICENSE.txt) et [composants tiers du moteur](notices/Godot-COPYRIGHT.txt).
 - [Fredoka](assets/fonts/Fredoka-OFL.txt) et [Nunito](assets/fonts/Nunito-OFL.txt), SIL Open Font License 1.1.
 
-[Nouveautés de la 2.1.0](docs/versions/2.1.0.md) · [Version 2.0.0](docs/versions/2.0.0.md) · [Notes de version 1.0.1](docs/versions/1.0.1.md) · [Version initiale 1.0.0](docs/versions/1.0.0.md)
+[Nouveautés de la 2.1.1](docs/versions/2.1.1.md) · [Version 2.1.0](docs/versions/2.1.0.md) · [Version 2.0.0](docs/versions/2.0.0.md) · [Notes de version 1.0.1](docs/versions/1.0.1.md) · [Version initiale 1.0.0](docs/versions/1.0.0.md)

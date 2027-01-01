@@ -103,6 +103,7 @@ func _start() -> void:
 				check(menu.scene.lead.frame==1,"native left profile in the collection")
 				await click("pose",screen)
 				check(menu.fitting_pose==1 and menu.fitting_angle==0,"running fitting preview")
+				await check_fitting_gaze()
 				await click("page/1",screen)
 				await capture("relics")
 				await click("page/2",screen)
@@ -569,6 +570,60 @@ func check_azure()->void:
 	await click("pause","pause")
 	await click("map","levels")
 	await click("home","menu")
+
+func check_fitting_gaze()->void:
+	# Interrupted fingers have no up event. Keep other fingers and the chosen
+	# preview, but release the lost contact before the system reuses that ID.
+	app.set_process(false)
+	var here:=menu.fitting_at
+	var rotate:Vector2=menu.hits.pose.get_center()
+	touch(2,here,true)
+	touch(3,rotate,true)
+	menu.tick(11.0)
+	check(menu.grabbing.has(2) and menu.holding.has(3) and not menu.quiet,"held preview")
+	var cancel:=InputEventScreenTouch.new()
+	cancel.index=2
+	cancel.canceled=true
+	app._input(cancel)
+	check(not menu.grabbing and menu.holding.has(3),"cancel just one finger")
+	menu.tick(11.0)
+	check(not menu.quiet,"remaining finger blocks preview gaze")
+	cancel.index=3
+	app._input(cancel)
+	check(not menu.holding and menu.fitting_pose==1,"cancelled button never fires")
+	menu.tick(599*Runner.STEP)
+	await frame()
+	check(menu.scene.lead.state=="run","keep chosen preview before timeout")
+	menu.tick(Runner.STEP)
+	await capture("showroom-look")
+	check(menu.scene.lead.frame==20 and menu.fitting_pose==1,"temporary gaze over running preview")
+	touch(2,rotate,true)
+	touch(2,rotate,false)
+	menu.tick(Runner.STEP)
+	check(menu.fitting_pose==2 and menu.scene.lead.state=="win","reuse cancelled finger immediately")
+	for suspended in [false,true]:
+		touch(8,here,true)
+		touch(9,rotate,true)
+		app._notification(Node.NOTIFICATION_APPLICATION_PAUSED if suspended else Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		check(not menu.grabbing and not menu.holding and not menu.sliding,"interrupted gestures released")
+		app._notification(Node.NOTIFICATION_APPLICATION_RESUMED if suspended else Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+		menu.tick(10.0)
+		check(menu.scene.lead.state=="look","gaze after resume")
+	var mouse:=InputEventMouseButton.new()
+	mouse.button_index=MOUSE_BUTTON_LEFT
+	mouse.position=here
+	mouse.pressed=true
+	app._input(mouse)
+	check(menu.grabbing.has(-1),"mouse grab")
+	mouse.pressed=false
+	mouse.canceled=true
+	app._input(mouse)
+	check(not menu.grabbing,"cancel mouse grab")
+	# Return to the preview the surrounding test selected.
+	menu.fitting_pose=1
+	menu.quiet=0.0
+	app.set_process(true)
+	await frame()
 
 func check_gaze()->void:
 	# Draw real frames either side of the threshold. Only the fixed simulation

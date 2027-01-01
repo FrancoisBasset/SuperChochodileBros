@@ -38,10 +38,11 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh ci
-      - name: Reprendre les 325 drapeaux des versions 1.0.1 et 2.0.0
+      - name: Reprendre les 325 drapeaux des versions 1.0.1, 2.0.0 et 2.1.0
         run: |
           bash scripts/test_upgrade.sh 1.0.1
           bash scripts/test_upgrade.sh 2.0.0
+          bash scripts/test_upgrade.sh 2.1.0
       - name: Compiler les quatre cibles
         run: bash scripts/export.sh
       - name: Exécuter le jeu assemblé pour Linux

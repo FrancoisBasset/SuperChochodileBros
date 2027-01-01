@@ -3,11 +3,12 @@
 # connection and in a new directory. Neither build opens a player's profile.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-edition=${1:-2.0.0}
+edition=${1:-2.1.0}
 case "$edition" in
     1.0.1) base=069a0e678d434f5441f432b9902cc19bb737dabc ;;
     2.0.0) base=3eafc893db56b70cb11983220f5040240220c198 ;;
-    *) echo "Usage: $0 [1.0.1|2.0.0]" >&2; exit 2 ;;
+    2.1.0) base=54e490a15aa585506c936e06e173928363018b3e ;;
+    *) echo "Usage: $0 [1.0.1|2.0.0|2.1.0]" >&2; exit 2 ;;
 esac
 engine=${GODOT:-godot}
 if ! git cat-file -e "$base^{commit}" 2>/dev/null; then

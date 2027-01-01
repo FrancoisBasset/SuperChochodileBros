@@ -1,4 +1,4 @@
-# Validation de Super Chochodile Bros 2.1.0
+# Validation de Super Chochodile Bros 2.1.1
 
 [Retour au jeu](../README.md) · [Exécutions GitHub Actions](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml) · [Compiler en local](Compilation.md)
 
@@ -21,7 +21,7 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 | [Collisions](../tests/collisions.gd) | 3 séries de 2 125 essais supplémentaires. Aucun échec sur 5 333 495 pas contrôlés, parcours de référence inclus. |
 | [Campagne continue](../tests/traversal.gd) | 100 victoires, 122 182 événements tactiles simulés, jusqu’à quatre contacts simultanés et 325 sauvegardes relues sur disque |
 | Autres commandes simulées | 100 victoires sur 100 au clavier, puis à la croix, puis au stick. Chaque passage envoie 121 842 événements en jeu et 340 contacts dans les menus. Le test du stick inclut 48 528 changements d’axe. |
-| [Interface](../tests/interface.gd) | 1 447 contrôles réussis par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
+| [Interface](../tests/interface.gd) | 1 524 contrôles par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
 | [Entraînement](../tests/practice.gd) | 24 exercices rejoués au clavier, au toucher et à la manette avec 312 événements simulés et 220 contrôles |
 | [Rendu](../tests/visual.gd) | 1 883 images échantillonnées dans les 100 niveaux, y compris les phases des gardiens et les changements rapides de monde |
 | [Atelier](../editor/workshop.gd) | Placement, duplication, suppression, annulation et modification des métadonnées. Sur une copie isolée des sources, intégration et vérification de la copie de secours pour les 100 emplacements. |
@@ -35,6 +35,10 @@ Le pilote termine l’Aventure en 586 558 pas de physique, soit 2 h 42 min 56 s 
 ## Le regard au bout de dix secondes
 
 Dans le test [des sprites](../tests/sprites.gd), chaque départ utilise les surfaces, les ennemis et le chronomètre du niveau chargé. Le héros reste de profil pendant les 599 premiers pas. Au pas 600, sa pose devient `look` sans changer sa position ni sa direction de tir. Le pilote attend encore douze pas puis vérifie que le premier saut déclenche immédiatement une impulsion vers le haut. Les tests de commandes couvrent aussi les deux directions opposées, les appuis brefs, les boutons maintenus, la zone morte du stick, la reprise après une pause et les tirs chargés.
+
+La 2.1.1 vérifie le vestiaire après une rotation du personnage. Relâcher le doigt, recevoir une annulation du système, passer en arrière-plan ou perdre le focus doivent tous libérer le geste. Après un geste annulé, le premier appui doit fonctionner et le délai doit repartir. Le test vérifie aussi qu’un second doigt posé sur une commande reste actif, qu’une annulation n’active aucun bouton et que la pose choisie reste disponible après le regard.
+
+![Chochodile face au joueur, avec le costume Soleil, après dix secondes dans le vestiaire](images/vestiaire.png)
 
 Les deux images suivantes proviennent du binaire Linux dans l’archive de distribution. Elles ont été enregistrées par le contrôle tactile, qui avance la simulation jusqu’aux deux pas à comparer. Le rendu peut tourner à une autre fréquence.
 
@@ -69,6 +73,8 @@ Le même test avec la révision `3eafc89` de la version 2.0.0 a validé **325 re
 
 Sur l’émulateur Android 12, la même installation est passée de la version 1.0.1 à la 2.0.0, puis à la 2.1.0. Les trois APK ont la même clé de signature. En mode avion, Android a accepté la mise à jour du code de version 3 au 4 en conservant la date de première installation. Le menu a retrouvé les six étoiles, les six fragments, le costume Éclaireur et le niveau 1-3, « Le verger suspendu ».
 
+Pour la 2.1.1, le test repart aussi de la 2.1.0 (`54e490a`). Le pilote a relu 325 sauvegardes et rejoint l’arrivée depuis chacun des 325 drapeaux sans décalage. Le pilote a joué 586 558 pas pour les sauvegardes et 998 155 pour les reprises.
+
 ## Rejouer contre un fantôme de la 2.0.0
 
 Le jeu Linux extrait de l’archive, sans option de diagnostic, a rouvert la copie d’un profil créé sur la version 2.0.0. Ce profil contenait un record de 28,28 secondes et 3 717 points au premier Brasier. La carte confirme ce record et le déblocage du 1-2. Au départ du 1-1, le fantôme a sauté sur la roue pendant que le héros attendait. Après dix secondes sur les 44 disponibles, seul le héros contrôlé s’est tourné de face. La flèche gauche et la touche Espace ont permis de repartir.
@@ -90,6 +96,7 @@ bash scripts/test.sh coins
 bash scripts/test.sh devices
 bash scripts/test_upgrade.sh 1.0.1
 bash scripts/test_upgrade.sh 2.0.0
+bash scripts/test_upgrade.sh 2.1.0
 godot --headless -s tests/sprites.gd
 godot --headless -s tests/collisions.gd -- 292045
 godot --headless -s tests/collisions.gd -- 148225
@@ -124,7 +131,7 @@ La syntaxe du dernier sélecteur est `identifiant:repère:pas` pour un point de 
 
 [Le contrôle des paquets](../scripts/check_exports.py) a retrouvé 439 ressources de jeu sur chaque plateforme, dont les 104 fichiers JSON, 68 scripts compilés, 49 sons, 22 bibliothèques 3D et 6 shaders. Il vérifie séparément le réglage de l’écran de démarrage d’iOS. Une copie isolée a reproduit le même exécutable Linux, les deux fichiers Windows, les 47 fichiers du projet Xcode et le contenu des 559 entrées de l’APK avant signature. La signature et les dates figurant dans les archives peuvent différer.
 
-Les [quatre exports issus de la compilation en ligne](https://github.com/FrancoisBasset/SuperChochodileBros/actions/runs/53119992181) ont la même empreinte de contenu que les paquets locaux. Dans les fichiers PCK Windows et iOS, les seuls écarts d’ordre concernent deux licences. Les données de ces licences sont identiques.
+Pour la version 2.1.0, les [quatre exports issus de la compilation en ligne](https://github.com/FrancoisBasset/SuperChochodileBros/actions/runs/53119992181) ont la même empreinte de contenu que les paquets locaux. Dans les fichiers PCK Windows et iOS, les seuls écarts d’ordre concernent deux licences. Les données de ces licences sont identiques.
 
 Sur des copies en mémoire, le contrôle a détecté la suppression d’un script, la modification de la carte, l’ajout d’une ressource étrangère et le changement des réglages iOS.
 

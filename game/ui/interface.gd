@@ -97,15 +97,25 @@ func show_screen(target: String) -> void:
 	screen_time=0.0
 	quiet=0.0
 	notice_for=0
-	holding.clear()
-	sliding.clear()
-	grabbing.clear()
+	clear_gestures()
 	focus=""
 	default_focus=""
 	hover=""
 	hits.clear()
 	page=0
 	queue_redraw()
+
+## A gesture lost to the system has no matching up event. Keep the last
+## preview angle, release ownership and never activate the control below.
+func cancel_gesture(id:int)->void:
+	holding.erase(id)
+	sliding.erase(id)
+	grabbing.erase(id)
+
+func clear_gestures()->void:
+	holding.clear()
+	sliding.clear()
+	grabbing.clear()
 
 func detail()->int:
 	if field:return field.cadence.tier

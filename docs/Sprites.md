@@ -2,7 +2,7 @@
 
 [Retour au jeu](../README.md) · [Planche de jeu](../assets/hero/chochodile.png) · [Animations](../assets/hero/animations.json) · [Lecteur](../game/visual/animator.gd)
 
-Pour voir le regard, commence le niveau 1-1 et relâche les commandes. À **0:10**, Chochodile se tourne vers toi. Le portrait à côté des cœurs suit le mouvement. Chochodile reste de face jusqu’à la prochaine action. Pour essayer les poses sans lancer de niveau, ouvre **Collection → Costumes**, fais glisser le personnage ou touche la flèche ronde.
+Pour voir le regard, commence le niveau 1-1 et relâche les commandes. À **0:10**, Chochodile se tourne vers toi. Le portrait à côté des cœurs suit le mouvement. Chochodile reste de face jusqu’à la prochaine action. Pour essayer les poses sans lancer de niveau, ouvre **Collection → Costumes**, fais glisser le personnage ou touche la flèche ronde. Après dix secondes au repos, Chochodile te regarde, même si tu avais choisi la course ou le sommeil. La pose choisie reste mémorisée dans le vestiaire. Si le système interrompt un geste, tu peux reprendre au même angle ou toucher un bouton dès ton retour.
 
 | Dernier pas avant le regard | Dix secondes sans action |
 | --- | --- |

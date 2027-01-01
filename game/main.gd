@@ -102,8 +102,7 @@ func _notification(what:int) -> void:
 			cadence.reset()
 			mixer.suspend(true)
 			pad.clear()
-			ui.holding.clear()
-			ui.sliding.clear()
+			ui.clear_gestures()
 			if ui.screen=="play":_pause()
 			else:journal.save()
 			if fading>0:awaiting_focus=true
@@ -140,20 +139,25 @@ func _input(event:InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		pad.last_finger=true
 		if event.canceled:
-			pad.pointers.erase(event.index)
-			ui.holding.erase(event.index)
-			ui.sliding.erase(event.index)
+			_cancel_pointer(event.index)
 			return
 		_point(event.index,event.position,event.pressed)
 	elif event is InputEventScreenDrag:
 		_point(event.index,event.position,true,true)
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if event.canceled:
+			_cancel_pointer(-1)
+			return
 		_point(-1,event.position,event.pressed)
 	elif event is InputEventMouseMotion:
 		_point(-1,event.position,bool(event.button_mask&MOUSE_BUTTON_MASK_LEFT),true)
 	else:
 		var action:=pad.handle(event)
 		if action and not fading:ui.navigate(action)
+
+func _cancel_pointer(id:int) -> void:
+	pad.pointers.erase(id)
+	ui.cancel_gesture(id)
 
 func _point(id:int,pos:Vector2,down:bool,drag:=false) -> void:
 	if pad.pointers.has(id):
