@@ -212,7 +212,9 @@ func _show(target:String) -> void:
 		ui.paused_from=false
 		if target in ["menu","title","worlds","epilogue"]:
 			mixer.set_scene(0)
-	if target in ["title","menu"]:ui.expert=false
+	if target in ["title","menu"]:
+		ui.expert=false
+		bank.prepare(Frontispiece.target(ui))
 	if target=="worlds":
 		ui.world=journal.unlocked(ui.expert)/10
 	if target=="collection":

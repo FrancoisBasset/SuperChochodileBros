@@ -40,7 +40,7 @@ var grounded := true
 var stride := 0.0
 var lit := -1
 
-func _init(res := 224) -> void:
+func _init(res := 224,stage:Node3D=null) -> void:
 	name = "Chochodile"
 	size = Vector2i.ONE*res
 	own_world_3d = true
@@ -57,7 +57,8 @@ func _init(res := 224) -> void:
 	lens.far = 410
 	add_child(lens)
 	varnish.shader = ENAMEL
-	add_child(turn)
+	if stage:stage.add_child(turn)
+	else:add_child(turn)
 	turn.add_child(hips)
 	hips.add_child(back)
 	back.add_child(head)
@@ -498,6 +499,18 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		press=0.81
 		closed=false
 	match state:
+		"greet":
+			var wave:=smoothstep(.0,.24,z)*smoothstep(1.0,.38,z)
+			yaw=1.09+.138*cos(t*.023)
+			lean=.039+z*.051
+			neck=-.147+.076*w
+			arm=[-.34+.23*z,-1.23-.94*(.5+.5*cos(.063*t))-.26*w]
+			spread=.61+.22*sin(.159*t)
+			tilt=.12*sin(.22*t)
+			leg=[-.09,.06]
+			jaw=.28+.105*cos(t*.11)
+			nod=.14*sin(t*.097)
+			bend=.038-.092*wave
 		"win":
 			yaw=0.125+0.33*sin(t*0.091)
 			arm=[-2.86,-2.86]
@@ -528,6 +541,7 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 			leg=[-1.13,-1.16]
 			closed=true
 			jaw=0.48
+	if state=="greet":tilt*=1.6
 	if cut:orientation=yaw*d
 	else:orientation=lerp_angle(orientation,yaw*d,1-exp(-0.39*elapsed))
 	turn.rotation.y=orientation
@@ -547,4 +561,4 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		feet[i].position=Vector3(s*14.19,kick[i],step[i])
 		feet[i].rotation=Vector3(leg[i],s*0.16,s*0.045)
 		arms[i].rotation=Vector3(arm[i],s*0.21,s*spread)
-	render_target_update_mode = UPDATE_ONCE
+	if turn.get_parent()==self:render_target_update_mode = UPDATE_ONCE

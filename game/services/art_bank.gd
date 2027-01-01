@@ -42,6 +42,7 @@ func _init() -> void:
 	textures.title = load("res://assets/art/title.png")
 	textures.treasures = load("res://assets/art/treasures.png")
 	textures[sheet.atlas] = load(sheet.texture)
+	_request("signature","res://assets/models/signature.res")
 	_request("islands")
 	_request("costumes")
 	_request("portraits")

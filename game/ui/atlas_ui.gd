@@ -32,23 +32,25 @@ static func title(c: Interface) -> void:
 	var size:=c.safe.size
 	var s:=minf(1.0,size.y/690)
 	var menu:=c.screen=="menu"
-	# Anchor the key art to the right, with a slow pan of the sky at launch.
-	c.cover(c.art.textures.title,c.box,Ink.WHITE,Vector2(0.75,0.39+0.1*sin(c.clock*0.22)),1.02+0.006*cos(c.clock*0.23))
-	c.draw_texture_rect(c.art.edge,c.box,false,Color("1028595a"))
-	c.motes()
+	var show:bool=c.scene!=null and c.scene.place==c.screen
+	if show:c.scene.draw(c)
+	else:
+		c.cover(c.art.textures.title,c.box,Ink.WHITE,Vector2(0.75,0.39+0.1*sin(c.clock*0.22)),1.02+0.006*cos(c.clock*0.23))
+		c.draw_texture_rect(c.art.edge,c.box,false,Color("1028595a"))
+		c.motes()
 	var x:=c.safe.position.x+size.x*0.273
 	var y:=c.center.y
 	var bounce:=sin(c.clock*1.9)*5
 	if not menu:
 		var factor:=0.97+0.075*sin(PI*clampf(c.screen_time*2.8,0,1))
-		_logo(c,Vector2(x,y-90*s+bounce),minf(size.x*0.00080,1.08)*s*factor)
-		var pos:=Vector2(x,y+145*s)
+		if not show:_logo(c,Vector2(x,y-90*s+bounce),minf(size.x*0.00080,1.08)*s*factor)
+		var pos:=Vector2(x,y+162*s)
 		c.button("begin",pos,359,78,"Commencer",Interface.GOLD,"play",true,36)
 		for j in 3:
 			c.starlet(pos+Vector2(193+j*10,-15-j*14),8+3*sin(j+c.clock*4),Ink.WHITE,c.clock*0.16)
 		c.txt("SUPER CHOCHODILE BROS   •   "+str(ProjectSettings.get_setting("application/config/version")),Vector2(x,c.safe.end.y-20),14,Ink.MILK,false,4,Ink.NAVY)
 		return
-	_logo(c,Vector2(x,y-186*s+bounce),0.81*s)
+	if not show:_logo(c,Vector2(x,y-186*s+bounce),0.81*s)
 	var id:int=c.journal.unlocked()
 	var save:=c.journal.checkpoint
 	var play_text:="Jouer"
@@ -61,7 +63,7 @@ static func title(c: Interface) -> void:
 	c.button("play",Vector2(x-111,py),268,77,play_text,Interface.GOLD,"play",true,32)
 	c.button("blaze",Vector2(x+144,py),204,77,"Brasier",Color("d83f43"),"fire",false,32)
 	var sub: String="Départ  •  Monde 1" if play_text=="Jouer" else Atlas.label(id)+"   "+c.routes[id].name
-	c.txt(sub,Vector2(x,py+69),22,Ink.MILK,true,6,Ink.NAVY,449)
+	c.txt(sub,Vector2(x,py+74),22,Ink.MILK,true,6,Ink.NAVY,449)
 	c.button("worlds",Vector2(x-121,y+158*s),227,62,"Mondes",Interface.SKY_BLUE,"compass",false,26)
 	c.button("collection",Vector2(x+120,y+158*s),230,62,"Collection",Interface.CORAL,"bag",false,26)
 	var yy:=y+260*s

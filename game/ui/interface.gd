@@ -49,6 +49,7 @@ var costume_view := Animator.new()
 var guided := false
 var preview_only := false
 var expert := false
+var scene:Frontispiece
 
 func setup(bank: ArtBank,storage: Journal,controls: Controls,levels: Array) -> void:
 	art=bank
@@ -74,6 +75,9 @@ func resize() -> void:
 
 func show_screen(target: String) -> void:
 	screen=target
+	if scene and not target in ["title","menu"]:
+		scene.queue_free()
+		scene=null
 	screen_time=0.0
 	notice_for=0
 	holding.clear()
@@ -87,6 +91,11 @@ func show_screen(target: String) -> void:
 
 func tick(dt: float) -> void:
 	clock+=dt
+	if screen in ["title","menu"] and DisplayServer.get_name()!="headless":
+		if not scene:
+			scene=Frontispiece.new()
+			add_child(scene)
+		scene.update(self)
 	screen_time+=dt
 	notice_for=maxf(0,notice_for-dt)
 	pad.layout(safe,journal.prefs,game!=null)
@@ -211,7 +220,7 @@ func button(name: String,p: Vector2,w: float,h: float,label: String,base := GOLD
 	var col:=base.lightened(0.13) if selected else base
 	var bottom:=base.darkened(0.29)
 	var bevel:=5 if h<67 else 7
-	var radius:=minf(h*0.49,25 if h<70 else 34)
+	var radius:=minf(h*0.48,24 if h<70 else 32)
 	if not down:
 		rounded(Rect2(r.position+Vector2(-2,bevel+3),r.size+Vector2(4,4)),SHADOW,radius+4)
 	if selected and keyboard:
@@ -221,7 +230,13 @@ func button(name: String,p: Vector2,w: float,h: float,label: String,base := GOLD
 		rounded(Rect2(r.position+Vector2(-3,bevel-3),r.size+Vector2(6,6)),DARK,radius+3)
 		rounded(Rect2(r.position+Vector2(0,bevel),r.size),bottom,radius)
 	rounded(r.grow(3),DARK,radius+3)
-	rounded(r,col,radius,col.lightened(0.39),3)
+	rounded(r,bottom.lerp(base,.37),radius)
+	rounded(r.grow_individual(0,0,0,-4),col,radius-1,col.lightened(.47),3)
+	var top:=r.grow_individual(-5,-4,-5,-h*.49)
+	rounded(top,Color(1.0,1.0,1.0,.102),radius*.7)
+	if h>=58:
+		draw_line(r.position+Vector2(radius,7),r.position+Vector2(radius+w*.17,7),Color(1,1,1,.62),3.2,true)
+		draw_arc(r.position+Vector2.ONE*radius,radius-7,3.54,4.61,12,Color(1,1,1,.43),3.6,true)
 	var b:=r.get_center()
 	var text_offset:=0.0
 	if symbol:
@@ -230,9 +245,9 @@ func button(name: String,p: Vector2,w: float,h: float,label: String,base := GOLD
 		var left:=b.x-minf(total*0.5,w*0.42)
 		Glyph.draw(self,symbol,Vector2(left+size*0.72,b.y),size,fore if symbol not in Ink.TYPE else WHITE)
 		text_offset=size*0.79
-	txt(label,b+Vector2(text_offset,-1),font_size,fore,true,0,NAVY,w-text_offset*2-18)
-	if h>=76:
-		draw_line(r.position+Vector2(35,8),r.position+Vector2(63,8),Color(1,1,1,0.47),3,true)
+	var rim:=Color("ffffff77") if dark_words else col.darkened(.32)
+	txt(label,b+Vector2(text_offset,.8),font_size,rim,true,0,NAVY,w-text_offset*2-18)
+	txt(label,b+Vector2(text_offset,-2),font_size,fore,true,0,NAVY,w-text_offset*2-18)
 
 func circle_button(name: String,at: Vector2,r: float,symbol: String,base := PLATE,main := false) -> void:
 	var size:=Vector2.ONE*r*2
@@ -240,8 +255,10 @@ func circle_button(name: String,at: Vector2,r: float,symbol: String,base := PLAT
 	var selected:=hot(name)
 	var mid:=at+Vector2(0,3) if pressed else at
 	draw_circle(at+Vector2(0,5),r+1,SHADOW,true,-1,true)
-	draw_circle(mid,r+2,GOLD if selected else Color("ffffffcc"),true,-1,true)
+	draw_circle(at+Vector2(0,3),r+3,DARK,true,-1,true)
+	draw_circle(mid,r+3,GOLD if selected else Color("ffffffef"),true,-1,true)
 	draw_circle(mid,r,base.lightened(0.13) if selected else base,true,-1,true)
+	draw_arc(mid,r-4,3.66,4.6,18,Color(1,1,1,.35),2.6,true)
 	Glyph.draw(self,symbol,mid,r,WHITE if not base==GOLD else NAVY)
 
 func badge(p: Vector2,symbol: String,s: String,w:=120.0,h:=48.0,base:=PLATE) -> void:
