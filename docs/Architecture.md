@@ -70,7 +70,7 @@ Le projet part d’un canevas de 1 280 × 720 et l’étend selon le format de
 | [ArtBank](../game/services/art_bank.gd) | Charge les éléments communs, puis prépare le panorama, les créatures et les gardiens du monde. Les textures sortantes restent vivantes pendant le dernier dessin. |
 | [Playfield](../game/visual/playfield.gd) et [CameraRig](../game/visual/camera_rig.gd) | Organisent les couches, le suivi amorti, l’anticipation horizontale et le changement immédiat de position après téléportation. |
 | [Diorama](../game/visual/sculpt/diorama.gd) | Place le terrain, les bâtiments et les créatures autour du plan de jeu sous une caméra orthographique inclinée. Les couches lointaines avancent moins vite. |
-| [Ember](../game/visual/sculpt/ember.gd), [Sovereign](../game/visual/sculpt/sovereign.gd), [Arena](../game/visual/sculpt/arena.gd) | Animent les articulations du héros, les postures des gardiens et les décors réactifs du combat. |
+| [Sovereign](../game/visual/sculpt/sovereign.gd) et [Arena](../game/visual/sculpt/arena.gd) | Animent les postures des gardiens et les décors réactifs du combat. |
 | [Horizon](../game/visual/horizon.gd), [Skylight](../game/visual/skylight.gd), [BounceLight](../game/visual/sculpt/bounce_light.gd) | Superposent le panorama, les transitions de ciel, les ombres et la lumière réfléchie des projectiles. |
 | [Interactions](../game/visual/interactions.gd) et [Encounter](../game/visual/encounter.gd) | Filtrent les mécanismes, les bassins, les adversaires, les avertissements et les projectiles visibles. |
 | [Animator](../game/visual/animator.gd), [Ribbon](../game/visual/ribbon.gd) et [Trails](../game/visual/trails.gd) | Gèrent la [planche de poses](Sprites.md), les traînées et jusqu’à 136 particules. Les tirages visuels restent indépendants de la simulation. |
@@ -78,16 +78,21 @@ Le projet part d’un canevas de 1 280 × 720 et l’étend selon le format de
 
 [Cadence](../game/visual/cadence.gd) distingue les tampons de rendu 3D de l’interface et de la physique. En mode Auto, 11 images au-delà de 21,1 ms dans une fenêtre de 48 font baisser le détail d’un cran. Les premières images de chargement sont ignorées. Après 20 fenêtres stables, le jeu peut remonter d’un cran au niveau suivant. Les trois échelles sont 100 %, 90 % et 78 % de la résolution interne, elle-même plafonnée à 1 984 pixels de large. Qualité fixe le premier palier. Fluide et Éco 30 fixent le dernier.
 
+### Orientation de Chochodile
+
+[Runner](../game/sim/runner.gd) compte les pas sans action. Après 600 pas à 60 Hz, [Animator](../game/visual/animator.gd) affiche la pose de face. La simulation conserve la direction du dernier déplacement, y compris pour le tir suivant. L’arrêt du jeu en pause fige le compteur. Une commande maintenue empêche le regard, même si deux directions se neutralisent. Les axes analogiques ont une zone morte de 20 %. Une exposition aux dégâts ou une réapparition réinitialise le délai.
+
+Le titre et les menus ont leur propre compteur en secondes. Les portraits de profil et de face proviennent de la même planche. [Le guide des sprites](Sprites.md) détaille les poses, les costumes et la reconstruction des ressources.
+
 ## Reconstruire les modèles
 
-Les 23 bibliothèques de maillages sont déjà dans [assets/models](../assets/models). Une compilation ordinaire les charge directement. Les scripts de construction utilisent [Clay](../scripts/models/clay.gd) pour les courbes, les volumes et les couleurs de sommets. Les parties fixes de certains décors passent par [Visibility](../scripts/models/visibility.gd) afin de retirer les triangles invisibles depuis la caméra. Conserver les faces arrière des pièces qui tournent.
+Les 22 bibliothèques de maillages sont déjà dans [assets/models](../assets/models). Une compilation ordinaire les charge directement. Les scripts de construction utilisent [Clay](../scripts/models/clay.gd) pour les courbes, les volumes et les couleurs de sommets. Les parties fixes de certains décors passent par [Visibility](../scripts/models/visibility.gd) afin de retirer les triangles invisibles depuis la caméra. Conserver les faces arrière des pièces qui tournent.
 
 Depuis la racine, après l’import du projet, régénérer uniquement les bibliothèques concernées. Les exemples ci-dessous traitent les dix mondes. Ajouter `-- 0 2` à la commande des décors ou des gardiens limite la sélection à la prairie et au désert.
 
 ```bash
 godot --headless -s scripts/models/bake.gd
 godot --headless -s scripts/models/guardians.gd
-godot --headless -s scripts/models/chochodile.gd
 ```
 
 Le titre et les îles du menu ont leur propre étape. La police Fredoka est livrée avec le projet. Python et les dépendances suivantes servent uniquement à la triangulation des lettres.

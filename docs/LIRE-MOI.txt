@@ -1,6 +1,6 @@
 SUPER CHOCHODILE BROS
 La constellation des Brasiers
-Version 2.0.0 • Jeu de plateforme et d’aventure • 1 joueur • Français
+Version 2.1.0 • Jeu de plateforme et d’aventure • 1 joueur • Français
 
 Une pluie d’étoiles a brisé la constellation des Brasiers. Traverse les
 dix mondes, récupère les trois étoiles de chaque niveau et reprends
@@ -93,8 +93,12 @@ AFFICHAGE
 Paramètres → Rendu 3D propose Auto, Qualité, Fluide ou Éco 30. Auto
 adapte les détails au temps de rendu. Fluide limite les effets en visant
 60 images par seconde. Éco 30 limite aussi l’affichage à 30 images par
-seconde. Le jeu se met en pause en arrière-plan. Héros en 3D permet de
-passer du modèle animé à la planche de sprites pendant les niveaux.
+seconde. Le jeu se met en pause en arrière-plan. Active Contour du héros
+pour mieux voir Chochodile dans les décors chargés.
+
+Laisse Chochodile tranquille pendant dix secondes, il se tourne vers toi.
+Tu peux ensuite tirer sans changer ta visée. Dans Collection → Costumes,
+fais-le pivoter du doigt et touche la flèche ronde pour changer de pose.
 
 CRÉDITS
 

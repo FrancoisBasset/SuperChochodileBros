@@ -1,83 +1,102 @@
-# Intégrer une nouvelle planche de Chochodile
+# Les sprites de Chochodile
 
-[Retour au jeu](../README.md) · [Planche actuelle](../assets/hero/chochodile.png) · [Animations](../assets/hero/animations.json) · [Lecteur d’animations](../game/visual/animator.gd)
+[Retour au jeu](../README.md) · [Planche de jeu](../assets/hero/chochodile.png) · [Animations](../assets/hero/animations.json) · [Lecteur](../game/visual/animator.gd)
 
-En partie, le jeu propose deux représentations de Chochodile. Par défaut, le modèle articulé reprend la silhouette et les couleurs de la planche fournie. Pour voir tes sprites, désactive **Paramètres → Héros en 3D**. Le jeu utilise alors 24 poses adaptées de cette planche. Le titre animé, l’avatar des îles, le fantôme et la vitrine de costumes gardent leur modèle. Les vignettes dans l’interface sont également indépendantes du fichier PNG. Le dessin du personnage, les accessoires et la physique sont séparés. Une pose peut donc changer de taille sans modifier les sauts ou la taille des passages.
+Pour voir le regard, commence le niveau 1-1 et relâche les commandes. À **0:10**, Chochodile se tourne vers toi. Le portrait à côté des cœurs suit le mouvement. Chochodile reste de face jusqu’à la prochaine action. Pour essayer les poses sans lancer de niveau, ouvre **Collection → Costumes**, fais glisser le personnage ou touche la flèche ronde.
 
-## Remplacer le dessin
+| Dernier pas avant le regard | Dix secondes sans action |
+| --- | --- |
+| ![Chochodile de profil dans la prairie](images/profil.png) | ![Chochodile regarde le joueur au même endroit](images/regard.png) |
 
-1. Préparer un PNG RGBA à fond transparent, sans légendes, grille ni ombre portée. Le personnage regarde vers la droite. Le jeu le retourne pour le déplacement vers la gauche. Les flammes, l’orbe, la liane, l’ombre au sol et les costumes sont dessinés par le moteur.
-2. Déposer le PNG dans `assets/hero/`. Conserver le nom `chochodile.png` avec des rectangles identiques pour un remplacement direct. Si les cadres changent, conserver une marge transparente autour de chaque silhouette et définir `regions` dans `animations.json`.
-3. Définir les séquences de `clips` et les correctifs de cadrage si nécessaire. Au moins une pose `idle` doit exister. Une séquence manquante ou vide utilise le repos dans le lecteur de sprites.
-4. Réimporter avec Godot. Sélectionner la texture dans l’éditeur, garder la transparence et activer les mipmaps pour les petites tailles. Utiliser le filtrage linéaire.
-5. Contrôler au moins un mouvement dans chaque sens, les pieds à l’atterrissage, le passage bas et l’alignement de tous les accessoires dans un niveau après avoir choisi le costume dans **Collection**.
+## Planche livrée
 
-La planche actuelle mesure 1 536 × 1 024 et occupe six colonnes sur quatre lignes. Les 24 rectangles précis sont dans l’entrée `chochodile` de [regions.json](../assets/art/regions.json). Le bloc `regions` directement dans le manifeste du héros a priorité. Chaque rectangle utilise `[x, y, largeur, hauteur]`, en pixels, depuis le coin supérieur gauche du PNG. La première pose porte le numéro 0. Le script `scripts/inspect_atlas.gd` reconstruit l’ensemble des atlas à partir de grilles spécifiques aux dessins d’origine. Un remplacement du héros seul se fait dans le manifeste.
+La [planche transparente](../scripts/sprites/source/poses.png) est une adaptation de l’image fournie pour le projet. Un détourage assisté avec OpenAI Images a retiré le fond gris. De petits détails peuvent différer de l’image envoyée. Le jeu n’embarque que les éléments découpés. Le répertoire de travail est exclu des imports par `.gdignore`.
 
-## Exemple minimal utilisable
+Le [script de découpe](../scripts/sprites/pack.gd) place les **21 poses** dans l’ordre de lecture, puis la flamme dans une case supplémentaire. Il retire le support de la liane, la barre et la flamme de la silhouette pour les animer séparément. Chaque cellule de 224 × 256 pixels possède une marge transparente. La texture finale mesure 1 344 × 1 024 pixels, répartis en six colonnes et quatre lignes. Les deux dernières cellules sont vides.
 
-Ce manifeste réduit emploie trois cadres du PNG fourni. Laisser le fichier complet en place pour conserver les quinze animations. Pour une nouvelle planche, adapter le chemin, les rectangles et les numéros des poses.
+![Les 21 poses et le projectile sur fond transparent](../assets/hero/chochodile.png)
+
+| Indices | Séquences | Usage |
+| --- | --- | --- |
+| 0, 1 | `idle`, `idle_left` | Profils droit et gauche au repos |
+| 2, 0, 3, 0 | `walk` | Marche à 10 images/s |
+| 4 puis 3, 0, 2, 0 | `run` | Bond de départ, puis foulée à 15 images/s |
+| 5, 12 | `slide`, `dive` | Glissade puis position basse. Le plongeon incline la pose 12. |
+| 6 | `carry`, `charge` | Transport et préparation du tir |
+| 7, 8, 9 | `jump`, `glide`, `fall` | Montée, vol et chute |
+| 10 | `roll`, `sleep` | Rotation ou sommeil dans la vitrine |
+| 11 | `land` | Réception à l’arrêt |
+| 13 | `swim`, `dash` | Nage et ruée |
+| 14, 15 | `climb`, `swing` | Escalade et balancement |
+| 16, 21 | `fire`, `flame` | Souffle et projectile indépendant |
+| 17, 5, 18 | `hurt`, `defeat` | Dégâts et défaite |
+| 19 | `win` | Victoire |
+| 20 | `look` | Regard de face |
+
+## Remplacer la planche
+
+1. Prépare une image PNG RGBA. Conserve les zones transparentes autour des poses et le filtrage linéaire avec mipmaps. Le moteur dessine l’ombre au sol.
+2. Pour un remplacement aux mêmes dimensions et avec les mêmes cadrages, copie l’image finale dans `assets/hero/chochodile.png`. Si tu pars d’une feuille non découpée, adapte la taille source, les rectangles `CUTS`, les découpes spéciales et les repères `PINS` dans le script de découpe.
+3. Renseigne [animations.json](../assets/hero/animations.json). Les rectangles `regions` utilisent `[x, y, largeur, hauteur]` en pixels depuis le coin supérieur gauche. Le premier cadre porte le numéro 0. Le script de découpe recalcule automatiquement les rectangles et les points d’ancrage pour sa feuille source.
+4. Adapte les séquences de `clips`. Une séquence manquante ou vide utilise `idle`. Pour garder le regard, fournis une pose de face dans `look`. Le moteur choisit une séquence suffixée par `_left` quand elle existe et que Chochodile est tourné à gauche.
+5. Contrôle les pieds, les deux directions, les accessoires et le tir. Régénère les portraits, l’icône et l’écran de chargement. Vérifie le résultat sur le titre, en niveau et dans la collection.
+
+### Exemple réduit
+
+Voici un manifeste à trois poses pour tester une autre illustration. Les rectangles reprennent ceux de la planche actuelle. Garde le manifeste complet pour jouer avec toutes les animations.
 
 ```json
 {
   "texture": "res://assets/hero/chochodile.png",
   "atlas": "chochodile",
   "height": 82,
-  "source_height": 216,
-  "regions": [[47,27,177,216], [301,26,176,216], [42,524,180,219]],
+  "source_height": 229,
   "clips": {
-    "idle": {"fps": 3, "frames": [0,0,0,0,0,1,0]},
-    "jump": {"fps": 8, "frames": [2], "loop": false}
+    "idle": {"frames": [0]},
+    "idle_left": {"frames": [1]},
+    "look": {"frames": [2]}
   },
-  "adjust": {"2": {"dx": 0, "dy": -1, "scale_y": 1.0}},
-  "anchors": [[0.09,0.22], [0.06,0.21], [0.0,0.21]]
+  "adjust": {
+    "1": {"facing": -1},
+    "2": {"facing": 0}
+  },
+  "regions": [[25,11,174,233], [252,14,167,227], [467,781,185,229]],
+  "anchors": [[0.155,0.258], [-0.141,0.26], [0.003,0.231]]
 }
 ```
 
-`height / source_height` donne le facteur d’affichage commun à toutes les poses. Utiliser comme `source_height` la hauteur en pixels de la pose debout. Une posture couchée un peu plus basse conserve ainsi ses proportions. Le dessin prend appui en bas au milieu du cadre. Dans `adjust`, les clés sont les indices de pose écrits en texte. `dx` déplace le dessin vers l’avant et `dy` l’abaisse, en unités du jeu. `scale_y` ajuste la hauteur, en gardant les pieds en place.
+| Clé | Signification |
+| --- | --- |
+| `height`, `source_height` | Hauteur de référence à l’écran et dans le dessin. Toutes les poses gardent la même échelle, même accroupies. |
+| `frames`, `fps`, `loop` | Suite d’indices, cadence et répétition. Avec `loop: false`, la dernière image reste affichée. |
+| `intro` | Suite facultative jouée une fois au début du clip. Répéter un indice prolonge sa durée. |
+| `adjust` | Correction par indice. `dx` et `dy` déplacent la pose. `scale` et `scale_y` règlent la taille. |
+| `facing` | 1 pour un dessin orienté à droite, −1 pour la gauche, 0 pour une pose de face qui ne se retourne jamais. |
+| `anchors` | Position du départ de la houppe par rapport au milieu du bord supérieur du cadre, en fractions de sa largeur et de sa hauteur. |
 
-Dans `anchors`, indiquer la jonction entre la crête et le front pour chaque pose. Un point à `(u, v)` pixels depuis le coin supérieur gauche d’un cadre de taille `(w, h)` donne `[u / w - 0.5, v / h]`. Par exemple, `[0, 0.25]` place le point au centre horizontal, au quart supérieur. Le repère suit le retournement et les rotations. La valeur de repli est `[0.09, 0.22]`.
+Le [lecteur](../game/visual/animator.gd) applique à la pose la lumière du décor, l’inclinaison des pentes et un léger mouvement de respiration. Le profil de face et les corrections graphiques ne changent ni la visée, ni les collisions. Le réglage **Contour du héros** renforce la lisibilité sur fond sombre.
 
-## États disponibles
+## Reconstruire et contrôler
 
-| Clé | Utilisation | Cadence actuelle |
-| --- | --- | --- |
-| `idle` | Repos et clignement | 4 |
-| `walk` | Marche | 9 |
-| `run` | Course et chargement | 15 |
-| `jump` | Montée | 8, arrêt sur la dernière pose |
-| `fall` | Descente | 6 |
-| `fire` | Lancer de flamme | 14 |
-| `hurt` | Impact ou chute dans le vide | 7 |
-| `win` | Victoire | 6 |
-| `sleep` | Sommeil après 10,5 secondes au repos | 2 |
-| `carry` | Transport d’orbe | 4 |
-| `swim` | Nage | 7 |
-| `climb` | Escalade | 6 |
-| `slide` | Glissade | 10, arrêt sur la dernière pose |
-| `dive` | Plongeon | 10 |
-| `roll` | Rotation du double saut | 8 |
-
-`fps` désigne le nombre d’images de la séquence par seconde. Répéter un indice prolonge sa durée. Les clips bouclent par défaut. La cadence avance avec le temps de simulation et reste identique en mode économie. Le moteur ajoute l’inclinaison, le rebond de course et le tour du double saut. Les images du titre et de l’icône restent des illustrations indépendantes dans `assets/art/title.png` et `assets/hero/icon.png`.
-
-## Modifier le modèle animé
-
-Le [modeleur du héros](../scripts/models/chochodile.gd) produit les parties du corps, les six costumes et les éléments des pouvoirs Tatou, Givre et Bulle. [Ember](../game/visual/sculpt/ember.gd) construit le squelette en mémoire, anime ses articulations et positionne le costume. [Regalia](../game/visual/sculpt/regalia.gd) fixe les équipements temporaires aux mêmes articulations. Les trois lecteurs du modèle en jeu, dans les menus et pour le fantôme partagent les mêmes maillages.
-
-Après avoir modifié les formes ou les couleurs, régénérer la banque et les portraits dans cet ordre. Le second script nécessite un écran et réécrit l’image des portraits. Une nouvelle importation permet de la voir dans le jeu.
+Avec Godot 4.7.2 Standard, depuis la racine du projet, exécute les commandes utiles parmi les suivantes.
 
 ```bash
-godot --headless -s scripts/models/chochodile.gd
-godot --audio-driver Dummy -s scripts/models/portraits.gd
+# Seulement pour reconstruire l’atlas à partir de la feuille de travail.
+godot --headless -s scripts/sprites/pack.gd
 godot --headless --import
-```
 
-## Vérifier l’intégration
+# Seulement si les formes des trois équipements temporaires ont changé.
+godot --audio-driver Dummy -s scripts/sprites/headwear.gd
+godot --headless --import
 
-```bash
+# Après une modification de la planche ou des costumes.
+godot --audio-driver Dummy -s scripts/sprites/portraits.gd -- build/poses
 godot --headless --import
 godot --headless -- --verify-installation
-godot --audio-driver Dummy --resolution 1280x720 -s tests/visual.gd -- --out build/poses --touch 0:3:8 9:boss:1
+godot --headless -s tests/sprites.gd
+godot --audio-driver Dummy --resolution 1280x720 -s tests/interface.gd -- build/galerie
 ```
 
-Le contrôle vérifie que les rectangles sont dans l’image, que les indices sont valides et les cadences positives. Les deux captures permettent ensuite un contrôle visuel dans `build/poses/`. Le lecteur de la planche est commun à toutes les plateformes. Après un changement, [réexporter l’application](Compilation.md).
+Les commandes avec `--audio-driver Dummy` nécessitent un affichage réel ou virtuel. Sous Linux, on peut les précéder de `xvfb-run -a`. Le [générateur de portraits](../scripts/sprites/portraits.gd) écrit les 14 médaillons dans `assets/art/portraits.png`, l’icône dans `assets/hero/icon.png`, l’image de démarrage dans `assets/art/title.png` et, si un dossier est indiqué, la grille de contrôle `looks.png`.
+
+Le [test des sprites](../tests/sprites.gd) vérifie la feuille distribuée avec cette version, la séparation des cadres, le regard au pas 600 et le premier saut après l’attente dans les 100 niveaux. En cas de changement volontaire du nombre ou de l’ordre des poses, mets aussi à jour les indices attendus dans les tests des sprites et de l’interface.
