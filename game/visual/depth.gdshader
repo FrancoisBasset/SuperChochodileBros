@@ -6,7 +6,7 @@ uniform float energy = .22;
 uniform float edge = .24;
 uniform vec2 source = vec2(.15,0.);
 uniform float parallax = 0.;
-uniform bool shafts = true;
+uniform float shafts = 1.;
 uniform vec2 focus;
 uniform vec2 flare = vec2(-1.);
 uniform vec3 light_color : source_color = vec3(1.,.64,.25);
@@ -15,10 +15,10 @@ void fragment() {
 	vec2 uv = UV;
 	vec2 d = uv - source;
 	float ray = 0.;
-	if (shafts) {
+	if (shafts>.0) {
 		float x = (d.x + .21 + parallax) / (d.y + 1.37);
 		ray = max(0., .45 * sin(x * 28. + phase * .14) + .36 * sin(x * 47. - phase * .23) + .15 * sin(x * 135. + phase * .11) + .22);
-		ray *= 1.0 - smoothstep(.1,1.04,uv.y);
+		ray *= shafts*(1.0 - smoothstep(.1,1.04,uv.y));
 	}
 	float sky = clamp(1.-length(d*vec2(1.75,1.0)),0.,1.);
 	float rays = energy * (sky*sky + ray*.49);

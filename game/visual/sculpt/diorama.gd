@@ -4,6 +4,7 @@ extends SubViewport
 ## A single orthographic camera for all 3D terrain. All transforms start at
 ## the gameplay plane. Increasing Z comes towards the viewer. Parts further
 ## away also scroll more slowly. No work occurs when the field is paused.
+const Excursion:=preload("res://game/visual/sculpt/excursion.gd")
 const ENAMEL:=preload("res://game/visual/sculpt/enamel.gdshader")
 const ANGLE:=0.207
 const DEPTH:=2350.0
@@ -22,8 +23,10 @@ const FROZEN:=9
 const DIAL:=10
 const COURT:=11
 const PROSCENIUM:=12
+const ARCHITECTURE:=13
 const EXTRAS:={"pulley":"scale_pan","move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
+var exposure:=-1
 var lens:=Camera3D.new()
 var paint:Array[ShaderMaterial]=[]
 var common:Sculpture
@@ -61,12 +64,12 @@ func _init()->void:
 	lens.near=200
 	lens.far=5480
 	add_child(lens)
-	for i in 13:
+	for i in 14:
 		var mat:=ShaderMaterial.new()
 		mat.shader=ENAMEL
-		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("breeze",{HERBS:.12,FOLIAGE:.018}.get(i,0.))
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("haze",{FOLIAGE:.10,MIDDLE:.465,DISTANCE:.59,ARCHITECTURE:.32}.get(i,0.))
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
@@ -78,18 +81,22 @@ func _init()->void:
 
 func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 	world=g.world
+	exposure=light.revision
 	interior=g.in_room()
 	seed_id=g.id
 	common=art.textures.works
 	zone=art.textures["zone%d"%world]
 	fog=Atlas.palette(world)[6]
-	var fog_light:=Vector3(fog.r,fog.g,fog.b).lerp(light.mist,0.86 if light.dark>0.38 else 0.41)
+	var fog_light:=Vector3(fog.r,fog.g,fog.b).lerp(light.mist,lerpf(.41,.86,smoothstep(.15,.55,light.dark)))
 	for i in paint.size():
 		var m:=paint[i]
 		var strength:=0.94 if i in [FOLIAGE,MIDDLE,DISTANCE] else (0.32 if i>=LOOT else 0.69)
 		var ambience:Vector3=Ember.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
 		if i in [FOLIAGE,MIDDLE,DISTANCE]:ambience*=1-light.dark*0.13
 		var tint:=fog_light
+		if i==ARCHITECTURE:
+			tint=tint.lerp(Vector3(.245,.206,.46),.41)
+			ambience*=Vector3(.88,.85,.89)
 		if i==PROSCENIUM:
 			ambience*=Vector3(.58,.68,.78)*Vector3.ONE.lerp(light.wash,.53)
 			m.set_shader_parameter("breeze",.046 if world in [0,1,4,6] else .0)
@@ -149,14 +156,22 @@ func _index(g:Tour)->void:
 			if world in [0,5] and rng.randf()>0.71 and x<r.end.x-120 and x>491:
 				key="fences"
 			if x<-191 or x>501 or world!=0:
-				if not bush or world in [0,1,5,6]:adornments.append([x,y+5,key,scale,-214.0,FOLIAGE])
+				var internal:=false
+				for section:Dictionary in g.data.get("scenery",[]):
+					if section.style=="vault" and x>=section.x-50 and x<=section.x+section.w+60:
+						internal=true
+						break
+				if internal and key.begins_with("grove"):
+					# Low plantings fit below the lintel. Large groves belong outside.
+					if world in [0,1,4,5]:adornments.append([x,y+5,"bush0",.77*scale,-214.0,FOLIAGE])
+				elif not bush or world in [0,1,5,6]:adornments.append([x,y+5,key,scale,-214.0,FOLIAGE])
 			x+=rng.randf_range(211,447)
 	if world==0:
 		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
 func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight,hero:Ember=null)->void:
-	if world!=g.world or seed_id!=g.id or not common or interior!=g.in_room():_palette(g,art,light)
+	if world!=g.world or seed_id!=g.id or not common or exposure!=light.revision or interior!=g.in_room():_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
 	ticks=g.t
@@ -176,7 +191,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	active=0
 	if g.in_room():Cloister.gallery(self,g.sanctuary)
 	else:
-		_parallax()
+		_parallax(light)
 		_ground()
 		if not sparse and not arena:_foreground(g.hero.pos-o)
 	_platforms()
@@ -738,10 +753,11 @@ func _foreground(hero:Vector2)->void:
 		var key:="fringe" if posmod(i+seed_id,2)==0 else "verge"
 		_piece(key,x,y,658,Vector3(1.33,1.,1.)*height*scale,PROSCENIUM,Vector3(0,.27*sin(seed_index*18.41+4.3),a))
 
-func _parallax()->void:
+func _parallax(light:Skylight)->void:
 	var delta:float=o.y-current.start.y+view.y*0.67
 	var top:=view.y*0.71-0.123*view.y*tanh(delta/461.0)
 	if not arena or o.x<current.goal.x-2170:vistas.draw(self,top)
+	Excursion.draw(self,light,top)
 	if sparse or arena or world not in [0,1,5,6]:return
 	var x1:=o.x*0.54
 	var span:=291.0

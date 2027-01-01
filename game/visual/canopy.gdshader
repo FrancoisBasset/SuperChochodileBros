@@ -19,7 +19,8 @@ uniform float warmth = .0;
 uniform float column = .0;
 uniform float flash = .0;
 uniform float bend = 0.;
-uniform bool aurora = false;
+uniform float aurora = 0.;
+uniform float vault = 0.;
 uniform bool cheap = false;
 
 void fragment() {
@@ -41,12 +42,12 @@ void fragment() {
 	float up = 1.-smoothstep(.04,.65,UV.y);
 	float sky_mask = up*smoothstep(.2,.8,l);
 	result=mix(result,sky,sky_mask*min(1.0,strength*1.08));
-	if (aurora && !cheap) {
+	if (aurora>.0 && !cheap) {
 		float x = UV.x * extent.x/extent.y + column*.5;
 		float y = UV.y+.067*cos(x*7.+phase*.53)+.11*sin(x*3.1+phase*.31)+.009*sin(x*41.+phase);
 		float edge = smoothstep(.03,.29,y)*(1.-smoothstep(.29,.371,y));
 		float ribbons = .75+.13*cos(x*46.+phase*2.)+.085*cos(x*118.-phase*1.6);
-		result+=mix(vec3(.09,.87,.61),vec3(.58,.14,.93),.5+.5*cos(x*4.29+phase*.81))*edge*ribbons*(.13+.48*sky_mask);
+		result+=mix(vec3(.09,.87,.61),vec3(.58,.14,.93),.5+.5*cos(x*4.29+phase*.81))*aurora*edge*ribbons*(.13+.48*sky_mask);
 	}
 	float veil = .8+.19*cos(UV.x*3.8+column+phase*.31);
 	result=mix(result,halo,clamp(fog*mist*veil,0.,.62));
@@ -54,5 +55,8 @@ void fragment() {
 	float penumbra=.75+.21*cos(cloud+.68*sin(cloud*2.));
 	result += light*(.11*fog+.14*sky_mask)*warmth*penumbra;
 	result+=vec3(.55,.65,.94)*flash*(.62+up*.48);
+	// Soft occlusion beneath a roof. The openings still show the moving sky.
+	float roof = (1.-smoothstep(.0,.47,UV.y))*.31+.14;
+	result = mix(result,shade*.73,vault*roof);
 	COLOR=vec4(clamp(result,.0,1.),1.);
 }

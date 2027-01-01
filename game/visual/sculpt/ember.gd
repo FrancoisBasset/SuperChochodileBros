@@ -237,7 +237,7 @@ func reset() -> void:
 func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=0.0,light:Skylight=null) -> void:
 	dress(outfit)
 	regalia.dress(self,h)
-	var id:=world+10*light.mode if light else world
+	var id:=world+10*light.revision if light else world
 	if lit!=id:
 		lit=id
 		varnish.set_shader_parameter("sun",light.sun if light else Vector3(-0.49,0.77,0.42))

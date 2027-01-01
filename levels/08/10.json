@@ -130,5 +130,8 @@
   "boss": {"x": 10035, "y": 288},
   "goal": {"x": 10538, "y": 288},
   "par": 117,
-  "legacy_rev": 3
+  "legacy_rev": 3,
+  "scenery": [
+    {"x": 1600, "w": 5000, "sky": "blue", "style": "vault"}
+  ]
 }

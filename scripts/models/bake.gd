@@ -81,6 +81,7 @@ func _init()->void:
 			bank.meshes["ledge%d"%j]=artist.ledge(j)
 		if w==0:preload("res://scripts/models/views/orchard_trees.gd").new().paint(bank,w)
 		preload("res://scripts/models/views/wing.gd").new().paint(bank,w)
+		preload("res://scripts/models/views/travel.gd").new().paint(bank,w)
 		var artist_view:=[Orchard,Canopy,Caravan,Amethyst,Depths,Alpine,Heavens,Steel,Kiln,Sidereal]
 		artist_view[w].new().paint(bank,w)
 		_save(bank,"zone%d"%w)

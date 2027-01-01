@@ -82,7 +82,8 @@ func inspect_models(bank:ArtBank,w:int)->void:
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key==region:
 			for view in VIEWS[w].split(" "):verify(lib.meshes.has(view),"landmark "+view)
-			for edge in ["fringe","verge"]:verify(lib.meshes.has(edge),"foreground "+region+" "+edge)
+			if region=="zone0":verify(lib.meshes.has("lining"),"apiary lining")
+			for edge in ["fringe","verge","bays","pendant","voyager"]:verify(lib.meshes.has(edge),"landscape "+region+" "+edge)
 			verify(lib.meshes.has("cliff") and lib.meshes.has("ridge"),"hills "+region)
 			for n in 3:
 				for s in [-1,1]:

@@ -39,6 +39,7 @@ func _init() -> void:
 	test_editor()
 	test_campaign()
 	test_survey()
+	test_passages()
 	test_practice()
 	var folder:=DirAccess.open(temp)
 	if folder:
@@ -1058,6 +1059,35 @@ func test_editor() -> void:
 		var bad:=base()
 		bad[key]=null
 		check(not Route.validate(bad).is_empty(),"reject bad "+key)
+
+func test_passages()->void:
+	var count:=0
+	var styles:={}
+	for id in 100:
+		var data:=Route.read(id)
+		var sky:=Skylight.new(id/10,id)
+		sky.zones=data.scenery
+		var origin:=sky.revision
+		for zone:Dictionary in sky.zones:
+			count+=1
+			styles[zone.style]=true
+			var x:float=zone.x+zone.w*.5
+			sky.locate(x,false)
+			check(sky.weight==1 and sky.mode!=sky.initial and sky.sun.is_normalized(),"interior light "+str(id))
+			var peak:=sky.revision
+			sky.locate(x,true)
+			check(sky.revision==origin,"room restores local palette "+str(id))
+			sky.locate(zone.x+330,false)
+			check(sky.weight>0 and sky.weight<1,"gradual exposure "+str(id))
+			sky.locate(x,false)
+			check(sky.revision==peak,"light stable on return "+str(id))
+		sky.locate(data.goal.x,false)
+		check(sky.revision==origin,"exit condition "+str(id))
+	check(count==266 and styles.size()==2,"passage count")
+	for invalid in [null,[{"x":0,"w":3000}],[{"x":1,"w":1510,"style":"wild","sky":"none"}],[{"x":0,"w":1600,"style":"flat","sky":"day"}]]:
+		var data:=base()
+		data.scenery=invalid
+		check(not Route.validate(data,false).is_empty(),"malformed scenery")
 
 func test_campaign() -> void:
 	var names:={}

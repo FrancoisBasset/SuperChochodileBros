@@ -6,6 +6,7 @@ const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble","snowdrop"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway","hunt"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer","chomper"]
+const SKIES := ["day","honey","blue","rain","peach","gale","embers","dusk","abyss","ribbons","lilac","mist"]
 const CATALOG := "res://levels/atlas.json"
 
 static func load_file(file: String) -> Dictionary:
@@ -56,6 +57,18 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 		errors.append("L’arrivée doit se trouver après le départ")
 	if campaign and (int(d.id) % 10 == 9) != d.has("boss"):
 		errors.append("Gardien attendu uniquement au dixième niveau")
+	var end:=0.0
+	if not d.get("scenery",[]) is Array:
+		errors.append("Liste de paysages invalide")
+	else:
+		for zone in d.get("scenery",[]):
+			if not zone is Dictionary or not _number(zone.get("x")) or not _number(zone.get("w")) or zone.x<end or zone.w<1200 or zone.x+zone.w>d.goal.x:
+				errors.append("Distance de paysage invalide ou chevauchement")
+				break
+			if zone.get("style") not in ["vault","wild"] or zone.get("sky") not in SKIES:
+				errors.append("Décor ou ambiance inconnus")
+				break
+			end=zone.x+zone.w
 	var stars := {}
 	var star_count:=0
 	var orbs:={}

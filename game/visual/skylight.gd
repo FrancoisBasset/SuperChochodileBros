@@ -41,29 +41,68 @@ var rim:Vector3
 var mist:Vector3
 var sun:Vector3
 var flash:=0.0
-var evening:=false
+var initial:int
+var weight:=0.0
+var shade:=0.0
+var revision:=-1
+var passage:Dictionary
+var zones:Array=[]
+const KEYS:=["shade","mid","light","sky","halo","strength","mist","night","warmth"]
 
 func _init(w:int,id:int)->void:
-	mode=SKY[w][id%10]
+	initial=SKY[w][id%10]
 	world=w
-	var spec:Array=SPECTRUM[mode]
 	filter.shader=PAINT
-	var keys:=["shade","mid","light","sky","halo","strength","mist","night","warmth"]
-	for i in keys.size():
-		filter.set_shader_parameter(keys[i],Color(spec[i]) if i<5 else spec[i])
-	filter.set_shader_parameter("aurora",mode==RIBBONS)
-	filter.set_shader_parameter("bend",1.0 if w==8 else (0.63 if w==2 and mode in [DAY,HONEY] else 0.0))
-	dark=spec[7]
-	wash=rgb(spec[9])
-	rim=rgb(spec[10])
-	mist=rgb(spec[4])
-	evening=mode in [DUSK,PEACH,EMBERS,HONEY]
-	sun=Vector3(-0.49,0.77,0.42)
-	if w in [3,5,9]:sun=Vector3(-0.45,0.62,0.64)
-	if evening:sun=Vector3(0.72 if mode!=PEACH else -0.72,0.48,0.48)
-	elif dark>=0.5:sun=Vector3(-0.58,0.58,0.56)
-	if w==8:sun=Vector3(-0.69,0.51,0.51)
-	sun=sun.normalized()
+	_set_light(initial,0,false)
+
+# A function of distance, so a return journey, a flag and a ghost all
+# see the same weather. No timer to get stuck partway through a dissolve.
+func locate(x:float,inside:bool)->void:
+	if not inside:
+		for zone:Dictionary in zones:
+			var distance:=x-float(zone.x)
+			if distance<0:break
+			if distance>=zone.w:continue
+			passage=zone
+			var w:=float(zone.w)
+			var ramp:=smoothstep(0,minf(1152,w*.43),minf(distance,w-distance))
+			_set_light(Route.SKIES.find(zone.sky),roundi(96*ramp),zone.style=="vault")
+			return
+	passage={}
+	_set_light(initial,0,false)
+
+func _set_light(next:int,step:int,vault:bool)->void:
+	var stamp:=((initial*12+next)*2+int(vault))*97+step
+	if stamp==revision:return
+	revision=stamp
+	weight=step/96.0
+	shade=weight if vault else 0.0
+	mode=next
+	var src:Array=SPECTRUM[initial]
+	var dest:Array=SPECTRUM[next]
+	for i in KEYS.size():
+		if i<5:
+			filter.set_shader_parameter(KEYS[i],Color(src[i]).lerp(Color(dest[i]),weight))
+		else:
+			filter.set_shader_parameter(KEYS[i],lerpf(src[i],dest[i],weight))
+	filter.set_shader_parameter("aurora",lerpf(float(initial==RIBBONS),float(mode==RIBBONS),weight))
+	filter.set_shader_parameter("vault",shade)
+	filter.set_shader_parameter("bend",lerpf(_heat(initial),_heat(mode),weight))
+	dark=lerpf(src[7],dest[7],weight)
+	wash=rgb(src[9]).lerp(rgb(dest[9]),weight)
+	rim=rgb(src[10]).lerp(rgb(dest[10]),weight)
+	mist=rgb(src[4]).lerp(rgb(dest[4]),weight)
+	sun=_sun(initial).lerp(_sun(mode),weight).normalized()
+
+func _heat(s:int)->float:
+	return 1.0 if world==8 else (0.63 if world==2 and s in [DAY,HONEY] else 0.0)
+
+func _sun(s:int)->Vector3:
+	if world==8:return Vector3(-0.69,0.51,0.51)
+	if s in [DUSK,PEACH,EMBERS,HONEY]:return Vector3(0.72 if s!=PEACH else -0.72,0.48,0.48)
+	if SPECTRUM[s][7]>=0.5:return Vector3(-0.58,0.58,0.56)
+	if world in [3,5,9]:return Vector3(-0.45,0.62,0.64)
+	return Vector3(-0.49,0.77,0.42)
 
 static func rgb(text:String)->Vector3:
 	var tone:=Color(text)
@@ -76,11 +115,11 @@ func tune(layer:TextureRect,art:ArtBank,cam:Vector2,extent:Vector2,progress:floa
 	layer.size=extent
 	var bias:=Vector2(clampf(progress,0,1),0.50+0.15*sin(cam.y*0.0016))
 	# Slowly dim the horizon in a squall. No full-screen flashing.
-	flash=pow(maxf(0.0,cos(t*0.72)),18)*0.14 if mode==GALE else 0.0
+	var storm:=lerpf(float(initial==GALE),float(mode==GALE),weight)
+	flash=pow(maxf(0.0,cos(t*0.72)),18)*0.14*storm if storm>0 else 0.0
 	filter.set_shader_parameter("flash",flash)
 	filter.set_shader_parameter("extent",extent)
 	filter.set_shader_parameter("bias",bias)
 	filter.set_shader_parameter("phase",t)
 	filter.set_shader_parameter("column",cam.x*0.00072)
 	filter.set_shader_parameter("cheap",low)
-

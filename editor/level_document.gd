@@ -376,6 +376,7 @@ func inspector() -> Dictionary:
 	var meta:={}
 	for field in ["id","name","hint","par","rev"]:
 		meta[field]=level.get(field,1)
+	meta.scenery=level.get("scenery",[]).duplicate(true)
 	return meta
 
 func update_from_json(text:String,metadata:=false) -> bool:
@@ -390,6 +391,7 @@ func update_from_json(text:String,metadata:=false) -> bool:
 			last_error="Métadonnées incomplètes ou révision invalide."
 			return false
 		for field in ["id","name","hint","par","rev"]:copy[field]=data[field]
+		if data.has("scenery"):copy.scenery=data.scenery
 		if int(copy.id)%10==9 and not copy.has("boss"):copy.boss={"x":copy.goal.x-180,"y":copy.goal.y}
 		if int(copy.id)%10!=9:copy.erase("boss")
 	elif index>=0:copy[section][index]=data

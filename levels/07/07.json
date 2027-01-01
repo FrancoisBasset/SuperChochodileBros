@@ -331,5 +331,10 @@
   ],
   "goal": {"x": 31217, "y": -387},
   "par": 201,
-  "legacy_rev": 2
+  "legacy_rev": 2,
+  "scenery": [
+    {"x": 2700, "w": 8200, "sky": "lilac", "style": "vault"},
+    {"x": 15700, "w": 5000, "sky": "gale", "style": "wild"},
+    {"x": 22600, "w": 6900, "sky": "peach", "style": "wild"}
+  ]
 }

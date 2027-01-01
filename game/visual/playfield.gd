@@ -57,6 +57,7 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	trails=Trails.new()
 	animator=Animator.new()
 	horizon=Horizon.new(g.world,g.id)
+	horizon.light.zones=g.data.get("scenery",[])
 	landscape=Landscape.new(g.stage)
 	interaction=Interactions.new(g)
 	interaction.has_volume=true
@@ -118,6 +119,7 @@ func advance(dt: float,screen: Vector2) -> void:
 		_victory_elapsed+=dt
 		victory_time=floori(_victory_elapsed*60)
 	camera.follow(g,size,dt,trails.shake if prefs.shake else 0)
+	horizon.light.locate(g.hero.pos.x,g.in_room())
 	horizon.light.tune(sky,art,camera.offset,size,g.hero.pos.x/g.stage.goal.x,clock,low)
 	animator.update(g.hero,g.time+victory_time,won,g.state in [Tour.State.FALL,Tour.State.LOST])
 	projection=prefs.model and DisplayServer.get_name()!="headless"
