@@ -56,6 +56,14 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 		var rect := Rect2(r.position-offset,r.size)
 		_slab(c,rect,world,clampf(r.size.x*0.27,93,163),Color.WHITE,true)
 	for s in stage.all:
+		if s.kind=="land" and s.link=="mine" and volume:
+			var step:=s.rect.size.x/maxi(1,roundi(s.rect.size.x/240))
+			var left:=s.rect.position.x-offset.x+.5*step
+			var y:=s.rect.position.y-offset.y-clampf(s.phase,148,540)*.635
+			while left<s.rect.end.x-offset.x:
+				if left> -135 and left<view.x+135 and y> -135 and y<view.y+135:
+					c.glow(Vector2(left,y),96,Color("ffb76265"))
+				left+=step*2
 		if s.kind == "land" or not window.intersects(s.rect):
 			continue
 		var box := s.rect
@@ -74,6 +82,11 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				var q:=p+Vector2(w,s.rise)
 				c.draw_colored_polygon(PackedVector2Array([p,q,q+Vector2(0,box.size.y),p+Vector2(0,box.size.y)]),colors[4])
 				c.draw_line(p,q,colors[1],20,true)
+			continue
+		if s.kind=="shale":
+			if not volume:c.rounded(box,Regalia.SEA,4,Ink.NAVY,4)
+			var radius:=54+6*sin(3*c.clock)
+			c.glow(box.get_center(),radius,Color(Regalia.TEAL,.38))
 			continue
 		if s.kind in ["wall","amber","cache"]:
 			if not volume:

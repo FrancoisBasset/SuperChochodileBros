@@ -31,7 +31,7 @@ func _init(data: Dictionary, index: int) -> void:
 	kind = data.type
 	original = Route.box(data)
 	rect = original
-	solid = kind in ["gate","stone","ceiling","crate","glass","crust","melt","wall","amber","cache"]
+	solid = kind in ["gate","stone","ceiling","crate","glass","crust","melt","wall","amber","cache","shale"]
 	motion = Vector2(data.get("dx",0),data.get("dy",0))
 	direction = -1.0 if data.get("speed",1)<0 else 1.0
 	if kind=="slope":

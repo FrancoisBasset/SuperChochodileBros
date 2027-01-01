@@ -271,19 +271,31 @@ func _player(o: Vector2) -> void:
 		for i in 7:
 			var t:=fposmod(g.t*0.06+i*0.47,1.0)
 			starlet(center-h.vel*t*0.23+Vector2(12*cos(i*83),19*sin(i*8)),6,Color(MINT,1.0-t),clock)
+	if h.shell:
+		var at:=center-Vector2(0,7)
+		var pulse:float=1.0 if h.shell>121 else .5+.5*absf(sin(g.time*.17))
+		glow(at,83,Color(Regalia.MINT,.55*pulse))
+		if h.drilling():
+			var lamp:=at+Vector2(12*h.face,-36).rotated((h.rotation if h.tumble else 1.65)*h.face)
+			glow(lamp,78,Color("ccff9f87"))
+		if h.drilling() or not projection:
+			for i in 4:
+				var a:=g.time*.19+i*PI*.5
+				draw_arc(at,45+4*sin(2*a),a,a+.9,13,Color(Regalia.MINT,pulse),5,true)
 	if h.tumble:
 		var fire:=foot-Vector2(0,39)
 		glow(fire,114,Color("ff8812ba"))
 		var slope:float=atan(h.ground.grade()) if h.ground else h.vel.angle()+(PI if h.face<0 else 0)
 		var heading:=Vector2.from_angle(slope)*h.face
 		var side:=heading.orthogonal()
+		var flame:=Color("2beec3db") if h.shell else Color("ff6322df")
 		for j in 9:
 			var root:=fire+side*(j-4)*9-heading*17
 			var tip:=root-heading*(117-absf(j-4)*22+16*sin(j*1.6+g.t*0.49))
-			triangle(root-side*10,tip,root+side*10,Color("ffb41fe6") if j%2 else Color("ff6322df"))
+			triangle(root-side*10,tip,root+side*10,Color("ffb41fe6") if j%2 else flame)
 		for j in 3:
 			var a:=h.rotation*h.face+j*TAU/3.0
-			draw_arc(fire,41,a,a+1.79,18,Color("ff7814"),7.3,true)
+			draw_arc(fire,41,a,a+1.79,18,flame,7.3,true)
 			draw_arc(fire,40,a,a+1.52,18,Color("fff09e"),4,true)
 	if h.surge:
 		var dir:=h.jet.normalized()

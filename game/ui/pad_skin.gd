@@ -12,7 +12,7 @@ static func _action(g:Tour)->String:
 	if h.manta>=0:return "Vrille"
 	if h.swimming:return "Propulsion"
 	if h.bud>=0 or h.planet>=0 or h.rail>=0 or h.swing>=0 or h.climbing or (h.sliding and h.tumble):return ""
-	if h.ground:return "Glissade"
+	if h.ground:return "Rouler" if h.shell else "Glissade"
 	if h.dashes and not h.diving and not h.sliding:return "Ruée"
 	return ""
 
@@ -20,7 +20,7 @@ static func _icon(c:Interface,action:String,p:Vector2,r:float,color:Color)->void
 	match action:
 		"Action":
 			Glyph.draw(c,"use",p,r*0.93,color)
-		"Glissade":
+		"Glissade","Rouler":
 			c.line_strip([p+Vector2(-0.49,-0.27)*r,p+Vector2(0,-0.03)*r,p+Vector2(0.48,-0.28)*r],color,r*0.18)
 			c.pill(p+Vector2(0,r*0.32),Vector2(r*1.1,r*0.16),color,6)
 		"Vrille":
@@ -80,7 +80,7 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 			c.draw_arc(p,r+5,-PI*.5,TAU*(1-h.glide_cool/float(Zephyr.RECOVERY))-PI*.5,44,Color(Ink.MINT,alpha),6,true)
 		if label=="Propulsion" and h.surge_time:
 			c.draw_arc(p,r+5,-PI*0.5,TAU*(1-h.surge_time/57.0)-PI*0.5,44,Color(Ink.MINT,alpha),7,true)
-	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label in ["Relâche !","Envol","Vrille","Monter"]):
+	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label in ["Relâche !","Envol","Vrille","Monter","Rouler"]):
 		c.txt(label,p-Vector2(0,r+17),18,Ink.WHITE,true,4,Ink.NAVY,119.0)
 
 ## A shot, a live enemy or a seal must never disappear under a thumb pad.

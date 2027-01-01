@@ -24,6 +24,7 @@ const TECHNIQUES := {
 	"amber":["Ambre","Brise une paroi d’ambre avec une ruée en plein vol ou en relâchant un tir chargé."],
 	"surge":["Propulsions","Sous l’eau, vise puis appuie sur Action pour traverser le courant à pleine vitesse."],
 	"parry":["Parade","Traverse un projectile en ruée ou percute un ennemi sans armure avec ta propulsion sous-marine."],
+	"bore":["Blocs de schiste","Attrape le casque turquoise. Plonge sur le puits, puis maintiens Action pour traverser les parois en roulade."],
 	"thread":["Cibles azur","En vol avec Zéphyr, passe au centre des arches sans vrille. La flèche bleue disparaît à chaque réussite."],
 	"bloom":["Floraisons","Ouvre les fleurs avec Feu. Les bourgeons mauves demandent un tir chargé. Chaque fleur compte une seule fois."],
 	"rail":["Aiguillages","Change de voie sur les rails doubles. Le signal lumineux t’indique quand préparer le prochain saut."]

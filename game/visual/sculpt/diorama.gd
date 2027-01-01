@@ -101,7 +101,7 @@ func _index(g:Tour)->void:
 	ground.clear()
 	var sorted:Array[Rect2]=[]
 	for s in current.all:
-		if s.kind=="land":sorted.append(s.rect)
+		if s.kind=="land" and s.link!="mine":sorted.append(s.rect)
 	sorted.sort_custom(func(a:Rect2,b:Rect2)->bool:return a.position.x<b.position.x)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=(g.id+12)*754+234
@@ -386,7 +386,7 @@ func _platforms()->void:
 	_rigging()
 	var centers:={}
 	for s in current.all:
-		if s.broken or s.kind=="land" or (not s.enabled and s.kind not in ["gate","sunbud"]):continue
+		if s.broken or (s.kind=="land" and s.link!="mine") or (not s.enabled and s.kind not in ["gate","sunbud"]):continue
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x
@@ -418,7 +418,33 @@ func _platforms()->void:
 				centers[pivot]=true
 				_piece("axle",pivot.x,pivot.y,13,Vector3.ONE,LOOT,Vector3(-ANGLE,0,-segment.angle()))
 			_piece("spoke",pivot.x,pivot.y,-23,Vector3(segment.length()/120,1,1),LOOT,Vector3(-ANGLE,0,-segment.angle()))
-		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+40:continue
+		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+(537 if s.link=="mine" else 40):continue
+		if s.kind=="shale":
+			var cols:=maxi(1,roundi(width/66))
+			var rows:=maxi(1,roundi(s.rect.size.y/66))
+			var unit:=Vector2(width/cols,s.rect.size.y/rows)
+			for i in cols:
+				for j in rows:
+					var spin:float=0 if width>=s.rect.size.y else PI*.5
+					_piece("shale",x+unit.x*(i+.5),y+unit.y*(j+.5),109,Vector3(unit.x/64,unit.y/64,1.3) if not spin else Vector3(unit.y/64,unit.x/64,1.3),METAL,Vector3(-ANGLE,0,spin))
+			continue
+		if s.kind=="land" and s.link=="mine":
+			var n:=maxi(1,roundi(width/240))
+			var space:=width/n
+			var h:=clampf(s.phase,148,540)
+			for j in n:
+				var u:=x+(j+.5)*space
+				if u< -200 or u>view.x+200:continue
+				_piece("doline",u,y-h*.5,-468,Vector3(space/237,h/238,1),FOLIAGE,Vector3(-ANGLE,0,0))
+				if j%2==0:
+					_piece("seam",u,y-h*.5,-345,Vector3(1,h/243,1),LOOT,Vector3(-ANGLE,0,0))
+				var corner:=u-space*.5
+				_piece("ground%d"%posmod(j,3),corner,y,0,Vector3(space/WIDTH,1,1),SOIL)
+				var drop:=404.0
+				while y+drop<view.y+66:
+					_piece("cliff",corner,y+drop,-1,Vector3(space/WIDTH,1,1),SOIL)
+					drop+=396
+			continue
 		if s.kind=="sunbud":
 			var cx:=x+width*.5
 			var cy:=y+19+(0.0 if s.enabled else 5.3*sin(time*3.4+s.id))
@@ -591,12 +617,17 @@ func _spoils(g:Tour)->void:
 				"sign":
 					_piece("board",p.x,p.y+36,123,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12,0))
 			continue
+		if key=="armadillo":
+			var p:=Route.point(item)-o
+			if region.has_point(Route.point(item)) and g.hero.shell<=60:
+				_piece("talisman",p.x,p.y+5*sin(time*3.2+item.x*.012),230,Vector3.ONE,LOOT,Vector3(-ANGLE+.09*sin(time*3),.4*sin(time*4),.11*sin(time*2.7)))
+			continue
 		if key=="target" and not g.taken.has(i):
 			var mark:=Route.bullseye(item,ticks)
 			if region.has_point(mark):
 				_piece("target",mark.x-o.x,mark.y-o.y,215,Vector3.ONE,LOOT,Vector3(-ANGLE,-0.24,sin(ticks*0.075)*0.09))
 			continue
-		if key=="feather" and not g.hero.feather:
+		if key=="feather" and not g.hero.feather and region.has_point(Route.point(item)):
 			var p:=Route.point(item)-o
 			_piece("feather",p.x,p.y+5*sin(time*3),231,Vector3.ONE,LOOT,Vector3(-ANGLE,sin(time*3.71)*0.54,0.49))
 			continue

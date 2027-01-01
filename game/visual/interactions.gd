@@ -389,6 +389,17 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 		if taken and k not in KEEP:
 			continue
 		var sway:=sin(c.clock*3.2+at.x*0.012)
+		if k=="armadillo":
+			if g.hero.shell>60:
+				c.draw_arc(p,28,0,TAU,33,Color("3efcf08b"),2,true)
+				c.starlet(p,8,Ink.MINT)
+			else:
+				c.glow(p,97,Color("7dffba86"))
+				if not volume:c.icon("shield",p,53)
+				for j in 3:
+					var a:=c.clock*2.2+j*TAU/3
+					c.starlet(p+Vector2.from_angle(a)*45,4.7+sin(a),Ink.MILK,a)
+			continue
 		if k=="wisp":
 			if g.sanctuary:_wisp(c,p,item,volume)
 			continue

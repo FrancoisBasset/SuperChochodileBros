@@ -63,6 +63,7 @@ var surge:=0
 var surge_time:=0
 var jet:=Vector2.ZERO
 var attack := 0
+var shell:=0
 var charge := 0
 var queued:=0
 var dash := 0
@@ -87,6 +88,9 @@ var pulse := 0
 var spin := 0
 var fx := {}
 var clock := 0
+
+func drilling()->bool:
+	return shell>0 and (tumble>0 or diving or dash>0)
 
 func height() -> float:
 	return 29.0 if sliding > 0 else HEIGHT
@@ -172,6 +176,7 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	jumping_age = 0
 	dive_age = 0
 	attack = 0
+	shell = 0
 	charge = 0
 	queued=0
 	dash = 0
@@ -223,9 +228,12 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 		else:
 			sliding -= 1
 	if tumble:
+		if shell and sliding and pad.axis*face>=0 and pad.held & (Drive.USE|Drive.DOWN):
+			sliding=maxi(sliding,4)
+			tumble=maxi(tumble,4)
 		rotation=wrapf(rotation+absf(vel.x)*STEP/33.0,0,TAU)
 		tumble-=1
-		if pad.axis*face< -0.32 or hit_stun or env.has("water") or (ground and not sliding):
+		if pad.axis*face< -0.32 or (shell and sliding and not pad.held & (Drive.USE|Drive.DOWN) and sliding<=4) or hit_stun or env.has("water") or (ground and not sliding):
 			tumble=0
 			if not floor_set.head_blocked(pos,HEIGHT):sliding=0
 		elif ground and ground.grade()*face>0.04:
@@ -309,7 +317,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 					buffer = 0
 					vel.y = 120
 				else:
-					sliding = 26
+					sliding = 14 if shell else 26
 					vel.x = face*480.0
 					events.append(["slide",pos])
 			elif not on_floor and not diving:
@@ -319,12 +327,12 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				vel.y = 760
 				vel.x *= 0.36
 				events.append(["dive",pos])
-		# A slide turns into a roll only after building speed downhill.
-		# Reverse direction to brake or jump to carry the spin into the air.
-		if on_floor and sliding and pad.axis*face>=0 and ground.grade()*face>0.04 and momentum>=0.55 and not tumble:
+		# The armadillo shell allows a roll from a standing start. On any
+		# other run you need to pick up speed on a downhill slope first.
+		if on_floor and sliding and pad.axis*face>=0 and (shell or (ground.grade()*face>0.04 and momentum>=0.55)) and not tumble:
 			tumble=ROLL_FRAMES
 			rotation=0
-			sliding=maxi(sliding,24)
+			sliding=maxi(sliding,12 if shell else 24)
 			events.append(["tumble",pos])
 		if buffer > 0 and not diving and hit_stun <= 0 and not floor_set.head_blocked(pos,HEIGHT):
 			if swimming:
@@ -697,6 +705,7 @@ func forward_time() -> void:
 	hit_stun = maxi(0,hit_stun-1)
 	attack = maxi(0,attack-1)
 	buffer = maxi(0,buffer-1)
+	shell=maxi(0,shell-1)
 	shield = maxi(0,shield-1)
 	magnet = maxi(0,magnet-1)
 	haste = maxi(0,haste-1)

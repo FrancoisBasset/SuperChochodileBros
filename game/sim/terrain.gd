@@ -44,7 +44,7 @@ func _init(level: Dictionary) -> void:
 		var a := s.rect.position.x - absf(s.motion.x)
 		var b := s.rect.end.x + absf(s.motion.x)
 		_store(_cells, a-80,b+80,s)
-		if not room.has_point(s.rect.position) and s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache"]:
+		if not room.has_point(s.rect.position) and s.kind not in ["gate","ceiling","stone","crate","glass","melt","wall","amber","cache","shale"]:
 			for j in range(cell(a-230),cell(b+230)+1):
 				voids[j] = maxf(voids.get(j,-INF), maxf(s.rect.position.y,s.rect.position.y+s.rise) + absf(s.motion.y) + 375)
 	for i in level.fields.size():
@@ -134,10 +134,10 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 		var b := s.rect
 		if p.y <= b.position.y+0.01 or p.y-h >= b.end.y-0.01:
 			continue
-		var pierce:bool=(s.kind=="amber" and hero.dash) or (hero.tumble and s.kind in ["amber","crate","glass"])
+		var pierce:bool=(s.kind=="shale" and hero.shell and (hero.tumble or hero.dash)) or (s.kind=="amber" and hero.dash) or (hero.tumble and s.kind in ["amber","crate","glass"])
 		if pierce and next_x+Runner.HALF>b.position.x and next_x-Runner.HALF<b.end.x:
 			s.smash()
-			triggers.append(["shatter" if s.kind=="amber" else "break",b.get_center()])
+			triggers.append(["bore" if s.kind=="shale" else ("shatter" if s.kind=="amber" else "break"),b.get_center()])
 			continue
 		if vx > 0 and p.x + Runner.HALF <= b.position.x + 0.01 and next_x + Runner.HALF > b.position.x:
 			if s.kind=="wall":hero.cling(1)
@@ -178,9 +178,9 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 		if not following and (p.y > floor_before+0.15 or next_y < floor_now or hero.vel.y < 0):
 			continue
 		if landing and next_y<floor_now and not following:continue
-		if hero.diving and s.kind in ["crust","crate","glass"]:
+		if hero.diving and (s.kind in ["crust","crate","glass"] or (hero.shell and s.kind=="shale")):
 			s.smash()
-			triggers.append(["break",s.rect.get_center()])
+			triggers.append(["bore" if s.kind=="shale" else "break",s.rect.get_center()])
 			continue
 		if s == hero.ignore:
 			continue

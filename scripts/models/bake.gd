@@ -1,6 +1,7 @@
 extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
+const Armament:=preload("res://scripts/models/armament.gd")
 const Aviary:=preload("res://scripts/models/zephyr.gd")
 const Cloister:=preload("res://scripts/models/views/cloister.gd")
 const Orchard:=preload("res://scripts/models/views/orchard.gd")
@@ -25,6 +26,7 @@ func _init()->void:
 	var common:=Sculpture.new()
 	Cloister.new().paint(common,-1)
 	Aviary.new().forge(common)
+	Armament.new().forge(common)
 	var marker:=Waymarks.new()
 	common.meshes["board"]=marker.board()
 	common.meshes["star"]=marker.star()

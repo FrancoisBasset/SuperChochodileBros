@@ -31,6 +31,7 @@ var tail := Node3D.new()
 var arms: Array[Node3D] = []
 var feet: Array[Node3D] = []
 var accessory: Node3D
+var regalia:=Regalia.new()
 var suit := -1
 var orientation := 0.0
 var previous := -1
@@ -234,6 +235,7 @@ func reset() -> void:
 
 func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=0.0,light:Skylight=null) -> void:
 	dress(outfit)
+	regalia.dress(self,h)
 	var id:=world+10*light.mode if light else world
 	if lit!=id:
 		lit=id

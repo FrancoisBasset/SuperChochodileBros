@@ -14,6 +14,7 @@ func _init() -> void:
 	test_lotus()
 	test_sunbuds()
 	test_zephyr()
+	test_armadillo()
 	test_counterweight()
 	test_terrain()
 	test_tunnel_clearance()
@@ -1552,3 +1553,38 @@ func test_zephyr()->void:
 	d.surfaces.pop_back()
 	d.fields[1].dy=202
 	check(not Route.validate(d,false).is_empty(),"moving arch leaves lane")
+
+func test_armadillo()->void:
+	var d:=base()
+	d.surfaces.append({"type":"shale","x":400,"y":325,"w":64,"h":175})
+	d.surfaces.append({"type":"shale","x":594,"y":325,"w":64,"h":175})
+	d.enemies=[{"type":"bastion","x":492,"y":500,"skin":2,"travel":1}]
+	var g:=Tour.new(d)
+	play(g,45,1,Drive.USE)
+	check(not g.stage.all[1].broken and g.hero.pos.x<=383.05,"ordinary slides cannot tunnel")
+	d.items=[{"type":"armadillo","x":120,"y":444,"value":240}]
+	g=Tour.new(d)
+	g.step(0,0)
+	check(g.hero.shell==240 and has_event(g,"armor"),"wear armor")
+	g.step(1,Drive.USE)
+	check(g.hero.drilling() and g.hero.tumble and g.hero.sliding,"armored roll from rest")
+	play(g,51,1,Drive.USE)
+	check(g.stage.all[1].broken and g.stage.all[2].broken and g.enemies[0].dead and g.hero.hp==4,"bore through shale and armor")
+	check(g.peak>=3 and g.hero.vel.x==Runner.ROLL_SPEED,"sustain armored roll for combo")
+	g.step(-1,Drive.USE)
+	check(not g.hero.tumble and not g.hero.sliding,"brake by reversing")
+	g.hero.arrive(g.start,g.stage)
+	g.step(0,0)
+	check(g.hero.shell<200 and not has_event(g,"armor"),"no continuous refresh")
+	play(g,130)
+	check(g.hero.shell>205,"shrine regrows before expiry")
+	g.hero.spawn(g.start,g.stage)
+	check(not g.hero.shell,"armor removed on respawn")
+	d.surfaces=[{"type":"shale","x":0,"y":500,"w":190,"h":65},{"type":"land","x":0,"y":752,"w":830,"h":500}]
+	var g2:=Tour.new(d)
+	play(g2,12,0,Drive.JUMP)
+	g2.step(0,Drive.DOWN)
+	play(g2,28)
+	check(g2.stage.all[0].broken and g2.hero.ground==g2.stage.all[1],"dive into mine")
+	d.items[0].value=78
+	check(not Route.validate(d,false).is_empty(),"check minimum power duration")

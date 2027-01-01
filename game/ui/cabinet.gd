@@ -51,6 +51,13 @@ const MANUAL := [
 		["Lob","Plonge ou utilise Feu chargé","Le Roulon franchit un mur"],
 		["Tambour ailé","Prends appui sur son dos","Plonge pour un rebond géant"]
 	]],
+	["Tatou","La carapace du Tatou",[
+		["Casque turquoise","Attrape le médaillon","Le pouvoir dure quelques secondes"],
+		["Roulade","Maintiens Action au sol","Freine avec la direction opposée"],
+		["Plonger","Appuie sur Bas en plein saut","Perce le sol à chevrons turquoise"],
+		["Couloirs","Roule ou fonce en ruée","Traverse les parois de schiste"],
+		["Besoin de temps ?","Retourne au médaillon","Il revient avant la fin du pouvoir"]
+	]],
 	["Floraison","Fleurs et poulies",[
 		["Bourgeon rouge","Utilise Feu face à la fleur","Saute sur les pétales ouverts"],
 		["Bourgeon mauve","Maintiens Feu puis relâche","Le tir chargé double la durée"],
@@ -119,7 +126,7 @@ const ARTISTS := [
 	["Projet","François Basset"],
 	["Chochodile","Adaptation de la planche fournie"],
 	["Illustrations","Créées pour le jeu avec OpenAI Images"],
-	["Musiques","Douze compositions originales avec Sound"],
+	["Musiques","Quinze compositions originales avec Sound"],
 	["Typographies","Fredoka et Nunito  •  SIL OFL 1.1"],
 	["Moteur natif","Godot 4.7.2  •  Licence MIT"]
 ]

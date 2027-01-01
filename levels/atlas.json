@@ -1,10 +1,10 @@
 [
   {
     "name": "Le réveil des moulins",
-    "par": 50,
+    "par": 58,
     "hint": "Saute une seconde fois en l’air pour atteindre les hauteurs.",
-    "length": 9481,
-    "coins": 71,
+    "length": 10118,
+    "coins": 74,
     "shards": 3
   },
   {
@@ -25,10 +25,10 @@
   },
   {
     "name": "L’atelier des abeilles",
-    "par": 90,
+    "par": 99,
     "hint": "Garde Feu enfoncé, puis relâche à l’éclat pour briser les blocs ambrés.",
-    "length": 15615,
-    "coins": 72,
+    "length": 16525,
+    "coins": 79,
     "shards": 8
   },
   {
@@ -73,10 +73,10 @@
   },
   {
     "name": "Les spores royales",
-    "par": 90,
+    "par": 100,
     "hint": "Quand le sceau devient doré, crache du feu dans sa direction.",
-    "length": 8544,
-    "coins": 38,
+    "length": 9583,
+    "coins": 44,
     "shards": 4
   },
   {
@@ -89,10 +89,10 @@
   },
   {
     "name": "Les tam-tams de bois",
-    "par": 130,
+    "par": 139,
     "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
-    "length": 20018,
-    "coins": 104,
+    "length": 21079,
+    "coins": 110,
     "shards": 5
   },
   {
@@ -209,10 +209,10 @@
   },
   {
     "name": "Les colonnes englouties",
-    "par": 140,
+    "par": 151,
     "hint": "Traverse la salle avant que les dalles ne s’effritent.",
-    "length": 24288,
-    "coins": 101,
+    "length": 25504,
+    "coins": 104,
     "shards": 3
   },
   {
@@ -273,10 +273,10 @@
   },
   {
     "name": "Le chant des prismes",
-    "par": 155,
+    "par": 165,
     "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
-    "length": 23285,
-    "coins": 94,
+    "length": 24545,
+    "coins": 100,
     "shards": 8
   },
   {
@@ -433,10 +433,10 @@
   },
   {
     "name": "Le téléphérique",
-    "par": 145,
+    "par": 156,
     "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
-    "length": 25215,
-    "coins": 102,
+    "length": 26576,
+    "coins": 106,
     "shards": 8
   },
   {
@@ -489,10 +489,10 @@
   },
   {
     "name": "Les cerfs-volants",
-    "par": 125,
+    "par": 135,
     "hint": "Attends la fin d’une rafale pour prendre ton élan.",
-    "length": 20987,
-    "coins": 105,
+    "length": 22219,
+    "coins": 113,
     "shards": 4
   },
   {
@@ -561,10 +561,10 @@
   },
   {
     "name": "Les tapis de cuivre",
-    "par": 125,
+    "par": 137,
     "hint": "Les tapis roulants changent ta vitesse, même quand tu restes immobile.",
-    "length": 22584,
-    "coins": 93,
+    "length": 24122,
+    "coins": 100,
     "shards": 2
   },
   {
@@ -641,10 +641,10 @@
   },
   {
     "name": "Le sentier des braises",
-    "par": 105,
+    "par": 115,
     "hint": "Les braises blessent au contact. Conserve une impulsion pour le second bassin.",
-    "length": 17638,
-    "coins": 111,
+    "length": 19040,
+    "coins": 119,
     "shards": 4
   },
   {
@@ -729,10 +729,10 @@
   },
   {
     "name": "Le miroir du temps",
-    "par": 175,
+    "par": 187,
     "hint": "Les portails déplacent aussi la caméra. Repère la sortie avant de repartir.",
-    "length": 30366,
-    "coins": 120,
+    "length": 32005,
+    "coins": 129,
     "shards": 9
   },
   {

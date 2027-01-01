@@ -77,6 +77,36 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"excavate":
+			buttons=0
+			if ready and not h.sliding:
+				next()
+			elif launch<0:
+				if absf(dx)<15 and h.ground and not h.sliding:
+					launch=game.t
+			elif game.t-launch<9:buttons=Drive.JUMP
+			elif game.t-launch==10:buttons=Drive.DOWN
+			elif not h.diving and h.ground and dy>35:launch=-1
+		"ignite":
+			buttons=0
+			var flame:Dictionary=game.data.fields[int(target.field)]
+			var phase:=Fields.phase(flame,game.t+int((target.dist+dx)/10.8))
+			if ready and phase>.12 and phase<.44 and h.face>0:
+				next()
+			elif close and h.face<0:horizontal=1
+		"bore":
+			buttons=0
+			if ready and not h.sliding:
+				next()
+			elif launch<0:
+				horizontal=1
+				if h.pos.x>=target.edge and h.ground and not h.hit_stun and h.face>0:
+					launch=game.t
+					buttons=Drive.USE
+			elif dx>47 and h.pos.x<target.get("brake",at.x-47):
+				horizontal=1
+				buttons=Drive.USE
+			elif h.sliding:horizontal=-1
 		"cruise":
 			buttons=0
 			horizontal=1

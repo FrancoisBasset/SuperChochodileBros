@@ -108,6 +108,9 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			match kind:
 				"land","sand":data.h=404
 				"crate","crust","glass","melt","stone","cache":data.w=60
+				"shale":
+					data.w=145
+					data.h=68
 				"sunbud":
 					data.w=192
 					data.h=63
@@ -294,6 +297,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				"portal","warp":
 					data.to_x=data.x+430
 					data.to_y=data.y
+				"armadillo":data.value=480
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
 			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)

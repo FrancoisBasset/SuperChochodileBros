@@ -29,6 +29,14 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"armor":
+				callouts.append({"text":"Tatou !","at":p,"age":0.0})
+				spray(p,22,Color("3af8be"),"star",1.17,false)
+				spray(p,13,Ink.HONEY,"spark",.86)
+			"bore":
+				spray(p,11,Color("36d9c8"),"dust",.99)
+				spray(p,9,Ink.HONEY,"spark",.93)
+				shake=maxf(3.35,shake)
 			"twirl","takeoff","perch":
 				spray(p,9,Ink.MINT,"dust",.87,false)
 			"thread":

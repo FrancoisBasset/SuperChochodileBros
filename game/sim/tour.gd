@@ -373,7 +373,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore":
 				add+=1
 	if add:
 		combo+=add
@@ -480,6 +480,13 @@ func _fields_and_pickups() -> void:
 					# coin that brushes the head should not require another jump.
 					var top:=hero.pos.y-hero.height()
 					dist=at.distance_to(Vector2(p.x,maxf(top,at.y)))
+			"armadillo":
+				# The shrine regrows. Waiting, taking a hit or exploring a
+				# wrong tunnel can never lock a relic behind a broken power-up.
+				if dist<58 and hero.shell<=60:
+					hero.shell=int(item.get("value",480))
+					events.append(["armor",at])
+				continue
 			"feather":
 				if dist<62 and not hero.feather:
 					hero.feather=true
@@ -785,7 +792,7 @@ func _projectiles() -> void:
 						break
 				if s.dead:continue
 			if s.hits(hero.body()):
-				if (hero.dash or hero.twirl) and s.area==Vector2.ZERO and s.radius<29:
+				if (hero.dash or hero.twirl or hero.drilling()) and s.area==Vector2.ZERO and s.radius<29:
 					if s.kind=="return":
 						s.ally=true
 						s.vel=-s.vel.normalized()*827
@@ -940,7 +947,7 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
-		if hero.tumble and foe.kind!="bastion":
+		if hero.tumble and (hero.shell or foe.kind!="bastion"):
 			if foe.strike(2,events):defeated+=1
 			events.append(["bowl",foe.pos])
 			continue

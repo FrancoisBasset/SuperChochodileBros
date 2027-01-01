@@ -2,8 +2,8 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud"]
-const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale"]
+const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
@@ -96,6 +96,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"surfaces":
 					if not SURFACES.has(obj.type):
 						errors.append("Plateforme inconnue " + obj.type)
+					if obj.type=="shale" and (minf(obj.w,obj.h)<33 or maxf(obj.w,obj.h)>496):
+						errors.append("Schiste • dimensions entre 33 et 496")
 					if obj.type=="slope" and (absf(obj.get("dy",0))>0.72*obj.w or not obj.get("dy",0)):
 						errors.append("Pente manquante ou trop raide")
 					if obj.type=="sunbud" and (obj.w<124 or obj.w>291 or not (obj.get("phase",0)==0 or obj.get("phase",0)==1) or obj.get("period",210)<51 or obj.get("period",210)>720):
@@ -120,6 +122,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 							errors.append("Numéro d’étoile attendu entre 0 et 2")
 						else:
 							stars[int(obj.value)] = true
+					if obj.type=="armadillo" and (obj.get("value",480)<120 or obj.get("value",480)>1500):
+						errors.append("Carapace • durée entre 120 et 1 500 images")
 					if obj.type=="rune" and not obj.has("value"):
 						errors.append("Numéro de rune manquant")
 					if obj.type in ["orb","key","lever","socket","torch","plate","switch","rune","gong","target"] and obj.get("link","").strip_edges().is_empty():
@@ -206,7 +210,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 			if not lane:errors.append("Place l’arche dans un couloir de vol")
 		for lane:Dictionary in flights:
 			for s:Dictionary in d.surfaces:
-				if s.type in ["ceiling","gate","wall","stone","amber","cache","crate","glass","melt","crust"] and box(s).intersects(box(lane).grow_individual(18,9,18,0)):
+				if s.type in ["ceiling","gate","wall","stone","amber","cache","crate","glass","melt","crust","shale"] and box(s).intersects(box(lane).grow_individual(18,9,18,0)):
 					errors.append("Libère le passage de Zéphyr")
 					break
 		_check_room(d,room,errors)
