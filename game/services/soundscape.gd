@@ -5,6 +5,7 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
+	"hunt":"roar","chill":"double","crunch":"break","gulp":"roar","escape":"checkpoint",
 	"awaken":"seal","kindle":"star","align":"seal",
 	"rime":"heal","carom":"double","thaw":"break","freeze":"shard","splinter":"break",
 	"brace":"warn","split":"break","charge":"slide","skid":"land",
@@ -153,7 +154,7 @@ func react(g:Tour,pad:Controls) -> void:
 			"coin":pitch+=0.038*(g.coins%6)
 			"star":pitch+=0.045*Journal.count(g.stars)
 			"roar","guardian":pitch=1.04-0.032*g.world
-			"fall","phase","align","seed":pitch=0.78
+			"fall","phase","align","seed","hunt","crunch":pitch=0.78
 			"spring","bounce":pitch=1.18
 			"blow":pitch=1.68
 			"foam":pitch=1.55 if e[2] else 1.23

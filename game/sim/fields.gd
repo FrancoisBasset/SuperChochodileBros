@@ -63,6 +63,7 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 	var env := {}
 	for index in stage.fields(player.pos.x):
 		var f: Dictionary = data.fields[index]
+		if f.type=="hunt":continue
 		if f.type=="airway":
 			var enter:bool=player.pos.x>=f.x and player.pos.x<=f.x+f.w
 			if player.manta==index or (player.manta<0 and enter and player.pos.y>=f.y-150 and player.pos.y<=f.y+f.h+58):

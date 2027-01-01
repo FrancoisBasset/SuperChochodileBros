@@ -8,6 +8,7 @@ var ahead := 0.0
 var snap := true
 var size := Vector2.ZERO
 var lock_height := false
+var chase:=0.0
 
 func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 	var p:=g.hero.pos
@@ -46,7 +47,12 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 		base=maxf(base,p.y-36)
 	ahead = lerpf(ahead,clampf(h.vel.x*0.15,-61,89),1-exp(-4.3*dt))
 	var lead:=0.61 if h.manta>=0 and h.face<0 else 0.39
-	var desired := Vector2(p.x-screen.x*lead+ahead,base-center)
+	var pursuit:=0.0
+	for hunt:Pursuit in g.hunts:
+		if hunt.t and hunt.off<34:pursuit=1.0-smoothstep(0,34,hunt.off)
+	chase=lerpf(chase,pursuit,1.0-exp(-5.3*dt)) if not cut else pursuit
+	lead=lerpf(lead,.513,chase)
+	var desired := Vector2(p.x-screen.x*lead+ahead*(1-chase),base-center)
 	# Leave the launch bank in view and keep the hero clear of both thumb
 	# clusters. The landscape behind the starting edge has no collision.
 	desired.x=maxf(-screen.x*0.25,desired.x)

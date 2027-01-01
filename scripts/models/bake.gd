@@ -27,6 +27,7 @@ func _init()->void:
 	preload("res://scripts/models/brigade.gd").new().paint(common,-1)
 	Cloister.new().paint(common,-1)
 	Aviary.new().forge(common)
+	preload("res://scripts/models/gnasher.gd").new().paint(common,-1)
 	Armament.new().forge(common)
 	var marker:=Waymarks.new()
 	common.meshes["board"]=marker.board()

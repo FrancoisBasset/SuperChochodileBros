@@ -587,6 +587,30 @@ func update() -> void:
 				buttons |= Drive.JUMP
 			if h.pos.y<at.y and h.vel.y < 0:
 				next()
+		"sprint":
+			buttons=0
+			horizontal=1
+			if (s and h.ground==s) or (not s and floor_ok and absf(dx)<49):
+				next()
+			elif launch<0:
+				if h.pos.x>=target.edge-5 and (h.ground or h.grace):
+					launch=game.t
+					second_tick=int(target.second)
+					var airtime:float=23.05+sqrt(maxf(0,531.3+3.87*dy))
+					twice=second_tick>=0 or dx>airtime*Runner.RUN_SPEED/60.0+25 or dy< -127
+					if second_tick<0 and twice:second_tick=27
+					buttons=Drive.JUMP
+			else:
+				var ticks:=game.t-launch
+				if ticks<23 or (twice and ticks>=second_tick):buttons=Drive.JUMP
+				if ticks==target.get("dash",-100) and dx>174:buttons|=Drive.USE
+				var distance:=410 if twice else 272
+				var deficit:float=at.x-target.edge-distance
+				if dx<93 and (dx<h.vel.x*h.vel.x/3800+26 or (deficit<0 and h.vel.y<200)):
+					horizontal=_aim(dx)
+				if h.ground and ticks>8:
+					if h.pos.x<target.edge:launch=-1
+					if h.pos.x>at.x+131:error="arrivée au-delà du pont"
 		"leap":
 			if ready and age > 2:
 				next()

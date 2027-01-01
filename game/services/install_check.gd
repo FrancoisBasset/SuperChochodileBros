@@ -105,7 +105,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 				expected.append("ward_"+ritual)
 			expected.append_array(Diorama.EXTRAS.values())
 			expected.append_array(Diorama.BLOCKS.values())
-			expected.append_array(["diver","quay","oyster","doline","talisman","seam","shale","skate","tassel","pinions","cornice","plume_tip","beacon","shuttle"])
+			expected.append_array(["muncher","muzzle","paddle","biscuit0","biscuit1","diver","quay","oyster","doline","talisman","seam","shale","skate","tassel","pinions","cornice","plume_tip","beacon","shuttle"])
 			expected.append_array(["pistil0","pistil1","bract0","bract1","tablet","arcade","pendant","rose_window","sunwheel","seal","wisp0","wisp1","wing0","wing1"])
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])
 			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])

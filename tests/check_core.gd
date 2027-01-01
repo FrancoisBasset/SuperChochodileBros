@@ -11,6 +11,7 @@ func _init() -> void:
 	test_movement()
 	test_advanced()
 	test_roll()
+	test_pursuit()
 	test_lotus()
 	test_sunbuds()
 	test_zephyr()
@@ -171,6 +172,55 @@ func test_roll()->void:
 	play(g,13,1,Drive.DOWN)
 	g.hero.hurt(g.hero.pos,g.events,g.stage)
 	check(not g.hero.tumble,"damage stops roll")
+
+func test_pursuit()->void:
+	var d:=base()
+	d.fields=[{"type":"hunt","x":250,"y":50,"w":1480,"h":852,"a":450,"phase":42,"speed":291}]
+	d.surfaces.append_array([{"type":"rusk","x":889,"y":394,"w":129,"h":43,"phase":1},
+		{"type":"rusk","x":510,"y":454,"w":191,"h":48}])
+	var g:=Tour.new(d)
+	var q:=g.hunts[0]
+	check(not q.t and q.decks[0].id==2,"route sorted by physical position")
+	play(g,90)
+	check(not q.t,"dormant until entry")
+	g.hero.pos.x=263
+	g.step(1,0)
+	check(q.t==1 and has_event(g,"hunt"),"start cue")
+	play(g,42)
+	check(not q.next and g.hero.hp==Runner.MAX_HP,"no damage during cue")
+	g.hero.pos=Vector2(959,394)
+	g.hero.ground=q.decks[1]
+	g.step(0,0)
+	var catchup:=q.nose
+	check(has_event(g,"chill") and q.pause and q.bells==1,"golden bell stops Gobe-pont")
+	play(g,Pursuit.STUN-1)
+	check(catchup==q.nose and q.bells==1,"cannot farm bells")
+	for i in 235:
+		g.step(0,0)
+		if q.catches:break
+	check(q.catches==1 and not q.decks[0].enabled,"bite removes plank")
+	check(g.hero.vel.x>300 and g.hero.vel.y< -600 and g.hero.hp==3,"bite launches toward next plank")
+	g.hero.pos=Vector2(1740,500)
+	g.hero.vel=Vector2.ZERO
+	g.step(0,0)
+	check(q.won and g.switches.has(q.key) and g.style_points==0,"escape without clean run bonus")
+	play(g,Pursuit.GRACE+1)
+	check(q.decks[0].enabled and q.decks[1].enabled,"traversable on the way back")
+	g.hero.pos.x=505
+	play(g,77)
+	check(q.off==Pursuit.GRACE,"no second chase")
+	g=Tour.new(d)
+	q=g.hunts[0]
+	g.hero.pos.x=258
+	g.step(0,0)
+	g.hero.pos.x=1775
+	g.step(0,0)
+	check(g.style_points==650,"clean escape reward")
+	g.hero.pos.x=252
+	play(g,3)
+	check(g.style_points==650,"no repeated reward")
+	d.fields[0].speed=705
+	check(not Route.validate(d,false).is_empty(),"hunt speed validated")
 
 func test_lotus()->void:
 	var level:=base()

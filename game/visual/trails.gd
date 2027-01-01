@@ -29,6 +29,18 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"hunt":
+				callouts.append({"text":"Gobe-pont !","at":p,"age":0.0})
+				shake=maxf(4.0,shake)
+			"crunch","gulp":
+				spray(p,13,Color("f59942"),"dust",1.3,false)
+				spray(p,8,Ink.MINT,"spark",1.15,false)
+				shake=maxf(3.42,shake)
+			"chill":
+				spray(p,17,Ink.HONEY,"star",1.2)
+			"escape":
+				callouts.append({"text":"+650" if e[2]==0 else "Échappé !","at":p,"age":0.0})
+				spray(p,14,Ink.MINT,"star",1.01,false)
 			"charge","skid":
 				spray(p,9,Ink.MILK,"dust",.78)
 			"split":

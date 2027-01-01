@@ -57,6 +57,7 @@ var style_points:=0
 var combo_left:=0
 var rings:={}
 var chases:={}
+var hunts:Array[Pursuit]=[]
 var drops:={}
 var volcanoes:={}
 var fresh:=true
@@ -100,10 +101,13 @@ func _create_stage() -> void:
 		if foe.kind=="lancer" and foe.channel:
 			if not sentries.has(foe.channel):sentries[foe.channel]=[]
 			sentries[foe.channel].append(foe)
-	for field in data.fields:
+	hunts.clear()
+	for i in data.fields.size():
+		var field:Dictionary=data.fields[i]
 		if field.type=="sanctuary":
 			sanctuary=Sanctuary.new(field,data,enemies)
-			break
+		if field.type=="hunt":
+			hunts.append(Pursuit.new(field,i,stage))
 	if data.has("boss"):
 		boss = Guardian.new(world,Route.point(data.boss),true)
 		if world==9:boss.sky=Constellation.new(boss.anchor,stage)
@@ -385,7 +389,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore","kindle","carom","splinter":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread","bore","kindle","chill","carom","splinter":
 				add+=1
 	if add:
 		combo+=add
@@ -478,6 +482,7 @@ func _fields_and_pickups() -> void:
 			var field:Dictionary=data.fields[i]
 			if field.type=="archway":
 				Zephyr.check(i,Fields.bounds(field,t),self)
+	for hunt:Pursuit in hunts:hunt.check(self)
 	_roll()
 	_eruption()
 	_ice()

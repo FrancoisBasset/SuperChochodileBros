@@ -181,6 +181,8 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_spoils(g)
 	_devices(g)
 	_critters(g)
+	for hunt:Pursuit in g.hunts:
+		if hunt.t and hunt.off<51:_boar(hunt)
 	sovereign=art.textures.get("lord%d"%g.world) if g.boss else null
 	if sovereign and arena:
 		Arena.build(self,g.boss)
@@ -204,6 +206,34 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 		pieces[k].visible=false
 		pieces[k].mesh=null
 	render_target_update_mode=UPDATE_ONCE
+
+func _boar(q:Pursuit)->void:
+	var p:=q.bite()-o
+	if p.x< -185 or p.x>view.x+410:return
+	var tremor:=cos(q.t*.91)*.064 if q.pause else .0
+	var head:=q.slope+.066*sin(q.t*.061)+tremor
+	var f:=smoothstep(0,51,q.off)
+	head-=f*2.7
+	p+=Vector2(-56*f,819*f-95*sin(PI*f))
+	var rise:=smoothstep(0,q.delay*.81,q.t)
+	var yaw:=-.27-.097*cos(q.t*.036)
+	var base:=Transform3D(Basis(Vector3.BACK,head)*Basis(Vector3.UP,yaw),project(p.x,p.y,247))
+	base.basis=base.basis.scaled_local(Vector3.ONE*(.67+.26*rise))
+	var part:=spawn(common.meshes.muncher,FROZEN if q.pause else BEAST)
+	part.transform=base
+	var jaw:=.16+.14*sin(time*8.15)
+	if q.next<q.decks.size():
+		var until_bite:=q.decks[q.next].rect.get_center().x-q.nose.x
+		jaw+=.63*(1.0-smoothstep(52,147,until_bite))
+	elif not q.off:jaw+=.252
+	if q.chomp:jaw=.48*(1-smoothstep(0,16,q.chomp))
+	if q.pause:jaw=.46+tremor
+	var lower:=spawn(common.meshes.muzzle,FROZEN if q.pause else BEAST)
+	lower.transform=base*Transform3D(Basis(Vector3.BACK,-jaw),Vector3(-84,-4,0))
+	for side:int in [-1,1]:
+		var fin:=spawn(common.meshes.paddle,BEAST)
+		var flap:=sin(q.t*.227)*.36-.18
+		fin.transform=base*Transform3D(Basis(Vector3.BACK,flap).scaled_local(Vector3(1,1,side)),Vector3(-119,7,side*103))
 
 func _ward(w:Ritual)->void:
 	var p:=w.at-o
@@ -448,6 +478,11 @@ func _platforms()->void:
 				_piece("axle",pivot.x,pivot.y,13,Vector3.ONE,LOOT,Vector3(-ANGLE,0,-segment.angle()))
 			_piece("spoke",pivot.x,pivot.y,-23,Vector3(segment.length()/120,1,1),LOOT,Vector3(-ANGLE,0,-segment.angle()))
 		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+(537 if s.link=="mine" else 40):continue
+		if s.kind=="rusk":
+			var active_bell:=s.phase and not s.used
+			var shake:float=11*sin(PI*clampf((ticks-s.bump)/13.0,0,1)) if s.used else 0.0
+			_piece("biscuit%d"%int(active_bell),x+width*.5,y+shake,87,Vector3(width/LEDGE,1.0,1.0),METAL)
+			continue
 		if s.kind=="ledge" and s.link=="marina":
 			_piece("quay",x+width*.5,y+5,84,Vector3(width/181.0,1,1),METAL)
 			_piece("oyster",x+width*.5,y+28+2*sin(4*time+s.id),165,Vector3.ONE,LOOT,Vector3(-ANGLE,.23*sin(2.9*time+s.id),.07*cos(time*3.4+s.id)))

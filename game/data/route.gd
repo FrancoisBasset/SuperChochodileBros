@@ -2,9 +2,9 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale","rusk"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble","snowdrop"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway","hunt"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer","chomper"]
 const CATALOG := "res://levels/atlas.json"
 
@@ -96,6 +96,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"surfaces":
 					if not SURFACES.has(obj.type):
 						errors.append("Plateforme inconnue " + obj.type)
+					if obj.type=="rusk" and (not (obj.get("phase",0)==0 or obj.get("phase",0)==1) or obj.w<86 or obj.w>287):
+						errors.append("Passerelle • largeur 86 à 287 et phase 0 ou 1")
 					if obj.type=="shale" and (minf(obj.w,obj.h)<33 or maxf(obj.w,obj.h)>496):
 						errors.append("Schiste • dimensions entre 33 et 496")
 					if obj.type=="slope" and (absf(obj.get("dy",0))>0.72*obj.w or not obj.get("dy",0)):
@@ -152,6 +154,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"fields":
 					if obj.type in ["water","current","lagoon"] and (obj.get("w",0) < 120 or obj.get("h",0)<60):
 						errors.append("Bassin trop petit")
+					if obj.type=="hunt" and (obj.w<650 or obj.h<360 or obj.get("speed",301)<123 or obj.get("speed",301)>530 or obj.get("phase",53)<26 or obj.get("phase",53)>160 or obj.get("a",obj.h*.5)<46 or obj.get("a",obj.h*.5)>obj.h-15):
+						errors.append("Poursuite • tracé, temps de départ ou vitesse hors limites")
 					if obj.type=="airway":
 						flights.append(obj)
 						if obj.w<720 or obj.h<382 or obj.h>735 or obj.get("speed",430)<277 or obj.get("speed",430)>735:

@@ -84,6 +84,18 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				c.draw_colored_polygon(PackedVector2Array([p,q,q+Vector2(0,box.size.y),p+Vector2(0,box.size.y)]),colors[4])
 				c.draw_line(p,q,colors[1],20,true)
 			continue
+		if s.kind=="rusk":
+			if not s.enabled:continue
+			if not volume:c.rounded(box,Ink.HONEY if s.phase and not s.used else Ink.MINT,8,Ink.NAVY,4)
+			var p:=Vector2(x,y+21)
+			if s.phase and not s.used:
+				c.glow(p,97,Color("ffe45168"))
+				for side:int in [-1,1]:
+					c.starlet(p+Vector2(side*w*.36,-18+6*sin(5*c.clock)),7+3*sin(c.clock*7),Ink.MILK,c.clock)
+			if s.used and g.t-s.bump<31:
+				var age:=smoothstep(0,31,g.t-s.bump)
+				c.draw_arc(p,20+113*age,0,TAU,33,Color(Ink.HONEY,1-age),5.0,true)
+			continue
 		if s.kind=="shale":
 			if not volume:c.rounded(box,Regalia.SEA,4,Ink.NAVY,4)
 			var radius:=54+6*sin(3*c.clock)

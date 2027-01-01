@@ -98,7 +98,11 @@ func take(id:int,mark:String,delay:int,label:String) -> void:
 	var g:=pilot.game
 	var ready:=false
 	while g.state==Tour.State.PLAY and not pilot.error and pilot.idx<pilot.plan.size() and g.time<30000:
-		if mark in ["lotus","jet"]:
+		if mark=="hunt":
+			if g.hunts and g.hunts[0].t+g.hunts[0].off>=delay:
+				ready=true
+				break
+		elif mark in ["lotus","jet"]:
 			if (mark=="lotus" and g.hero.bud>=0 and g.hero.bloom_time>=delay) or (mark=="jet" and g.hero.pollen>0 and Runner.FLIGHT-g.hero.pollen>=delay):
 				ready=true
 				break

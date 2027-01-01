@@ -18,6 +18,7 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 	var visible_rect := Rect2(o,view).grow(90)
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type=="hunt":continue
 		if f.type in ["airway","archway"]:
 			if not front and visible_rect.intersects(Fields.bounds(f,g.t)):
 				_airway(c,o,f,index)
@@ -360,6 +361,19 @@ func _timed(c: Ink,f: Dictionary,b: Rect2) -> void:
 func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 	var window := Rect2(o,view).grow(178)
 	_boulders(c,o,volume)
+	for q:Pursuit in g.hunts:
+		if not q.t or q.off:continue
+		var point:=q.bite()-o
+		if q.pause:
+			for i in 4:
+				var rot:=c.clock*9.0+i*TAU/4
+				c.starlet(point+Vector2(81*cos(rot),-152+15*sin(rot)),15+4*sin(rot),Ink.HONEY,rot)
+		var edge:=q.nose.x-o.x
+		if edge<83:
+			var at:=Vector2(55,clampf(point.y,120,view.y*.54))
+			var alpha:=1.0-smoothstep(0,83,edge)
+			c.pill(at,Vector2(67,50),Color(Ink.NAVY,alpha*.8),19,Color(Ink.MILK,alpha),2)
+			c.txt("»",at+Vector2(5*sin(c.clock*13),-4),49,Color(Ink.HONEY,alpha))
 	var first:=g.stage.start-o
 	var last:=g.stage.goal-o
 	if not volume and window.has_point(g.stage.start):

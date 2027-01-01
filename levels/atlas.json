@@ -57,10 +57,10 @@
   },
   {
     "name": "Le pont des moissons",
-    "par": 120,
+    "par": 124,
     "hint": "Allume les deux vasques, même si elles sont perchées.",
-    "length": 18758,
-    "coins": 97,
+    "length": 19157,
+    "coins": 99,
     "shards": 8
   },
   {
@@ -113,10 +113,10 @@
   },
   {
     "name": "La ronde des lianes",
-    "par": 159,
+    "par": 166,
     "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
-    "length": 23093,
-    "coins": 133,
+    "length": 24290,
+    "coins": 143,
     "shards": 8
   },
   {
@@ -169,10 +169,10 @@
   },
   {
     "name": "Les portes de grès",
-    "par": 141,
+    "par": 146,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
-    "length": 23564,
-    "coins": 116,
+    "length": 24357,
+    "coins": 120,
     "shards": 8
   },
   {
@@ -249,10 +249,10 @@
   },
   {
     "name": "L’écho des lucioles",
-    "par": 135,
+    "par": 141,
     "hint": "Deux leviers alimentent la porte, même s’ils sont à des hauteurs différentes.",
-    "length": 21600,
-    "coins": 92,
+    "length": 22516,
+    "coins": 102,
     "shards": 7
   },
   {
@@ -353,10 +353,10 @@
   },
   {
     "name": "La faille aux raies",
-    "par": 156,
+    "par": 162,
     "hint": "Attends que les raies s’éloignent pour remonter.",
-    "length": 23841,
-    "coins": 121,
+    "length": 24844,
+    "coins": 127,
     "shards": 13
   },
   {
@@ -433,10 +433,10 @@
   },
   {
     "name": "Le téléphérique",
-    "par": 156,
+    "par": 163,
     "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
-    "length": 26576,
-    "coins": 106,
+    "length": 27792,
+    "coins": 118,
     "shards": 8
   },
   {
@@ -481,10 +481,10 @@
   },
   {
     "name": "Le moulin des nuages",
-    "par": 149,
+    "par": 155,
     "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
-    "length": 24307,
-    "coins": 159,
+    "length": 25363,
+    "coins": 165,
     "shards": 9
   },
   {
@@ -537,10 +537,10 @@
   },
   {
     "name": "Plus haut que le ciel",
-    "par": 161,
+    "par": 169,
     "hint": "Les cristaux violets allègent tes pas dans les courants d’altitude.",
-    "length": 26965,
-    "coins": 134,
+    "length": 28562,
+    "coins": 148,
     "shards": 7
   },
   {
@@ -609,10 +609,10 @@
   },
   {
     "name": "La chambre des lasers",
-    "par": 130,
+    "par": 137,
     "hint": "Certains faisceaux laissent juste assez de place pour glisser.",
-    "length": 23934,
-    "coins": 111,
+    "length": 25316,
+    "coins": 119,
     "shards": 3
   },
   {
@@ -649,10 +649,10 @@
   },
   {
     "name": "Les bouches du volcan",
-    "par": 130,
+    "par": 139,
     "hint": "Repère les étincelles juste avant l’éruption de chaque geyser.",
-    "length": 22678,
-    "coins": 137,
+    "length": 24507,
+    "coins": 151,
     "shards": 4
   },
   {
@@ -673,10 +673,10 @@
   },
   {
     "name": "La grotte des étincelles",
-    "par": 157,
+    "par": 167,
     "hint": "Certaines galeries se terminent par un portail caché dans la fumée.",
-    "length": 24408,
-    "coins": 120,
+    "length": 26533,
+    "coins": 140,
     "shards": 6
   },
   {
@@ -729,10 +729,10 @@
   },
   {
     "name": "Le miroir du temps",
-    "par": 187,
+    "par": 196,
     "hint": "Les portails déplacent aussi la caméra. Repère la sortie avant de repartir.",
-    "length": 32005,
-    "coins": 129,
+    "length": 33719,
+    "coins": 139,
     "shards": 9
   },
   {
@@ -761,10 +761,10 @@
   },
   {
     "name": "Les anneaux brisés",
-    "par": 183,
+    "par": 193,
     "hint": "Les anneaux de lumière disparaissent, même si tu ne les touches pas.",
-    "length": 29680,
-    "coins": 150,
+    "length": 31618,
+    "coins": 168,
     "shards": 3
   },
   {

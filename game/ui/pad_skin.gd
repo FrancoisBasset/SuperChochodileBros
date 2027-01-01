@@ -96,6 +96,11 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 ## The player keeps the same target even if a foe retreats to the corner.
 static func _clearance(g:Tour,p:Vector2,r:float)->float:
 	var space:=p.distance_to(g.hero.center())-r-14
+	for hunt:Pursuit in g.hunts:
+		if hunt.t and not hunt.off:
+			space=minf(space,p.distance_to(hunt.bite())-r-95)
+			for plank:Platform in hunt.decks:
+				if plank.enabled:space=minf(space,p.distance_to(plank.rect.get_center())-r-plank.rect.size.x*.29)
 	if g.boss and g.boss.active and not g.boss.dead:
 		if g.boss.locked():space=minf(space,p.distance_to(g.boss.ward.at)-r-18)
 		if g.boss.aligning():space=minf(space,p.distance_to(g.boss.sky.point()-Vector2(0,42))-r-42)

@@ -79,6 +79,13 @@ const MANUAL := [
 		["Couloirs","Roule ou fonce en ruée","Traverse les parois de schiste"],
 		["Besoin de temps ?","Retourne au médaillon","Il revient avant la fin du pouvoir"]
 	]],
+	["Poursuite","Échapper au Gobe-pont",[
+		["Cri de départ","Saute d’une passerelle à l’autre","Le Gobe-pont mange les planches"],
+		["Cloche dorée","Atterris sur une dalle dorée","La bête s’arrête un instant"],
+		["Longues portées","Donne une impulsion en ruée","Utilise-la après ton double saut"],
+		["Morsure","Reprends la main dans les airs","Tu peux encore sauter"],
+		["En lieu sûr","Les passerelles reviennent","Retourne chercher les pièces"]
+	]],
 	["Floraison","Fleurs et poulies",[
 		["Bourgeon rouge","Utilise Feu face à la fleur","Saute sur les pétales ouverts"],
 		["Bourgeon mauve","Maintiens Feu puis relâche","Le tir chargé double la durée"],
