@@ -12,6 +12,8 @@ func _draw() -> void:
 		"intro": _prologue()
 		"briefing": _briefing()
 		"guide": Cabinet.guide(self)
+		"training": Dojo.draw(self)
+		"lessons": Dojo.lessons(self)
 		"collection": Cabinet.collection(self)
 		"credits": Cabinet.credits(self)
 		"stats": Logbook.draw(self)

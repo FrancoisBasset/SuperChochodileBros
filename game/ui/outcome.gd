@@ -14,7 +14,7 @@ static func hint(g:Tour)->String:
 		return Guardian.MOTION[g.world]
 	if h.hp>0 and (not g.blaze or g.blaze.failure!="hit"):
 		for q in g.hunts:
-			if q.t and h.pos.x>=q.launch and h.pos.x<q.finish:return "Fonce sur les cloches dorées. Elles immobilisent le Gobe-pont quelques instants."
+			if q.t and h.pos.x>=q.origin.x and h.pos.x<q.finish:return "Fonce sur les cloches dorées. Elles immobilisent le Gobe-pont quelques instants."
 		if h.swimming:return "Vise le bord vers le haut et appuie sur Action pour sortir de l’eau."
 		if h.fx.has("space"):return "Oriente ta ruée avec une direction et Action pour rejoindre la prochaine planète."
 		if h.dashes:return "Il te restait une ruée. En l’air, appuie sur Action pour gagner de la distance."

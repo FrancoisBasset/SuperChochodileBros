@@ -17,7 +17,7 @@ run_test() {
         cat "$log" >&2
         exit 1
     fi
-    grep -E '^(CORE |CAMPAIGN |BRASIER |RECORDS |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE )' "$log" || true
+    grep -E '^(CORE |CAMPAIGN |BRASIER |RECORDS |TREASURE |RESUME |WORKSHOP |INTERFACE |KINDS |VISUAL |INSTALLATION |COINS |TRAVERSAL |JOURNAL |COLLISIONS |DEVICE |PRACTICE |LESSONS )' "$log" || true
 }
 
 case "${1:-all}" in
@@ -49,6 +49,7 @@ if [[ ${1:-all} != logic ]]; then
     for size in 1280x720 1640x720 1024x768; do
         run_test "ui-$size" " checks, 0 problems" --audio-driver Dummy --resolution "$size" -s tests/interface.gd
     done
+    run_test practice " checks, 0 problems" --audio-driver Dummy --resolution 960x540 -s tests/practice.gd
     run_test workshop "WORKSHOP OK" --audio-driver Dummy --resolution 1280x720 -s editor/workshop.gd -- --level 99 --smoke
     run_test visuals "100 levels, 0 problems" --audio-driver Dummy --resolution 768x432 -s tests/visual.gd -- --sweep --touch
     run_test traversal "TRAVERSAL 100/100," --audio-driver Dummy --resolution 960x540 -s tests/traversal.gd

@@ -218,6 +218,8 @@ static func guide(c: Interface) -> void:
 	else:c.sky()
 	var sheet: Array=MANUAL[c.page]
 	c.header(sheet[1],"GUIDE    •    %d / %d"%[c.page+1,MANUAL.size()])
+	var badge:="S’entraîner   %d/%d"%[Practice.count(c.journal.practice),Practice.CARDS.size()]
+	c.button("training",Vector2(c.safe.end.x-153,c.safe.position.y+50),266,60,badge,Interface.GOLD,"play",true,23)
 	var p:=c.center
 	c.card(p,Vector2(1102,429))
 	for i in 5:
@@ -228,7 +230,7 @@ static func guide(c: Interface) -> void:
 		c.txt(row[1],row_at-Vector2(43,0),21,Ink.WHITE,false,0,Ink.NAVY,351)
 		c.txt(row[2],row_at+Vector2(319,0),21,Interface.ICE,false,0,Ink.NAVY,350)
 	c.pager(MANUAL.size(),264)
-	c.txt("Clavier et manette  •  Les boutons tactiles peuvent être déplacés en mode gaucher.",c.center+Vector2(0,313),17,Ink.MILK,false,4,Ink.NAVY,980)
+	c.txt("Choisis S’entraîner pour voir les gestes au ralenti, puis essaie-les à ton rythme.",c.center+Vector2(0,313),17,Ink.MILK,false,4,Ink.NAVY,980)
 
 static func collection(c: Interface) -> void:
 	c.sky()

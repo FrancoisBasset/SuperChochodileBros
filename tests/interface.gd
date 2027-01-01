@@ -43,6 +43,19 @@ func _start() -> void:
 				check(menu.page==Cabinet.MANUAL.size()-1,"pager wrap")
 				await click("next_page",screen)
 				check(menu.page==0,"pager next")
+				await click("training","training")
+				await capture("slow")
+				await click("lesson_left","training")
+				check(menu.practice.lesson+1==Practice.CARDS.size(),"wrap lessons")
+				await click("lesson_right","training")
+				await click("lessons","lessons")
+				await capture("grid")
+				await click("lesson/18","training")
+				check(menu.practice.lesson==18,"jump straight to Lotus")
+				await click("lessons","lessons")
+				await click("back","training")
+				check(menu.practice.lesson==18,"resume at Lotus")
+				await click("back","guide")
 			"settings":
 				var value:int=app.journal.prefs.music
 				await click("more/music",screen)
@@ -133,6 +146,7 @@ func _start() -> void:
 	menu.navigate("right")
 	check(menu.focus=="resume","return to controls")
 	await click("guide","guide")
+	await training()
 	await click("back","pause")
 	await click("settings","settings")
 	await click("back","pause")
@@ -244,6 +258,7 @@ func navigation() -> void:
 	# Check the actual focus graph, excluding redundant +/- buttons next to the
 	# arrow-adjustable volume bars. Back is always bound on both devices.
 	if menu.screen in ["play","title"] or not menu.hits:return
+	if menu.screen=="training" and not menu.practice.demo and not menu.practice.passed:return
 	var tag:="%s/%d/%d/%d"%[menu.screen,menu.page,menu.hits.size(),menu.world if menu.screen=="levels" else 0]
 	if visited.has(tag):return
 	visited[tag]=true
@@ -448,3 +463,44 @@ func check_music()->void:
 		check(g.camera_cut and not g.in_room(),"action returns to level")
 		await create_timer(.12).timeout
 		check(desk.cue==g.world and song.playing and song.get_playback_position()>=saved-.04,"resume music "+str(id))
+
+func training()->void:
+	var exploring:=app.adventure
+	var time:=exploring.time
+	var journal:=app.journal
+	var trail:=journal.checkpoint.duplicate(true)
+	var played:=journal.played
+	var frame_id:=app.playfield.race.length
+	var physics:=app.is_physics_processing()
+	app.set_physics_process(false)
+	await click("training","training")
+	var p:=menu.practice
+	check(p and p.demo and app.training and not app.playfield.visible,"private demonstration")
+	for i in 85:app._physics_process(Runner.STEP)
+	check(p.frame==26 and p.highlighted("jump"),"slow demonstration")
+	await capture("lesson")
+	await click("try","training")
+	check(not p.demo and p.waiting,"manual practice")
+	for i in 120:app._physics_process(Runner.STEP)
+	check(not p.frame,"wait for first input")
+	touch(1,app.pad.coords.jump,true)
+	for i in 19:app._physics_process(Runner.STEP)
+	touch(1,app.pad.coords.jump,false)
+	for i in 5:app._physics_process(Runner.STEP)
+	touch(1,app.pad.coords.jump,true)
+	for i in 40:app._physics_process(Runner.STEP)
+	touch(1,app.pad.coords.jump,false)
+	await capture("lesson-win")
+	check(p.passed and journal.practice==1 and not app.training.race.recording,"human drill")
+	await click("lesson_next","training")
+	check(p.demo and p.lesson==1,"tutorial chain")
+	await click("try","training")
+	await click("again","training")
+	check(not p.demo and not p.frame,"restart training")
+	await click("watch","training")
+	await click("back","guide")
+	check(menu.page==0 and menu.paused_from and not menu.practice and not app.training,"resume guide")
+	check(menu.game==exploring and app.adventure==exploring and exploring.time==time,"resume run")
+	check(app.playfield.visible and menu.field==app.playfield and menu.field.race.length==frame_id,"resume replay")
+	check(journal.played==played and journal.checkpoint==trail and not journal.wins and not journal.deaths,"practice does not count as campaign")
+	app.set_physics_process(physics)

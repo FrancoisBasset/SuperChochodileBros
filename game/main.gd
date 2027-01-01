@@ -7,6 +7,8 @@ var adventure:Tour
 var bank:ArtBank
 var ui:Presentation
 var playfield:Playfield
+var training:Playfield
+var training_book:Journal
 var journal:Journal
 var pad:=Controls.new()
 var mixer:Soundscape
@@ -79,8 +81,8 @@ func _touch_check() -> void:
 
 func _resize() -> void:
 	ui.resize()
-	if playfield.visible:
-		playfield.advance(0,get_viewport_rect().size)
+	if playfield.visible:playfield.advance(0,get_viewport_rect().size)
+	if training and training.visible:training.advance(0,get_viewport_rect().size)
 
 func _controller(device:int,connected:bool) -> void:
 	if not connected and pad.joystick==device:
@@ -152,7 +154,7 @@ func _point(id:int,pos:Vector2,down:bool,drag:=false) -> void:
 		pad.finger(id,pos,down,drag)
 		return
 	if ui.finger(id,pos,down,drag):return
-	if ui.screen=="play":
+	if ui.screen=="play" or (ui.screen=="training" and not ui.practice.demo and not ui.practice.passed):
 		if id>=0 and down and not pad.visible:pad.layout(ui.safe,journal.prefs,true)
 		pad.finger(id,pos,down,drag)
 
@@ -170,9 +172,16 @@ func _process(dt:float) -> void:
 		if ui.switch_alpha==0.0:fading=0
 	if playfield.visible and ui.screen in ["play","victory"]:
 		playfield.advance(dt,get_viewport_rect().size)
+	if training and ready and ui.screen=="training":
+		if not training.visible:_bind_lesson()
+		else:training.advance(dt*(.5 if ui.practice.demo else 1.0),get_viewport_rect().size)
 
 func _physics_process(_dt:float) -> void:
-	if not active or not ui or ui.screen!="play" or fading!=0:return
+	if not active or not ui or fading!=0:return
+	if ui.screen=="training":
+		_train()
+		return
+	if ui.screen!="play":return
 	var g:=adventure
 	var input:=pad.sample()
 	if g.state==Tour.State.PLAY:journal.played+=1
@@ -314,6 +323,10 @@ func _win() -> void:
 func _back() -> void:
 	match ui.screen:
 		"play":_pause()
+		"training":_close_lesson()
+		"lessons":
+			_show("training")
+			ui.focus="lessons"
 		"pause":_show("play")
 		"levels":_show("worlds")
 		"victory","lost":_to_map()
@@ -397,6 +410,18 @@ func _command(action:String) -> void:
 				ui.grabbing.clear()
 				if n==3:bank.prepare(ui.world,true)
 				elif not n:ui.preview_outfit(journal.costume)
+		"training":_open_lesson()
+		"lessons":
+			_show("lessons")
+			ui.focus="lesson/%d"%ui.practice.lesson
+		"lesson":_switch_lesson(n,true)
+		"try","watch","again","lesson_left","lesson_right","lesson_next":
+			if ui.practice:
+				var next:=int(what in ["lesson_right","lesson_next"])-int(what=="lesson_left")
+				if what=="lesson_next" and ui.practice.lesson+1==Practice.CARDS.size():
+					_close_lesson()
+				else:
+					_switch_lesson(ui.practice.lesson+next,what not in ["try","again"])
 		"prev_fauna","next_fauna":
 			ui.world=posmod(ui.world+(1 if what=="next_fauna" else -1),10)
 			bank.prepare(ui.world,true)
@@ -455,3 +480,65 @@ func _command(action:String) -> void:
 func _apply_settings() -> void:
 	Engine.max_fps=30 if journal.prefs.power else 60
 	ui.resize()
+
+## Practice freezes the active scene, including the replay and its
+## interpolation. A temporary journal disables the rival and all file I/O.
+func _open_lesson()->void:
+	if training or ui.screen!="guide":return
+	ui.manual_page=ui.page
+	ui.practice=Practice.new(Practice.for_page(ui.page),bank.region)
+	training_book=Journal.new("")
+	training_book.prefs=journal.prefs
+	training_book.costume=journal.costume
+	training_book.ribbon=journal.ribbon
+	training=Playfield.new()
+	add_child(training)
+	move_child(training,ui.get_index())
+	playfield.visible=false
+	ui.field=training
+	ui.game=ui.practice.attempt
+	_show("training")
+	if bank.poll():_bind_lesson()
+
+func _bind_lesson()->void:
+	training.bind(ui.game,bank,training_book,get_viewport_rect().size)
+
+func _switch_lesson(index:int,watch:bool)->void:
+	var focus:=ui.focus if ui.focus in ["lesson_left","lesson_right"] else ""
+	ui.practice.restart(index,watch)
+	ui.game=ui.practice.attempt
+	_show("training")
+	if watch:ui.focus=focus
+	if bank.poll():_bind_lesson()
+
+func _train()->void:
+	if not training or not training.visible:return
+	var p:=ui.practice
+	if not p.hold and (p.missed or (p.passed and p.demo)):
+		p.restart(p.lesson,p.demo)
+		ui.game=p.attempt
+		_bind_lesson()
+		if not p.demo:pad.clear()
+		return
+	if p.tick(pad.sample()):
+		training.motion()
+		if not p.demo:
+			mixer.react(p.attempt,pad)
+			if p.passed:
+				journal.practice|=1<<p.lesson
+				journal.save()
+				ui.focus="lesson_next"
+				pad.clear()
+				mixer.effect("star",1.14)
+
+func _close_lesson()->void:
+	training.queue_free()
+	training=null
+	training_book=null
+	ui.practice=null
+	ui.game=adventure
+	ui.field=playfield
+	playfield.visible=ui.paused_from
+	_show("guide")
+	ui.page=ui.manual_page
+	ui.focus="training"

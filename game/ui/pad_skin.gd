@@ -129,9 +129,13 @@ static func paint(c:Interface)->void:
 	for name in c.pad.coords:
 		if name=="use" and not c.pad.accessible:continue
 		var p:Vector2=c.pad.coords[name]
-		var held:=c.pad.has(name)
+		var held:=c.practice.highlighted(name) if c.practice and c.practice.demo else c.pad.has(name)
 		var r:float=c.pad.zones[name]*(0.82 if held else 0.91)
 		var alpha:=_clearance(c.game,p+offset,r)
+		if c.practice and c.practice.demo and held:
+			alpha=1.0
+			c.glow(p,r*1.86,Color("ffd238b0"))
+			c.draw_arc(p,r+10,0,TAU,51,Ink.HONEY,7,true)
 		if TINT.has(name):
 			_button(c,name,p,r,alpha,held)
 		else:

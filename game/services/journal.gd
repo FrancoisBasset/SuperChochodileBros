@@ -17,6 +17,7 @@ var costume := 0
 var ribbon:=0
 var deaths := 0
 var played := 0
+var practice:=0
 var wins := 0
 var failed := false
 var stats := {}
@@ -73,6 +74,7 @@ func _read(file_name: String) -> bool:
 	for field in ["costume","deaths","played","wins","ribbon"]:
 		if not _integer(d.get(field,0)):
 			return false
+	if _integer(d.get("practice"),Practice.all):practice=int(d.practice)
 	levels = d.levels
 	trials = d.get("trials",{})
 	if d.get("prefs") is Dictionary:
@@ -103,7 +105,7 @@ func save() -> bool:
 		return true
 	var payload := JSON.stringify({
 		"format":VERSION,"prefs":prefs,"levels":levels,"costume":costume,"deaths":deaths,
-		"checkpoint":checkpoint,"played":played,"wins":wins,"trials":trials,"ribbon":ribbon
+		"checkpoint":checkpoint,"played":played,"wins":wins,"practice":practice,"trials":trials,"ribbon":ribbon
 	})
 	var tmp := path + ".new"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)

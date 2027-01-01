@@ -39,6 +39,7 @@ func _init() -> void:
 	test_editor()
 	test_campaign()
 	test_survey()
+	test_practice()
 	var folder:=DirAccess.open(temp)
 	if folder:
 		for file in folder.get_files():
@@ -1909,3 +1910,25 @@ func test_survey()->void:
 			var page:=Cartography.new(menu)
 			check(page.local and page.sections==chart.sections+1 and page.includes(room.prize),"survey indoors %d"%i)
 	menu.free()
+
+func test_practice()->void:
+	var path:=temp+"practice.save"
+	var book:=Journal.new(path)
+	for w in 10:
+		for i in Practice.CARDS.size():
+			var drill:=Practice.new(i,w)
+			var mark:="%d-%s"%[w+1,drill.label]
+			var mov:=PackedVector2Array()
+			check(Route.validate(drill.attempt.data,false).is_empty(),"playable practice "+mark)
+			for step in 620:
+				if drill.tick(Vector2.ZERO):mov.append(drill.sample)
+				if drill.passed or drill.missed:break
+			check(drill.passed and drill.attempt.state==Tour.State.PLAY and not drill.attempt.hero.hits,"demo "+mark)
+			drill.restart(i,false)
+			for act in mov:drill.tick(act)
+			check(drill.passed and drill.progress==drill.target.size(),"player achieves same result "+mark)
+			book.practice|=1<<i
+	check(book.save(),"save progress in training")
+	var saved:=Journal.new(path)
+	check(saved.practice==Practice.all and Practice.count(saved.practice)==Practice.CARDS.size(),"all lessons saved")
+	check(not saved.levels and saved.unlocked()==0 and not saved.played and not saved.wins,"separate practice records")

@@ -39,6 +39,8 @@ var page := 0
 var result := {}
 var previous := {}
 var survey:Cartography
+var practice:Practice
+var manual_page:=0
 var new_costume := -1
 var new_ribbon := -1
 var notice := ""
@@ -182,6 +184,13 @@ func navigate(key: String) -> void:
 	if key=="back" or key=="pause":
 		command.emit("back")
 		return
+	if screen=="training":
+		if key=="guide":
+			command.emit("watch" if not practice.demo else "try")
+			return
+		if not practice.demo and not practice.passed:
+			if key=="enter":command.emit("again")
+			return
 	if screen=="title":
 		command.emit("begin")
 		return
