@@ -27,7 +27,7 @@ logic() {
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME 325/325 checkpoints' build/logs/campaign.log
     run_test secret "CAMPAIGN 10/10 won, 10 perfect" --headless -s tests/campaign.gd -- azure resume
-    run_test blaze "BRASIER 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- blaze
+    run_test blaze "BRASIER 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- blaze pace
     run_test records "RECORDS 200/200," --headless -s tests/records.gd
     run_test collisions "2125 extra runs," --headless -s tests/collisions.gd
     grep -q '^RESUME 35/35 checkpoints' build/logs/secret.log

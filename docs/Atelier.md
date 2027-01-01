@@ -177,6 +177,8 @@ Un niveau peut contenir un sanctuaire **ou** un passage azur. Placer sa zone à 
 
 Les objectifs se règlent dans [brasier.json](../levels/brasier.json), à l’indice du parcours. Le premier objet est `{"time":44,"goal":"combo","need":4}`. La limite `time` est en secondes de 1 à 999. Le seuil `need` est un entier de 1 à 500. Choisir une clé dans [Blaze.TECHNIQUES](../game/sim/blaze.gd). Les objectifs `perfect` et `secret` imposent leurs propres conditions. Tester avec `godot --headless -s tests/campaign.gd -- 0 blaze trace` pour le premier niveau.
 
+Après révision, `godot --headless -s tests/campaign.gd -- blaze pace` donne la marge de temps médiane du pilote par monde. Le [tableau de référence](Validation.md#progression-de-la-difficulté) indique aussi ses sauts et les coups reçus. Le test de variété contrôle l’alternance des objectifs et la présence d’au moins huit types par monde.
+
 ## Remplacer un niveau de la campagne
 
 1. Vérifier le numéro affiché, le nom, les trois étoiles, la relique et le drapeau. Un essai libre accepte un nombre différent d’objets. L’intégration applique les contraintes de la campagne.

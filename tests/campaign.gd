@@ -7,6 +7,8 @@ var steps := 0
 var routes := {}
 var trace := false
 var blaze := false
+var pace := false
+var by_world := {}
 var option := 0
 var resume := false
 var restarted := 0
@@ -25,6 +27,7 @@ func _init() -> void:
 	alternate=list.has("azure")
 	if alternate:branches=Route.load_file("res://tests/azure.json")
 	blaze = list.has("blaze")
+	pace = blaze and list.has("pace")
 	resume = list.has("resume")
 	routes = Route.load_file("res://tests/routes.json")
 	catalog = JSON.parse_string(FileAccess.get_file_as_string(Route.CATALOG))
@@ -70,6 +73,13 @@ func _init() -> void:
 		signatures[signature] = true
 		if not list.has("format"):
 			run(id,d)
+	if pace:
+		for w in by_world:
+			var s:Dictionary=by_world[w]
+			var margins:Array=s.margins
+			margins.sort()
+			var median:float=(margins[margins.size()/2]+margins[(margins.size()-1)/2])*.5
+			print("PACE %02d   %d trials   %d goals   %d jumps   %d hits   %.1f%% time left (median)" % [w+1,margins.size(),s.rules.size(),s.leaps,s.hits,median])
 	if resume:
 		print("RESUME %d/%d checkpoints" % [restarted,expected])
 		if restarted!=expected:
@@ -85,11 +95,15 @@ func run(id: int,d: Dictionary) -> void:
 	var g := Tour.new(d,{},blaze)
 	var p := CampaignPilot.new(g,plan,trace,option)
 	var flags := {}
+	var jumps:=0
 	if resume:
 		for item in d.items:
 			if item.type=="checkpoint":expected+=1
 	while g.state==Tour.State.PLAY and p.idx<plan.size() and p.error.is_empty() and g.time<30000:
 		p.update()
+		if pace:
+			for event in g.events:
+				if event[0]=="jump" or event[0]=="double":jumps+=1
 		if resume and g.flag!=-1 and not flags.has(g.flag):
 			flags[g.flag]=[p.idx, JSON.parse_string(JSON.stringify(g.last_save))]
 	steps += g.time
@@ -103,6 +117,14 @@ func run(id: int,d: Dictionary) -> void:
 		errors += 1
 		return
 	if alternate:print("AZUR %02d -> %02d    %d ticks"%[id,g.shortcut,g.sanctuary.age])
+	if pace:
+		if not by_world.has(g.world):
+			by_world[g.world]={"leaps":0,"hits":0,"margins":[],"rules":{}}
+		var s:Dictionary=by_world[g.world]
+		s.leaps+=jumps
+		s.hits+=g.hero.hits
+		s.margins.append(100.0*g.blaze.remaining/g.blaze.limit)
+		s.rules[g.blaze.goal]=true
 	wins += 1
 	var lost := []
 	crystals+=g.shards

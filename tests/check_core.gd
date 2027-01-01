@@ -1574,9 +1574,18 @@ func test_trials()->void:
 	for rule in [{},{"goal":"combo","time":0,"need":4},{"goal":"bad","time":60,"need":1},{"time":60,"goal":"dash","need":-1}]:
 		check(not Blaze.valid(rule),"malformed rule")
 	var all_goals:={}
-	for rule in Blaze.rules:
-		all_goals[rule.goal]=1
+	var chapter:={}
+	var previous:=""
+	for id in Blaze.rules.size():
+		var rule:Dictionary=Blaze.rules[id]
 		check(Blaze.valid(rule),"valid rule")
+		check(rule.goal!=previous,"consecutive objectives at "+Atlas.label(id))
+		previous=rule.goal
+		all_goals[previous]=true
+		chapter[previous]=true
+		if id%10==9:
+			check(chapter.size()>=8,"trial variety in world "+str(1+id/10))
+			chapter.clear()
 	check(all_goals.size()==Blaze.TECHNIQUES.size(),"all challenges used")
 
 func save_run(course:Dictionary,file:Journal,delay:=0)->int:
