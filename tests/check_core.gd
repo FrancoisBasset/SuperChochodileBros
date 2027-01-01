@@ -588,6 +588,18 @@ func test_water() -> void:
 
 func test_guardians() -> void:
 	for world in 10:
+		var sample:=base()
+		sample.boss={"x":1050,"y":500}
+		sample.id=world*10+9
+		sample.items=[{"type":"star","x":1236,"y":459,"value":2}]
+		var fight:=Tour.new(sample)
+		fight.hero.pos.x=1215
+		fight.step(0,0)
+		check(fight.boss.active and not fight.stars,"the final star waits for its guardian")
+		check(fight.stage.left==1050+Guardian.WEST and fight.stage.right==1050+Guardian.EAST,"arena closes")
+		fight.boss.dead=true
+		fight.step(0,0)
+		check(fight.stars==4 and fight.stage.left==fight.stage.start.x-110 and fight.stage.right>fight.stage.goal.x,"arena and prize unlock")
 		var b:=Guardian.new(world,Vector2(1050,500))
 		var h:=Runner.new()
 		h.pos=Vector2(560,500)
@@ -598,12 +610,16 @@ func test_guardians() -> void:
 		check(not b.hit(b.weak(),1,threats,signals),"dormant guardian")
 		for i in 850:
 			b.step(h,threats,signals)
-			if b.timer==36:moves[b.action]=true
+			if b.timer==36:
+				moves[b.action]=true
+				check(b.warning()==1 and b.boundary()==1,"all first volleys have a warning")
 		check(moves.size()>=3 and not threats.is_empty(),"patterns "+str(world))
 		var total:=0
 		while total<5000 and not b.dead:
 			total+=1
 			b.step(h,threats,signals)
+			if not b.transition and b.timer in [78,100]:
+				check((b.warning()==1)==b.casts(b.timer),"extra volley warning")
 			if b.open:
 				phases[b.phase]=true
 				check(not b.hit(b.pos+Vector2(230,0),2,threats,signals),"body armored")

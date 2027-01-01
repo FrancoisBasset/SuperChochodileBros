@@ -19,6 +19,8 @@ const LOOT:=6
 const BEAST:=7
 const HURT:=8
 const FROZEN:=9
+const DIAL:=10
+const COURT:=11
 const EXTRAS:={"pulley":"scale_pan","move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
@@ -57,16 +59,16 @@ func _init()->void:
 	lens.near=200
 	lens.far=5480
 	add_child(lens)
-	for i in 10:
+	for i in 12:
 		var mat:=ShaderMaterial.new()
 		mat.shader=ENAMEL
-		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
-		if i>=BEAST:
+		if i in [BEAST,HURT,FROZEN]:
 			mat.set_shader_parameter("edge",0.51)
 			if i==HURT:mat.set_shader_parameter("flash",0.68)
 			if i==FROZEN:mat.set_shader_parameter("echo",.87)
@@ -153,7 +155,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	if current!=g.stage:_index(g)
 	time=clock
 	ticks=g.t
-	arena=g.boss and g.boss.active and not g.boss.dead
+	arena=not g.in_room() and Arena.visible(g.boss,offset,extent)
 	if view!=extent or sparse!=eco:
 		sparse=eco
 		view=extent
@@ -180,6 +182,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	_devices(g)
 	_critters(g)
 	sovereign=art.textures.get("lord%d"%g.world) if g.boss else null
+	if sovereign and arena:Arena.build(self,g.boss)
 	if sovereign and Rect2(o,view).grow(356).has_point(g.boss.pos):
 		animator.draw(self,sovereign,g.boss,g.boss.pos-o)
 	if g.boss and g.boss.locked():_ward(g.boss.ward)
@@ -678,7 +681,7 @@ func _spoils(g:Tour)->void:
 func _parallax()->void:
 	var delta:float=o.y-current.start.y+view.y*0.67
 	var top:=view.y*0.71-0.123*view.y*tanh(delta/461.0)
-	if not arena:vistas.draw(self,top)
+	if not arena or o.x<current.goal.x-2170:vistas.draw(self,top)
 	if sparse or arena or world not in [0,1,5,6]:return
 	var x1:=o.x*0.54
 	var span:=291.0

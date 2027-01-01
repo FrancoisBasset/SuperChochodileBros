@@ -251,13 +251,14 @@ func step(axis: float, held: int) -> void:
 	if boss and not in_room():
 		boss.step(hero,shots,events)
 		if boss.active and not boss.dead:
-			stage.left = boss.anchor.x-830
-			stage.right = boss.anchor.x+165
+			stage.left = boss.anchor.x+Guardian.WEST
+			stage.right = boss.anchor.x+Guardian.EAST
 			env.flow = boss.fx.x
 			if boss.locked():boss.ward.terrain(env,hero)
 			if boss.fx.y and hero.pos.x > boss.pos.x-145:
 				env.wind = boss.fx.y
 		else:
+			stage.left = stage.start.x-110
 			stage.right = stage.goal.x+168
 	if control.pressed & Drive.USE:
 		# A contextual action has priority, including during a jump.
@@ -490,6 +491,7 @@ func _fields_and_pickups() -> void:
 		var dist := p.distance_to(at)
 		var r := 42 if item.type=="star" else 38
 		if item.type in ["secret","life"] and locked(item):continue
+		if sealed_star(item):continue
 		match item.type:
 			"wisp":continue
 			"checkpoint":
@@ -783,6 +785,11 @@ func _use(i: int) -> void:
 
 func in_room()->bool:
 	return sanctuary!=null and sanctuary.inside
+
+func sealed_star(item:Dictionary)->bool:
+	# The prize is visible in the right-hand beacon until its owner falls.
+	# Custom stages may place their own stars anywhere before the barrier.
+	return item.type=="star" and boss and not boss.dead and item.x>boss.anchor.x+Guardian.EAST
 
 func locked(item:Dictionary)->bool:
 	return item.get("requires","")!="" and not switches.has(item.requires)

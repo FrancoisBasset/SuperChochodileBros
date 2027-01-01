@@ -408,6 +408,12 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 		if k=="wisp":
 			if g.sanctuary:_wisp(c,p,item,volume)
 			continue
+		if k=="star" and g.sealed_star(item):
+			c.glow(p,63,Color("ffdb4082"))
+			c.draw_arc(p,39,0,TAU,33,Ink.NAVY,6,true)
+			c.draw_arc(p,39,0,TAU,33,Ink.HONEY,3,true)
+			c.icon("lock",p+Vector2(0,-38),30)
+			continue
 		if k in ["secret","life"] and g.locked(item):
 			c.glow(p,64,Color("be73ff6c"))
 			if k=="life":

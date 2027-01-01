@@ -14,6 +14,7 @@ func _init()->void:
 			rc=1
 			continue
 		var library:Sculpture=artist.new().create(w)
+		preload("res://scripts/models/views/arenas.gd").new().paint(library,w)
 		var path:="res://assets/models/lord%d.res"%w
 		var err:=ResourceSaver.save(library,path,ResourceSaver.FLAG_COMPRESS)
 		print(path," ",library.meshes.size()," meshes ",error_string(err))

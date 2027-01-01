@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Three-phase guardians. Attacks use a local arena coordinate frame. The bright seal
 ## is a physical weak spot shared between fire and a well-timed downward strike.
+const WEST:=-830
+const EAST:=165
 const PATTERNS := [
 	["spores","stomp","caps"],
 	["roots","seeds","pounce"],
@@ -82,6 +84,23 @@ func body() -> Rect2:
 func duration() -> int:
 	return 188 - 4*world - phase*11 if world < 9 else 154-phase*17
 
+## A light on each boundary and the guardian's animation telegraph
+## the actual salvo schedule, including extra bursts in the last phase.
+func casts(at:int)->bool:
+	return at==36 or (phase>=1 and at==78) or (phase==2 and world>=7 and at==100)
+
+func warning()->float:
+	if not active or dead or locked() or transition:return 0
+	for release_at:int in [36,78,100]:
+		if timer<=release_at and casts(release_at):
+			return smoothstep(release_at-(33 if release_at==36 else 20),release_at,timer)
+	return 0.0
+
+func boundary()->float:
+	if not active:return 0
+	if dead:return 1.0-smoothstep(0,26,tail)
+	return smoothstep(0,33,age)
+
 func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	if dead:
 		tail += 1
@@ -145,7 +164,7 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 		pulse -= 0.12*(timer/36.0)
 	if timer == 31:
 		aimed = hero.center()
-	if timer == 36 or (phase >= 1 and timer == 78) or (phase == 2 and world >= 7 and timer == 100):
+	if casts(timer):
 		_volley(hero,shots,events,timer==36)
 	if action in ["stomp","pounce","crater"] and timer == 36 + ceili(d*0.48):
 		events.append(["impact",pos])

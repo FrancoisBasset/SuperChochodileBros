@@ -204,6 +204,7 @@ func _draw() -> void:
 		actors.arena(self,o,size,low)
 	if depth_stage:
 		draw_texture_rect(depth_stage.get_texture(),Rect2(Vector2.ZERO,size),false)
+	if g.boss and g.boss.active:Arena.beacons(self,g.boss,o,low)
 	landscape.draw(self,o,size,g,depth_stage!=null)
 	interaction.draw_fields(self,o,size,false)
 	interaction.draw_objects(self,o,size,depth_stage!=null)
