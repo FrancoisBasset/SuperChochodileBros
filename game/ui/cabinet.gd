@@ -58,6 +58,13 @@ const MANUAL := [
 		["Lotus","Laisse la fleur t’attraper","Saut te lance dans la direction indiquée"],
 		["Poulie","Reste sur un plateau ou plonge","L’autre côté monte en même temps"]
 	]],
+	["Zéphyr","Chevaucher la raie du ciel",[
+		["Décoller","Approche du fanal ailé","Zéphyr avance de lui-même"],
+		["Prendre de la hauteur","Maintiens Saut ou Haut","Relâche pour descendre"],
+		["Accélérer","Droite • Bas pour piquer","Gauche pour revenir en arrière"],
+		["Vrille","Action protège un court instant","Attends la recharge pour relancer"],
+		["Cible azur","Passe au centre sans vrille","Prolonge ton enchaînement"]
+	]],
 	["Reflets","Lianes, cristal et glace",[
 		["Liane mobile","Saute pour la saisir en vol","Repars au sommet de l’arc"],
 		["Lâcher la liane","Bas pour te laisser tomber","Évite de plonger trop tôt"],

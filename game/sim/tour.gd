@@ -373,7 +373,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom","thread":
 				add+=1
 	if add:
 		combo+=add
@@ -443,6 +443,11 @@ func _guard_message() -> void:
 
 func _fields_and_pickups() -> void:
 	Fields.hurt(stage,data,hero,t,switches,events)
+	if hero.manta>=0:
+		for i in stage.fields(hero.pos.x):
+			var field:Dictionary=data.fields[i]
+			if field.type=="archway":
+				Zephyr.check(i,Fields.bounds(field,t),self)
 	_roll()
 	_eruption()
 	_ice()
@@ -780,7 +785,7 @@ func _projectiles() -> void:
 						break
 				if s.dead:continue
 			if s.hits(hero.body()):
-				if hero.dash and s.area==Vector2.ZERO and s.radius<29:
+				if (hero.dash or hero.twirl) and s.area==Vector2.ZERO and s.radius<29:
 					if s.kind=="return":
 						s.ally=true
 						s.vel=-s.vel.normalized()*827
@@ -939,11 +944,11 @@ func _enemies() -> void:
 			if foe.strike(2,events):defeated+=1
 			events.append(["bowl",foe.pos])
 			continue
-		if (hero.dash or (hero.surge and not foe.armored())) and foe.kind!="bastion":
+		if (hero.dash or hero.twirl or (hero.surge and not foe.armored())) and foe.kind!="bastion":
 			if foe.strike(2,events):defeated+=1
 			events.append(["parry",foe.pos])
 			continue
-		if (above and foe.skin != 2) or hero.diving or (hero.sliding and foe.skin==0 and not foe.armored()):
+		if (above and foe.skin != 2 and hero.manta<0) or hero.diving or (hero.sliding and foe.skin==0 and not foe.armored()):
 			if foe.strike(2 if hero.diving else 1,events):
 				defeated += 1
 			if not hero.sliding:

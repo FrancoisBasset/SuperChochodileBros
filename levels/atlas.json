@@ -17,10 +17,10 @@
   },
   {
     "name": "Le verger suspendu",
-    "par": 95,
+    "par": 105,
     "hint": "Passe par les branches pour éviter les créatures des sous-bois.",
-    "length": 16273,
-    "coins": 83,
+    "length": 17989,
+    "coins": 87,
     "shards": 5
   },
   {
@@ -65,10 +65,10 @@
   },
   {
     "name": "La course au crépuscule",
-    "par": 131,
+    "par": 140,
     "hint": "Ramasse les bottes pour accélérer dans la dernière ligne droite.",
-    "length": 20250,
-    "coins": 109,
+    "length": 22022,
+    "coins": 111,
     "shards": 9
   },
   {
@@ -97,10 +97,10 @@
   },
   {
     "name": "Les sources cachées",
-    "par": 128,
+    "par": 138,
     "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
-    "length": 18167,
-    "coins": 113,
+    "length": 20193,
+    "coins": 114,
     "shards": 7
   },
   {
@@ -137,10 +137,10 @@
   },
   {
     "name": "Le nid des ronces",
-    "par": 145,
+    "par": 155,
     "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 22616,
-    "coins": 138,
+    "length": 24825,
+    "coins": 139,
     "shards": 6
   },
   {
@@ -193,10 +193,10 @@
   },
   {
     "name": "La piste des soleils",
-    "par": 168,
+    "par": 177,
     "hint": "Les vasques hautes s’allument si tu tires d’assez près.",
-    "length": 25112,
-    "coins": 99,
+    "length": 27281,
+    "coins": 100,
     "shards": 10
   },
   {
@@ -241,10 +241,10 @@
   },
   {
     "name": "La passerelle de verre",
-    "par": 141,
+    "par": 151,
     "hint": "Les plateformes pâlissent avant de disparaître. Elles reviennent toujours.",
-    "length": 20690,
-    "coins": 75,
+    "length": 22819,
+    "coins": 76,
     "shards": 11
   },
   {
@@ -305,10 +305,10 @@
   },
   {
     "name": "Le dernier reflet",
-    "par": 185,
+    "par": 196,
     "hint": "Les voûtes cachent une relique au-dessus du chemin principal.",
-    "length": 32321,
-    "coins": 133,
+    "length": 35081,
+    "coins": 134,
     "shards": 10
   },
   {
@@ -361,10 +361,10 @@
   },
   {
     "name": "Les sept courants",
-    "par": 158,
+    "par": 168,
     "hint": "Les raccourcis passent parfois derrière une nappe d’écume.",
-    "length": 24119,
-    "coins": 133,
+    "length": 27367,
+    "coins": 143,
     "shards": 12
   },
   {
@@ -417,10 +417,10 @@
   },
   {
     "name": "Le refuge des lucioles",
-    "par": 151,
+    "par": 162,
     "hint": "Cherche la clef cachée sur les corniches du refuge.",
-    "length": 23112,
-    "coins": 121,
+    "length": 25918,
+    "coins": 124,
     "shards": 5
   },
   {
@@ -505,10 +505,10 @@
   },
   {
     "name": "Les îles vagabondes",
-    "par": 156,
+    "par": 167,
     "hint": "Les ascenseurs se croisent. Vise le centre des nacelles.",
-    "length": 25451,
-    "coins": 110,
+    "length": 28822,
+    "coins": 115,
     "shards": 9
   },
   {
@@ -625,10 +625,10 @@
   },
   {
     "name": "Minuit moins une",
-    "par": 205,
+    "par": 216,
     "hint": "Les leviers, les runes et les vasques commandent des portes indépendantes.",
-    "length": 36703,
-    "coins": 162,
+    "length": 40869,
+    "coins": 175,
     "shards": 3
   },
   {
@@ -681,10 +681,10 @@
   },
   {
     "name": "Les rivières de feu",
-    "par": 160,
+    "par": 171,
     "hint": "Va chercher l’orbe par-delà les failles de lave.",
-    "length": 26946,
-    "coins": 130,
+    "length": 31556,
+    "coins": 142,
     "shards": 8
   },
   {
@@ -769,10 +769,10 @@
   },
   {
     "name": "L’ultime cargaison",
-    "par": 165,
+    "par": 177,
     "hint": "Le feu reste utilisable quand tu portes un orbe.",
-    "length": 30083,
-    "coins": 123,
+    "length": 34956,
+    "coins": 132,
     "shards": 12
   },
   {

@@ -63,6 +63,12 @@ static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int
 	var env := {}
 	for index in stage.fields(player.pos.x):
 		var f: Dictionary = data.fields[index]
+		if f.type=="airway":
+			var enter:bool=player.pos.x>=f.x and player.pos.x<=f.x+f.w
+			if player.manta==index or (player.manta<0 and enter and player.pos.y>=f.y-150 and player.pos.y<=f.y+f.h+58):
+				env.airway=f
+				env.flight=index
+			continue
 		if f.type=="lotus":
 			var bloom:=bounds(f,t)
 			if player.bud==index or (player.bud<0 and player.center().distance_to(bloom.get_center())<bloom.size.x*0.52):
@@ -177,4 +183,3 @@ static func frost_tip(f:Dictionary,age:int)->Rect2:
 		rect.position.x+=2.6*sin(age*1.63)
 	else:rect.position.y+=minf(0.417*descent*descent,f.get("dy",248))
 	return rect
-

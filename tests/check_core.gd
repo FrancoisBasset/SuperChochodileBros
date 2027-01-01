@@ -13,6 +13,7 @@ func _init() -> void:
 	test_roll()
 	test_lotus()
 	test_sunbuds()
+	test_zephyr()
 	test_counterweight()
 	test_terrain()
 	test_tunnel_clearance()
@@ -1492,3 +1493,62 @@ func test_sunbuds()->void:
 	check(one.enabled and g.peak==peak,"flower reopens without repeat combo")
 	d.surfaces[1].phase=2
 	check(not Route.validate(d,false).is_empty(),"unknown flower colour")
+
+func test_zephyr()->void:
+	var d:=base()
+	d.surfaces[0].w=358
+	d.surfaces.append({"type":"land","x":1980,"y":500,"w":601,"h":400})
+	d.fields=[{"type":"airway","x":312,"y":103,"w":1710,"h":566,"speed":390,"a":397,"b":397},
+		{"type":"archway","x":819,"y":187,"w":54,"h":174}]
+	check(Route.validate(d,false).is_empty(),"flight course")
+	var g:=Tour.new(d)
+	var h:=g.hero
+	for tick in 78:
+		g.step(1,0)
+		if h.manta>=0:break
+	check(has_event(g,"takeoff") and h.manta==0 and not h.ground,"take off from pier")
+	check(h.pos.y<=500-Zephyr.SADDLE,"ray clears the launch pier")
+	var y:=h.pos.y
+	play(g,21,0,Drive.JUMP|Drive.FIRE)
+	check(h.pos.y<y and h.vel.y<0 and g.shots,"climb and shoot")
+	var x:=h.pos.x
+	play(g,18)
+	check(h.vel.y>0 and h.pos.x>x,"cruise on release")
+	g.step(0,Drive.USE)
+	check(h.twirl==Zephyr.ROLL and has_event(g,"twirl"),"start roll")
+	var arch:=Fields.bounds(d.fields[1],g.t)
+	h.pos=arch.position+Vector2(24,231)
+	Zephyr.check(1,arch,g)
+	check(h.hp==Runner.MAX_HP,"roll protects")
+	play(g,Zephyr.ROLL+1)
+	g.step(0,Drive.USE)
+	check(not h.twirl and h.glide_cool>0,"cannot spam roll")
+	h.pos=arch.position+Vector2(24,231)
+	Zephyr.check(1,arch,g)
+	check(h.hp==Runner.MAX_HP-1 and h.manta>=0,"arch collision does not unseat rider")
+	play(g,36,-1,Drive.JUMP)
+	check(h.vel.x<0 and h.face<0,"able to turn around")
+	for i in 200:
+		g.step(-1,0)
+		if h.manta<0 and h.ground:break
+	check(h.pos.x<312 and h.ground==g.stage.all[0],"return landing on first pier")
+	h.pos=Vector2(309,500)
+	h.vel.x=230
+	play(g,4,1)
+	h.pos=arch.get_center()+Vector2(0,Runner.HEIGHT*.5)
+	Zephyr.check(1,arch,g)
+	check(has_event(g,"thread") and g.switches.has("flight#1"),"central thread scores")
+	g.events.clear()
+	Zephyr.check(1,arch,g)
+	check(not has_event(g,"thread"),"reverse flight cannot farm a target")
+	for i in 246:
+		g.step(0,Drive.UP)
+		if h.ground:break
+	check(h.pos.x>=2022 and h.manta<0 and h.ground==g.stage.all[1],"automatic final landing even when climbing")
+	h.spawn(g.start,g.stage)
+	check(h.manta<0 and h.twirl==0,"clear flight on respawn")
+	d.surfaces.append({"type":"wall","x":734,"y":351,"w":64,"h":243})
+	check(not Route.validate(d,false).is_empty(),"reject walls in flight")
+	d.surfaces.pop_back()
+	d.fields[1].dy=202
+	check(not Route.validate(d,false).is_empty(),"moving arch leaves lane")

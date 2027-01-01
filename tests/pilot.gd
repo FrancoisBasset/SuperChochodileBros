@@ -77,6 +77,22 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"cruise":
+			buttons=0
+			horizontal=1
+			if dx< -21:
+				next()
+			elif h.manta>=0:
+				horizontal=0
+				var arch:Dictionary=game.data.fields[int(target.aperture)]
+				var horizon:=clampi(int(dx/maxf(1,h.vel.x)*60),0,59)
+				var goal:=Fields.bounds(arch,game.t+horizon).get_center()
+				var inertia:=h.vel.y*absf(h.vel.y)/(60.0*Zephyr.ACCEL*2)
+				var error_y:=goal.y-h.center().y-inertia
+				if error_y<0:buttons|=Drive.JUMP
+				elif error_y>74:buttons|=Drive.DOWN
+				if target.get("roll",false) and dx>36 and dx<95 and not h.glide_cool:buttons|=Drive.USE
+				if target.get("fire",false) and h.attack<=1 and not (game.control.held & Drive.FIRE):buttons|=Drive.FIRE
 		"garden":
 			var bloom:=game.stage.all[int(target.bud)]
 			buttons=0

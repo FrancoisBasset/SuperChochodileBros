@@ -159,6 +159,15 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.w=120
 			data.h=80
 			match kind:
+				"airway":
+					data.w=2200
+					data.h=560
+					data.a=359
+					data.b=359
+					data.speed=394
+				"archway":
+					data.w=52
+					data.h=223
 				"sanctuary":
 					data.w=1830
 					data.h=1100

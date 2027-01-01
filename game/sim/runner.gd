@@ -47,6 +47,9 @@ var orbit_speed:=0.0
 var repel:=0
 var trail:=0
 var rail:=-1
+var manta:=-1
+var twirl:=0
+var glide_cool:=0
 var high_line:=false
 var track_y:=0.0
 var latch:=0
@@ -108,6 +111,9 @@ func arrive(where:Vector2,terrain:Terrain)->void:
 	pollen=0
 	pollination=0
 	rail=-1
+	manta=-1
+	glide_cool=0
+	twirl=0
 	latch=0
 	planet=-1
 	repel=0
@@ -146,6 +152,9 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	repel=0
 	trail=0
 	rail=-1
+	manta=-1
+	glide_cool=0
+	twirl=0
 	latch=0
 	high_line=false
 	swing=-1
@@ -244,6 +253,9 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	surge_time=maxi(surge_time-1,0)
 	repel=maxi(0,repel-1)
 	trail=maxi(0,trail-1)
+	if Zephyr.tick(self,pad,floor_set,env,events):
+		_breath(pad,events)
+		return
 	if _flower(pad,env,floor_set,events):return
 	if _orbit(pad,env,floor_set,events):return
 	if _ride(pad,env,floor_set,events):return
@@ -751,7 +763,7 @@ func land(s: Platform, events: Array) -> void:
 		events.append(["spring",pos])
 
 func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
-	if invul > 0:
+	if invul > 0 or twirl:
 		return
 	if shield > 0:
 		shield = 0
@@ -785,5 +797,5 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 	diving = false
 	sliding = 1 if sliding and terrain.head_blocked(pos,HEIGHT) else 0
 	ground = null
-	vel = Vector2(170 if pos.x>from.x else -170, -344)
+	if manta<0:vel = Vector2(170 if pos.x>from.x else -170, -344)
 	events.append(["hurt",center()])

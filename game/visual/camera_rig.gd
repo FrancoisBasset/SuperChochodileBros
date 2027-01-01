@@ -24,7 +24,12 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 		if under!=INF and under<base+300 and under>base-240 and not h.diving:
 			base = lerpf(base,under,0.044)
 		base=clampf(base,p.y-167,p.y+screen.y*0.31)
-	if h.bud>=0:
+	if h.manta>=0:
+		var air:Dictionary=h.fx.airway
+		var mid:float=air.y+air.h*.5
+		base=lerpf(mid,p.y,clampf(1.0-screen.y/(air.h+326),.21,.56))
+		center=screen.y*.56
+	elif h.bud>=0:
 		base=p.y
 		center=screen.y*0.53
 	elif h.planet>=0:
@@ -40,7 +45,8 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 	elif h.vel.y>470 and not h.ground:
 		base=maxf(base,p.y-36)
 	ahead = lerpf(ahead,clampf(h.vel.x*0.15,-61,89),1-exp(-4.3*dt))
-	var desired := Vector2(p.x-screen.x*0.39+ahead,base-center)
+	var lead:=0.61 if h.manta>=0 and h.face<0 else 0.39
+	var desired := Vector2(p.x-screen.x*lead+ahead,base-center)
 	# Leave the launch bank in view and keep the hero clear of both thumb
 	# clusters. The landscape behind the starting edge has no collision.
 	desired.x=maxf(-screen.x*0.25,desired.x)

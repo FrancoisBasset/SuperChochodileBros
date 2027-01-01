@@ -20,6 +20,7 @@ func _choose(h: Runner, win: bool, fall: bool) -> String:
 	if h.sliding: return "slide"
 	if h.swing>=0 or h.climbing: return "climb"
 	if h.attack>12: return "fire"
+	if h.manta>=0:return "idle"
 	if h.planet>=0:return "run" if absf(h.orbit_speed)>81 else "idle"
 	if h.swimming: return "swim"
 	if h.carrying: return "carry"

@@ -18,6 +18,10 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 	var visible_rect := Rect2(o,view).grow(90)
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type in ["airway","archway"]:
+			if not front and visible_rect.intersects(Fields.bounds(f,g.t)):
+				_airway(c,o,f,index)
+			continue
 		if f.type=="icicle":
 			if not front and g.drops.get(index,0)!=-1 and f.x>o.x-105 and f.x<o.x+view.x+105:
 				var age:=g.t-int(g.drops.get(index,g.t+1))
@@ -562,3 +566,34 @@ func _portal(c:Ink,key:String,p:Vector2,index:int)->void:
 				c.draw_arc(center,radius,a,a+1.16,15,Color(color,.74),3.7,true)
 				c.starlet(center+Vector2.from_angle(a)*radius,6,Ink.MILK,c.clock*3)
 			c.starlet(center,7+2*sin(3*c.clock),Ink.WHITE,c.clock)
+
+func _airway(c:Ink,o:Vector2,f:Dictionary,index:int)->void:
+	var b:=Fields.bounds(f,g.t)
+	b.position-=o
+	var p:=b.get_center()
+	if f.type=="airway":
+		if not has_volume:c.draw_rect(b,Color("53def533"))
+		var at:=c.get_viewport_rect().size
+		var x0:=maxf(b.position.x,-35)
+		var x1:=minf(b.end.x,at.x+35)
+		var step:=233.0 if low else 161.0
+		for y in [b.position.y+24.0,b.end.y-24.0]:
+			var pos:=Vector2(x0+fposmod(b.position.x-x0+65*c.clock,step),y)
+			while pos.x<=x1:
+				var mag:=5.8+1.6*sin(c.clock*3.7+.02*pos.x)
+				c.line_strip([pos+Vector2(-mag,-mag),pos,pos+Vector2(-mag,mag)],Color("17518e50"),5.9)
+				c.line_strip([pos+Vector2(-mag,-mag),pos,pos+Vector2(-mag,mag)],Color("cafffb95"),3.6)
+				pos.x+=step
+		return
+	if not has_volume:
+		c.rounded(b,Color("3dc8e037"),6,Ink.MINT,3)
+		c.icon("compass",p,32)
+	if not g.switches.has("flight#%d"%index):
+		c.glow(p,64,Color("5afaff8a"))
+		for i in range(-2,3):
+			if i:
+				c.draw_circle(p+Vector2(i*21.0,4*sin(i+c.clock*3)),3.3,Ink.MILK,true,-1,true)
+	for tip in [b.position.y,b.end.y]:
+		var end:=Vector2(p.x,tip)
+		c.glow(end,48,Color("ff4a7677"))
+		if not has_volume:c.draw_line(end-Vector2(24,0),end+Vector2(24,0),Ink.RED,11)

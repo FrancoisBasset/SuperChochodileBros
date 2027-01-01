@@ -4,7 +4,7 @@ extends RefCounted
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
 
@@ -68,6 +68,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	var targets:=false
 	var pulleys:={}
 	var room:Dictionary={}
+	var flights:=[]
+	var hoops:=[]
 	var channels := {}
 	var gates := []
 	for key in ["surfaces","items","fields","enemies"]:
@@ -146,6 +148,17 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"fields":
 					if obj.type in ["water","current","lagoon"] and (obj.get("w",0) < 120 or obj.get("h",0)<60):
 						errors.append("Bassin trop petit")
+					if obj.type=="airway":
+						flights.append(obj)
+						if obj.w<720 or obj.h<382 or obj.h>735 or obj.get("speed",430)<277 or obj.get("speed",430)>735:
+							errors.append("Couloir de vol trop court, trop étroit ou vitesse hors limites")
+						for pad in ["a","b"]:
+							if obj.get(pad,obj.h*.5)<Zephyr.PAD+Zephyr.SADDLE+7 or obj.get(pad,obj.h*.5)>obj.h-48:
+								errors.append("Place les deux quais dans le couloir de vol")
+					if obj.type=="archway":
+						hoops.append(obj)
+						if obj.w<30 or obj.w>118 or obj.h<134 or obj.h>475:
+							errors.append("Arche de vol • largeur 30 à 118 et hauteur 134 à 475")
 					if obj.type=="sanctuary":
 						if room or obj.get("link","").strip_edges().is_empty() or "+" in obj.get("link",""):
 							errors.append("Un seul sanctuaire avec un identifiant unique est autorisé")
@@ -186,6 +199,16 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 		if minf(a.x+a.w,b.x+b.w)>=maxf(a.x,b.x):
 			errors.append("Sépare les deux plateaux de la poulie "+line)
 	if errors.is_empty():
+		for hoop:Dictionary in hoops:
+			var lane:Dictionary={}
+			for zone:Dictionary in flights:
+				if box(zone).encloses(box(hoop).grow_individual(absf(hoop.get("dx",0)),absf(hoop.get("dy",0)),absf(hoop.get("dx",0)),absf(hoop.get("dy",0)))):lane=zone
+			if not lane:errors.append("Place l’arche dans un couloir de vol")
+		for lane:Dictionary in flights:
+			for s:Dictionary in d.surfaces:
+				if s.type in ["ceiling","gate","wall","stone","amber","cache","crate","glass","melt","crust"] and box(s).intersects(box(lane).grow_individual(18,9,18,0)):
+					errors.append("Libère le passage de Zéphyr")
+					break
 		_check_room(d,room,errors)
 	if targets and not rollers:errors.append("Ajoute un Roulon pour viser la cible")
 	for line in gates:

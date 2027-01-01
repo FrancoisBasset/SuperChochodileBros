@@ -5,7 +5,7 @@ extends Node
 ## pool. Only the two most recent soundtracks are kept during a transition.
 const POOL := 12
 const EVENTS := {
-	"bloom":"spring","feed":"shard","resist":"warn","dispel":"checkpoint","wisp":"shard","weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
+	"takeoff":"double","perch":"land","twirl":"slide","thread":"shard","bloom":"double","feed":"shard","resist":"warn","dispel":"checkpoint","wisp":"shard","weigh":"switch","shatter":"break","liberate":"checkpoint","ready":"shard","nova":"impact","ring":"warp","combo":"coin","parry":"strike",
 	"petal":"shard","catch":"heal","tumble":"slide","launch":"double","bowl":"strike","burst":"impact","attach":"switch","switch_line":"switch","surge":"splash","feather":"heal","ice":"break","reflect":"shard","flip":"switch","sling":"double","grip":"tap","vault":"double","dash":"slide","prize":"star","kick":"jump",
 	"jump":"jump","double":"double","fire":"fire","slide":"slide","dive":"slide","land":"land",
 	"coin":"coin","shard":"shard","star":"star","heal":"heal","hurt":"hurt","break":"break",

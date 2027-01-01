@@ -226,7 +226,7 @@ func _player(o: Vector2) -> void:
 	var foot:=h.pos-o
 	var center:=h.center()-o
 	var support:=g.stage.floor_y(h.pos)
-	if support < h.pos.y+270 and h.planet<0:
+	if support < h.pos.y+270 and h.planet<0 and h.manta<0:
 		var diff := clampf((support-h.pos.y)/270,0,1)
 		var landing:=Vector2(foot.x,support-o.y+2)
 		shadow(landing,56-22*diff,0.83-0.44*diff)
@@ -247,6 +247,9 @@ func _player(o: Vector2) -> void:
 	if h.pulse:
 		var k:=h.pulse/13.0
 		draw_arc(foot,162*(1-k)+13,PI,TAU,32,Color(HONEY,k),7,true)
+	if h.manta>=0:
+		_wings(h,foot)
+		if h.twirl:angle=sin(h.twirl*TAU/Zephyr.ROLL)*0.46
 	if h.rail>=0:
 		pill(foot-Vector2(0,4),Vector2(83,12),NAVY,6)
 		pill(foot-Vector2(0,6),Vector2(82,6),HONEY,4)
@@ -404,3 +407,16 @@ func _rival(o:Vector2)->void:
 	pill(p,Vector2(91,26),Color(NAVY,amount*0.86),13)
 	txt("Record",p,18,Color("a7faff",amount))
 	triangle(p+Vector2(-6,13),p+Vector2(6,13),p+Vector2(0,20),Color("a7faff",amount))
+
+func _wings(h:Runner,p:Vector2)->void:
+	var arc:=clampf(h.vel.y/309,-1,1)*.21
+	for i in 6:
+		var ratio:=fposmod(g.t*.034+i*.337,1)
+		var tail:=p+Vector2((-101-140*ratio)*h.face,42-69*ratio*arc+14*sin(i*8+ratio*3.1))
+		starlet(tail,8*(1-ratio),Color(Ink.MINT if i%2 else Ink.HONEY,1-ratio),ratio*3.1)
+	if h.twirl:
+		glow(p,155,Color("3cf5ff96"))
+		for i in 3:
+			var a:=g.t*.46+i*TAU/3
+			draw_arc(p,87,a,a+1.6,22,Ink.MINT,7,true)
+			draw_arc(p,84,a+.17,a+1.4,22,Ink.MILK,3.8,true)

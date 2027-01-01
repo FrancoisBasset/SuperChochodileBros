@@ -484,6 +484,9 @@ func _structure(s:Platform,x:float,y:float)->void:
 func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type in ["airway","archway"]:
+			Aviary.draw(self,g,f,index)
+			continue
 		if f.type=="lotus":
 			var bloom:=Fields.bounds(f,ticks)
 			if not Rect2(o,view).grow(90).intersects(bloom):continue
