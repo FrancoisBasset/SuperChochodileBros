@@ -190,4 +190,3 @@ func plumes(p:Vector3,tip:Vector3,spread:float,thick:float,hue:Color,axis:=Vecto
 	var k:=diff.cross(axis).normalized()
 	var slope:=minf(10.0,spread*0.53)
 	knot([p,p+diff*0.3+k*slope,p+diff*0.55+k*slope,p+diff*0.85+k*slope*0.58,tip],[spread*0.42,spread,spread*0.87,spread*0.4,0.0],hue,thick,axis,9)
-

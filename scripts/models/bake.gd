@@ -1,6 +1,7 @@
 extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
+const Visibility:=preload("res://scripts/models/visibility.gd")
 const Armament:=preload("res://scripts/models/armament.gd")
 const Aviary:=preload("res://scripts/models/zephyr.gd")
 const Cloister:=preload("res://scripts/models/views/cloister.gd")
@@ -22,6 +23,7 @@ const Relief:=preload("res://scripts/models/relief.gd")
 const Fauna:=preload("res://scripts/models/fauna.gd")
 const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
+	Clay.tolerance=.324
 	var craft:=Works.new()
 	var common:=Sculpture.new()
 	preload("res://scripts/models/brigade.gd").new().paint(common,-1)
@@ -52,7 +54,9 @@ func _init()->void:
 	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord"]:
 		common.meshes[key]=builder.call(key)
 	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin","roulon","target"]:
+		Clay.tolerance=.8 if key in ["sails","mill","fences","balloon","hill","cog"] else .38
 		common.meshes[key]=craft.call(key)
+	Clay.tolerance=.41
 	for j in 3:common.meshes["planet%d"%j]=craft.planet(j)
 	for j in 6:common.meshes["deck%d"%j]=craft.deck(j)
 	for j in 5:common.meshes["block%d"%j]=craft.block(j)
@@ -64,22 +68,27 @@ func _init()->void:
 		var w:=int(id)
 		var artist:=Relief.new(w)
 		var bank:=Sculpture.new()
+		Clay.tolerance=.62
 		bank.meshes["cliff"]=artist.cliff()
 		bank.meshes["ridge"]=artist.ridge()
 		for j in 3:
+			Clay.tolerance=.54
 			bank.meshes["ground%d"%j]=artist.ground(j)
 			bank.meshes["grass%d"%j]=artist.grass(j)
+			Clay.tolerance=.24
 			var species:=Fauna.new(w,j)
 			bank.meshes["beast%d"%j]=species.body()
 			if species.gaze:bank.meshes["face%d"%j]=species.gaze
 			for s in [-1,1]:
 				bank.meshes["limb%d_%d"%[j,s]]=species.limb(s)
+		Clay.tolerance=.55
 		for j in 2:
 			if w!=0:
 				bank.meshes["grove%d"%j]=artist.grove(j)
 				bank.meshes["bush%d"%j]=artist.bush(j)
 			bank.meshes["ledge%d"%j]=artist.ledge(j)
 		if w==0:preload("res://scripts/models/views/orchard_trees.gd").new().paint(bank,w)
+		Clay.tolerance=.77
 		preload("res://scripts/models/views/wing.gd").new().paint(bank,w)
 		preload("res://scripts/models/views/travel.gd").new().paint(bank,w)
 		var artist_view:=[Orchard,Canopy,Caravan,Amethyst,Depths,Alpine,Heavens,Steel,Kiln,Sidereal]
@@ -95,6 +104,7 @@ func _save(bank:Sculpture,name:String)->void:
 			push_error("Missing mesh %s in %s"%[key,file])
 			quit(1)
 			return
+		Visibility.trim(bank,key)
 	var err:=ResourceSaver.save(bank,file,ResourceSaver.FLAG_COMPRESS)
 	print(file," ",bank.meshes.size()," meshes ",error_string(err))
 	if err!=OK:

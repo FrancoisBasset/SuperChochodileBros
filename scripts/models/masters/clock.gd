@@ -114,4 +114,3 @@ func sculpt()->void:
 	for j in 6:
 		joint("steam%d"%j,Vector3(30,120,-13))
 		bead(Vector3.ZERO,14+2.86*sin(j*4.4),SMOG.lightened(j%2*0.18),12)
-

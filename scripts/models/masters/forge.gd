@@ -108,4 +108,3 @@ func sculpt()->void:
 	joint("tail",Vector3(0,7,-54))
 	curve([Vector3.ZERO,Vector3(0,24,-47),Vector3(5,14,-88),Vector3(16,-19,-116),Vector3(32,-12,-138),Vector3(51,26,-129)],[8,7.23,6,4.2,4.4,3.91],BLOOD,1,Vector3.RIGHT)
 	blaze(Vector3(51,26,-129),13,42,-1)
-

@@ -4,14 +4,8 @@ extends SubViewport
 ## Chochodile, sculpted to the proportions, colours and silhouette of the
 ## supplied sheet. Each animated joint has its own mesh in the same rig.
 ## Orthographic camera keeps contact points stable, including in turns.
-const RED := Color("fb4326")
-const RED_D := Color("da291c")
-const BELLY := Color("ffedc8")
-const BEAK := Color("fff3dc")
-const GOLD := Color("ffca26")
-const MOUTH := Color("551328")
-const TONGUE := Color("ff7178")
-const DARK := Color("251423")
+const MODEL:="res://assets/models/chochodile.res"
+var figure:Sculpture=load(MODEL)
 const WASH := [Vector3(1.0,1.0,1.0),Vector3(0.95,1.0,0.93),Vector3(1.07,0.96,0.83),Vector3(0.98,0.88,1.14),
 	Vector3(0.89,0.99,1.14),Vector3(0.92,1.01,1.12),Vector3(1.04,1.03,1.0),Vector3(1.06,0.98,0.83),Vector3(1.13,0.84,0.78),Vector3(1.04,0.87,1.12)]
 const UNIT := 154.0
@@ -69,112 +63,37 @@ func _init(res := 224,stage:Node3D=null) -> void:
 	hips.add_child(tail)
 	_build()
 
-func _build() -> void:
-	var c := Clay.new()
-	c.contacts=[Vector4(0,37,8,31),Vector4(-21,12,10,14),Vector4(21,12,10,14)]
-	c.shade=0.02
-	c.ball(Vector3(0,12,0),Vector3(23,24,22),RED,Vector3.ZERO,28,18)
-	c.shade=0.0
-	c.ball(Vector3(0,6,6),Vector3(19,17.1,17.68),BELLY,Vector3.ZERO,24,14)
-	c.ball(Vector3(0,16,3),Vector3(22.8,17,21.62),RED,Vector3.ZERO,24,14)
-	c.contacts=[]
-	c.shade=0.1
-	c.box(Vector3(0,7,22.69),Vector3(16.0,10.18,2.44),1.18,Color("d77a19"),Vector3(-0.24,0,0))
-	c.shade=0
-	c.box(Vector3(0,7.53,22.94),Vector3(15.8,9.9,2.51),1.23,GOLD,Vector3(-0.24,0,0))
-	c.attach(back,varnish)
-	c = Clay.new()
-	c.stroke([Vector3(0,3,-7),Vector3(0,0,-12),Vector3(0,-2,-23),Vector3(0,-2,-32),Vector3(0,0,-41),Vector3(0,4,-47),Vector3(0,8,-51),Vector3(0,9,-51.8)],
-		[Vector2(12,13),Vector2(15,15),Vector2(12,11),Vector2(9,8.5),Vector2(6.6,6),Vector2(3.8,3.8),Vector2(1.6,1.6),Vector2.ZERO],RED)
-	c.ball(Vector3(0,-7.2,-26),Vector3(6,5.9,17.3),BELLY,Vector3(0.19,0,0))
-	for i in 2:
-		c.box(Vector3(0,9.72-3.1*i,-21.5-9*i),Vector3(10,2.4,6),1.1,GOLD,Vector3(-0.45+0.18*i,0,0))
-	c.attach(tail,varnish)
-	tail.position = Vector3(0,8,0)
-	_skull()
-	for side in [-1,1]:
-		var f := Node3D.new()
-		hips.add_child(f)
-		c = Clay.new()
-		c.ball(Vector3(0,-5,0),Vector3(9.9,11.4,10.7),RED_D)
-		c.ball(Vector3(0,-10,2),Vector3(9.7,7.9,12.2),RED,Vector3.ZERO,18,12,0.8)
-		for j in [-1,1]:
-			c.ball(Vector3(j*3.92,-13.6,11.84),Vector3(3.86,4.2,4.76),Color("44394a"),Vector3.ZERO,12,8,0.84)
-		c.attach(f,varnish)
-		feet.append(f)
-		var a := Node3D.new()
-		back.add_child(a)
-		c = Clay.new()
-		c.stroke([Vector3.ZERO,Vector3(0,-2,0),Vector3(side*2,-9,0),Vector3(side*1.6,-14,2),Vector3(side*0.69,-16,3),Vector3(side*0.1,-19,4)],
-			[Vector2.ZERO,Vector2(4,4),Vector2(7.1,7.5),Vector2(6.4,6.6),Vector2(5,5.3),Vector2.ZERO],RED)
-		for j in [-1,0,1]:
-			c.ball(Vector3(side*0.6,-16.3+abs(j)*0.46,j*3.15+3),Vector3(3.5,3.74,2.54),RED,Vector3(-0.42,0,0),10,6)
-		c.attach(a,varnish)
-		arms.append(a)
-		a.position = Vector3(side*20.17,21,5.6)
+func part(joint:Node3D,key:String)->MeshInstance3D:
+	var piece:=MeshInstance3D.new()
+	piece.mesh=figure.meshes[key]
+	piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	piece.material_override=varnish
+	joint.add_child(piece)
+	return piece
 
-func _skull() -> void:
-	var c := Clay.new()
-	c.gloss = 0.24
-	c.contacts=[Vector4(0,-4,21,17)]
-	c.ball(Vector3(0,1,1),Vector3(25.24,24.4,24.4),RED,Vector3.ZERO,32,20)
-	c.ball(Vector3(0,-5,6),Vector3(24.8,15.3,18.64),RED,Vector3.ZERO,28,14)
-	c.ball(Vector3(0,5.5,15.8),Vector3(17.02,16.36,10.43),BEAK,Vector3(-0.25,0,0),24,16)
-	for s in [-1,1]:
-		c.ball(Vector3(s*9.56,7.36,12.79),Vector3(13.82,16.18,11.4),BEAK,Vector3(-0.19,-s*0.035,-s*0.14),24,16)
-	c.contacts=[]
-	c.gloss = 0.04
-	c.ball(Vector3(0,-6,22),Vector3(20.3,7.68,13),MOUTH,Vector3(0.12,0,0),24,14)
-	c.ball(Vector3(0,-4.41,26.8),Vector3(20.3,3.1,14.2),Color("8e3744"),Vector3(0.08,0,0),24,14)
-	c.gloss = 0.1
-	c.ball(Vector3(0,-1.1,25.8),Vector3(22.88,7.21,17.25),BEAK,Vector3(-0.123,0,0),32,18,0.81)
-	c.ball(Vector3(0,0.44,15.32),Vector3(24.05,9.25,12.1),BEAK,Vector3.ZERO,26,16)
-	for s in [-1,1]:
-		c.ball(Vector3(s*5.2,3.98,42.29),Vector3(1.54,2.43,1.17),DARK,Vector3(-0.42,0,s*-0.52),16,10)
-		c.ball(Vector3(s*22.65,0.4,19.17),Vector3(1.16,1.43,4.49),Color("ffb391"),Vector3(0.2,-s*0.19,0),12,8)
-	c.emit = 0.56
-	c.stroke([Vector3(0,-13,40.5),Vector3(0,-12.3,40.7),Vector3(0,-8.4,40.4),Vector3(0,-6.8,39.8),Vector3(0,-5.7,39.7)],
-		[Vector2.ZERO,Vector2(1.28,1.06),Vector2(4.05,2),Vector2(4.12,2.1),Vector2.ZERO],Color.WHITE)
-	c.attach(head,varnish)
-	c = Clay.new()
-	c.ball(Vector3(0,-7.1,11.0),Vector3(20.12,7.89,17.6),RED,Vector3.ZERO,24,14)
-	c.gloss = 0.045
-	c.ball(Vector3(0,-2.62,13.6),Vector3(18.17,4.85,15.66),MOUTH,Vector3.ZERO,24,14)
-	c.gloss = 0.18
-	c.ball(Vector3(0,-1.17,19.31),Vector3(13.58,4.46,9.71),TONGUE,Vector3.ZERO,22,12)
-	c.emit = 0.38
-	for s in [-1,1]:
-		c.stroke([Vector3(s*14,-6,15),Vector3(s*14,-3,15),Vector3(s*14,0.27,15),Vector3(s*14,2,15)],
-			[Vector2.ZERO,Vector2(2.84,3.14),Vector2(1.98,1.4),Vector2.ZERO],Color.WHITE)
-	c.attach(lower,varnish)
-	lower.position = Vector3(0,-6.55,10.7)
-	c = Clay.new()
-	c.gloss = 0.04
-	for s in [-1,1]:
-		c.ball(Vector3(s*9.38,0,23.52),Vector3(3.54,6.38,1.95),DARK,Vector3(-0.11,s*0.23,0),20,14)
-		c.emit = 0.68
-		c.ball(Vector3(s*9.42,-1.86,25.19),Vector3(2.48,3.66,0.79),Color("694644"),Vector3(-0.11,s*0.21,0),16,12)
-		c.ball(Vector3(s*9.42,0.2,25.18),Vector3(2.35,4.1,0.9),Color("1d1424"),Vector3(-0.11,s*0.21,0),16,12)
-		c.emit = 1.0
-		c.ball(Vector3(s*9.28-0.8,1.99,25.9),Vector3(1.24,1.91,0.64),Color.WHITE,Vector3.ZERO,12,8)
-		c.ball(Vector3(s*9.28+0.93,-2.7,25.9),Vector3(0.72,0.72,0.59),Color.WHITE,Vector3.ZERO,8,6)
-		c.emit = 0
-	c.attach(eyes,varnish)
-	eyes.position.y = 11.06
-	c = Clay.new()
-	for s in [-1,1]:
-		c.ball(Vector3(s*8,0,24),Vector3(3.85,1.24,1.17),DARK,Vector3(0,s*0.28,s*0.33))
-		c.ball(Vector3(s*12,0,23.59),Vector3(3.85,1.24,1.17),DARK,Vector3(0,s*0.26,-s*0.33))
-	c.attach(blink,varnish)
-	blink.position.y = 10.74
-	c = Clay.new()
-	c.gloss=0.16
-	c.stroke([Vector3(0,-2,0),Vector3(0,2,0),Vector3(0,10,1.8),Vector3(1.48,16,5.7),Vector3(3.55,20,10),Vector3(3.68,20.53,10.32)],
-		[Vector2.ZERO,Vector2(1.78,1.49),Vector2(5.2,2.97),Vector2(5.9,4.68),Vector2(5.07,5.45),Vector2.ZERO],GOLD)
-	c.stroke([Vector3(0,-2,0),Vector3(0,2,0),Vector3(-2,7,-4),Vector3(-6,10.22,-9.6),Vector3(-6.42,10.65,-10.07)],
-		[Vector2.ZERO,Vector2(2,1.88),Vector2(3.64,2.79),Vector2(4.8,4.29),Vector2.ZERO],Color("ffaa19"))
-	c.attach(ears,varnish)
-	ears.position = Vector3(0,22.64,8.14)
+func _build() -> void:
+	part(back,"back")
+	part(tail,"tail")
+	tail.position=Vector3(0,8,0)
+	part(head,"head")
+	part(lower,"lower")
+	lower.position=Vector3(0,-6.55,10.7)
+	part(eyes,"eyes")
+	eyes.position.y=11.06
+	part(blink,"blink")
+	blink.position.y=10.74
+	part(ears,"ears")
+	ears.position=Vector3(0,22.64,8.14)
+	for side in [-1,1]:
+		var f:=Node3D.new()
+		hips.add_child(f)
+		part(f,"foot")
+		feet.append(f)
+		var a:=Node3D.new()
+		back.add_child(a)
+		part(a,"arm%d"%side)
+		arms.append(a)
+		a.position=Vector3(side*20.17,21,5.6)
 
 func dress(index: int) -> void:
 	if index==suit:return
@@ -184,50 +103,7 @@ func dress(index: int) -> void:
 		accessory=null
 	ears.visible=index<3 or index==5
 	if not index:return
-	var c:=Clay.new()
-	var tone:=Color(Atlas.COSTUMES[index].color)
-	var where:=head
-	match index:
-		1: # A scarf loop and two separate folds behind the shoulder.
-			where=back
-			c.ball(Vector3(0,20,1),Vector3(24.67,6.17,24.5),Color("079b72"),Vector3.ZERO,28,10)
-			c.ball(Vector3(0,21,0),Vector3(25.46,5.17,24.76),tone,Vector3(0,0,0.12),28,10)
-			c.box(Vector3(-7.3,20,-28),Vector3(16,3,33),1.46,Color("3bc375"),Vector3(-0.2,0.31,0.05))
-			c.box(Vector3(6,23,-34),Vector3(16,3,35),1.46,tone,Vector3(0.13,-0.23,-0.14))
-		2:
-			c.ball(Vector3(0,16.75,2),Vector3(23.22,5.53,20.44),Color("f36523"),Vector3(0.19,0,0),26,14)
-			c.ball(Vector3(0,18.6,17),Vector3(27,2.64,18.7),tone,Vector3(-0.15,0,0.04),26,12)
-			c.box(Vector3(0,20,21),Vector3(11,7,5),2.44,Color.WHITE)
-		3:
-			c.ball(Vector3(0,14.4,0),Vector3(23.73,13,22.64),Color("2d419e"),Vector3(0.16,0,0),28,14)
-			c.ball(Vector3(0,15,0),Vector3(24.29,6.1,23.12),tone,Vector3(0.2,0,0.012),28,12)
-			c.ball(Vector3(-13,15,-18),Vector3(9,8,7.5),Color("2a61be"))
-			c.box(Vector3(-16.5,9,-30),Vector3(9,6.9,22),2.86,tone,Vector3(-0.67,0.16,0.0))
-			c.box(Vector3(-12.2,17,-28),Vector3(8,4.2,26),1.97,Color("295bb6"),Vector3(0.1,-0.14,0))
-			c.box(Vector3(0,19.65,20.24),Vector3(7,7,3),1.28,Color.WHITE,Vector3(-0.3,0,PI/4))
-		4:
-			c.ball(Vector3(0,14.53,-1.69),Vector3(24.72,16.42,22.89),Color("16bdd9"),Vector3(0.16,0,0),28,14)
-			for i in 18:
-				var a:=i*TAU/18
-				c.ball(Vector3(21.3*sin(a),14.12+5.25*cos(a),20.03*cos(a)),Vector3(6,5.37,5.9),Color("edf7ff"),Vector3.ZERO,12,8)
-			c.ball(Vector3(0,33,-7),Vector3.ONE*7.9,tone)
-		5:
-			c.gloss=0.27
-			c.emit=0.43
-			for i in 18:
-				var a:=i*TAU/18
-				c.box(Vector3(23.63*sin(a),29+3.45*sin(a),23.63*cos(a)),Vector3(11,2.67,3.8),1.25,tone,Vector3(0,a,0.14*cos(a)))
-			c.ball(Vector3(0,31,23),Vector3.ONE*5.25,Color("ffea92"))
-		6:
-			c.gloss=0.4
-			c.cylinder(Vector3(0,23,3),16,13,9.5,tone,Vector3.ZERO,1.22,24)
-			c.cylinder(Vector3(0,20,3),16,15,4,Color("f59024"),Vector3.ZERO,0.71,24)
-			for i in 6:
-				var a:=i*PI/3
-				c.cylinder(Vector3(12.23*sin(a),30.42,3+12.23*cos(a)),1.28,6.83,10.76,tone,Vector3(0.34,a,0),1.15)
-				c.ball(Vector3(14.52*sin(a),36,3+14.52*cos(a)),Vector3.ONE*2.36,Color("fff68c"))
-			c.ball(Vector3(0,24,17.4),Vector3(4.5,5,3),Color("e23356"))
-	accessory=c.attach(where,varnish)
+	accessory=part(back if index==1 else head,"suit%d"%index)
 
 func reset() -> void:
 	previous=-1

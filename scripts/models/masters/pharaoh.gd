@@ -90,4 +90,3 @@ func sculpt()->void:
 	c.box(Vector3(0,40,40),Vector3(36,36,19),3,SUN,Vector3(0,0,PI*0.25),1)
 	c.box(Vector3(0,40,50),Vector3(27,27,7),2,BRASS,Vector3(0,0,PI*0.25),1)
 	gem(Vector3(0,40,53),Vector3(13.1,17,3.2),JEWEL)
-

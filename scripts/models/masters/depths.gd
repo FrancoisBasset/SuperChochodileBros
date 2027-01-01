@@ -79,4 +79,3 @@ func sculpt()->void:
 		frame()
 	for j in 4:
 		curve([Vector3(-22,64,-25),Vector3(-14-j*11,84,-20),Vector3(-22-j*10,100+7*j,-29),Vector3(-15-9*j,112+j*2,-24)],[7,7,5.1,0],Color("8ab72c"),0.54,Vector3.BACK,7)
-

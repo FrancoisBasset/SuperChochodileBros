@@ -71,9 +71,9 @@ func inspect_models(bank:ArtBank,w:int)->void:
 	var region:="zone%d"%w
 	var master:="lord%d"%w
 	var groups:=[region,master]
-	if w==0:groups.append_array(["works","signature"])
+	if w==0:groups.append_array(["works","signature","figure"])
 	for key:String in groups:
-		var lib:Sculpture=bank.textures.get(key)
+		var lib:=bank.textures.get(key) as Sculpture
 		if not verify(lib is Sculpture,"models "+key):continue
 		for prefix:String in ["ground","grass","beast","face"]:
 			if key==region:
@@ -112,6 +112,13 @@ func inspect_models(bank:ArtBank,w:int)->void:
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])
 			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])
 			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
+		if key=="figure":
+			for joint in ["back","tail","head","lower","eyes","blink","ears","foot","arm-1","arm1","lamp"]:
+				verify(lib.meshes.has(joint),"Chochodile "+joint)
+			for power in range(1,4):
+				verify(lib.meshes.has("cap%d"%power) and lib.meshes.has("pack%d"%power),"power %d"%power)
+			for suit in range(1,Atlas.COSTUMES.size()):
+				verify(lib.meshes.has("suit%d"%suit),"costume %d"%suit)
 		if key==master:
 			if w==9:
 				for piece in ["cosmic0","cosmic1","cosmic_pin"]:verify(lib.meshes.has(piece),"finale "+piece)

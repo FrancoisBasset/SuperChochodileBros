@@ -45,4 +45,3 @@ void fragment() {
 	float edge=smoothstep(0.,2.,min(pixel.x,width-pixel.x));
 	COLOR=vec4(color,smoothstep(-1.,1.,d)*edge*.97);
 }
-

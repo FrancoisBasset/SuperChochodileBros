@@ -74,4 +74,3 @@ func sculpt()->void:
 		for j in 4:
 			var r:float=[21.3,18.1,14.2,8.0][j]
 			sleeve(horn[j+1],horn[j+1].lerp(horn[j+2],0.13),r,r-0.42,AQUA,0.11,9)
-

@@ -38,4 +38,3 @@ void fragment() {
 	float protection = .43+.57*smoothstep(29.,94.,length(pixel-hero));
 	COLOR=vec4(pigment,reach*min(1.,(.093+.193*depth+.16*light+.22*gleam)*protection+edge*.72));
 }
-

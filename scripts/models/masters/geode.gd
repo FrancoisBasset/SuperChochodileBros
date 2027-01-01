@@ -67,4 +67,3 @@ func sculpt()->void:
 	for i in 3:
 		sleeve(Vector3(0,34+i*22,84+i*5),Vector3(0,47+i*21,60+5*i),9,0.3,PINK,1,6)
 	badge(Vector3(0,20,88),11,Color("d865e3"))
-

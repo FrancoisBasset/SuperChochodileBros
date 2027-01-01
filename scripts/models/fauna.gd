@@ -467,4 +467,3 @@ func _foot(s:int)->void:
 	if w in [5,6,7]:
 		c.ball(Vector3(s*3,-11,4),Vector3(10,3.42,13.1),GOLD if w!=6 else WHITE)
 		c.cylinder(Vector3(2*s,-2,0),8,7.4,5,Color("723c3c") if w!=6 else GOLD,Vector3.ZERO,1.5,10)
-

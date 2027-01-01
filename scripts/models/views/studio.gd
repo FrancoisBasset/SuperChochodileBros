@@ -100,4 +100,3 @@ func cascade(hue:Color,crest:Color)->void:
 		knot([Vector3(x,3,-92),Vector3(x,4,-40),Vector3(x,0,-13),Vector3(x,-18,11+z),Vector3(x,-136,20+z),Vector3(x,-678,23+z)],[14,15,16,15,17,19],hue.lerp(crest,0.18+0.13*d),1,Vector3.RIGHT,7)
 		dot(x,-7+6*d,-19,width,21-5*d,27,crest,d,8)
 		if i%2:dot(x+6,-23+7*d,2,width,17,18,crest,0,8)
-

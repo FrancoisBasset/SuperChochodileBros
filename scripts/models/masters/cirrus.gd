@@ -82,4 +82,3 @@ func sculpt()->void:
 		c.gloss=0.59
 		var p:=Vector3(45*s,23,9)
 		curve([Vector3.ZERO,Vector3(14*s,2,12),p,p+Vector3(28*s,-7,-18),p+Vector3(48*s,10,-22),p+Vector3(37*s,21,-40),p+Vector3(20*s,6,-47)],[3.3,3.8,3.56,3.1,2.4,1.8,0],SUN,1.0,Vector3.BACK,9)
-

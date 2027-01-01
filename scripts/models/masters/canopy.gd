@@ -102,4 +102,3 @@ func sculpt()->void:
 	dot(0,9,10,14,5,9,Color("f94362"))
 	for s:int in [-1,1]:
 		sleeve(Vector3(19*s,5,14),Vector3(16*s,18,17),4.3,0.43,MILK,1.13)
-

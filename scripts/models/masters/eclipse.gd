@@ -148,4 +148,3 @@ func sculpt()->void:
 				curve([Vector3.ZERO,mid*0.57,mid,end],[20+spread,23,25-j,0],shadow.lerp(cloth,0.15*j),0.52,Vector3.BACK,10)
 				curve([Vector3(0,0,12),mid*0.57+Vector3(0,4,13),mid+Vector3(0,2,12),end],[3,4.3,3,0],shine,0.72,Vector3.BACK,7)
 			sleeve(Vector3(47*s,44,0),Vector3(77*s,113,-14),13,0.5,SUN,0.4,6)
-

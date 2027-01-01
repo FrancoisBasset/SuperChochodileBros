@@ -13,7 +13,9 @@ func _init()->void:
 		if not artist or not artist.can_instantiate():
 			rc=1
 			continue
+		Clay.tolerance=.258
 		var library:Sculpture=artist.new().create(w)
+		Clay.tolerance=.61
 		preload("res://scripts/models/views/arenas.gd").new().paint(library,w)
 		var path:="res://assets/models/lord%d.res"%w
 		var err:=ResourceSaver.save(library,path,ResourceSaver.FLAG_COMPRESS)
