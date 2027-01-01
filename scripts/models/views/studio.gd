@@ -86,6 +86,10 @@ func alpine(x:float,y:float,z:float,h:float,tone:Color,cap:Color)->void:
 		pile(x,y+h*(0.38+i*0.19),z,h*0.421,0.0,r*1.12,cap,h*0.052)
 
 func cascade(hue:Color,crest:Color)->void:
+	begin("rivulet")
+	for i in 4:
+		var x:=i*63.0-96
+		dot(x,28*cos(i*2.4),0,11+4*sin(i*2.4),31+17*cos(i*3.5),4,crest,0,7)
 	begin("cascade")
 	c.emit=0.26
 	for i in 11:

@@ -165,7 +165,3 @@ func fair()->void:
 	for j in 13:
 		var u:float=(j-6)/6.0
 		dot(u*219,279-118*u*u,26,38,26+12*sin(j*6.67),49,LIME if j%2 else LEAF,0,8)
-	begin("rivulet")
-	for i in 4:
-		var x:=i*63.0-96
-		dot(x,28*cos(i*2.4),0,11+4*sin(i*2.4),31+17*cos(i*3.5),4,MILK,0,7)

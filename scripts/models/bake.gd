@@ -2,6 +2,10 @@ extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
 const Orchard:=preload("res://scripts/models/views/orchard.gd")
+const Canopy:=preload("res://scripts/models/views/canopy.gd")
+const Caravan:=preload("res://scripts/models/views/caravan.gd")
+const Amethyst:=preload("res://scripts/models/views/amethyst.gd")
+const Depths:=preload("res://scripts/models/views/depths.gd")
 const Waymarks:=preload("res://scripts/models/waymarks.gd")
 const Corolla:=preload("res://scripts/models/corolla.gd")
 const Altars:=preload("res://scripts/models/altars.gd")
@@ -59,6 +63,10 @@ func _init()->void:
 			bank.meshes["bush%d"%j]=artist.bush(j)
 			bank.meshes["ledge%d"%j]=artist.ledge(j)
 		if w==0:Orchard.new().paint(bank,w)
+		if w==1:Canopy.new().paint(bank,w)
+		if w==2:Caravan.new().paint(bank,w)
+		if w==3:Amethyst.new().paint(bank,w)
+		if w==4:Depths.new().paint(bank,w)
 		_save(bank,"zone%d"%w)
 	quit()
 
