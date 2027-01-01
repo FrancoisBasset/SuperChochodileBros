@@ -59,13 +59,16 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 	if held:base=base.lightened(0.19)
 	if hot:base=Color("ffdf54")
 	if disabled:alpha*=0.46
+	# When the centre clears over a hazard retain the silhouette of the
+	# touch target, including an inner contrast line against bright skies.
+	var rim:=maxf(alpha,.47 if not disabled else .21)
 	if not held:
-		c.draw_arc(p+Vector2(0,5),r,0,TAU,55,Color(Ink.DARK,0.43*alpha),6,true)
+		c.draw_arc(p+Vector2(0,4),r,0,TAU,55,Color(Ink.DARK,0.57*rim),6,true)
 	c.draw_circle(p,r,Color(base,(0.77 if held else 0.62)*alpha),true,-1,true)
 	c.draw_arc(p,r*0.88,0,PI,26,Color(base.darkened(0.25),0.50*alpha),r*0.16,true)
-	c.draw_arc(p,r,0,TAU,56,Color(Ink.WHITE,0.90*alpha),3.7,true)
+	c.draw_arc(p,r,0,TAU,56,Color(Ink.WHITE,0.93*rim),3.7,true)
 	c.draw_arc(p,r-6,PI*1.14,PI*1.59,21,Color(Ink.WHITE,0.54*alpha),3.0,true)
-	var color:=Color(Ink.WHITE,alpha)
+	var color:=Color(Ink.WHITE,maxf(.36,alpha) if name=="jump" else alpha)
 	if name=="fire":
 		if h.charge:
 			var power:=float(h.charge)/Runner.CHARGE_TICKS
@@ -135,5 +138,5 @@ static func paint(c:Interface)->void:
 			if held:p.y+=3
 			var base:=Color(Interface.TEAL,0.72*alpha) if held else Color(Ink.DARK,0.36*alpha)
 			c.draw_circle(p,r,base,true,-1,true)
-			c.draw_arc(p,r,0.0,TAU,43,Color(Ink.WHITE,(0.98 if held else 0.74)*alpha),3.0,true)
+			c.draw_arc(p,r,0.0,TAU,43,Color(Ink.WHITE,(0.98 if held else 0.74)*maxf(.51,alpha)),3.0,true)
 			Glyph.draw(c,name,p,r*0.92,Color(Ink.WHITE,alpha*0.96))
