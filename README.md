@@ -2,7 +2,7 @@
 
 [![Tests et compilation](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml/badge.svg?branch=master)](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml)
 
-**[Télécharger le jeu](https://github.com/FrancoisBasset/SuperChochodileBros/releases/latest)** · [Voir les 10 mondes en vidéo](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-Gameplay.mp4) · [Guide de poche](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-Guide.pdf) · [Commandes](#commandes) · [Mondes](#les-dix-mondes) · [Créer un niveau](docs/Atelier.md) · [Changer les sprites](docs/Sprites.md) · [Compilation](docs/Compilation.md)
+**[Télécharger le jeu](https://github.com/FrancoisBasset/SuperChochodileBros/releases/latest)** · [Le regard en 20 secondes](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Regard.mp4) · [Voir les 10 mondes en vidéo](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Gameplay.mp4) · [Guide de poche](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Guide.pdf) · [Commandes](#commandes) · [Mondes](#les-dix-mondes) · [Créer un niveau](docs/Atelier.md) · [Changer les sprites](docs/Sprites.md) · [Compilation](docs/Compilation.md)
 
 ![Super Chochodile Bros, écran de démarrage animé](docs/images/titre.png)
 
@@ -10,7 +10,9 @@ Le Gobe-pont dévore la passerelle dans ton dos. Deux choix s’offrent à toi. 
 
 **Super Chochodile Bros** est un jeu de plateforme et d’aventure en 2,5D pour un joueur. Les applications natives fonctionnent en français, en paysage et hors connexion dès l’installation.
 
-La [version 2.0.0](docs/versions/2.0.0.md) renouvelle les 100 niveaux. Chochodile, ses adversaires et le terrain prennent du relief. Choisis l’Aventure pour explorer les **52 sanctuaires**, ou **Brasier** pour jouer avec une seule vie et un compte à rebours. La carte et les records te permettent de passer de l’un à l’autre.
+La [version 2.1.0](docs/versions/2.1.0.md) donne à Chochodile **21 poses** tirées de sa nouvelle planche. Relâche les commandes pendant **10 secondes** et il te regarde. Sa petite tête à côté des cœurs se tourne aussi. Reprends la main et il repart aussitôt.
+
+Choisis l’Aventure pour explorer les **52 sanctuaires**, ou **Brasier** pour jouer avec une seule vie et un compte à rebours. La carte et les records te permettent de passer de l’un à l’autre.
 
 | Vol avec Zéphyr | Une plante gelée devient un tremplin |
 | --- | --- |
@@ -18,16 +20,16 @@ La [version 2.0.0](docs/versions/2.0.0.md) renouvelle les 100 niveaux. Chochodil
 
 ## Installer et jouer
 
-| Appareil | Version 2.0.0 | Installation |
+| Appareil | Version 2.1.0 | Installation |
 | --- | --- | --- |
-| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
-| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
-| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
-| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SuperChochodileBros-2.0.0-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
+| Android | [APK signé](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Android.apk) | Android 7+, OpenGL ES 3, ARM 32/64 bits ou x86_64. Ouvrir le fichier depuis le téléphone et confirmer l’installation. |
+| Windows | [ZIP x64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Windows-x86_64.zip) | Extraire l’archive en entier et ouvrir `SuperChochodileBros.exe`. Garder le fichier `.pck` à côté. |
+| Linux | [TAR.GZ x86_64](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-Linux-x86_64.tar.gz) | Extraire l’archive, ouvrir le dossier obtenu et lancer `./SuperChochodileBros.x86_64`. |
+| iPhone et iPad | [Projet Xcode](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SuperChochodileBros-2.1.0-iOS-Xcode.zip) | Sur Mac, compiler le projet inclus pour le simulateur ou le signer avec une équipe Apple pour un appareil physique. [Guide détaillé](docs/iOS.md) |
 
-**Mise à jour Android** — Si tu joues déjà à la version 1.0.0 ou 1.0.1, ouvre le nouvel APK directement et choisis **Mettre à jour**. Garde l’application installée pour conserver ta sauvegarde.
+**Mise à jour Android** — Si tu joues déjà à la version 1.0.0, 1.0.1 ou 2.0.0, ouvre le nouvel APK directement et choisis **Mettre à jour**. Garde l’application installée pour conserver ta sauvegarde.
 
-Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.0.0/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
+Les [empreintes SHA-256](https://github.com/FrancoisBasset/SuperChochodileBros/releases/download/v2.1.0/SHA256SUMS.txt) permettent de contrôler le fichier téléchargé. Sur Android, si le système le demande, autoriser temporairement l’application qui ouvre cet APK à installer des applications, puis révoquer cette autorisation. Sur Windows, l’exécutable est publié sans certificat Authenticode.
 
 Pour commencer, choisis **Commencer → Jouer → En route !**. **Mondes** ouvre la carte des îles. **Guide → S’entraîner** propose 24 exercices avec des démonstrations au ralenti, également accessibles depuis la pause. Le jeu utilise le moteur natif Godot et se distribue par GitHub Releases. Il n’existe aucune cible navigateur, PWA ou GitHub Pages.
 
@@ -56,7 +58,7 @@ Sur mobile, fais glisser ton pouce de **Feu** vers **Saut**, puis reviens sur Fe
 - **Trace ton chemin.** Attrape la carapace du Tatou pour transpercer le schiste. Avec la couronne de nacre, charge un tir puis relâche pour poser un tremplin dans le vide. La couronne de givre te permet de geler les Croquepoms pour rebondir.
 - **Observe les gardiens.** Les balises latérales annoncent leurs salves. Brise la défense de chaque phase, puis vise le sceau doré lorsqu’il s’ouvre. Certains sceaux blindés exigent un tir chargé ou une parade.
 
-Les paramètres proposent le **mode gaucher**, la visibilité des commandes, les vibrations, les secousses, les astuces, deux volumes indépendants et le choix du héros en 3D ou en sprites. Le rendu **Auto** ajuste les détails en cours de jeu. **Qualité** et **Fluide** visent 60 images par seconde sur les appareils compatibles. **Éco 30** limite l’affichage à 30 images par seconde. La physique conserve 60 pas par seconde.
+Les paramètres proposent le **mode gaucher**, la visibilité des commandes, les vibrations, les secousses, les astuces, deux volumes indépendants et un **contour du héros** facultatif. Le rendu **Auto** ajuste les détails en cours de jeu. **Qualité** et **Fluide** visent 60 images par seconde sur les appareils compatibles. **Éco 30** limite l’affichage à 30 images par seconde. La physique conserve 60 pas par seconde.
 
 | Sur une fleur ouverte au-dessus du vide | Sous le chapeau royal |
 | --- | --- |
@@ -141,7 +143,8 @@ godot --path .
 | Vérifier les détours et les pièces | `bash scripts/test.sh coins` |
 | Rejouer la campagne au clavier, à la croix puis au stick simulés | `bash scripts/test.sh devices` |
 | Exécuter les suites logique, pièces et affichage en parallèle | `bash scripts/test.sh ci` |
-| Reprendre les sauvegardes de la version 1.0.1 | `bash scripts/test_upgrade.sh` |
+| Tester les sprites et les dix secondes d’attente sur les 100 départs | `godot --headless -s tests/sprites.gd` |
+| Reprendre les sauvegardes des versions 1.0.1 et 2.0.0 | `bash scripts/test_upgrade.sh 1.0.1` puis `bash scripts/test_upgrade.sh 2.0.0` |
 | Exporter une cible | `bash scripts/export.sh Linux` ou `Windows`, `Android`, `iOS` |
 | Signer et valider l’APK | `bash scripts/sign_android.sh` avec les [variables privées](docs/Compilation.md#signature-android) |
 | Assembler les quatre paquets après signature | `python3 scripts/package.py` |
@@ -162,15 +165,16 @@ L’atelier natif édite les niveaux en JSON et lance une partie isolée. Il est
 | `game/data/` | Catalogue, validation des niveaux et données des mondes |
 | `levels/` | 100 parcours JSON, index de la carte et objectifs Brasier |
 | `assets/` | Modèles 3D, dessins, sprites, polices, quinze musiques, dix ambiances et vingt-quatre effets |
+| `scripts/sprites/` | Découpe des 21 poses, ancrage des accessoires, portraits et icône |
 | `scripts/models/` | Outils pour [reconstruire les modèles](docs/Architecture.md#reconstruire-les-modèles) |
 | `editor/` | Atelier de niveaux pour ordinateur |
 | `tests/` et `scripts/` | Parcours rejouables, tests, préparation des plateformes et assemblage |
 
-Les [notes techniques](docs/Architecture.md) présentent la simulation, les collisions et la sauvegarde. Le [guide des sprites](docs/Sprites.md) explique comment remplacer les 24 poses actuelles. La [procédure de compilation](docs/Compilation.md) couvre les outils, l’APK, les exports de bureau, les contrôles et les mises à jour.
+Les [notes techniques](docs/Architecture.md) présentent la simulation, les collisions et la sauvegarde. Le [guide des sprites](docs/Sprites.md) explique comment modifier les poses et reconstruire les portraits. La [procédure de compilation](docs/Compilation.md) couvre les outils, l’APK, les exports de bureau, les contrôles et les mises à jour.
 
 ### Validation
 
-Le [workflow GitHub Actions](.github/workflows/native.yml) importe les sources, teste la simulation, joue les 100 niveaux, reprend la partie depuis les 325 drapeaux et vérifie les détours. Il teste les dix sorties secrètes, les cent défis Brasier, les deux cents fantômes, la géométrie des modèles et la reprise des sauvegardes de la version 1.0.1. Il contrôle aussi les collisions sur 2 125 parcours supplémentaires à commandes irrégulières. Un second parcours enchaîne les 100 niveaux depuis le menu au moyen de contacts simulés et relit les sauvegardes sur disque. Le workflow contrôle aussi l’interface sous trois formats, les changements de monde, l’éditeur et les paquets exportés. Il exécute les binaires Linux et Windows, compile le projet pour iPhone et pour simulateur, puis lance le jeu sur iPhone simulé. Une comparaison vérifie que les quatre applications embarquent les mêmes données de jeu. Le certificat Android de contrôle est éphémère. La version publique est signée à part.
+Le [workflow GitHub Actions](.github/workflows/native.yml) importe les sources, teste la simulation, joue les 100 niveaux, reprend la partie depuis les 325 drapeaux et vérifie les détours. Il teste les dix sorties secrètes, les cent défis Brasier, les deux cents fantômes, la géométrie des modèles et la reprise des sauvegardes des versions 1.0.1 et 2.0.0. Il vérifie le passage du profil à la vue de face au 600e pas de simulation dans les 100 niveaux. Il contrôle aussi les collisions sur 2 125 parcours supplémentaires à commandes irrégulières. Un second parcours enchaîne les 100 niveaux depuis le menu au moyen de contacts simulés et relit les sauvegardes sur disque. Le workflow contrôle aussi l’interface sous trois formats, les changements de monde, l’éditeur et les paquets exportés. Il exécute les binaires Linux et Windows, compile le projet pour iPhone et pour simulateur, puis lance le jeu sur iPhone simulé. Une comparaison vérifie que les quatre applications embarquent les mêmes données de jeu. Le certificat Android de contrôle est éphémère. La version publique est signée à part.
 
 Les [résultats et limites des contrôles](docs/Validation.md) distinguent les parcours automatiques, les essais d’installation et les contrôles à effectuer sur appareils physiques. Pour signaler une anomalie, indiquer dans une [issue](https://github.com/FrancoisBasset/SuperChochodileBros/issues) la version, l’appareil, le niveau, la dernière action et, si possible, une capture.
 
@@ -183,4 +187,4 @@ Décors, éléments graphiques et illustrations créés ou adaptés avec OpenAI 
 - [Godot Engine, licence MIT](notices/Godot-LICENSE.txt) et [composants tiers du moteur](notices/Godot-COPYRIGHT.txt).
 - [Fredoka](assets/fonts/Fredoka-OFL.txt) et [Nunito](assets/fonts/Nunito-OFL.txt), SIL Open Font License 1.1.
 
-[Nouveautés de la 2.0.0](docs/versions/2.0.0.md) · [Notes de version 1.0.1](docs/versions/1.0.1.md) · [Version initiale 1.0.0](docs/versions/1.0.0.md)
+[Nouveautés de la 2.1.0](docs/versions/2.1.0.md) · [Version 2.0.0](docs/versions/2.0.0.md) · [Notes de version 1.0.1](docs/versions/1.0.1.md) · [Version initiale 1.0.0](docs/versions/1.0.0.md)

@@ -1,4 +1,4 @@
-# Validation de Super Chochodile Bros 2.0.0
+# Validation de Super Chochodile Bros 2.1.0
 
 [Retour au jeu](../README.md) · [Exécutions GitHub Actions](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml) · [Compiler en local](Compilation.md)
 
@@ -8,9 +8,10 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 
 | Vérification | Résultat observé |
 | --- | --- |
-| [Tests logiques](../tests/check_core.gd) | 5 470 contrôles réussis. Les parcours utilisent 34 types de surface, 40 types de zone, 31 types d’objet et 17 comportements ennemis. |
+| [Tests logiques](../tests/check_core.gd) | 5 507 contrôles réussis. Les parcours utilisent 34 types de surface, 40 types de zone, 31 types d’objet et 17 comportements ennemis. |
 | [Géométrie](../tests/geometry.gd) | 3 097 contrôles de l’orientation des triangles, de la caméra et du traitement des surfaces visibles |
-| [Installation](../game/services/install_check.gd) | 4 318 contrôles réussis, avec 49 fichiers audio, 23 bibliothèques de modèles et 100 démarrages de niveaux |
+| [Installation](../game/services/install_check.gd) | 4 266 contrôles réussis, avec 49 fichiers audio, 22 bibliothèques de modèles et 100 démarrages de niveaux |
+| [Sprites](../tests/sprites.gd) | 834 contrôles, dont les 21 poses, les marges, le tir indépendant et le regard avec reprise du mouvement sur les 100 départs |
 | [Aventure](../tests/campaign.gd) | 100 victoires sur 100 niveaux, dix gardiens battus, 300 étoiles, 100 reliques, 693 fragments et 52 vies cachées |
 | Reprises du parcours | 325 drapeaux sur 325. Chaque reprise se termine par une victoire. |
 | [Passages azur](../tests/azure.json) | 10 sorties sur 10 vers le niveau attendu et 35 reprises réussies sur les trajets concernés |
@@ -20,7 +21,7 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 | [Collisions](../tests/collisions.gd) | 3 séries de 2 125 essais supplémentaires. Aucun échec sur 5 333 495 pas contrôlés, parcours de référence inclus. |
 | [Campagne continue](../tests/traversal.gd) | 100 victoires, 122 182 événements tactiles simulés, jusqu’à quatre contacts simultanés et 325 sauvegardes relues sur disque |
 | Autres commandes simulées | 100 victoires sur 100 au clavier, puis à la croix, puis au stick. Chaque passage envoie 121 842 événements en jeu et 340 contacts dans les menus. Le test du stick inclut 48 528 changements d’axe. |
-| [Interface](../tests/interface.gd) | 1 430 contrôles réussis par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
+| [Interface](../tests/interface.gd) | 1 447 contrôles réussis par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
 | [Entraînement](../tests/practice.gd) | 24 exercices rejoués au clavier, au toucher et à la manette avec 312 événements simulés et 220 contrôles |
 | [Rendu](../tests/visual.gd) | 1 883 images échantillonnées dans les 100 niveaux, y compris les phases des gardiens et les changements rapides de monde |
 | [Atelier](../editor/workshop.gd) | Placement, duplication, suppression, annulation et modification des métadonnées. Sur une copie isolée des sources, intégration et vérification de la copie de secours pour les 100 emplacements. |
@@ -30,6 +31,16 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 Le parcours tactile continu a ramassé 8 808 pièces. Le contrôle distinct des détours vérifie l’accès aux autres pièces en recommençant au départ de chaque niveau. Un détour doit mener à un appui sûr, à la nage ou à la victoire. Il peut s’arrêter avant le portail. Pour ajouter les objets au carnet en jeu, il faut ensuite finir le niveau.
 
 Le pilote termine l’Aventure en 586 558 pas de physique, soit 2 h 42 min 56 s de simulation. Il connaît les lieux et choisit ses gestes avec précision. Ce temps ne prédit pas celui d’une première partie humaine.
+
+## Le regard au bout de dix secondes
+
+Dans le test [des sprites](../tests/sprites.gd), chaque départ utilise les surfaces, les ennemis et le chronomètre du niveau chargé. Le héros reste de profil pendant les 599 premiers pas. Au pas 600, sa pose devient `look` sans changer sa position ni sa direction de tir. Le pilote attend encore douze pas puis vérifie que le premier saut déclenche immédiatement une impulsion vers le haut. Les tests de commandes couvrent aussi les deux directions opposées, les appuis brefs, les boutons maintenus, la zone morte du stick, la reprise après une pause et les tirs chargés.
+
+Les deux images suivantes proviennent du binaire Linux dans l’archive de distribution. Elles ont été enregistrées par le contrôle tactile, qui avance la simulation jusqu’aux deux pas à comparer. Le rendu peut tourner à une autre fréquence.
+
+| Pas 599 à 60 Hz | Pas 600 à 60 Hz |
+| --- | --- |
+| ![Dernier instant de profil](images/profil.png) | ![Regard de face et portrait dans la barre de vie](images/regard.png) |
 
 ## Progression de la difficulté
 
@@ -50,21 +61,23 @@ Le pilote tente le même trajet de collecte dans les deux modes. Dans Brasier, o
 
 Ces chiffres décrivent le parcours du pilote. Un joueur peut choisir un autre chemin, notamment en laissant de côté des trésors. Le contrôle des objectifs vérifie que les 27 types sont utilisés, que deux niveaux consécutifs ne proposent jamais le même et que chaque monde en propose au moins huit.
 
-## Mettre à jour depuis la version 1.0.1
+## Reprendre une partie des versions précédentes
 
 Le [test de migration](../scripts/test_upgrade.sh) extrait la révision `069a0e6`, joue les 100 parcours de la première édition et écrit 325 profils avec le moteur de cette version. Il importe ensuite ces profils dans le jeu actuel et tente de terminer chaque parcours. La reprise a réussi à chacun des 325 drapeaux. Le pilote a gagné immédiatement pour 317 d’entre eux et après un décalage initial de 17 ou 49 pas pour huit d’entre eux.
 
-Une installation Android 1.0.1 a également reçu l’APK 2.0.0 signé avec le même certificat en mode avion. Le système a conservé la date de première installation et la partie a retrouvé ses six étoiles, ses six fragments et le niveau 1-3.
+Le même test avec la révision `3eafc89` de la version 2.0.0 a validé **325 reprises sur 325** sans décalage. Le pilote a joué 586 558 pas pour les sauvegardes et 998 155 pour les reprises.
 
-## Du premier lancement au fantôme
+Sur l’émulateur Android 12, la même installation est passée de la version 1.0.1 à la 2.0.0, puis à la 2.1.0. Les trois APK ont la même clé de signature. En mode avion, Android a accepté la mise à jour du code de version 3 au 4 en conservant la date de première installation. Le menu a retrouvé les six étoiles, les six fragments, le costume Éclaireur et le niveau 1-3, « Le verger suspendu ».
 
-Un essai distinct a utilisé le jeu Linux extrait de l’archive, sans option de diagnostic, avec un profil vierge et des événements clavier et souris envoyés par le serveur d’affichage X11. La tentative a commencé sur l’écran titre. Plusieurs pauses ont permis de consulter les deux tronçons de la carte. La glissade sur le Roulon après le drapeau a contribué à l’enchaînement. Le portail a validé le premier Brasier en **28,28 s de jeu**, avec une série maximale de six gestes et 3 717 points. Le niveau 1-2 s’est déverrouillé.
+## Rejouer contre un fantôme de la 2.0.0
 
-Après fermeture et redémarrage, le record et l’écho étaient présents sur la carte. Pendant la deuxième tentative, Chochodile est resté immobile au départ et l’écho du premier parcours a sauté sur la roue.
+Le jeu Linux extrait de l’archive, sans option de diagnostic, a rouvert la copie d’un profil créé sur la version 2.0.0. Ce profil contenait un record de 28,28 secondes et 3 717 points au premier Brasier. La carte confirme ce record et le déblocage du 1-2. Au départ du 1-1, le fantôme a sauté sur la roue pendant que le héros attendait. Après dix secondes sur les 44 disponibles, seul le héros contrôlé s’est tourné de face. La flèche gauche et la touche Espace ont permis de repartir.
 
-| Victoire en 1 024 × 576 | Relecture après redémarrage en 1 366 × 768 |
+| Record de la version précédente | Relecture sur le premier moulin |
 | --- | --- |
-| ![Premier Brasier remporté au clavier](images/record.png) | ![Le fantôme rejoint le moulin pendant que Chochodile attend](images/echo.png) |
+| ![Fiche du record et écho disponibles](images/record.png) | ![Le fantôme rejoint le moulin pendant que Chochodile attend](images/echo.png) |
+
+![Chochodile de face pendant le décompte de Brasier](images/brasier-regard.png)
 
 ## Reproduire les essais
 
@@ -75,7 +88,9 @@ bash scripts/test.sh logic
 bash scripts/test.sh display
 bash scripts/test.sh coins
 bash scripts/test.sh devices
-bash scripts/test_upgrade.sh
+bash scripts/test_upgrade.sh 1.0.1
+bash scripts/test_upgrade.sh 2.0.0
+godot --headless -s tests/sprites.gd
 godot --headless -s tests/collisions.gd -- 292045
 godot --headless -s tests/collisions.gd -- 148225
 godot --headless -s tests/campaign.gd -- format
@@ -107,7 +122,9 @@ La syntaxe du dernier sélecteur est `identifiant:repère:pas` pour un point de 
 
 ## Comparer les exports
 
-[Le contrôle des paquets](../scripts/check_exports.py) a retrouvé 440 ressources de jeu sur chaque plateforme, dont les 104 fichiers JSON, 69 scripts compilés, 49 sons, 23 bibliothèques 3D et 6 shaders. Il vérifie séparément le réglage de l’écran de démarrage d’iOS. Une copie isolée a reproduit le même exécutable Linux, les deux fichiers Windows, les 47 fichiers du projet Xcode et le contenu des 560 entrées de l’APK avant signature. La signature et les dates figurant dans les archives peuvent différer.
+[Le contrôle des paquets](../scripts/check_exports.py) a retrouvé 439 ressources de jeu sur chaque plateforme, dont les 104 fichiers JSON, 68 scripts compilés, 49 sons, 22 bibliothèques 3D et 6 shaders. Il vérifie séparément le réglage de l’écran de démarrage d’iOS. Une copie isolée a reproduit le même exécutable Linux, les deux fichiers Windows, les 47 fichiers du projet Xcode et le contenu des 559 entrées de l’APK avant signature. La signature et les dates figurant dans les archives peuvent différer.
+
+Les [quatre exports issus de la compilation en ligne](https://github.com/FrancoisBasset/SuperChochodileBros/actions/runs/53119992181) ont la même empreinte de contenu que les paquets locaux. Dans les fichiers PCK Windows et iOS, les seuls écarts d’ordre concernent deux licences. Les données de ces licences sont identiques.
 
 Sur des copies en mémoire, le contrôle a détecté la suppression d’un script, la modification de la carte, l’ajout d’une ressource étrangère et le changement des réglages iOS.
 
@@ -116,19 +133,33 @@ Sur des copies en mémoire, le contrôle a détecté la suppression d’un scrip
 | Cible | Contrôles |
 | --- | --- |
 | Android | Signature v2 et v3, alignement, SDK minimal 24 et cible 36, trois architectures, autorisation VIBRATE seule, ressources et campagne embarquées. Mise à jour par ADB sur émulateur Android 12 x86_64 avec ANGLE, ouverture en mode avion, déplacement, saut, tir, pause et reprise en paysage. |
-| Linux | Exécution du binaire x86_64 extrait de l’archive, vérification du contenu embarqué, démarrage avec rendu OpenGL et commandes tactiles simulées en 1 565 × 720 |
+| Linux | Exécution du binaire x86_64 extrait de l’archive, vérification du contenu embarqué, démarrage avec rendu OpenGL et commandes tactiles simulées en 1 024 × 768, 1 640 × 720 et 1 280 × 720 |
 | Windows | La tâche Windows exécute le jeu x64 et son paquet avec `--headless -- --verify-installation`. Ce test vérifie le contenu embarqué sans fenêtre graphique. |
 | iOS | La tâche macOS compile la configuration Release pour appareil arm64 et simulateur Intel, puis installe et lance l’application sur iPhone simulé. Le test envoie trois contacts, vérifie le mouvement, le saut et la flamme, puis le relâchement des contacts et la zone sûre. |
 
-![Le niveau 1-3 en mode avion sur émulateur Android 12](images/android.png)
+### Sur Android en mode avion
 
-![Le départ en paysage sur le simulateur iPhone avec déplacement, saut et tir](images/iphone.png)
+On voit la transition dans le 1-3, sans option de diagnostic. Les deux captures sont prises sur l’émulateur en 960 × 480. Le chronomètre mesure le temps de simulation et s’arrête en pause.
 
-La [compilation de la campagne 2.0.0](https://github.com/FrancoisBasset/SuperChochodileBros/actions/runs/53097425028) a validé les quatre exports. La capture ci-dessus provient du simulateur iPhone 17 Pro en 2 622 × 1 206. Sur un espace logique de 1 565 × 720, la zone utilisable pour les commandes mesure environ 1 317 × 658. Les tests de variété et de comparaison des ressources ont été ajoutés après cette compilation.
+| Encore de profil à 0:09 | Regarde le joueur à 0:10 |
+| --- | --- |
+| ![Éclaireur tourné vers le verger](images/android-profil.png) | ![Chochodile avec son écharpe et son portrait de face](images/android.png) |
 
-Le contrôle Apple passe `SCB_VERIFY_TOUCH=1` à l’application et enregistre deux captures et `scb-touch-result.txt` dans son espace local. Le diagnostic utilise un profil en mémoire. Sur un ordinateur Linux avec écran, la même vérification est accessible par `SCB_VERIFY_TOUCH=1 godot --audio-driver Dummy --resolution 1565x720`.
+Les contacts sur Droite, Saut et Feu ont interrompu le regard. Le héros s’est déplacé et une flamme est apparue pendant le saut. La pause s’est ouverte à 11,46 secondes et le chronomètre a repris au retour dans le niveau. Après dix nouvelles secondes sans commande, Chochodile a repris la pose de face à son nouvel emplacement.
 
-Les [exécutions GitHub Actions](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml) conservent leurs journaux et les images du simulateur pendant sept jours. Les [paquets de publication](https://github.com/FrancoisBasset/SuperChochodileBros/releases/tag/v2.0.0) sont conservés séparément.
+![Réaction à trois contacts simultanés sur l’émulateur](images/android-saut.png)
+
+### Sur le simulateur iPhone
+
+| Regard à 0:10 | Reprise en mouvement |
+| --- | --- |
+| ![Le héros et le portrait de face sur le simulateur iPhone](images/iphone-regard.png) | ![Saut et tir après trois appuis simultanés](images/iphone.png) |
+
+Les captures viennent du [test de la 2.1.0 sur iPhone 17 Pro simulé](https://github.com/FrancoisBasset/SuperChochodileBros/actions/runs/53119992181/job/164500237972) en 2 622 × 1 206. Sur un espace logique de 1 565 × 720, la zone utilisable pour les commandes mesure environ 1 317 × 658. Le test vérifie l’indice de la pose avant et après le seuil de dix secondes. Il contrôle ensuite le saut, le déplacement, la flamme, le relâchement des contacts et la position des commandes.
+
+Le contrôle Apple passe `SCB_VERIFY_TOUCH=1` à l’application et enregistre quatre captures (titre, profil, regard, saut avec tir) et `scb-touch-result.txt` dans son espace local. Le diagnostic utilise un profil en mémoire. Sur un ordinateur Linux avec écran, la même vérification est accessible par `SCB_VERIFY_TOUCH=1 godot --audio-driver Dummy --resolution 1565x720`.
+
+Les [exécutions GitHub Actions](https://github.com/FrancoisBasset/SuperChochodileBros/actions/workflows/native.yml) conservent leurs journaux et les images du simulateur pendant sept jours. Les [paquets de publication](https://github.com/FrancoisBasset/SuperChochodileBros/releases/tag/v2.1.0) sont conservés séparément.
 
 ## Coût du rendu
 
@@ -138,11 +169,20 @@ Les [exécutions GitHub Actions](https://github.com/FrancoisBasset/SuperChochodi
 godot --audio-driver Dummy --resolution 1280x720 -s tests/performance.gd -- 0 99 short
 ```
 
-Sur 30 images du départ en Qualité à 1 280 × 720 sous Linux, le nombre médian de primitives dessinées est passé de 278 770 à 156 237 après optimisation des modèles de la 2.0, soit environ 44 % de moins. Ces essais utilisent le rendu logiciel llvmpipe. Les temps de calcul obtenus sur cette machine ne prédisent pas la cadence sur une puce graphique mobile.
+Mesures de la 2.1.0 sous Linux en 1 280 × 720 avec le rendu logiciel llvmpipe. Chaque série couvre 30 images après l’amorçage. Le tableau donne la médiane des compteurs du moteur.
+
+| Scène | Préréglage | Primitives | Appels de dessin |
+| --- | --- | ---: | ---: |
+| 1-1, départ | Qualité | 136 189 | 317 |
+| 1-1, départ | Fluide | 96 952 | 253 |
+| 10-10, phase finale du gardien | Qualité | 123 000 | 668 |
+| 10-10, phase finale du gardien | Fluide | 117 494 | 555 |
+
+Au départ en Qualité, les 156 237 primitives de la 2.0.0 sont passées à 136 189 dans cette version, une baisse d’environ 13 %. Les temps de calcul obtenus sur cette machine ne prédisent pas la cadence sur une puce graphique mobile.
 
 ## Limites et vérifications sur matériel
 
-Les tests mobiles utilisent un émulateur et un simulateur. La compilation pour appareil Apple est réalisée sans certificat. La fluidité à 60 images/s, les vibrations et l’autonomie n’ont pas été mesurées sur téléphone physique. L’émulateur Android utilise `swangle` et OpenGL ES 3 sans accélération matérielle. L’interface système a demandé d’attendre au lancement. Le moteur a recompilé un shader en cache. Après l’arrêt volontaire de l’application et la commande de fermeture, le processus hôte de l’émulateur a quitté avec une erreur de segmentation. Aucun arrêt du jeu n’a été observé pendant la partie. Les performances et la prise en charge des pilotes mobiles restent à mesurer.
+Les tests mobiles utilisent un émulateur et un simulateur. La compilation pour appareil Apple est réalisée sans certificat. La fluidité à 60 images/s, les vibrations et l’autonomie n’ont pas été mesurées sur téléphone physique. L’émulateur Android utilise `swangle` et OpenGL ES 3 sans accélération matérielle. Le service système de l’émulateur a redémarré pendant le premier transfert. Après copie et vérification de l’APK sur l’appareil virtuel, la commande de mise à jour a réussi. Le temps simulé y avance plus lentement que sur une machine capable de tenir 60 images par seconde. Après l’arrêt volontaire de l’application et la commande de fermeture, le processus hôte de l’émulateur a quitté avec une erreur de segmentation. Aucun arrêt du jeu n’a été observé pendant la partie. Les performances et la prise en charge des pilotes mobiles restent à mesurer.
 
 Avant une soumission en boutique, prévoir des essais sur un téléphone Android d’entrée de gamme et un modèle récent, un iPhone à encoche et un iPad. Sur chaque appareil, contrôler les points suivants.
 
