@@ -33,10 +33,10 @@
   },
   {
     "name": "Le tunnel des taupes",
-    "par": 90,
+    "par": 95,
     "hint": "Au sol, appuie sur Bas pour filer sous les racines.",
-    "length": 14945,
-    "coins": 79,
+    "length": 15242,
+    "coins": 83,
     "shards": 6
   },
   {
@@ -65,10 +65,10 @@
   },
   {
     "name": "La course au crépuscule",
-    "par": 115,
+    "par": 120,
     "hint": "Ramasse les bottes pour accélérer dans la dernière ligne droite.",
-    "length": 19992,
-    "coins": 103,
+    "length": 20250,
+    "coins": 109,
     "shards": 9
   },
   {
@@ -81,10 +81,10 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 100,
+    "par": 105,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-    "length": 16970,
-    "coins": 119,
+    "length": 17455,
+    "coins": 123,
     "shards": 7
   },
   {
@@ -113,10 +113,10 @@
   },
   {
     "name": "La ronde des lianes",
-    "par": 125,
+    "par": 130,
     "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
-    "length": 20895,
-    "coins": 112,
+    "length": 21277,
+    "coins": 120,
     "shards": 8
   },
   {
@@ -137,10 +137,10 @@
   },
   {
     "name": "Le nid des ronces",
-    "par": 125,
+    "par": 130,
     "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 21068,
-    "coins": 121,
+    "length": 21426,
+    "coins": 130,
     "shards": 6
   },
   {
@@ -169,10 +169,10 @@
   },
   {
     "name": "Les portes de grès",
-    "par": 130,
+    "par": 135,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
-    "length": 22380,
-    "coins": 104,
+    "length": 22881,
+    "coins": 112,
     "shards": 8
   },
   {
@@ -201,10 +201,10 @@
   },
   {
     "name": "Sous les pyramides",
-    "par": 135,
+    "par": 140,
     "hint": "Cherche le plafond bas qui protège un scarabée.",
-    "length": 21379,
-    "coins": 100,
+    "length": 21731,
+    "coins": 106,
     "shards": 7
   },
   {
@@ -225,10 +225,10 @@
   },
   {
     "name": "L’ombre du cadran",
-    "par": 160,
+    "par": 165,
     "hint": "Trois runes ouvrent la porte du cadran. Lis les chiffres sur les bornes.",
-    "length": 26260,
-    "coins": 114,
+    "length": 26826,
+    "coins": 123,
     "shards": 7
   },
   {
@@ -249,18 +249,18 @@
   },
   {
     "name": "L’écho des lucioles",
-    "par": 130,
+    "par": 135,
     "hint": "Deux leviers alimentent la porte, même s’ils sont à des hauteurs différentes.",
-    "length": 21153,
-    "coins": 88,
+    "length": 21600,
+    "coins": 92,
     "shards": 7
   },
   {
     "name": "Le puits de quartz",
-    "par": 145,
+    "par": 150,
     "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
-    "length": 23653,
-    "coins": 119,
+    "length": 24063,
+    "coins": 127,
     "shards": 12
   },
   {
@@ -289,10 +289,10 @@
   },
   {
     "name": "Le lac de saphir",
-    "par": 135,
+    "par": 140,
     "hint": "Explore le fond du lac avant d’emprunter la passerelle.",
-    "length": 23607,
-    "coins": 109,
+    "length": 24092,
+    "coins": 118,
     "shards": 14
   },
   {
@@ -345,10 +345,10 @@
   },
   {
     "name": "Le palais des bulles",
-    "par": 120,
+    "par": 125,
     "hint": "Le courant ascendant te pousse vers les coupoles hautes.",
-    "length": 20204,
-    "coins": 118,
+    "length": 20592,
+    "coins": 124,
     "shards": 10
   },
   {
@@ -409,10 +409,10 @@
   },
   {
     "name": "La combe du givre",
-    "par": 155,
+    "par": 160,
     "hint": "Les zones bleutées ralentissent tes pas sur la neige.",
-    "length": 27467,
-    "coins": 141,
+    "length": 28026,
+    "coins": 149,
     "shards": 6
   },
   {
@@ -441,10 +441,10 @@
   },
   {
     "name": "Sous les stalactites",
-    "par": 140,
+    "par": 145,
     "hint": "Les colonnes d’air annoncent la chute des glaçons.",
-    "length": 24237,
-    "coins": 114,
+    "length": 24714,
+    "coins": 123,
     "shards": 5
   },
   {
@@ -481,10 +481,10 @@
   },
   {
     "name": "Le moulin des nuages",
-    "par": 130,
+    "par": 135,
     "hint": "Les nuages porteurs se dissipent quand tu restes trop longtemps dessus.",
-    "length": 22583,
-    "coins": 150,
+    "length": 22833,
+    "coins": 154,
     "shards": 9
   },
   {
@@ -529,10 +529,10 @@
   },
   {
     "name": "Les voiles de nacre",
-    "par": 170,
+    "par": 175,
     "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
-    "length": 29649,
-    "coins": 136,
+    "length": 30368,
+    "coins": 144,
     "shards": 14
   },
   {
@@ -593,10 +593,10 @@
   },
   {
     "name": "Au rythme des pistons",
-    "par": 140,
+    "par": 145,
     "hint": "La vapeur et les barres rouges alternent selon un rythme fixe.",
-    "length": 24824,
-    "coins": 120,
+    "length": 25393,
+    "coins": 126,
     "shards": 4
   },
   {
@@ -689,10 +689,10 @@
   },
   {
     "name": "La pluie de cendres",
-    "par": 150,
+    "par": 155,
     "hint": "Avance entre les impacts. Les petits éclats arrivent par paires.",
-    "length": 26104,
-    "coins": 142,
+    "length": 26636,
+    "coins": 151,
     "shards": 6
   },
   {
@@ -721,10 +721,10 @@
   },
   {
     "name": "La poussière d’étoiles",
-    "par": 125,
+    "par": 130,
     "hint": "Les zones mauves prolongent tes sauts. Vise les pièces en suspension.",
-    "length": 22442,
-    "coins": 123,
+    "length": 23079,
+    "coins": 132,
     "shards": 5
   },
   {
