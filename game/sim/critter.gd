@@ -30,6 +30,11 @@ var squash := 0.0
 var ricochet:=0
 var cooldown:=0
 var focus:=Vector2.ZERO
+var rush:=0
+var rest:=0
+var crack:=0
+var braced:=false
+var endpoint:=0.0
 
 func _init(data: Dictionary, region: int, index: int) -> void:
 	world = region
@@ -41,8 +46,9 @@ func _init(data: Dictionary, region: int, index: int) -> void:
 	speed = float(data.get("speed",82+region*6))
 	travel = maxf(1.0,data.get("travel",80))
 	phase = int(data.get("phase",index*51+14))
-	if kind=="roller":
+	if kind in ["roller","lancer"]:
 		skin=0
+		braced=kind=="lancer"
 	elif kind=="beat":
 		skin=1
 	elif kind in ["guard","bastion"] or (world >= 7 and skin == 2):
@@ -75,6 +81,9 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 	telegraph = false
 	squash = 0.0
 	match kind:
+		"lancer":
+			_lancer(dist,events)
+			return
 		"roller":
 			if not rolling and not returning:
 				pos.x=home.x+sin(theta)*travel
@@ -141,6 +150,51 @@ func step(hero: Runner, shots: Array[Shot], events: Array) -> void:
 		face = signf(pos.x-old)
 	elif dist.x:
 		face = signf(dist.x)
+
+## A Pavois locks its charge during wind-up. Passing over it lets
+## the player reach its back. Braking and a broken shield are openings.
+func _lancer(dist:Vector2,events:Array)->void:
+	crack=maxi(0,crack-1)
+	if rest:
+		rest-=1
+		squash=.74*smoothstep(0,29,rest)
+		braced=false
+	elif rush:
+		rush-=1
+		braced=crack==0
+		if rush>60:
+			telegraph=true
+			squash=.27+.51*(1.0-cos((rush-60)*.34))*.5
+		else:
+			if rush==60:events.append(["charge",pos])
+			pos.x=move_toward(pos.x,endpoint,(482.0+world*25.0)*Runner.STEP)
+			if not rush or absf(pos.x-endpoint)<.2:
+				rush=0
+				rest=73-world*3
+				braced=false
+				events.append(["skid",pos])
+	else:
+		braced=crack==0
+		if absf(dist.x)>22:face=signf(dist.x)
+		if absf(dist.y)<209 and absf(dist.x)<467 and not crack and absf(home.x+face*travel-pos.x)>62:
+			endpoint=home.x+face*travel
+			rush=60+47-world
+			telegraph=true
+			events.append(["brace",pos-Vector2(0,34)])
+		else:
+			pos.x=move_toward(pos.x,home.x,speed*Runner.STEP*.86)
+
+func deflects(dir:float)->bool:
+	return kind=="lancer" and braced and dir*face<0
+
+func split(events:Array)->void:
+	rush=0
+	rest=47
+	braced=false
+	crack=128
+	telegraph=false
+	events.append(["split",pos+Vector2(34*face,-26),not strummed])
+	strummed=true
 
 func _fire(dir: Vector2, shots: Array[Shot], events: Array) -> void:
 	var p := pos-Vector2(0,25)

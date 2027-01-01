@@ -61,7 +61,8 @@
     {"type": "cloud", "x": 17977, "y": 380, "w": 202, "h": 44},
     {"type": "land", "x": 18367, "y": 561, "w": 305, "h": 404},
     {"type": "ledge", "x": 9501, "y": -5453, "w": 1512, "h": 51},
-    {"type": "ledge", "x": 10976, "y": -5781, "w": 483, "h": 69}
+    {"type": "ledge", "x": 10976, "y": -5781, "w": 483, "h": 69},
+    {"type": "ledge", "x": 16518, "y": 419, "w": 197, "h": 47}
   ],
   "fields": [
     {"type": "current", "x": 1910, "y": 464, "w": 805, "h": 276, "force": -69},
@@ -180,9 +181,9 @@
     {"type": "coin", "x": 16377, "y": 511},
     {"type": "coin", "x": 16425, "y": 511},
     {"type": "coin", "x": 16473, "y": 511},
-    {"type": "coin", "x": 16665, "y": 424},
-    {"type": "coin", "x": 16709, "y": 394},
-    {"type": "coin", "x": 16753, "y": 424},
+    {"type": "coin", "x": 16665, "y": 513},
+    {"type": "coin", "x": 16709, "y": 513},
+    {"type": "coin", "x": 16753, "y": 513},
     {"type": "checkpoint", "x": 17221, "y": 561},
     {"type": "flower", "x": 17124, "y": 545},
     {"type": "coin", "x": 17409, "y": 813},
@@ -252,14 +253,17 @@
     {"type": "key", "x": 9963, "y": -5823, "link": "S2"},
     {"type": "key", "x": 10186, "y": -5933, "link": "S3"},
     {"type": "key", "x": 10400, "y": -5764, "link": "S4"},
-    {"type": "key", "x": 10670, "y": -5615, "link": "S5"}
+    {"type": "key", "x": 10670, "y": -5615, "link": "S5"},
+    {"type": "coin", "x": 16557, "y": 378},
+    {"type": "coin", "x": 16608, "y": 378},
+    {"type": "coin", "x": 16659, "y": 378}
   ],
   "enemies": [
     {"type": "float", "x": 4292, "y": 510, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 4597, "y": 486, "travel": 83, "skin": 1},
     {"type": "guard", "x": 13745, "y": 434, "travel": 133, "skin": 2},
-    {"type": "hop", "x": 16429, "y": 561, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 16706, "y": 561, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 16385, "y": 561, "travel": 77, "skin": 0},
+    {"type": "lancer", "x": 16720, "y": 561, "travel": 145, "speed": 121, "skin": 0},
     {"type": "float", "x": 21802, "y": 637, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 22096, "y": 613, "travel": 83, "skin": 1},
     {"type": "float", "x": 913, "y": 594, "travel": 61, "skin": 0},

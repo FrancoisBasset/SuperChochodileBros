@@ -51,7 +51,8 @@
     {"type": "lift", "x": 12520, "y": 145, "w": 149, "h": 45, "dx": 0, "dy": -368, "period": 255, "phase": 48},
     {"type": "ledge", "x": 12817, "y": -334, "w": 175, "h": 44},
     {"type": "recoil", "x": 13180, "y": -105, "w": 154, "h": 47, "dx": 93, "dy": 191},
-    {"type": "land", "x": 13652, "y": 123, "w": 305, "h": 404}
+    {"type": "land", "x": 13652, "y": 123, "w": 305, "h": 404},
+    {"type": "gate", "x": 17879, "y": -82, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "vine", "x": 2819, "y": 111, "w": 93, "h": 415},
@@ -173,7 +174,7 @@
     {"type": "coin", "x": 17699, "y": 367},
     {"type": "coin", "x": 17747, "y": 367},
     {"type": "coin", "x": 17795, "y": 367},
-    {"type": "heal", "x": 17918, "y": 374},
+    {"type": "heal", "x": 17978, "y": 373},
     {"type": "coin", "x": 18117, "y": 371},
     {"type": "coin", "x": 18167, "y": 339},
     {"type": "coin", "x": 18217, "y": 339},
@@ -216,7 +217,8 @@
     {"type": "coin", "x": 15850, "y": 274},
     {"type": "coin", "x": 15900, "y": 232},
     {"type": "coin", "x": 15950, "y": 201},
-    {"type": "beacon", "x": 14900, "y": 85, "text": "Glisse et saute au bord pour traverser d’un seul bond.", "value": 124}
+    {"type": "beacon", "x": 14900, "y": 85, "text": "Glisse et saute au bord pour traverser d’un seul bond.", "value": 124},
+    {"type": "beacon", "x": 16926, "y": 379, "text": "Bats les deux Pavois pour libérer la route. Leur dos est vulnérable.", "value": 164}
   ],
   "enemies": [
     {"type": "hop", "x": 2171, "y": 500, "travel": 86, "skin": 0},
@@ -225,9 +227,9 @@
     {"type": "fly", "x": 9814, "y": 307, "travel": 68, "skin": 1},
     {"type": "walk", "x": 11184, "y": 401, "travel": 86, "skin": 0},
     {"type": "walk", "x": 14462, "y": 123, "travel": 133, "skin": 0},
-    {"type": "hop", "x": 17197, "y": 417, "travel": 86, "skin": 0},
-    {"type": "walk", "x": 17474, "y": 417, "travel": 86, "skin": 0},
-    {"type": "hop", "x": 17751, "y": 417, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 17270, "y": 417, "travel": 138, "speed": 100, "skin": 0, "link": "Pavois"},
+    {"type": "fly", "x": 17473, "y": 243, "travel": 85, "skin": 1},
+    {"type": "lancer", "x": 17715, "y": 417, "travel": 150, "speed": 100, "skin": 0, "link": "Pavois"},
     {"type": "float", "x": 950, "y": 576, "travel": 112, "skin": 0},
     {"type": "beat", "x": 7784, "y": 553, "travel": 4, "skin": 1, "link": "N1-T0", "phase": 12, "speed": 41},
     {"type": "beat", "x": 8099, "y": 494, "travel": 4, "skin": 1, "link": "N1-T1", "phase": 129, "speed": 41},
@@ -236,6 +238,6 @@
     {"type": "guard", "x": 15707, "y": 380, "travel": 21, "skin": 2, "phase": 77}
   ],
   "goal": {"x": 18351, "y": 417},
-  "par": 115,
+  "par": 118,
   "legacy_rev": 2
 }

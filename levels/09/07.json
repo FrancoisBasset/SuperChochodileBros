@@ -267,7 +267,7 @@
     {"type": "coin", "x": 16988, "y": 650}
   ],
   "enemies": [
-    {"type": "guard", "x": 3568, "y": 500, "travel": 86, "skin": 2},
+    {"type": "lancer", "x": 3615, "y": 500, "travel": 124, "speed": 149, "skin": 0},
     {"type": "dash", "x": 23520, "y": 547, "travel": 119, "skin": 0},
     {"type": "orbit", "x": 1636, "y": -195, "travel": 70, "skin": 1, "phase": 70},
     {"type": "beat", "x": 4960, "y": 359, "travel": 29, "skin": 1, "link": "N1-T0", "phase": 120, "speed": 86},

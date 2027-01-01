@@ -99,7 +99,8 @@
     {"type": "recoil", "x": 30290, "y": 73, "w": 175, "h": 40, "dx": 54, "dy": 95},
     {"type": "land", "x": 30799, "y": 376, "w": 305, "h": 404},
     {"type": "ledge", "x": 18716, "y": -408, "w": 182, "h": 43, "link": "marina"},
-    {"type": "ledge", "x": 19118, "y": 110, "w": 163, "h": 43, "link": "marina"}
+    {"type": "ledge", "x": 19118, "y": 110, "w": 163, "h": 43, "link": "marina"},
+    {"type": "gate", "x": 27311, "y": -53, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "veil", "x": 18726, "y": -556, "w": 162, "h": 148},
@@ -311,7 +312,7 @@
     {"type": "fly", "x": 3564, "y": 527, "travel": 86, "skin": 1},
     {"type": "orbit", "x": 3841, "y": 510, "travel": 86, "skin": 1},
     {"type": "dash", "x": 19920, "y": 682, "travel": 119, "skin": 0},
-    {"type": "walk", "x": 27183, "y": 446, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 27232, "y": 446, "travel": 117, "speed": 114, "skin": 0, "link": "Pavois"},
     {"type": "bastion", "x": 7306, "y": 828, "travel": 44, "skin": 2, "phase": 53},
     {"type": "bastion", "x": 22709, "y": 727, "travel": 36, "skin": 2},
     {"type": "orbit", "x": 30194, "y": -36, "travel": 78, "skin": 1},
@@ -321,6 +322,6 @@
     {"type": "fly", "x": 12613, "y": 561, "travel": 48, "skin": 1, "phase": 56, "speed": 184}
   ],
   "goal": {"x": 36499, "y": 376},
-  "par": 210,
+  "par": 211,
   "legacy_rev": 2
 }

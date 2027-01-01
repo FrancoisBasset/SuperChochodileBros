@@ -29,6 +29,12 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"charge","skid":
+				spray(p,9,Ink.MILK,"dust",.78)
+			"split":
+				spray(p,13,Ink.HONEY,"star",1.01,false)
+				spray(p,12,Ink.MINT,"spark",.98)
+				shake=maxf(2.93,shake)
 			"suds":
 				callouts.append({"text":"Bulle !","at":p,"age":0.0})
 				spray(p,17,Regalia.POOL,"bead",1.3,false)

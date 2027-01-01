@@ -85,7 +85,8 @@
     {"type": "ledge", "x": 20010, "y": -1838, "w": 161, "h": 43, "link": "marina"},
     {"type": "ledge", "x": 20380, "y": -1901, "w": 179, "h": 43, "link": "marina"},
     {"type": "cloud", "x": 20760, "y": -1533, "w": 147, "h": 43},
-    {"type": "cloud", "x": 21140, "y": -864, "w": 168, "h": 43}
+    {"type": "cloud", "x": 21140, "y": -864, "w": 168, "h": 43},
+    {"type": "gate", "x": 12255, "y": -623, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "wind", "x": 4143, "y": 140, "w": 655, "h": 445, "a": 1, "force": 99},
@@ -159,7 +160,7 @@
     {"type": "coin", "x": 12086, "y": -261},
     {"type": "coin", "x": 12130, "y": -291},
     {"type": "coin", "x": 12174, "y": -261},
-    {"type": "heal", "x": 12294, "y": -167},
+    {"type": "heal", "x": 12354, "y": -168},
     {"type": "checkpoint", "x": 12642, "y": -124},
     {"type": "flower", "x": 12545, "y": -140},
     {"type": "coin", "x": 12818, "y": -212},
@@ -310,9 +311,9 @@
   ],
   "enemies": [
     {"type": "guard", "x": 5314, "y": 500, "travel": 133, "skin": 2},
-    {"type": "dash", "x": 11573, "y": -124, "travel": 86, "skin": 0},
-    {"type": "orbit", "x": 11850, "y": -241, "travel": 86, "skin": 1},
-    {"type": "guard", "x": 12127, "y": -124, "travel": 86, "skin": 2},
+    {"type": "lancer", "x": 11646, "y": -124, "travel": 131, "speed": 135, "skin": 0, "link": "Pavois"},
+    {"type": "fly", "x": 11849, "y": -298, "travel": 85, "skin": 1},
+    {"type": "lancer", "x": 12091, "y": -124, "travel": 143, "speed": 135, "skin": 0, "link": "Pavois"},
     {"type": "guard", "x": 21855, "y": -260, "travel": 86, "skin": 2},
     {"type": "bastion", "x": 899, "y": 641, "travel": 127, "skin": 2},
     {"type": "beat", "x": 13058, "y": -110, "travel": 34, "skin": 1, "link": "N2-T0", "phase": 96, "speed": 76},
@@ -329,6 +330,6 @@
     {"type": "guard", "x": 20749, "y": -260, "travel": 82, "skin": 2}
   ],
   "goal": {"x": 31217, "y": -387},
-  "par": 198,
+  "par": 201,
   "legacy_rev": 2
 }

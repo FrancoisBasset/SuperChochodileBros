@@ -93,7 +93,8 @@
     {"type": "shale", "x": 11157, "y": 696, "w": 78, "h": 150},
     {"type": "gate", "x": 10864, "y": 696, "w": 38, "h": 150, "link": "Grotte1"},
     {"type": "ledge", "x": 11544, "y": 725, "w": 176, "h": 47},
-    {"type": "ledge", "x": 10149, "y": 725, "w": 68, "h": 45}
+    {"type": "ledge", "x": 10149, "y": 725, "w": 68, "h": 45},
+    {"type": "gate", "x": 8347, "y": 128, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "veil", "x": 11276, "y": 719, "w": 121, "h": 117},
@@ -252,14 +253,14 @@
     {"type": "coin", "x": 11278, "y": 821}
   ],
   "enemies": [
-    {"type": "hop", "x": 7942, "y": 627, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 8219, "y": 627, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 7886, "y": 627, "travel": 41, "skin": 0, "speed": 78},
+    {"type": "lancer", "x": 8180, "y": 627, "travel": 218, "speed": 114, "skin": 0, "link": "Pavois"},
     {"type": "guard", "x": 12504, "y": 627, "travel": 133, "skin": 2},
     {"type": "dash", "x": 15389, "y": 409, "travel": 119, "skin": 0},
     {"type": "hound", "x": 1598, "y": 500, "travel": 69, "skin": 0},
     {"type": "fly", "x": 13935, "y": 383, "travel": 83, "skin": 1}
   ],
   "goal": {"x": 24545, "y": 368},
-  "par": 165,
+  "par": 166,
   "legacy_rev": 2
 }

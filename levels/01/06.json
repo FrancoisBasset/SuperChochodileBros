@@ -55,7 +55,8 @@
     {"type": "land", "x": 6650, "y": 391, "w": 305, "h": 404},
     {"type": "gate", "x": 15469, "y": -230, "w": 54, "h": 685, "link": "P32"},
     {"type": "ledge", "x": 9144, "y": -5789, "w": 876, "h": 74},
-    {"type": "ledge", "x": 10129, "y": -5772, "w": 483, "h": 69}
+    {"type": "ledge", "x": 10129, "y": -5772, "w": 483, "h": 69},
+    {"type": "gate", "x": 14247, "y": -338, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "mist", "x": 8180, "y": 232, "w": 195, "h": 170},
@@ -187,12 +188,12 @@
   ],
   "enemies": [
     {"type": "walk", "x": 8587, "y": -5710, "travel": 41, "skin": 0, "speed": 101, "phase": 79, "link": "Cœur"},
-    {"type": "walk", "x": 14119, "y": 161, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 14168, "y": 161, "travel": 143, "speed": 93, "skin": 0, "link": "Pavois"},
     {"type": "hound", "x": 6752, "y": 391, "travel": 77, "skin": 0},
     {"type": "hop", "x": 8791, "y": -5710, "travel": 36, "skin": 0, "speed": 111, "phase": 158, "link": "Cœur"},
     {"type": "shield", "x": 9528, "y": -5789, "travel": 51, "skin": 2, "speed": 79, "phase": 237, "link": "Cœur"}
   ],
   "goal": {"x": 17370, "y": 475},
-  "par": 119,
+  "par": 120,
   "legacy_rev": 2
 }

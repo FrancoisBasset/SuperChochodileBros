@@ -9,7 +9,7 @@
   },
   {
     "name": "Les tournesols voyageurs",
-    "par": 81,
+    "par": 82,
     "hint": "Garde Feu enfoncé, puis relâche pour créer un tremplin avec la tenue Bulle.",
     "length": 13946,
     "coins": 75,
@@ -41,7 +41,7 @@
   },
   {
     "name": "Les pierres à carillon",
-    "par": 119,
+    "par": 120,
     "hint": "Active les leviers près des portes, puis suis les notes dorées.",
     "length": 17370,
     "coins": 89,
@@ -81,7 +81,7 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 115,
+    "par": 118,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
     "length": 18351,
     "coins": 128,
@@ -97,7 +97,7 @@
   },
   {
     "name": "Les sources cachées",
-    "par": 138,
+    "par": 139,
     "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
     "length": 20193,
     "coins": 114,
@@ -129,10 +129,10 @@
   },
   {
     "name": "Le temple enfoui",
-    "par": 140,
+    "par": 141,
     "hint": "Les deux runes gravées se lisent de droite à gauche.",
     "length": 23025,
-    "coins": 100,
+    "coins": 103,
     "shards": 13
   },
   {
@@ -145,7 +145,7 @@
   },
   {
     "name": "La cime écarlate",
-    "par": 186,
+    "par": 187,
     "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
     "length": 27021,
     "coins": 165,
@@ -169,10 +169,10 @@
   },
   {
     "name": "Les portes de grès",
-    "par": 140,
+    "par": 141,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
     "length": 23564,
-    "coins": 113,
+    "coins": 116,
     "shards": 8
   },
   {
@@ -185,7 +185,7 @@
   },
   {
     "name": "Le marché fantôme",
-    "par": 156,
+    "par": 159,
     "hint": "Un nuage de sable cache l’entrée d’une chambre oubliée.",
     "length": 24522,
     "coins": 121,
@@ -212,7 +212,7 @@
     "par": 151,
     "hint": "Traverse la salle avant que les dalles ne s’effritent.",
     "length": 25504,
-    "coins": 104,
+    "coins": 107,
     "shards": 3
   },
   {
@@ -273,7 +273,7 @@
   },
   {
     "name": "Le chant des prismes",
-    "par": 165,
+    "par": 166,
     "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
     "length": 24545,
     "coins": 100,
@@ -305,7 +305,7 @@
   },
   {
     "name": "Le dernier reflet",
-    "par": 210,
+    "par": 211,
     "hint": "Les voûtes cachent une relique au-dessus du chemin principal.",
     "length": 36499,
     "coins": 138,
@@ -332,7 +332,7 @@
     "par": 155,
     "hint": "Les courants modifient ta vitesse. Les perles marquent les sorties.",
     "length": 22994,
-    "coins": 136,
+    "coins": 139,
     "shards": 11
   },
   {
@@ -353,7 +353,7 @@
   },
   {
     "name": "La faille aux raies",
-    "par": 155,
+    "par": 156,
     "hint": "Attends que les raies s’éloignent pour remonter.",
     "length": 23841,
     "coins": 121,
@@ -401,7 +401,7 @@
   },
   {
     "name": "Première neige",
-    "par": 134,
+    "par": 135,
     "hint": "Sur la glace, commence à freiner avant le bord.",
     "length": 21053,
     "coins": 92,
@@ -529,7 +529,7 @@
   },
   {
     "name": "Les voiles de nacre",
-    "par": 198,
+    "par": 201,
     "hint": "Dépose l’orbe avant de sauter sur le dernier nuage.",
     "length": 31217,
     "coins": 158,
@@ -580,7 +580,7 @@
     "par": 150,
     "hint": "Saute par-dessus les scies et glisse sous les poutres.",
     "length": 26826,
-    "coins": 155,
+    "coins": 158,
     "shards": 4
   },
   {
@@ -673,10 +673,10 @@
   },
   {
     "name": "La grotte des étincelles",
-    "par": 156,
+    "par": 157,
     "hint": "Certaines galeries se terminent par un portail caché dans la fumée.",
     "length": 24408,
-    "coins": 117,
+    "coins": 120,
     "shards": 6
   },
   {
@@ -705,7 +705,7 @@
   },
   {
     "name": "Au bord du cratère",
-    "par": 203,
+    "par": 206,
     "hint": "Les ponts, la vapeur et les coulées se succèdent sans répit.",
     "length": 31620,
     "coins": 173,
@@ -721,10 +721,10 @@
   },
   {
     "name": "La poussière d’étoiles",
-    "par": 141,
+    "par": 142,
     "hint": "Les zones mauves prolongent tes sauts. Vise les pièces en suspension.",
     "length": 23079,
-    "coins": 132,
+    "coins": 135,
     "shards": 5
   },
   {
@@ -737,7 +737,7 @@
   },
   {
     "name": "La ronde des planètes",
-    "par": 163,
+    "par": 164,
     "hint": "Une faible pesanteur et des îles mobiles changent ton point de chute.",
     "length": 26813,
     "coins": 159,

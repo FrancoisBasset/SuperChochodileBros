@@ -61,7 +61,8 @@
     {"type": "lift", "x": 18368, "y": 575, "w": 131, "h": 45, "dx": 128, "dy": -530, "period": 215, "phase": 10},
     {"type": "ledge", "x": 18856, "y": -66, "w": 151, "h": 44},
     {"type": "recoil", "x": 19219, "y": 163, "w": 154, "h": 47, "dx": 93, "dy": 191},
-    {"type": "land", "x": 19691, "y": 553, "w": 305, "h": 404}
+    {"type": "land", "x": 19691, "y": 553, "w": 305, "h": 404},
+    {"type": "ledge", "x": 10941, "y": 411, "w": 197, "h": 47}
   ],
   "fields": [
     {"type": "saw", "x": 2404, "y": 425, "w": 80, "h": 80, "dx": 30, "dy": 34, "period": 134, "phase": 0},
@@ -122,9 +123,9 @@
     {"type": "coin", "x": 10800, "y": 503},
     {"type": "coin", "x": 10848, "y": 503},
     {"type": "coin", "x": 10896, "y": 503},
-    {"type": "coin", "x": 11088, "y": 416},
-    {"type": "coin", "x": 11132, "y": 386},
-    {"type": "coin", "x": 11176, "y": 416},
+    {"type": "coin", "x": 11088, "y": 505},
+    {"type": "coin", "x": 11132, "y": 505},
+    {"type": "coin", "x": 11176, "y": 505},
     {"type": "checkpoint", "x": 11644, "y": 553},
     {"type": "flower", "x": 11547, "y": 537},
     {"type": "coin", "x": 11791, "y": 500},
@@ -259,12 +260,15 @@
     {"type": "shard", "x": 18947, "y": -115},
     {"type": "coin", "x": 19248, "y": 100},
     {"type": "coin", "x": 19296, "y": 69},
-    {"type": "coin", "x": 19344, "y": 100}
+    {"type": "coin", "x": 19344, "y": 100},
+    {"type": "coin", "x": 10980, "y": 370},
+    {"type": "coin", "x": 11031, "y": 370},
+    {"type": "coin", "x": 11082, "y": 370}
   ],
   "enemies": [
     {"type": "walk", "x": 9588, "y": 529, "travel": 43, "skin": 0},
-    {"type": "hop", "x": 10852, "y": 553, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 11129, "y": 553, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 10808, "y": 553, "travel": 77, "skin": 0},
+    {"type": "lancer", "x": 11143, "y": 553, "travel": 175, "speed": 142, "skin": 0},
     {"type": "guard", "x": 22508, "y": 558, "travel": 86, "skin": 2},
     {"type": "guard", "x": 26103, "y": 558, "travel": 133, "skin": 2},
     {"type": "shield", "x": 2069, "y": 500, "travel": 51, "skin": 2},

@@ -302,7 +302,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				"sign","beacon":data.text="Attention au ravin !"
 		"enemies":
 			data.skin=1 if kind in ["orbit","float","fly","dive","sniper","beat"] else (2 if kind in ["guard","shoot","bastion","shield"] else 0)
-			data.travel=33 if kind=="beat" else 86
+			data.travel=33 if kind=="beat" else (167 if kind=="lancer" else 86)
 			if kind=="roller":data.travel=24
 	remember()
 	if group=="surfaces" and kind=="pulley":

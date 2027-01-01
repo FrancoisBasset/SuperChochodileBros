@@ -286,8 +286,8 @@
   ],
   "enemies": [
     {"type": "walk", "x": 2983, "y": 505, "travel": 43, "skin": 0},
-    {"type": "hop", "x": 5274, "y": 529, "travel": 86, "skin": 0},
-    {"type": "fly", "x": 5551, "y": 412, "travel": 86, "skin": 1},
+    {"type": "lancer", "x": 5416, "y": 529, "travel": 146, "speed": 128, "skin": 0},
+    {"type": "fly", "x": 5617, "y": 368, "travel": 96, "skin": 1},
     {"type": "walk", "x": 19430, "y": 729, "travel": 43, "skin": 0},
     {"type": "fly", "x": 23105, "y": 527, "travel": 68, "skin": 1},
     {"type": "beat", "x": 13587, "y": 877, "travel": 22, "skin": 1, "link": "N2-T0", "phase": 72, "speed": 66},

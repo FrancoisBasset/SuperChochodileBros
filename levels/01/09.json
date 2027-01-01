@@ -231,7 +231,7 @@
     {"type": "orbit", "x": 7407, "y": 383, "travel": 86, "skin": 1},
     {"type": "shield", "x": 12375, "y": -5710, "travel": 51, "skin": 2, "speed": 79, "phase": 79, "link": "Cœur"},
     {"type": "walk", "x": 13410, "y": 335, "travel": 133, "skin": 0},
-    {"type": "walk", "x": 21422, "y": 707, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 21469, "y": 707, "travel": 118, "speed": 93, "skin": 0},
     {"type": "walk", "x": 16927, "y": 548, "travel": 21, "skin": 0, "phase": 0},
     {"type": "guard", "x": 17110, "y": 666, "travel": 21, "skin": 2, "phase": 77},
     {"type": "hop", "x": 12579, "y": -5710, "travel": 36, "skin": 0, "speed": 111, "phase": 158, "link": "Cœur"},

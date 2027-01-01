@@ -254,8 +254,8 @@
     {"type": "wisp", "x": 12451, "y": -5769, "link": "Cœur", "value": 6}
   ],
   "enemies": [
-    {"type": "hop", "x": 4112, "y": 160, "travel": 86, "skin": 0},
-    {"type": "fly", "x": 4389, "y": 43, "travel": 86, "skin": 1},
+    {"type": "lancer", "x": 4254, "y": 160, "travel": 194, "speed": 128, "skin": 0},
+    {"type": "fly", "x": 4455, "y": -1, "travel": 96, "skin": 1},
     {"type": "fly", "x": 15075, "y": -1062, "travel": 68, "skin": 1},
     {"type": "float", "x": 15541, "y": -1241, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 15846, "y": -1265, "travel": 83, "skin": 1},

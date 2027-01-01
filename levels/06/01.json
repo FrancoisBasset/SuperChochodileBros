@@ -56,7 +56,8 @@
     {"type": "gate", "x": 20605, "y": -93, "w": 44, "h": 512, "link": "Cible-33"},
     {"type": "gate", "x": 17846, "y": -26, "w": 54, "h": 685, "link": "P26"},
     {"type": "ice", "x": 7912, "y": -354, "w": 195, "h": 43},
-    {"type": "floe", "x": 8290, "y": 35, "w": 161, "h": 43}
+    {"type": "floe", "x": 8290, "y": 35, "w": 161, "h": 43},
+    {"type": "gate", "x": 13733, "y": -134, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "frost", "x": 2276, "y": 460, "w": 124, "h": 80},
@@ -191,13 +192,13 @@
   ],
   "enemies": [
     {"type": "walk", "x": 3124, "y": 524, "travel": 86, "skin": 0},
-    {"type": "hop", "x": 13328, "y": 365, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 13605, "y": 365, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 13272, "y": 365, "travel": 41, "skin": 0, "speed": 78},
+    {"type": "lancer", "x": 13566, "y": 365, "travel": 171, "speed": 128, "skin": 0, "link": "Pavois"},
     {"type": "guard", "x": 20311, "y": 419, "travel": 35, "skin": 2, "phase": 0},
     {"type": "guard", "x": 20426, "y": 419, "travel": 41, "skin": 2, "phase": 26},
     {"type": "roller", "x": 20191, "y": 419, "travel": 32, "skin": 0, "speed": 64}
   ],
   "goal": {"x": 21053, "y": 419},
-  "par": 134,
+  "par": 135,
   "legacy_rev": 2
 }

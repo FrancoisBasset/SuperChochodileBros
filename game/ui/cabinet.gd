@@ -51,6 +51,13 @@ const MANUAL := [
 		["Lob","Plonge ou utilise Feu chargé","Le Roulon franchit un mur"],
 		["Tambour ailé","Prends appui sur son dos","Plonge pour un rebond géant"]
 	]],
+	["Écus","Les Pavois",[
+		["Cri de guerre","La flèche indique la charge","Il ne peut plus changer de sens"],
+		["Bouclier bleu","Il repousse glissades et ruées","Un tir chargé brise sa garde"],
+		["Contre-attaque","Vise son dos ou attends le freinage","Une flamme suffit alors"],
+		["Prendre de la hauteur","Saute sur son casque à plume","Garde Saut pour rebondir"],
+		["Clé dorée","Vaincs les Pavois marqués","La porte du passage s’ouvre"]
+	]],
 	["Bulle","La couronne de nacre",[
 		["Viser","Maintiens Feu face au vide","La bulle indique le point de rebond"],
 		["Créer une bulle","Relâche Feu puis saute dessus","Un tir bref garde ta flamme"],

@@ -89,7 +89,8 @@
     {"type": "shale", "x": 16835, "y": 233, "w": 78, "h": 184},
     {"type": "shale", "x": 17109, "y": 233, "w": 61, "h": 184},
     {"type": "ledge", "x": 17487, "y": 296, "w": 176, "h": 47},
-    {"type": "ledge", "x": 16097, "y": 296, "w": 68, "h": 45}
+    {"type": "ledge", "x": 16097, "y": 296, "w": 68, "h": 45},
+    {"type": "ledge", "x": 19276, "y": 22, "w": 197, "h": 47}
   ],
   "fields": [
     {"type": "vine", "x": 9160, "y": 86, "w": 93, "h": 498},
@@ -170,9 +171,9 @@
     {"type": "coin", "x": 19135, "y": 114},
     {"type": "coin", "x": 19183, "y": 114},
     {"type": "coin", "x": 19231, "y": 114},
-    {"type": "coin", "x": 19423, "y": 27},
-    {"type": "coin", "x": 19467, "y": -3},
-    {"type": "coin", "x": 19511, "y": 27},
+    {"type": "coin", "x": 19423, "y": 116},
+    {"type": "coin", "x": 19467, "y": 116},
+    {"type": "coin", "x": 19511, "y": 116},
     {"type": "checkpoint", "x": 19979, "y": 164},
     {"type": "flower", "x": 19882, "y": 148},
     {"type": "coin", "x": 20036, "y": 124},
@@ -236,13 +237,16 @@
     {"type": "armadillo", "x": 16142, "y": 370, "value": 443},
     {"type": "coin", "x": 17006, "y": 392},
     {"type": "coin", "x": 17060, "y": 392},
-    {"type": "coin", "x": 17221, "y": 392}
+    {"type": "coin", "x": 17221, "y": 392},
+    {"type": "coin", "x": 19315, "y": -19},
+    {"type": "coin", "x": 19366, "y": -19},
+    {"type": "coin", "x": 19417, "y": -19}
   ],
   "enemies": [
     {"type": "walk", "x": 4260, "y": 520, "travel": 86, "skin": 0},
     {"type": "fly", "x": 9378, "y": 376, "travel": 68, "skin": 1},
-    {"type": "hop", "x": 19187, "y": 164, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 19464, "y": 164, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 19143, "y": 164, "travel": 77, "skin": 0},
+    {"type": "lancer", "x": 19478, "y": 164, "travel": 131, "speed": 107, "skin": 0},
     {"type": "fly", "x": 20460, "y": -62, "travel": 68, "skin": 1},
     {"type": "hound", "x": 13873, "y": 261, "travel": 65, "skin": 0},
     {"type": "hop", "x": 16410, "y": 164, "travel": 93, "skin": 0},

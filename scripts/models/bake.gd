@@ -24,6 +24,7 @@ const Works:=preload("res://scripts/models/works.gd")
 func _init()->void:
 	var craft:=Works.new()
 	var common:=Sculpture.new()
+	preload("res://scripts/models/brigade.gd").new().paint(common,-1)
 	Cloister.new().paint(common,-1)
 	Aviary.new().forge(common)
 	Armament.new().forge(common)

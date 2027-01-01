@@ -60,7 +60,9 @@
     {"type": "cloud", "x": 15157, "y": -5730, "w": 136, "h": 50},
     {"type": "move", "x": 15525, "y": -5787, "w": 149, "h": 50, "dy": 33, "period": 178, "phase": 126},
     {"type": "ledge", "x": 15943, "y": -5930, "w": 124, "h": 50},
-    {"type": "ledge", "x": 16190, "y": -5831, "w": 483, "h": 69}
+    {"type": "ledge", "x": 16190, "y": -5831, "w": 483, "h": 69},
+    {"type": "ledge", "x": 5001, "y": 203, "w": 226, "h": 48},
+    {"type": "gate", "x": 5582, "y": -164, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "gravity", "x": 2329, "y": -360, "w": 839, "h": 1170, "force": 0.56},
@@ -73,8 +75,8 @@
     {"type": "gravity", "x": 10436, "y": -36, "w": 1151, "h": 891, "force": 0.46900000000000003},
     {"type": "spark", "x": 11009, "y": 33, "w": 33, "h": 632},
     {"type": "chain", "x": 18824, "y": 512, "w": 26, "h": 26, "travel": 182, "period": 186, "phase": 18, "speed": 1},
-    {"type": "storm", "x": 14594, "y": -5837, "w": 68, "h": 187, "period": 201, "phase": 5},
-    {"type": "storm", "x": 15389, "y": -5831, "w": 68, "h": 187, "period": 201, "phase": 309},
+    {"type": "storm", "x": 14594, "y": -5837, "w": 68, "h": 187, "period": 201, "phase": 102},
+    {"type": "storm", "x": 15389, "y": -5831, "w": 68, "h": 187, "period": 201, "phase": 109},
     {"type": "sanctuary", "x": 13814, "y": -6740, "w": 2859, "h": 1496, "period": 563, "text": "Le vol du bolide", "link": "Cœur"}
   ],
   "items": [
@@ -98,13 +100,13 @@
     {"type": "coin", "x": 4848, "y": 285},
     {"type": "coin", "x": 4896, "y": 285},
     {"type": "coin", "x": 4944, "y": 285},
-    {"type": "coin", "x": 5136, "y": 198},
-    {"type": "coin", "x": 5180, "y": 168},
-    {"type": "coin", "x": 5224, "y": 198},
+    {"type": "coin", "x": 5136, "y": 293},
+    {"type": "coin", "x": 5180, "y": 293},
+    {"type": "coin", "x": 5224, "y": 293},
     {"type": "coin", "x": 5402, "y": 285},
     {"type": "coin", "x": 5450, "y": 285},
     {"type": "coin", "x": 5498, "y": 285},
-    {"type": "heal", "x": 5621, "y": 292},
+    {"type": "heal", "x": 5681, "y": 291},
     {"type": "checkpoint", "x": 5969, "y": 335},
     {"type": "flower", "x": 5872, "y": 319},
     {"type": "coin", "x": 6026, "y": 295},
@@ -245,12 +247,15 @@
     {"type": "wisp", "x": 14800, "y": -5834, "link": "Cœur", "value": 2},
     {"type": "wisp", "x": 15225, "y": -5771, "link": "Cœur", "value": 3},
     {"type": "wisp", "x": 15599, "y": -5828, "link": "Cœur", "value": 4},
-    {"type": "wisp", "x": 16005, "y": -5971, "link": "Cœur", "value": 5}
+    {"type": "wisp", "x": 16005, "y": -5971, "link": "Cœur", "value": 5},
+    {"type": "coin", "x": 5044, "y": 157},
+    {"type": "coin", "x": 5102, "y": 157},
+    {"type": "coin", "x": 5160, "y": 157}
   ],
   "enemies": [
     {"type": "dive", "x": 4900, "y": 235, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 5177, "y": 335, "travel": 86, "skin": 2},
-    {"type": "dash", "x": 5454, "y": 335, "travel": 86, "skin": 0},
+    {"type": "fly", "x": 5177, "y": 150, "travel": 119, "skin": 1},
+    {"type": "lancer", "x": 5412, "y": 335, "travel": 158, "speed": 156, "skin": 0, "link": "Pavois"},
     {"type": "orbit", "x": 10894, "y": 563, "travel": 108, "skin": 1},
     {"type": "guard", "x": 8873, "y": 451, "travel": 37, "skin": 2, "phase": 0},
     {"type": "guard", "x": 8998, "y": 507, "travel": 37, "skin": 2, "phase": 77},
@@ -259,6 +264,6 @@
     {"type": "guard", "x": 9371, "y": 675, "travel": 37, "skin": 2, "phase": 308}
   ],
   "goal": {"x": 23079, "y": 389},
-  "par": 141,
+  "par": 142,
   "legacy_rev": 2
 }

@@ -205,7 +205,7 @@
     {"type": "coin", "x": 6473, "y": 371}
   ],
   "enemies": [
-    {"type": "walk", "x": 8843, "y": 527, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 8890, "y": 527, "travel": 110, "speed": 114, "skin": 0},
     {"type": "fly", "x": 1022, "y": 521, "travel": 86, "skin": 1},
     {"type": "fly", "x": 11854, "y": 280, "travel": 80, "skin": 1},
     {"type": "bastion", "x": 19265, "y": 737, "travel": 39, "skin": 2},

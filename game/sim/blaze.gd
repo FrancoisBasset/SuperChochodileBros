@@ -5,6 +5,7 @@ extends RefCounted
 ## clock, technique counters and completion rules never depend on the view.
 const FILE := "res://levels/brasier.json"
 const TECHNIQUES := {
+	"split":["Écus brisés","Garde Feu enfoncé, puis relâche face à un Pavois avant sa charge. Chaque Pavois ne compte qu’une fois."],
 	"combo":["Enchaînement","Enchaîne les prouesses à moins de 2,25 s d’intervalle. Touche des ennemis, brise l’ambre ou rebondis sur les murs."],
 	"perfect":["Sans dégâts","Termine le parcours sans perdre un seul cœur. Un bouclier te laisse le droit à l’erreur."],
 	"vault":["Super saut","Plonge avec Bas en plein vol. Au moment où tu touches le sol, saute pour repartir bien plus haut."],
@@ -85,6 +86,7 @@ func tick(game:Tour) -> void:
 	for event in game.events:
 		if event[0]=="life":credit+=120
 		# A Roulon shares its launch sound with wall kicks and slides.
+		if event[0]=="split" and not event[2]:continue
 		if watched==event[0] and not (event.size()>3 and event[3] is String and event[3]=="roller"):
 			progress+=1
 	penalty=game.hero.hits*60

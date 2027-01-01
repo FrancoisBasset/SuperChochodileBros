@@ -49,7 +49,8 @@
     {"type": "ledge", "x": 15262, "y": 209, "w": 176, "h": 44},
     {"type": "land", "x": 15644, "y": 296, "w": 305, "h": 404},
     {"type": "ledge", "x": 8518, "y": -5453, "w": 1372, "h": 51},
-    {"type": "ledge", "x": 9853, "y": -5781, "w": 483, "h": 69}
+    {"type": "ledge", "x": 9853, "y": -5781, "w": 483, "h": 69},
+    {"type": "gate", "x": 16549, "y": -203, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "thorn", "x": 1661, "y": 472, "w": 88, "h": 33},
@@ -227,8 +228,8 @@
   "enemies": [
     {"type": "fly", "x": 3539, "y": 334, "travel": 86, "skin": 1},
     {"type": "orbit", "x": 3816, "y": 317, "travel": 86, "skin": 1},
-    {"type": "hop", "x": 16144, "y": 296, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 16421, "y": 296, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 16088, "y": 296, "travel": 41, "skin": 0, "speed": 78},
+    {"type": "lancer", "x": 16382, "y": 296, "travel": 225, "speed": 100, "skin": 0, "link": "Pavois"},
     {"type": "fly", "x": 17010, "y": 114, "travel": 68, "skin": 1},
     {"type": "hop", "x": 18365, "y": -92, "travel": 86, "skin": 0},
     {"type": "fly", "x": 18642, "y": -209, "travel": 86, "skin": 1},
@@ -237,6 +238,6 @@
     {"type": "float", "x": 5473, "y": 205, "travel": 112, "skin": 0}
   ],
   "goal": {"x": 20193, "y": -92},
-  "par": 138,
+  "par": 139,
   "legacy_rev": 2
 }

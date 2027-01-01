@@ -72,7 +72,9 @@
     {"type": "ledge", "x": 10961, "y": 388, "w": 199, "h": 44},
     {"type": "spring", "x": 11192, "y": 369, "w": 137, "h": 44},
     {"type": "ledge", "x": 11442, "y": 142, "w": 143, "h": 44},
-    {"type": "land", "x": 11826, "y": 335, "w": 305, "h": 404}
+    {"type": "land", "x": 11826, "y": 335, "w": 305, "h": 404},
+    {"type": "ledge", "x": 3868, "y": 368, "w": 226, "h": 48},
+    {"type": "gate", "x": 4449, "y": 1, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "veil", "x": 9867, "y": 223, "w": 177, "h": 119},
@@ -105,13 +107,13 @@
     {"type": "coin", "x": 3715, "y": 450},
     {"type": "coin", "x": 3763, "y": 450},
     {"type": "coin", "x": 3811, "y": 450},
-    {"type": "coin", "x": 4003, "y": 363},
-    {"type": "coin", "x": 4047, "y": 333},
-    {"type": "coin", "x": 4091, "y": 363},
+    {"type": "coin", "x": 4003, "y": 458},
+    {"type": "coin", "x": 4047, "y": 458},
+    {"type": "coin", "x": 4091, "y": 458},
     {"type": "coin", "x": 4269, "y": 450},
     {"type": "coin", "x": 4317, "y": 450},
     {"type": "coin", "x": 4365, "y": 450},
-    {"type": "heal", "x": 4488, "y": 457},
+    {"type": "heal", "x": 4548, "y": 456},
     {"type": "coin", "x": 4814, "y": 258},
     {"type": "shard", "x": 4868, "y": 290},
     {"type": "checkpoint", "x": 5265, "y": 335},
@@ -220,13 +222,16 @@
     {"type": "coin", "x": 11007, "y": 324},
     {"type": "coin", "x": 11069, "y": 303},
     {"type": "coin", "x": 11131, "y": 303},
-    {"type": "coin", "x": 11193, "y": 324}
+    {"type": "coin", "x": 11193, "y": 324},
+    {"type": "coin", "x": 3911, "y": 322},
+    {"type": "coin", "x": 3969, "y": 322},
+    {"type": "coin", "x": 4027, "y": 322}
   ],
   "enemies": [
     {"type": "walk", "x": 3137, "y": 500, "travel": 133, "skin": 0},
     {"type": "dive", "x": 3767, "y": 400, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 4044, "y": 500, "travel": 86, "skin": 2},
-    {"type": "dash", "x": 4321, "y": 500, "travel": 86, "skin": 0},
+    {"type": "fly", "x": 4044, "y": 315, "travel": 119, "skin": 1},
+    {"type": "lancer", "x": 4279, "y": 500, "travel": 156, "speed": 100, "skin": 0, "link": "Pavois"},
     {"type": "fly", "x": 15369, "y": -77, "travel": 68, "skin": 1},
     {"type": "shoot", "x": 16751, "y": 17, "travel": 86, "skin": 2},
     {"type": "fly", "x": 17028, "y": -100, "travel": 86, "skin": 1},
@@ -238,6 +243,6 @@
     {"type": "hound", "x": 11887, "y": 335, "travel": 69, "skin": 0}
   ],
   "goal": {"x": 23025, "y": 17},
-  "par": 140,
+  "par": 141,
   "legacy_rev": 2
 }

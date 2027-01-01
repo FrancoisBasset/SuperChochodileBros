@@ -102,7 +102,8 @@
     {"type": "ledge", "x": 20289, "y": -5936, "w": 136, "h": 50},
     {"type": "crumble", "x": 20594, "y": -5838, "w": 149, "h": 50},
     {"type": "ledge", "x": 20963, "y": -5654, "w": 124, "h": 50},
-    {"type": "ledge", "x": 21271, "y": -5698, "w": 483, "h": 69}
+    {"type": "ledge", "x": 21271, "y": -5698, "w": 483, "h": 69},
+    {"type": "gate", "x": 24740, "y": -758, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "lava", "x": 3428, "y": 472, "w": 117, "h": 33},
@@ -261,7 +262,7 @@
     {"type": "coin", "x": 24560, "y": -309},
     {"type": "coin", "x": 24608, "y": -309},
     {"type": "coin", "x": 24656, "y": -309},
-    {"type": "heal", "x": 24779, "y": -302},
+    {"type": "heal", "x": 24839, "y": -303},
     {"type": "checkpoint", "x": 25127, "y": -259},
     {"type": "flower", "x": 25030, "y": -275},
     {"type": "coin", "x": 25422, "y": -448},
@@ -369,14 +370,14 @@
     {"type": "wisp", "x": 21025, "y": -5695, "link": "Cœur", "value": 7}
   ],
   "enemies": [
-    {"type": "dive", "x": 24058, "y": -359, "travel": 86, "skin": 1},
-    {"type": "shoot", "x": 24335, "y": -259, "travel": 86, "skin": 2},
-    {"type": "dash", "x": 24612, "y": -259, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 24131, "y": -259, "travel": 154, "speed": 149, "skin": 0, "link": "Pavois"},
+    {"type": "fly", "x": 24334, "y": -433, "travel": 85, "skin": 1},
+    {"type": "lancer", "x": 24576, "y": -259, "travel": 166, "speed": 149, "skin": 0, "link": "Pavois"},
     {"type": "sniper", "x": 12754, "y": -396, "travel": 120, "skin": 1},
     {"type": "sniper", "x": 17218, "y": -376, "travel": 78, "skin": 1},
     {"type": "orbit", "x": 26852, "y": -1047, "travel": 82, "skin": 1}
   ],
   "goal": {"x": 31620, "y": -363},
-  "par": 203,
+  "par": 206,
   "legacy_rev": 2
 }

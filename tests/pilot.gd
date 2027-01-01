@@ -173,6 +173,19 @@ func update() -> void:
 				if dy< -19:buttons=Drive.UP
 				if dy>21:buttons=Drive.DOWN
 				if absf(dy)>116 and absf(dx)<197:horizontal=_aim(dx*0.04)
+		"challenge":
+			var foe:=game.enemies[int(target.actor)]
+			buttons=0
+			if foe.dead:next()
+			elif absf(dx)<58 and h.ground:
+				var side:=signf(foe.pos.x-h.pos.x)
+				if h.face!=side:horizontal=side
+				elif absf(dx)<40:horizontal=0.0
+				if h.face!=side or (foe.braced and h.charge<Runner.CHARGE_TICKS):
+					buttons=Drive.FIRE
+				elif not foe.braced and h.attack<=1 and not (game.control.held & Drive.FIRE):
+					buttons=Drive.FIRE
+			elif foe.braced:buttons=Drive.FIRE
 		"duel":
 			buttons=0
 			var guards:=game.sanctuary.wardens

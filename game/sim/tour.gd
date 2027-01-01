@@ -61,6 +61,7 @@ var drops:={}
 var volcanoes:={}
 var fresh:=true
 var at_rest:=true
+var sentries:={}
 var blaze:Blaze
 
 func _init(level: Dictionary, saved := {}, trial:=false) -> void:
@@ -87,6 +88,7 @@ func _create_stage() -> void:
 	foam=Foam.new()
 	stage = Terrain.new(data)
 	enemies.clear()
+	sentries.clear()
 	for i in data.enemies.size():
 		var foe:=Critter.new(data.enemies[i],world,i)
 		if foe.kind in ["walk","guard","dash"]:
@@ -95,6 +97,9 @@ func _create_stage() -> void:
 					foe.slope=ramp
 					break
 		enemies.append(foe)
+		if foe.kind=="lancer" and foe.channel:
+			if not sentries.has(foe.channel):sentries[foe.channel]=[]
+			sentries[foe.channel].append(foe)
 	for field in data.fields:
 		if field.type=="sanctuary":
 			sanctuary=Sanctuary.new(field,data,enemies)
@@ -284,6 +289,7 @@ func step(axis: float, held: int) -> void:
 	_fields_and_pickups()
 	_projectiles()
 	_enemies()
+	if sentries:_sentries()
 	if in_room():sanctuary.tick(self)
 	if boss and boss.active and not boss.dead:
 		_guardian()
@@ -896,6 +902,12 @@ func _projectiles() -> void:
 						foe.ricochet=36
 						events.append(["clang",s.pos])
 					s.dead=true
+				elif foe.deflects(s.vel.x):
+					s.dead=true
+					if s.power>=2:foe.split(events)
+					elif not foe.ricochet:
+						foe.ricochet=16
+						events.append(["clang",s.pos])
 				elif foe.armored() and s.power==1:
 					if foe.ricochet==0:
 						foe.ricochet=36
@@ -943,6 +955,18 @@ func _drum(foe:Critter)->void:
 	events.append(["chime" if not foe.strummed else "bounce",hero.pos])
 	foe.strummed=true
 
+func _sentries()->void:
+	for key:String in sentries:
+		if switches.has(key):continue
+		var guarded:=false
+		for foe:Critter in sentries[key]:
+			if not foe.dead:
+				guarded=true
+				break
+		if not guarded:
+			switches[key]=true
+			_check_circuits(key)
+
 func _enemies() -> void:
 	for foe in enemies:
 		if sanctuary and in_room()!=sanctuary.bounds.has_point(foe.home):continue
@@ -961,6 +985,16 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
+		if foe.kind=="lancer" and not above and not hero.diving and not hero.shell and foe.deflects(foe.pos.x-hero.pos.x):
+			if hero.dash or hero.tumble or hero.sliding:
+				hero.bounce(487)
+				hero.sliding=0
+				hero.vel.x=foe.face*289
+				hero.invul=maxi(hero.invul,9)
+				foe.ricochet=16
+				events.append(["clang",hero.center()])
+			else:hero.hurt(foe.pos,events,stage)
+			continue
 		if hero.tumble and (hero.shell or foe.kind!="bastion"):
 			if foe.strike(2,events):defeated+=1
 			events.append(["bowl",foe.pos])

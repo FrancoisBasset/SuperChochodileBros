@@ -258,6 +258,9 @@ func _critters(g:Tour)->void:
 ## A shared local transform keeps each pivot attached during turns, recoil
 ## and landing squash. Wing beats, strides and rotors use the simulation clock.
 func critter(foe:Critter,point:Vector2,turn:float,magnify:=1.0)->void:
+	if foe.kind=="lancer":
+		_lancer(foe,point,turn,magnify)
+		return
 	if foe.kind=="roller":
 		var roll:=foe.spin if foe.rolling else -turn*0.125*sin(foe.timer*0.085)
 		var pulse:=sin((ticks+foe.phase)*0.14)*0.054 if not foe.rolling else 0.0
@@ -662,3 +665,26 @@ func _parallax()->void:
 		var y:=maxf(view.y*0.99,top+215+84*sin(i+seed_id))
 		var s:=1.52+sin(i*3.47+seed_id)*0.27
 		_piece("bush%d"%posmod(i,2),x,y,-551,Vector3.ONE*s,DISTANCE)
+
+func _lancer(foe:Critter,p:Vector2,dir:float,mag:float)->void:
+	var fast:=foe.rush and not foe.telegraph
+	var stride:=sin(ticks*(.483 if fast else .092))*(1.0 if fast else (.15 if not foe.telegraph else .51))
+	var pressure:=foe.squash*.29
+	var scale:=Vector3(1+pressure*.6,1-pressure,1+pressure*.53)*mag
+	var lean:=.46 if fast else (-.24 if foe.rest else .071)
+	var rot:=Basis.from_euler(Vector3(-ANGLE+lean,dir*.846,-dir*.05*stride))
+	var center:=p-Vector2(0,((38-foe.squash*8)+absf(stride)*3)*mag)
+	var base:=Transform3D(rot.scaled_local(scale),project(center.x,center.y,364))
+	spawn(common.meshes.lancer,BEAST).transform=base
+	for s:int in [-1,1]:
+		var move:=Basis.from_euler(Vector3(.5*stride*s,dir*.99,0)).scaled(Vector3.ONE*mag)
+		var pin:=project(p.x+(s*13+stride*12*dir*s)*mag,p.y-(7+maxf(0,-stride*s)*8)*mag,364-dir*s*14)
+		spawn(common.meshes.spat,BEAST).transform=Transform3D(move,pin)
+	if foe.crack>0:return
+	var kick:=smoothstep(6,16,foe.ricochet)
+	var ext:=mag*(1+kick*.149)
+	var open:=1.0 if foe.braced else .26
+	var angle:=dir*(.85 if foe.braced else 1.21)
+	var ring:=Basis.from_euler(Vector3(.27*(1-open)-.051,angle,dir*.11-.53*(1-open))).scaled(Vector3.ONE*ext)
+	var z:=project(p.x+dir*(35*open-kick*9)*mag,p.y-(17+12*open+absf(stride)*3)*mag,393 if foe.braced else 327)
+	spawn(common.meshes.shield_plate,HURT if kick>.36 else BEAST).transform=Transform3D(ring,z)

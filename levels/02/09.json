@@ -78,7 +78,8 @@
     {"type": "ledge", "x": 16360, "y": -5901, "w": 954, "h": 74},
     {"type": "ledge", "x": 17438, "y": -5884, "w": 483, "h": 69},
     {"type": "sunbud", "x": 4580, "y": -1, "w": 159, "h": 67, "period": 183, "phase": 0},
-    {"type": "sunbud", "x": 4888, "y": -106, "w": 172, "h": 67, "period": 181, "phase": 0}
+    {"type": "sunbud", "x": 4888, "y": -106, "w": 172, "h": 67, "period": 181, "phase": 0},
+    {"type": "gate", "x": 22623, "y": -807, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "vine", "x": 2228, "y": -3, "w": 93, "h": 529},
@@ -320,8 +321,8 @@
     {"type": "walk", "x": 13595, "y": -608, "travel": 133, "skin": 0},
     {"type": "guard", "x": 14831, "y": -5710, "travel": 38, "skin": 2, "speed": 83, "phase": 79, "link": "Cœur"},
     {"type": "walk", "x": 18697, "y": -308, "travel": 133, "skin": 0},
-    {"type": "hop", "x": 22218, "y": -308, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 22495, "y": -308, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 22162, "y": -308, "travel": 41, "skin": 0, "speed": 78},
+    {"type": "lancer", "x": 22456, "y": -308, "travel": 184, "speed": 100, "skin": 0, "link": "Pavois"},
     {"type": "walk", "x": 23155, "y": -308, "travel": 44, "skin": 0},
     {"type": "fly", "x": 23978, "y": -490, "travel": 68, "skin": 1},
     {"type": "fly", "x": 934, "y": 289, "travel": 80, "skin": 1},
@@ -333,6 +334,6 @@
     {"type": "hop", "x": 16948, "y": -5901, "travel": 36, "skin": 0, "speed": 111, "phase": 474, "link": "Cœur"}
   ],
   "goal": {"x": 27021, "y": -402},
-  "par": 186,
+  "par": 187,
   "legacy_rev": 1
 }

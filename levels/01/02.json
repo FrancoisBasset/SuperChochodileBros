@@ -43,7 +43,8 @@
     {"type": "wheel", "x": 6872, "y": 418, "w": 148, "h": 40, "dx": 139, "dy": 139, "period": 284, "phase": 250, "speed": 1},
     {"type": "ledge", "x": 7237, "y": 246, "w": 172, "h": 40},
     {"type": "ledge", "x": 7180, "y": 553, "w": 247, "h": 40},
-    {"type": "land", "x": 7693, "y": 498, "w": 305, "h": 404}
+    {"type": "land", "x": 7693, "y": 498, "w": 305, "h": 404},
+    {"type": "gate", "x": 5296, "y": -1, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "veil", "x": 9794, "y": -44, "w": 162, "h": 148}
@@ -142,11 +143,12 @@
     {"type": "beacon", "x": 3885, "y": 166, "text": "Glisse dans la pente pour rouler à travers les gardes et l’ambre.", "value": 136},
     {"type": "beacon", "x": 2338, "y": 396, "text": "Vise les fleurs avec Feu. Saute sur les pétales ouverts.", "value": 149},
     {"type": "bubble", "x": 9459, "y": 371, "value": 682},
-    {"type": "beacon", "x": 9459, "y": 394, "text": "Bulle • Maintiens Feu jusqu’au flash, relâche puis saute sur ta bulle.", "value": 145}
+    {"type": "beacon", "x": 9459, "y": 394, "text": "Bulle • Maintiens Feu jusqu’au flash, relâche puis saute sur ta bulle.", "value": 145},
+    {"type": "beacon", "x": 4881, "y": 460, "text": "Le Pavois protège l’avant. Saute dessus ou brise son écu avec Feu chargé.", "value": 158}
   ],
   "enemies": [
     {"type": "fly", "x": 3698, "y": 104, "travel": 86, "skin": 1},
-    {"type": "walk", "x": 5168, "y": 498, "travel": 86, "skin": 0},
+    {"type": "lancer", "x": 5217, "y": 498, "travel": 123, "speed": 93, "skin": 0, "link": "Pavois"},
     {"type": "walk", "x": 5765, "y": 498, "travel": 119, "skin": 0},
     {"type": "walk", "x": 13069, "y": 452, "travel": 86, "skin": 0},
     {"type": "walk", "x": 13346, "y": 452, "travel": 86, "skin": 0},
@@ -155,6 +157,6 @@
     {"type": "walk", "x": 4249, "y": 299, "travel": 21, "skin": 0, "phase": 0}
   ],
   "goal": {"x": 13946, "y": 452},
-  "par": 81,
+  "par": 82,
   "legacy_rev": 2
 }

@@ -173,8 +173,8 @@
     {"type": "coin", "x": 16456, "y": 464}
   ],
   "enemies": [
-    {"type": "hop", "x": 2934, "y": 270, "travel": 86, "skin": 0},
-    {"type": "fly", "x": 3211, "y": 153, "travel": 86, "skin": 1},
+    {"type": "lancer", "x": 3076, "y": 270, "travel": 209, "speed": 93, "skin": 0},
+    {"type": "fly", "x": 3277, "y": 109, "travel": 96, "skin": 1},
     {"type": "walk", "x": 3808, "y": 270, "travel": 119, "skin": 0},
     {"type": "fly", "x": 9970, "y": 464, "travel": 86, "skin": 1},
     {"type": "hop", "x": 11017, "y": 584, "travel": 86, "skin": 0},

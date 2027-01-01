@@ -5,7 +5,7 @@ extends RefCounted
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway"]
-const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
+const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer"]
 const CATALOG := "res://levels/atlas.json"
 
 static func load_file(file: String) -> Dictionary:
@@ -187,7 +187,9 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						errors.append("Zone inconnue " + obj.type)
 				"enemies":
 					if obj.type=="roller":rollers=true
-					if obj.type=="beat" and obj.get("link",""):channels[obj.link]=true
+					if obj.type in ["beat","lancer"] and obj.get("link",""):channels[obj.link]=true
+					if obj.type=="lancer" and (obj.get("travel",80)<68 or obj.get("travel",80)>358):
+						errors.append("Pavois • charge entre 68 et 358")
 					var skin:float=obj.get("skin",0)
 					if not STYLES.has(obj.type) or skin<0 or skin>2 or skin!=int(skin):
 						errors.append("Ennemi inconnu")

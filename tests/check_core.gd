@@ -20,6 +20,7 @@ func _init() -> void:
 	test_terrain()
 	test_tunnel_clearance()
 	test_damage()
+	test_lancers()
 	test_mechanisms()
 	test_sanctuaries()
 	test_water()
@@ -395,6 +396,54 @@ func test_damage() -> void:
 	check(beam.hits(target),"delayed area hits")
 	for i in 6:beam.update(Vector2.ZERO)
 	check(not beam.hits(target),"area expires")
+
+func test_lancers()->void:
+	var level:=base()
+	level.enemies=[{"type":"lancer","link":"A","x":433,"y":500,"travel":134}]
+	level.surfaces.append({"type":"gate","x":654,"y":62,"w":43,"h":438,"link":"A"})
+	var g:=Tour.new(level)
+	var f:=g.enemies[0]
+	g.step(0,0)
+	check(f.braced and f.telegraph and f.rush>60 and f.face<0,"Pavois wind-up")
+	var target:=f.endpoint
+	g.hero.pos.x=604
+	play(g,39)
+	check(f.face<0 and f.endpoint==target and f.pos.x==433,"lancer commits to direction")
+	play(g,27)
+	check(f.rest>0 and not f.braced and is_equal_approx(f.pos.x,target),"exposed while braking")
+	play(g,111)
+	check(f.face>0 and f.braced,"turn and brace again")
+	g=Tour.new(level)
+	f=g.enemies[0]
+	g.step(0,Drive.FIRE)
+	play(g,30)
+	check(not f.dead and f.braced and f.ricochet>0,"light shot bounced")
+	g=Tour.new(level)
+	f=g.enemies[0]
+	play(g,Runner.CHARGE_TICKS+1,0,Drive.FIRE)
+	play(g,22)
+	check(not f.dead and not f.braced and f.crack>0 and not f.rush,"charged shot breaks shield")
+	g.step(0,Drive.FIRE)
+	play(g,37)
+	check(f.dead and g.defeated==1 and g.switches.has("A") and not g.stage.all[1].enabled,"second hit opens gate")
+	level.enemies.append({"type":"lancer","link":"A","x":577,"y":500,"travel":71})
+	g=Tour.new(level)
+	g.step(0,0)
+	g.shots.append(Shot.new("fire",Vector2(464,468),Vector2(-560,0)))
+	play(g,4)
+	check(g.enemies[0].dead and not g.switches.has("A") and g.stage.all[1].enabled,"back shot, gate still locked")
+	g.hero.pos=Vector2(577,413)
+	g.hero.ground=null
+	g.hero.vel.y=456
+	play(g,7)
+	check(g.enemies[1].dead and g.hero.hp==4 and g.hero.vel.y<0 and g.switches.has("A"),"two sentries and stomp")
+	g=Tour.new(level)
+	g.step(0,0)
+	g.hero.pos=Vector2(385,477)
+	g.hero.ground=null
+	g.step(1,Drive.USE)
+	g.step(1,0)
+	check(g.hero.hp==4 and g.hero.vel.x<0 and not g.enemies[0].dead,"dash bounces off guard")
 
 func test_mechanisms() -> void:
 	var data:=base()

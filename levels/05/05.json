@@ -62,7 +62,8 @@
     {"type": "ledge", "x": 13885, "y": -5453, "w": 1700, "h": 51},
     {"type": "stone", "x": 14503, "y": -6111, "w": 56, "h": 445},
     {"type": "stone", "x": 14766, "y": -5697, "w": 56, "h": 260},
-    {"type": "ledge", "x": 15548, "y": -5781, "w": 483, "h": 69}
+    {"type": "ledge", "x": 15548, "y": -5781, "w": 483, "h": 69},
+    {"type": "gate", "x": 16210, "y": -334, "w": 49, "h": 499, "link": "Pavois"}
   ],
   "fields": [
     {"type": "water", "x": 2803, "y": 464, "w": 660, "h": 276, "force": 0},
@@ -259,8 +260,8 @@
     {"type": "dive", "x": 8929, "y": 366, "travel": 86, "skin": 1},
     {"type": "float", "x": 9535, "y": 576, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 9829, "y": 552, "travel": 83, "skin": 1},
-    {"type": "hop", "x": 15805, "y": 165, "travel": 86, "skin": 0},
-    {"type": "guard", "x": 16082, "y": 165, "travel": 86, "skin": 2},
+    {"type": "hop", "x": 15749, "y": 165, "travel": 41, "skin": 0, "speed": 78},
+    {"type": "lancer", "x": 16043, "y": 165, "travel": 203, "speed": 121, "skin": 0, "link": "Pavois"},
     {"type": "float", "x": 22232, "y": 230, "travel": 94, "skin": 1},
     {"type": "orbit", "x": 22519, "y": 206, "travel": 83, "skin": 1},
     {"type": "orbit", "x": 801, "y": 392, "travel": 64, "skin": 1},
@@ -269,6 +270,6 @@
     {"type": "orbit", "x": 17863, "y": 259, "travel": 61, "skin": 1}
   ],
   "goal": {"x": 23841, "y": 154},
-  "par": 155,
+  "par": 156,
   "legacy_rev": 2
 }

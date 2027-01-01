@@ -19,6 +19,9 @@ func inhabitants(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			continue
 		var at := foe.pos-o
 		var phase := (g.t+foe.phase)*0.16
+		if foe.kind=="lancer":
+			_lancer(c,foe,at,o,volume)
+			continue
 		if foe.kind=="beat":
 			var contact:=at-Vector2(0,42-foe.squash*34)
 			if not volume:
@@ -402,3 +405,41 @@ func arena(c:Ink,o:Vector2,extent:Vector2,eco:bool)->void:
 		var ray:=point+spell*(45+151*pulse)
 		c.triangle(point+arc*9,point-arc*9,ray,Color(ambient,intensity*0.33))
 		if b.transition:c.sprite("treasures",10+j,ray,44,Color(1,1,1,pulse))
+
+func _lancer(c:Ink,foe:Critter,p:Vector2,o:Vector2,volume:bool)->void:
+	c.shadow(p,59)
+	if not volume:
+		c.sprite("fauna_"+ArtBank.family(g.world),g.world%5*3,p,70,Ink.WHITE,true,0,Vector2(-foe.face,1))
+		if foe.braced:
+			var guard:=p+Vector2(33*foe.face,-32)
+			c.draw_circle(guard,24,Ink.HONEY,true,-1,true)
+			c.draw_circle(guard,19,Color("3463cd"),true,-1,true)
+			Glyph.draw(c,"up",guard,19,Ink.HONEY)
+	if foe.telegraph:
+		var dir:=foe.face
+		var goal:=Vector2(foe.endpoint-o.x,p.y-4)
+		var from:=p+Vector2(38*dir,-4)
+		var full:=1.0-(foe.rush-60)/47.0
+		c.draw_dashed_line(from,goal,Color("782545af"),9,14)
+		c.draw_dashed_line(from,goal,Color("ff6c38"),5,14)
+		c.draw_line(from,from.lerp(goal,full),Ink.HONEY,3,true)
+		var at:=goal-Vector2(0,17)
+		var tri:=PackedVector2Array([at+Vector2(-7*dir,-9),at,at+Vector2(-7*dir,7)])
+		c.draw_polyline(tri,Ink.NAVY,9,true)
+		c.draw_polyline(tri,Ink.HONEY,4,true)
+		var a:=p-Vector2(0,102+3*sin(g.t*.28))
+		c.glow(a,45,Color("ff4459d7"))
+		c.txt("!",a,39,Ink.HONEY,true,6)
+	elif foe.rush:
+		for i in 4:
+			var a:=p+Vector2(-foe.face*(33+i*7),-16-i*10)
+			c.draw_line(a,a-Vector2(foe.face*(13+i*11),0),Color("ffffffbe"),3,true)
+	elif foe.rest or foe.crack:
+		for i in 3:
+			var a:=i*TAU/3+c.clock*4.68
+			var at:=p+Vector2(cos(a)*29,-95+sin(a)*6)
+			c.starlet(at,8,Ink.HONEY,c.clock*3)
+	elif foe.channel:
+		var a:=p-Vector2(0,111+4*sin(g.t*.11))
+		c.draw_circle(a,15,Ink.NAVY,true,-1,true)
+		c.icon("key",a,31)
