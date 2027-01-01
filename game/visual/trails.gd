@@ -61,6 +61,9 @@ func consume(events: Array, accent: Color) -> void:
 				shake=maxf(shake,1.43)
 			"jump","slide","land","bounce","spring","dive":
 				spray(p,8,Ink.MILK,"dust",0.54)
+			"tumble","bowl","launch":
+				spray(p,11,Color("ff9422"),"star",0.76)
+				shake=maxf(shake,2.1 if e[0]=="bowl" else 0.9)
 			"prize","combo","kick","vault","ring","parry","shatter":
 				var label:=""
 				match e[0]:

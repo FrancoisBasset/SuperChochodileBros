@@ -14,6 +14,8 @@ const FLASH_TICKS := 13
 const FLASH_SPEED := 906.0
 const CHARGE_TICKS := 32
 const RECOIL_TICKS := 8
+const ROLL_SPEED:=656.0
+const ROLL_FRAMES:=42
 
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
@@ -29,6 +31,8 @@ var run_ticks := 0
 var dive_age := 0
 var diving := false
 var sliding := 0
+var tumble:=0
+var rotation:=0.0
 var climbing := false
 var planet:=-1
 var angle:=0.0
@@ -125,6 +129,8 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	recoil = 0
 	spring = 0
 	boost = 0
+	tumble=0
+	rotation=0
 	momentum=0.0
 	buffer = 0
 	hit_stun = 0
@@ -164,6 +170,15 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			sliding = 2
 		else:
 			sliding -= 1
+	if tumble:
+		rotation=wrapf(rotation+absf(vel.x)*STEP/33.0,0,TAU)
+		tumble-=1
+		if pad.axis*face< -0.32 or hit_stun or env.has("water") or (ground and not sliding):
+			tumble=0
+			if not floor_set.head_blocked(pos,HEIGHT):sliding=0
+		elif ground and ground.grade()*face>0.04:
+			sliding=maxi(sliding,9)
+			tumble=ROLL_FRAMES
 	var ax := pad.axis if hit_stun <= 0 and not recoil and not dash else 0.0
 	if absf(ax) > 0.13 and not sliding:
 		if face != signf(ax):
@@ -211,6 +226,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			vel.x = ax*RUN_SPEED
 	if not climbing:
 		if not on_floor and not diving and not swimming and not sliding and not hit_stun and not dash and dashes>0 and pad.pressed & Drive.USE and not env.has("use"):
+			tumble=0
 			dash = FLASH_TICKS
 			jet = Vector2(face*FLASH_SPEED,0)
 			dashes -= 1
@@ -241,16 +257,29 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 					vel.x = face*480.0
 					events.append(["slide",pos])
 			elif not on_floor and not diving:
+				tumble=0
 				diving = true
 				dive_age = 0
 				vel.y = 760
 				vel.x *= 0.36
 				events.append(["dive",pos])
+		# A slide turns into a roll only after building speed downhill.
+		# Reverse direction to brake or jump to carry the spin into the air.
+		if on_floor and sliding and pad.axis*face>=0 and ground.grade()*face>0.04 and momentum>=0.55 and not tumble:
+			tumble=ROLL_FRAMES
+			rotation=0
+			sliding=maxi(sliding,24)
+			events.append(["tumble",pos])
 		if buffer > 0 and not diving and hit_stun <= 0 and not floor_set.head_blocked(pos,HEIGHT):
 			if swimming:
 				_launch(518.0,1,events)
 			elif on_floor or grace > 0:
-				if spring:
+				if tumble:
+					_launch(812.0,1,events)
+					tumble=48
+					momentum=1.03
+					events.append(["launch",pos])
+				elif spring:
 					_launch(1104.0,1,events)
 					events.append(["vault",pos])
 					spring=0
@@ -267,13 +296,16 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 				dashes = 1
 				events.append(["kick",pos,face])
 			elif jumping < 2:
+				tumble=0
 				_launch(AIR_SPEED,2,events)
 		if diving:
 			dive_age += 1
 			vel.x = move_toward(vel.x,ax*105,20)
 			vel.y = 980
 		else:
-			if not sliding and hit_stun <= 0 and not recoil:
+			if tumble:
+				vel.x=face*ROLL_SPEED
+			elif not sliding and hit_stun <= 0 and not recoil:
 				var speed := RUN_SPEED if run_ticks > 9 else WALK_SPEED
 				speed+=momentum*151.0
 				if haste > 0:
@@ -427,6 +459,7 @@ func _ride(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 	return true
 
 func _reset_motion()->void:
+	tumble=0
 	wall=0
 	wall_coyote=0
 	dash=0
@@ -458,6 +491,7 @@ func _swim_burst(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 	return true
 
 func _cancel_aerial()->void:
+	tumble=0
 	diving=false
 	climbing=false
 	sliding=0
@@ -476,6 +510,7 @@ func _swing(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 		if drop or ground or diving or sliding or dash or released or climbing:return false
 		if terrain.head_blocked(env.end,HEIGHT):return false
 		swing=env.grip
+		tumble=0
 		grip_age=0
 		wall=0
 		wall_coyote=0
@@ -510,7 +545,7 @@ func _swing(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
 	return true
 
 func _breath(pad:Drive,events:Array)->void:
-	if hit_stun or diving or climbing:
+	if hit_stun or diving or climbing or tumble:
 		charge=0
 		queued=0
 		return
@@ -568,6 +603,7 @@ func _launch(force: float, count: int, events: Array) -> void:
 	events.append(["double" if count == 2 else "jump",pos])
 
 func bounce(force: float) -> void:
+	tumble=0
 	if planet>=0:
 		planet=-1
 		repel=23
@@ -584,6 +620,8 @@ func bounce(force: float) -> void:
 	vel.y = -force
 
 func land(s: Platform, events: Array) -> void:
+	if tumble and not sliding:
+		tumble=0
 	if feather and not ground:
 		feather=false
 		gliding=false
@@ -620,6 +658,7 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 	planet=-1
 	repel=19
 	hits += 1
+	tumble=0
 	gliding=false
 	surge=0
 	swing=-1

@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Per-world species choose a gait independently of their artwork.
 var home: Vector2
+var slope:Platform
 var pos: Vector2
 var kind: String
 var channel: String

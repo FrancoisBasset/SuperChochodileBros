@@ -430,6 +430,21 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 		step=[-9.0,12.0]
 		leg=[-0.44,-0.83-w*0.36]
 		nod=-0.14
+	if h.tumble:
+		spin=h.rotation
+		press=0.89
+		yaw=1.52
+		lean=0.39
+		neck=0.43
+		tilt=1.04
+		offset=-4
+		jaw=-0.08
+		arm=[-0.8,-0.83]
+		leg=[-0.96,-1.19]
+		step=[11,13]
+		spread=0.04
+		lift=20.1
+		closed=true
 	if h.dash:
 		lean=1.19
 		neck=-1.01

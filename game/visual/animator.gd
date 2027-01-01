@@ -15,6 +15,7 @@ func update(h: Runner, t: int, win := false, fall := false) -> void:
 func _choose(h: Runner, win: bool, fall: bool) -> String:
 	if win: return "win"
 	if fall or (h.hit_stun>0 and not h.sliding): return "hurt"
+	if h.tumble: return "roll"
 	if h.diving: return "dive"
 	if h.sliding: return "slide"
 	if h.swing>=0 or h.climbing: return "climb"
@@ -59,7 +60,7 @@ func paint(canvas: Ink, foot: Vector2, t: int, suit: int, face := 1.0, magnify :
 		"swim":
 			angle += sin(age*0.15)*0.14
 		"roll":
-			angle += clampf(age/16.0,0,1)*TAU
+			if is_zero_approx(extra_angle):angle += clampf(age/16.0,0,1)*TAU
 		"win":
 			lift = -absf(sin(age*PI/36))*17
 			angle = bob*0.06

@@ -120,9 +120,10 @@ func move(hero: Runner, dt: float, belt: float, triggers: Array) -> void:
 		var b := s.rect
 		if p.y <= b.position.y+0.01 or p.y-h >= b.end.y-0.01:
 			continue
-		if s.kind=="amber" and hero.dash and next_x+Runner.HALF>b.position.x and next_x-Runner.HALF<b.end.x:
+		var pierce:bool=(s.kind=="amber" and hero.dash) or (hero.tumble and s.kind in ["amber","crate","glass"])
+		if pierce and next_x+Runner.HALF>b.position.x and next_x-Runner.HALF<b.end.x:
 			s.smash()
-			triggers.append(["shatter",b.get_center()])
+			triggers.append(["shatter" if s.kind=="amber" else "break",b.get_center()])
 			continue
 		if vx > 0 and p.x + Runner.HALF <= b.position.x + 0.01 and next_x + Runner.HALF > b.position.x:
 			if s.kind=="wall":hero.cling(1)

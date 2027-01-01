@@ -85,7 +85,13 @@ func _create_stage() -> void:
 	stage = Terrain.new(data)
 	enemies.clear()
 	for i in data.enemies.size():
-		enemies.append(Critter.new(data.enemies[i],world,i))
+		var foe:=Critter.new(data.enemies[i],world,i)
+		if foe.kind in ["walk","guard","dash"]:
+			for ramp:Platform in stage.surfaces(foe.home.x):
+				if ramp.rise and ramp.rect.position.x<foe.home.x and ramp.rect.end.x>foe.home.x and absf(foe.home.y-ramp.top(foe.home.x))<2.0:
+					foe.slope=ramp
+					break
+		enemies.append(foe)
 	if data.has("boss"):
 		boss = Guardian.new(world,Route.point(data.boss),true)
 	shots.clear()
@@ -699,6 +705,7 @@ func _use(i: int) -> void:
 				hero.wall_coyote=0
 				hero.recoil=0
 				hero.dash=0
+				hero.tumble=0
 				camera_cut = true
 				events.append(["arrive",hero.pos])
 		"sign":
@@ -888,6 +895,8 @@ func _enemies() -> void:
 		if foe.dead or (absf(foe.home.x-hero.pos.x)>1020 and not foe.rolling and not foe.returning):
 			continue
 		foe.step(hero,shots,events)
+		if foe.kind in ["walk","guard","dash"] and foe.slope:
+			foe.pos.y=foe.slope.top(foe.pos.x)
 		if foe.kind=="roller":
 			_ball(foe)
 			continue
@@ -898,6 +907,10 @@ func _enemies() -> void:
 		if not rect.intersects(hero.body()) or foe.hit>0:
 			continue
 		var above := hero.vel.y>0 and hero.pos.y-hero.vel.y*Runner.STEP <= rect.position.y+13
+		if hero.tumble and foe.kind!="bastion":
+			if foe.strike(2,events):defeated+=1
+			events.append(["bowl",foe.pos])
+			continue
 		if (hero.dash or (hero.surge and not foe.armored())) and foe.kind!="bastion":
 			if foe.strike(2,events):defeated+=1
 			events.append(["parry",foe.pos])

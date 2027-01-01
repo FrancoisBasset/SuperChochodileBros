@@ -83,7 +83,9 @@ func motion() -> void:
 		trails.spray(g.hero.pos-Vector2(21*g.hero.face,2),2,horizon.colors[0],"dust",0.31)
 	if g.hero.haste and g.t%5==1:
 		trails.spray(g.hero.center(),2,Color("fff3a7"),"spark",0.58)
-	if g.hero.dash:
+	if g.hero.tumble:
+		trails.spray(g.hero.pos-Vector2(24*g.hero.face,13),3,Color("ff8c23"),"spark",0.67,false)
+	elif g.hero.dash:
 		trails.spray(g.hero.center()-35*_heading(g.hero),3,Color("51fbff"),"spark",0.47,false)
 	elif g.hero.wall and not g.hero.ground and g.t%4==0:
 		trails.spray(g.hero.center()+Vector2(18*g.hero.wall,21),2,MILK,"dust",0.31)
@@ -257,6 +259,20 @@ func _player(o: Vector2) -> void:
 		for i in 7:
 			var t:=fposmod(g.t*0.06+i*0.47,1.0)
 			starlet(center-h.vel*t*0.23+Vector2(12*cos(i*83),19*sin(i*8)),6,Color(MINT,1.0-t),clock)
+	if h.tumble:
+		var fire:=foot-Vector2(0,39)
+		glow(fire,114,Color("ff8812ba"))
+		var slope:float=atan(h.ground.grade()) if h.ground else h.vel.angle()+(PI if h.face<0 else 0)
+		var heading:=Vector2.from_angle(slope)*h.face
+		var side:=heading.orthogonal()
+		for j in 9:
+			var root:=fire+side*(j-4)*9-heading*17
+			var tip:=root-heading*(117-absf(j-4)*22+16*sin(j*1.6+g.t*0.49))
+			triangle(root-side*10,tip,root+side*10,Color("ffb41fe6") if j%2 else Color("ff6322df"))
+		for j in 3:
+			var a:=h.rotation*h.face+j*TAU/3.0
+			draw_arc(fire,41,a,a+1.79,18,Color("ff7814"),7.3,true)
+			draw_arc(fire,40,a,a+1.52,18,Color("fff09e"),4,true)
 	if h.surge:
 		var dir:=h.jet.normalized()
 		for j in 7:
@@ -295,7 +311,8 @@ func _player(o: Vector2) -> void:
 		var ratio:=0.99
 		var pivot:=foot-Vector2(0,Ember.CENTER*ratio-2)
 		var extent:=Vector2.ONE*Ember.UNIT*ratio
-		if h.sliding:pivot.y+=3
+		if h.tumble:pivot.y+=8
+		elif h.sliding:pivot.y+=3
 		if h.diving:pivot.y-=2
 		if h.dash:
 			pivot.y-=6
@@ -310,7 +327,8 @@ func _player(o: Vector2) -> void:
 		if animator.state=="sleep":
 			txt("Z",pivot+Vector2(48,-6+sin(clock*3)*3),21,WHITE,true,4)
 	else:
-		if h.planet>=0:
+		if h.tumble:angle=h.rotation
+		elif h.planet>=0:
 			angle=h.angle*h.face
 			foot=center+Vector2(0,10)+Vector2.UP.rotated(h.angle)*10+Vector2(0,Runner.HEIGHT*0.5)
 		animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1.16,Color(1,1,1,alpha),angle)
@@ -351,7 +369,8 @@ func _rival(o:Vector2)->void:
 	glow(mid,84,Color("66dfff",opacity*0.55),0.66)
 	if projection and not low:
 		var pivot:=foot-Vector2(0,44.5)
-		if h.sliding:pivot.y+=3
+		if h.tumble:pivot.y+=8
+		elif h.sliding:pivot.y+=3
 		if h.diving:pivot.y-=2
 		if h.dash:
 			pivot.y-=6

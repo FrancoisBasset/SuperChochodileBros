@@ -374,6 +374,13 @@ func update() -> void:
 				buttons |= Drive.JUMP
 			elif age > 70 and h.ground and dy < -65 and absf(dx)<120 and action!="drop":
 				buttons |= Drive.JUMP
+		"tumble":
+			horizontal=1
+			buttons=0
+			if launch<0 and h.ground and h.ground.rise and h.pos.x>=target.edge:
+				buttons=Drive.DOWN
+				launch=game.t
+			if h.pos.x>=at.x:next()
 		"slide":
 			horizontal = 1
 			if launch < 0 and h.pos.x >= float(target.edge)-8:
