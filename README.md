@@ -10,7 +10,7 @@ Le Gobe-pont dévore la passerelle dans ton dos. Deux choix s’offrent à toi. 
 
 **Super Chochodile Bros** est un jeu de plateforme et d’aventure en 2,5D pour un joueur. Les applications natives fonctionnent en français, en paysage et hors connexion dès l’installation.
 
-La [version 2.1.1](docs/versions/2.1.1.md) donne à Chochodile **21 poses** tirées de sa nouvelle planche. Relâche les commandes pendant **10 secondes** et il te regarde. Son portrait près des cœurs se tourne aussi. Reprends la main et il repart aussitôt. Dans le vestiaire, le regard fonctionne aussi après une mise en veille, sans perdre ta pose ni ta tenue.
+La [version 2.1.1](docs/versions/2.1.1.md) donne à Chochodile **21 poses** tirées de sa nouvelle planche. Relâche les commandes pendant **10 secondes** et il te regarde. Son portrait près des cœurs se tourne aussi. Reprends la main et il repart aussitôt. Dans le vestiaire, le regard fonctionne aussi après une mise en veille, sans perdre ta pose ni ta tenue. Tu peux aussi le voir dans les lotus de la jungle et au départ des 24 exercices.
 
 Choisis l’Aventure pour explorer les **52 sanctuaires**, ou **Brasier** pour jouer avec une seule vie et un compte à rebours. La carte et les records te permettent de passer de l’un à l’autre.
 

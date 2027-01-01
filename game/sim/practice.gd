@@ -115,7 +115,9 @@ func tick(input:Vector2)->bool:
 		if ticks<34 or pace:return false
 		sample=score(frame)
 	else:
-		if waiting and input==Vector2.ZERO and not (frame==0 and lesson in [13,14,15]):return false
+		if waiting and input==Vector2.ZERO and not (frame==0 and lesson in [13,14,15]):
+			attempt.hero.count_idle(false)
+			return false
 		if input!=Vector2.ZERO:waiting=false
 		sample=input
 	frame+=1

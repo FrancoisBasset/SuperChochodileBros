@@ -50,10 +50,20 @@ func start()->void:
 				check(root.get_texture().get_image().save_png(out+"geste-%02d.png"%i)==OK,"save "+str(i))
 			app._command("try")
 			menu.tick(0)
+			for t in 599:app._physics_process(Runner.STEP)
+			var before:=1 if i in [13,14,15] else 0
+			var h:=p.attempt.hero
+			var view:=app.training.animator
+			view.update(h,p.attempt.time)
+			check(h.idle==599 and view.state!="look","waiting in %d before the turn"%i)
+			app._physics_process(Runner.STEP)
+			view.update(h,p.attempt.time)
+			check(p.waiting and p.frame==before and p.attempt.time==before and view.state=="look","watch without starting %d"%i)
 			for t in 321:
 				var sample:=p.score(t)
 				inputs(sample)
 				app._physics_process(Runner.STEP)
+				if not t and sample!=Vector2.ZERO:check(not h.idle,"first action %d"%i)
 				if p.passed or p.missed:break
 			inputs(Vector2.ZERO)
 			check(p.passed and not p.demo and not p.missed,"method %d %d %s after %d"%[method,i,p.label,p.frame])

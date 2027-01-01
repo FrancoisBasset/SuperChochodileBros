@@ -1,6 +1,6 @@
 SUPER CHOCHODILE BROS
 La constellation des Brasiers
-Version 2.1.1 • Jeu de plateforme et d’aventure • 1 joueur • Français
+Version 2.1.1 • Compilation 6 • Plateforme et aventure • 1 joueur • Français
 
 Une pluie d’étoiles a brisé la constellation des Brasiers. Traverse les
 dix mondes, récupère les trois étoiles de chaque niveau et reprends
@@ -101,6 +101,8 @@ Tu peux ensuite tirer sans changer ta visée. Dans Collection → Costumes,
 fais-le pivoter du doigt et touche la flèche ronde pour changer de pose.
 Après dix secondes, il te regarde aussi dans le vestiaire. Un geste sur
 le personnage te rend la main sur la pose que tu avais choisie.
+Il te regarde aussi si tu attends dans un lotus ou avant de commencer
+un exercice. Appuie sur Saut pour quitter le lotus en suivant sa flèche.
 
 CRÉDITS
 

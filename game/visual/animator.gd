@@ -39,6 +39,7 @@ func _choose(h:Runner,win:bool,fall:bool)->String:
 	var waiting:=h.idle>=Runner.LOOK_TICKS
 	if h.swing>=0:return "look" if waiting else "swing"
 	if h.climbing:return "look" if waiting and not h.vel.y else "climb"
+	if waiting and h.bud>=0:return "look"
 	if h.attack>9:return "fire"
 	if h.charge>9:return "charge"
 	var resting:="look" if waiting else "idle"

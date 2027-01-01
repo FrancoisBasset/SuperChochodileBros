@@ -541,8 +541,9 @@ func _train()->void:
 		_bind_lesson()
 		if not p.demo:pad.clear()
 		return
-	if p.tick(pad.sample()):
-		if not p.demo and pad.active_sample:p.attempt.hero.idle=0
+	var advanced:=p.tick(pad.sample())
+	if not p.demo and pad.active_sample:p.attempt.hero.idle=0
+	if advanced:
 		training.motion()
 		if not p.demo:
 			mixer.react(p.attempt,pad)

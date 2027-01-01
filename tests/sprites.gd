@@ -15,6 +15,7 @@ func _start()->void:
 	check(bank.problems.is_empty(),"load textures")
 	atlas()
 	mapping()
+	lotus()
 	var count:=0
 	for id in 100:
 		var before:=problems
@@ -76,7 +77,7 @@ func mapping()->void:
 		check(animator.state==pair[2],"choose "+pair[2])
 		h.set(pair[0],old)
 	h.idle=Runner.LOOK_TICKS
-	for key in ["swing","climbing","swimming","manta","carrying","planet"]:
+	for key in ["swing","climbing","swimming","manta","carrying","planet","bud"]:
 		var old:Variant=h.get(key)
 		h.set(key,{"climbing":true,"swimming":true,"carrying":"X"}.get(key,0))
 		animator.update(h,610)
@@ -92,6 +93,28 @@ func mapping()->void:
 	check(animator.state=="win","victory priority")
 	animator.update(h,611,false,true)
 	check(animator.state=="hurt","knockout priority")
+
+func lotus()->void:
+	var g:=Tour.new(Route.read(12))
+	var h:=g.hero
+	var pilot:=CampaignPilot.new(g,Route.load_file("res://tests/routes.json")["12"])
+	# Reach the first lotus of the real 2-3 route using only the controls.
+	for t in 3600:
+		pilot.update()
+		if pilot.error or (h.bud>=0 and h.bloom_time>3):break
+	check(not pilot.error and h.bud>=0,"reach the lotus in 2-3")
+	if h.bud<0:return
+	var origin:=h.pos
+	var view:=Animator.new()
+	for t in range(h.idle,599):g.step(0,0)
+	view.update(h,g.time)
+	check(h.idle==599 and view.state=="jump","2-3 lotus waits 599 ticks")
+	g.step(0,0)
+	view.update(h,g.time)
+	check(view.state=="look" and bank.pose(view.state,0,h.face)==20 and origin==h.pos,"2-3 lotus front pose")
+	g.step(0,Drive.JUMP)
+	view.update(h,g.time)
+	check(view.state=="dash" and h.bud<0 and not h.idle,"2-3 lotus launch")
 
 func spawn(id:int)->void:
 	var g:=Tour.new(Route.read(id))

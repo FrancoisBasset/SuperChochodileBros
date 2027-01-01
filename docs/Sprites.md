@@ -8,6 +8,8 @@ Pour voir le regard, commence le niveau 1-1 et relâche les commandes. À **0:10
 | --- | --- |
 | ![Chochodile de profil dans la prairie](images/profil.png) | ![Chochodile regarde le joueur au même endroit](images/regard.png) |
 
+Tu peux aussi attendre dans un lotus du niveau 2-3. La flèche de visée tourne toujours pendant le regard. Un appui sur **Saut** te propulse dans la direction indiquée. Dans les 24 exercices du guide, le regard avant la première commande ne consomme aucun temps d’essai.
+
 ## Planche livrée
 
 La [planche transparente](../scripts/sprites/source/poses.png) est une adaptation de l’image fournie pour le projet. Un détourage assisté avec OpenAI Images a retiré le fond gris. De petits détails peuvent différer de l’image envoyée. Le jeu n’embarque que les éléments découpés. Le répertoire de travail est exclu des imports par `.gdignore`.

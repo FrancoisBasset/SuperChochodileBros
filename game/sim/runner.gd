@@ -211,11 +211,15 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	invul = 0
 	face = 1
 
+## Practice can wait for its first command without advancing the course.
+func count_idle(active: bool) -> void:
+	idle = 0 if active else mini(idle+1,LOOK_TICKS)
+
 func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array) -> void:
 	clock = t
 	# Count quiet simulation ticks, including the first after the last input.
 	# Sample before any early return (vine, mount, charge or special movement).
-	idle = 0 if pad.held or pad.axis!=0.0 else mini(idle+1,LOOK_TICKS)
+	count_idle(pad.held!=0 or pad.axis!=0.0)
 	gliding=false
 	fx = env
 	var on_floor := ground != null and ground.enabled

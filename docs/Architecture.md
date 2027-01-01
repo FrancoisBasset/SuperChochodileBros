@@ -82,6 +82,8 @@ Le projet part d’un canevas de 1 280 × 720 et l’étend selon le format de
 
 [Runner](../game/sim/runner.gd) compte les pas sans action. Après 600 pas à 60 Hz, [Animator](../game/visual/animator.gd) affiche la pose de face. La simulation conserve la direction du dernier déplacement, y compris pour le tir suivant. L’arrêt du jeu en pause fige le compteur. Une commande maintenue empêche le regard, même si deux directions se neutralisent. Les axes analogiques ont une zone morte de 20 %. Une exposition aux dégâts ou une réapparition réinitialise le délai.
 
+Dans un lotus, la visée des pétales continue de tourner pendant le regard. Le calcul du lancement utilise toujours l’angle de la fleur à l’instant de l’appui. Avant la première commande d’un exercice, [Practice](../game/sim/practice.gd) avance le même compteur via `Runner.count_idle()` sans appeler `Tour.step()`. Les trois exercices qui donnent un équipement au premier pas conservent ce pas de préparation.
+
 Le titre et les menus ont leur propre compteur en secondes. Les portraits de profil et de face proviennent de la même planche. [Le guide des sprites](Sprites.md) détaille les poses, les costumes et la reconstruction des ressources.
 
 ## Reconstruire les modèles

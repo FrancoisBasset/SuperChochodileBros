@@ -8,10 +8,10 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 
 | Vérification | Résultat observé |
 | --- | --- |
-| [Tests logiques](../tests/check_core.gd) | 5 507 contrôles réussis. Les parcours utilisent 34 types de surface, 40 types de zone, 31 types d’objet et 17 comportements ennemis. |
+| [Tests logiques](../tests/check_core.gd) | 5 511 contrôles réussis. Les parcours utilisent 34 types de surface, 40 types de zone, 31 types d’objet et 17 comportements ennemis. |
 | [Géométrie](../tests/geometry.gd) | 3 097 contrôles de l’orientation des triangles, de la caméra et du traitement des surfaces visibles |
 | [Installation](../game/services/install_check.gd) | 4 266 contrôles réussis, avec 49 fichiers audio, 22 bibliothèques de modèles et 100 démarrages de niveaux |
-| [Sprites](../tests/sprites.gd) | 834 contrôles, dont les 21 poses, les marges, le tir indépendant et le regard avec reprise du mouvement sur les 100 départs |
+| [Sprites](../tests/sprites.gd) | 839 contrôles, dont les 21 poses, les marges, le tir indépendant et le regard avec reprise du mouvement sur les 100 départs |
 | [Aventure](../tests/campaign.gd) | 100 victoires sur 100 niveaux, dix gardiens battus, 300 étoiles, 100 reliques, 693 fragments et 52 vies cachées |
 | Reprises du parcours | 325 drapeaux sur 325. Chaque reprise se termine par une victoire. |
 | [Passages azur](../tests/azure.json) | 10 sorties sur 10 vers le niveau attendu et 35 reprises réussies sur les trajets concernés |
@@ -21,8 +21,8 @@ Les parcours ci-dessous sont automatisés et reproductibles dans Godot 4.7.2. Il
 | [Collisions](../tests/collisions.gd) | 3 séries de 2 125 essais supplémentaires. Aucun échec sur 5 333 495 pas contrôlés, parcours de référence inclus. |
 | [Campagne continue](../tests/traversal.gd) | 100 victoires, 122 182 événements tactiles simulés, jusqu’à quatre contacts simultanés et 325 sauvegardes relues sur disque |
 | Autres commandes simulées | 100 victoires sur 100 au clavier, puis à la croix, puis au stick. Chaque passage envoie 121 842 événements en jeu et 340 contacts dans les menus. Le test du stick inclut 48 528 changements d’axe. |
-| [Interface](../tests/interface.gd) | 1 524 contrôles par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
-| [Entraînement](../tests/practice.gd) | 24 exercices rejoués au clavier, au toucher et à la manette avec 312 événements simulés et 220 contrôles |
+| [Interface](../tests/interface.gd) | 1 529 contrôles par format en 1 280 × 720, 1 640 × 720 et 1 024 × 768 |
+| [Entraînement](../tests/practice.gd) | 24 exercices rejoués au clavier, au toucher et à la manette avec 312 événements simulés et 430 contrôles |
 | [Rendu](../tests/visual.gd) | 1 883 images échantillonnées dans les 100 niveaux, y compris les phases des gardiens et les changements rapides de monde |
 | [Atelier](../editor/workshop.gd) | Placement, duplication, suppression, annulation et modification des métadonnées. Sur une copie isolée des sources, intégration et vérification de la copie de secours pour les 100 emplacements. |
 
@@ -35,6 +35,10 @@ Le pilote termine l’Aventure en 586 558 pas de physique, soit 2 h 42 min 56 s 
 ## Le regard au bout de dix secondes
 
 Dans le test [des sprites](../tests/sprites.gd), chaque départ utilise les surfaces, les ennemis et le chronomètre du niveau chargé. Le héros reste de profil pendant les 599 premiers pas. Au pas 600, sa pose devient `look` sans changer sa position ni sa direction de tir. Le pilote attend encore douze pas puis vérifie que le premier saut déclenche immédiatement une impulsion vers le haut. Les tests de commandes couvrent aussi les deux directions opposées, les appuis brefs, les boutons maintenus, la zone morte du stick, la reprise après une pause et les tirs chargés.
+
+Dans la jungle, le pilote du 2-3 entre dans un lotus avec les commandes ordinaires. Au pas 599, Chochodile garde sa pose de saut. Au pas 600, la pose de face apparaît au même endroit. Le saut suivant le propulse dans la direction indiquée. Un test de trajectoire compare le vol obtenu à l’arc de visée.
+
+Les 24 exercices manuels vérifient le même délai avant la première commande, au toucher, au clavier et à la manette. L’exercice reste à son point de départ. Trois exercices distribuent leur équipement pendant un premier pas de préparation. Le test d’interface attend dix secondes dans « Double saut », puis réussit le geste avec les boutons tactiles.
 
 La 2.1.1 vérifie le vestiaire après une rotation du personnage. Relâcher le doigt, recevoir une annulation du système, passer en arrière-plan ou perdre le focus doivent tous libérer le geste. Après un geste annulé, le premier appui doit fonctionner et le délai doit repartir. Le test vérifie aussi qu’un second doigt posé sur une commande reste actif, qu’une annulation n’active aucun bouton et que la pose choisie reste disponible après le regard.
 
