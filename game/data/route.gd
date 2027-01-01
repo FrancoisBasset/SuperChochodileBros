@@ -4,7 +4,7 @@ extends RefCounted
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
 const CATALOG := "res://levels/atlas.json"
 
@@ -87,6 +87,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				return errors
 			if key in ["surfaces","fields"] and (obj.get("w",0) <= 0 or obj.get("h",0) <= 0):
 				errors.append("Dimensions invalides pour " + obj.type)
+				continue
 			match key:
 				"surfaces":
 					if not SURFACES.has(obj.type):
@@ -128,6 +129,10 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 				"fields":
 					if obj.type in ["water","current","lagoon"] and (obj.get("w",0) < 120 or obj.get("h",0)<60):
 						errors.append("Bassin trop petit")
+					if obj.type=="lotus":
+						if obj.w!=obj.h or obj.w<112 or obj.w>216 or obj.get("period",216)<64:
+							errors.append("Un lotus nécessite un diamètre de 112 à 216 et une période d’au moins 64")
+						if obj.get("link",""):channels[obj.link]=true
 					if obj.type=="planet" and (obj.w!=obj.h or obj.w<150 or obj.w>476):
 						errors.append("Une planète doit être ronde, de diamètre 150 à 476")
 					if obj.type=="rail" and (obj.w < 480 or obj.h<132 or obj.h>298):

@@ -221,7 +221,7 @@ func _player(o: Vector2) -> void:
 		var diff := clampf((support-h.pos.y)/270,0,1)
 		var landing:=Vector2(foot.x,support-o.y+2)
 		shadow(landing,56-22*diff,0.83-0.44*diff)
-		if prefs.guide and h.swing<0 and not h.ground and not h.swimming and not h.climbing and diff>0.15:
+		if prefs.guide and h.swing<0 and h.bud<0 and not h.ground and not h.swimming and not h.climbing and diff>0.15:
 			var spot:=Color("ffea7cd0")
 			draw_set_transform(landing,0,Vector2(1,0.27))
 			draw_arc(Vector2.ZERO,18-diff*5,0,TAU,32,spot,3.8,true)
@@ -254,7 +254,7 @@ func _player(o: Vector2) -> void:
 			for j in 3:
 				var p:=center+dir*(64+18*j+5*sin(clock*8))
 				line_strip([p+dir.orthogonal()*7,p+dir*6,p-dir.orthogonal()*7],Color("f3ffff",0.86-0.23*j),4)
-	elif h.trail or h.fx.has("space"):
+	elif h.trail or h.fx.has("space") or h.pollen:
 		glow(center,76,Color("72eaff5b"))
 		for i in 7:
 			var t:=fposmod(g.t*0.06+i*0.47,1.0)
@@ -317,6 +317,10 @@ func _player(o: Vector2) -> void:
 		if h.dash:
 			pivot.y-=6
 			if h.fx.has("space"):angle=Vector2(absf(h.jet.x),h.jet.y).angle()
+		if h.pollen:
+			pivot=center
+			angle=Vector2(absf(h.vel.x),h.vel.y).angle()
+		elif h.bud>=0:pivot.y+=12
 		if suit==5:glow(center,84,Color("d4a9ff83"))
 		if h.planet>=0:
 			pivot=center+Vector2.UP.rotated(h.angle)*(Ember.CENTER*ratio-Runner.HEIGHT*0.5-2)
@@ -375,6 +379,10 @@ func _rival(o:Vector2)->void:
 		if h.dash:
 			pivot.y-=6
 			if h.fx.has("space"):tilt=Vector2(absf(h.jet.x),h.jet.y).angle()*h.face
+		if h.pollen:
+			pivot=mid
+			tilt=Vector2(absf(h.vel.x),h.vel.y).angle()*h.face
+		elif h.bud>=0:pivot.y+=12
 		if h.planet>=0:pivot=mid+Vector2.UP.rotated(tilt)*(44.5-Runner.HEIGHT*0.5)
 		var extent:=Vector2.ONE*Ember.UNIT*0.99
 		draw_set_transform(pivot,tilt)

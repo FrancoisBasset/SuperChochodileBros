@@ -450,6 +450,20 @@ func _structure(s:Platform,x:float,y:float)->void:
 func _devices(g:Tour)->void:
 	for index in g.data.fields.size():
 		var f:Dictionary=g.data.fields[index]
+		if f.type=="lotus":
+			var bloom:=Fields.bounds(f,ticks)
+			if not Rect2(o,view).grow(90).intersects(bloom):continue
+			var p:=bloom.get_center()-o
+			var hold:bool=g.hero.bud==index
+			var phase:float=time*2.7+index*14
+			var size_p:=Vector3.ONE*bloom.size.x/156.0
+			var factor:=1.0+sin(phase)*0.051
+			if hold:factor+=sin(time*8)*0.062-0.084
+			_piece("calyx",p.x,p.y,51,size_p,LOOT,Vector3(-ANGLE,0,time*0.41))
+			_piece("petals%d"%(index%3),p.x,p.y,85,size_p*factor,LOOT,Vector3(-ANGLE,0,-time*0.31))
+			var aim:=Fields.petals(f,ticks)
+			_piece("pointer",p.x,p.y,156,size_p,LOOT,Vector3(-ANGLE,0,-aim.angle()))
+			continue
 		if f.type in ["saw","chain","spikes","thorn"]:
 			if g.switches.has(f.get("link","")):continue
 			var bounds:=Fields.bounds(f,ticks)

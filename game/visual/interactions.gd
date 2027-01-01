@@ -37,6 +37,9 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 			_press(c,h,Vector2(h.get_center().x,f.y+f.h-o.y),Fields.phase(f,g.t))
 			continue
 		var b := g.lava_rect(index) if f.type=="eruption" else Fields.bounds(f,g.t)
+		if f.type=="lotus":
+			if not front and b.intersects(visible_rect):_lotus(c,f,index,b.get_center()-o)
+			continue
 		if not b.intersects(visible_rect) or g.switches.has(f.get("link","")):
 			continue
 		var foreground: bool = f.type in ["mist","veil","water","current","lagoon","frost","bubbles","cross"]
@@ -153,6 +156,31 @@ func draw_fields(c: Ink,o: Vector2,view: Vector2,front: bool) -> void:
 				_lava(c,b)
 			_:
 				_timed(c,f,b)
+
+func _lotus(c:Ink,f:Dictionary,i:int,p:Vector2)->void:
+	var v:=Fields.petals(f,g.t)
+	var r:float=f.w*0.5
+	if not has_volume:
+		c.draw_circle(p,r,Color("dc5c95"),true,-1,true)
+		var d:=v.normalized()
+		c.triangle(p+d*r*1.61,p+d*r+d.orthogonal()*26,p+d*r-d.orthogonal()*26,Ink.HONEY)
+	var active:=g.hero.bud==i
+	var transfer:bool=f.get("link","")!="" and g.switches.has(f.link)
+	var tint:=Ink.MINT if transfer else Ink.HONEY
+	if not active:
+		c.glow(p,r*0.97,Color(tint,0.87))
+		c.starlet(p,19,tint,c.clock)
+		if transfer:Glyph.draw(c,"check",p,31,Ink.MILK)
+		return
+	c.glow(p,r*1.37,Color(tint,0.5))
+	for j in 3:
+		var a:=c.clock*4.3+TAU*j/3
+		c.draw_arc(p,r*1.18,a,a+1.6,17,Ink.MILK,3.8,true)
+	for j in range(10,Runner.FLIGHT+1,2):
+		var at:=Fields.arc(p,v,j)
+		var radius:=5.6 if j<28 else 3.9
+		c.draw_circle(at,radius+1.8,Color(Ink.NAVY,0.77),true,-1,true)
+		c.draw_circle(at,radius,tint if (g.t/4-j/2)%4 else Ink.WHITE,true,-1,true)
 
 func _press(c:Ink,h:Rect2,foot:Vector2,phase:float)->void:
 	var head:=Vector2(foot.x,h.end.y)

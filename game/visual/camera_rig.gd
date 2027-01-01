@@ -24,7 +24,10 @@ func follow(g: Tour,screen: Vector2,dt: float,shake: float) -> void:
 		if under!=INF and under<base+300 and under>base-240 and not h.diving:
 			base = lerpf(base,under,0.044)
 		base=clampf(base,p.y-167,p.y+screen.y*0.31)
-	if h.planet>=0:
+	if h.bud>=0:
+		base=p.y
+		center=screen.y*0.53
+	elif h.planet>=0:
 		base=h.fx.orbit_center.y
 		center=screen.y*0.49
 	elif h.fx.has("space"):

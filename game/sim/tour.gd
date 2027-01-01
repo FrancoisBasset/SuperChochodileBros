@@ -261,6 +261,11 @@ func step(axis: float, held: int) -> void:
 	var jumped:=false
 	for e in events:
 		if e[0] in ["jump","double"]:jumped=true
+		if e[0]=="catch":
+			var line:String=data.fields[e[2]].get("link","")
+			if line and not switches.has(line):
+				switches[line]=true
+				events.append(["petal",e[1]])
 		if e[0] in ["fire","nova"]:
 			_breathe(e[1],e[2],e[0]=="nova")
 		if e[0]=="cache":
@@ -362,7 +367,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","liberate":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate":
 				add+=1
 	if add:
 		combo+=add
@@ -706,6 +711,8 @@ func _use(i: int) -> void:
 				hero.recoil=0
 				hero.dash=0
 				hero.tumble=0
+				hero.bud=-1
+				hero.pollen=0
 				camera_cut = true
 				events.append(["arrive",hero.pos])
 		"sign":

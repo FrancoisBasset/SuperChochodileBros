@@ -11,6 +11,7 @@ func _init() -> void:
 	test_movement()
 	test_advanced()
 	test_roll()
+	test_lotus()
 	test_terrain()
 	test_tunnel_clearance()
 	test_damage()
@@ -161,6 +162,45 @@ func test_roll()->void:
 	play(g,13,1,Drive.DOWN)
 	g.hero.hurt(g.hero.pos,g.events,g.stage)
 	check(not g.hero.tumble,"damage stops roll")
+
+func test_lotus()->void:
+	var level:=base()
+	level.surfaces[0].w=180
+	level.surfaces.append({"type":"bridge","x":779,"y":815,"w":287,"h":54,"link":"petals"})
+	level.fields=[{"type":"lotus","x":227,"y":528,"w":152,"h":152,"travel":20,"a":-12,"period":190,"speed":967,"link":"petals"}]
+	var g:=Tour.new(level)
+	var h:=g.hero
+	for i in 45:
+		g.step(1,0)
+		if h.bud==0:break
+	check(has_event(g,"catch") and g.switches.has("petals") and h.bud==0,"lotus catch energizes bridge")
+	var flower:Dictionary=level.fields[0]
+	var origin:=Route.box(flower).get_center()
+	play(g,7,0,Drive.JUMP)
+	check(g.stage.all[1].enabled and h.bud==0 and h.center()==origin,"no repeated launch while holding")
+	g.step(0,0)
+	var v:=Fields.petals(flower,g.t+1)
+	g.step(0,Drive.JUMP)
+	check(h.pollen==31 and h.bud<0 and has_event(g,"sling"),"new jump launches")
+	play(g,25,1)
+	check(h.center().distance_to(Fields.arc(origin,v,26))<0.03,"physical trajectory matches guide")
+	g.step(1,Drive.JUMP)
+	check(h.jumping==2 and not h.pollen and h.vel.y< -420,"recover with a mid-flight leap")
+	g=Tour.new(level)
+	play(g,44,1)
+	g.step(0,Drive.DOWN)
+	check(g.hero.bud==-1 and g.hero.vel.y>0 and not g.hero.pollen,"drop out of flower")
+	play(g,6)
+	check(g.hero.bud<0,"do not recatch on release")
+	for kind in ["lotus","planet","rail","slope"]:
+		var corrupt:=base()
+		var field:={"type":kind,"x":306,"y":510}
+		if kind=="slope":corrupt.surfaces.append(field)
+		else:corrupt.fields.append(field)
+		check(not Route.validate(corrupt,false).is_empty(),"missing extent rejected "+kind)
+	check(Route.validate(level,false).is_empty(),"lotus circuit valid")
+	level.fields[0].w=216
+	check(not Route.validate(level,false).is_empty(),"reject misshapen flower")
 
 func test_terrain() -> void:
 	var stage:=base()

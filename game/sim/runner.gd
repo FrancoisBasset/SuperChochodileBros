@@ -16,6 +16,8 @@ const CHARGE_TICKS := 32
 const RECOIL_TICKS := 8
 const ROLL_SPEED:=656.0
 const ROLL_FRAMES:=42
+const PETAL_GRAVITY:=778.0
+const FLIGHT:=32
 
 var pos := Vector2.ZERO
 var vel := Vector2.ZERO
@@ -35,6 +37,11 @@ var tumble:=0
 var rotation:=0.0
 var climbing := false
 var planet:=-1
+var bud:=-1
+var bloom_time:=0
+var pollination:=0
+var old_bud:=-1
+var pollen:=0
 var angle:=0.0
 var orbit_speed:=0.0
 var repel:=0
@@ -98,6 +105,11 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 	diving = false
 	climbing = false
 	planet=-1
+	bud=-1
+	bloom_time=0
+	pollination=0
+	old_bud=-1
+	pollen=0
 	angle=0
 	orbit_speed=0
 	repel=0
@@ -201,6 +213,7 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	surge_time=maxi(surge_time-1,0)
 	repel=maxi(0,repel-1)
 	trail=maxi(0,trail-1)
+	if _flower(pad,env,floor_set,events):return
 	if _orbit(pad,env,floor_set,events):return
 	if _ride(pad,env,floor_set,events):return
 	if _space(pad,env,floor_set,events):return
@@ -342,6 +355,65 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 	belt += float(env.get("flow",0))
 	floor_set.move(self, STEP, belt, events)
 	_breath(pad,events)
+
+## A lotus turns while holding the runner. Release on a fresh press,
+## even if the jump used to reach it is still held on the way inside.
+func _flower(pad:Drive,env:Dictionary,terrain:Terrain,events:Array)->bool:
+	pollination=maxi(0,pollination-1)
+	if hit_stun or swimming or ground or climbing or rail>=0 or swing>=0 or planet>=0:
+		bud=-1
+		pollen=0
+		return false
+	if env.has("bud") and (bud>=0 or ((not pollination or old_bud!=env.bud) and not sliding)):
+		var p:Vector2=env.flower+Vector2(0,HEIGHT*0.5)
+		if p.x<terrain.left or p.x>terrain.right or terrain.head_blocked(p,HEIGHT):
+			bud=-1
+			return false
+		if bud<0:
+			_reset_motion()
+			charge=0
+			queued=0
+			attack=0
+			bloom_time=0
+			bud=env.bud
+			old_bud=bud
+			events.append(["catch",env.flower,bud])
+		bloom_time+=1
+		pos=p
+		ground=null
+		grace=0
+		vel=Vector2.ZERO
+		buffer=0
+		jumping=1
+		dashes=1
+		face=-1.0 if env.petal.x<0 else 1.0
+		pollen=0
+		if bloom_time<=3:return true
+		if pad.pressed & Drive.DOWN:
+			bud=-1
+			pollination=20
+			vel=Vector2.DOWN*221.0
+			return true
+		if not (pad.pressed & Drive.JUMP):return true
+		bud=-1
+		pollen=FLIGHT
+		pollination=12
+		jumping_age=26
+		vel=env.petal
+		jet=vel
+		events.append(["sling",env.flower])
+	else:
+		bud=-1
+		if not pollen:return false
+		if pad.pressed & (Drive.USE|Drive.JUMP|Drive.DOWN):
+			pollen=0
+			return false
+	vel.y+=PETAL_GRAVITY*STEP
+	var expected:=vel
+	terrain.move(self,STEP,0.0,events)
+	pollen-=1
+	if ground or not vel.is_equal_approx(expected):pollen=0
+	return true
 
 ## The normal points from the planetoid to the player's centre. The
 ## projection in Playfield follows this angle, so the body remains centred
@@ -603,6 +675,7 @@ func _launch(force: float, count: int, events: Array) -> void:
 	events.append(["double" if count == 2 else "jump",pos])
 
 func bounce(force: float) -> void:
+	pollen=0
 	tumble=0
 	if planet>=0:
 		planet=-1
@@ -658,6 +731,9 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 	planet=-1
 	repel=19
 	hits += 1
+	pollen=0
+	bud=-1
+	pollination=14
 	tumble=0
 	gliding=false
 	surge=0

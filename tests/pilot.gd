@@ -77,6 +77,29 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"petals":
+			buttons=0
+			var index:=int(target.get("lotus",-1))
+			if h.bud==index and index>=0 or (index==-1 and ready):
+				next()
+			elif h.bud>=0:
+				var f:Dictionary=game.data.fields[h.bud]
+				var v:=Fields.petals(f,game.t+1)
+				if h.bloom_time>=4 and v.x>90:
+					var fire:=false
+					if index>=0:
+						var outlet:Dictionary=game.data.fields[index]
+						for j in range(13,Runner.FLIGHT+1):
+							var dest:=Fields.bounds(outlet,game.t+j+2).get_center()
+							var src:=Fields.bounds(f,game.t+1).get_center()
+							if Fields.arc(src,v,j).distance_to(dest)<outlet.w*0.27:
+								fire=true
+								break
+					elif absf(rad_to_deg(v.angle())-target.angle)<1.9:fire=true
+					if fire:buttons=Drive.JUMP
+			elif h.pollen:horizontal=signf(dx)
+			elif target.get("second",-1)>0 and h.jumping==1 and h.jumping_age>25 and dx>=target.second and h.vel.y>0:
+				buttons=Drive.JUMP
 		"bowl":
 			var roller:Critter=game.enemies[int(target.ball)]
 			var lob:bool=target.lob

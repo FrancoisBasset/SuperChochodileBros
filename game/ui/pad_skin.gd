@@ -10,7 +10,7 @@ static func _action(g:Tour)->String:
 	if g.near>=0:return "Action"
 	if h.hit_stun:return ""
 	if h.swimming:return "Propulsion"
-	if h.planet>=0 or h.rail>=0 or h.swing>=0 or h.climbing:return ""
+	if h.bud>=0 or h.planet>=0 or h.rail>=0 or h.swing>=0 or h.climbing or (h.sliding and h.tumble):return ""
 	if h.ground:return "Glissade"
 	if h.dashes and not h.diving and not h.sliding:return "Ruée"
 	return ""
@@ -34,11 +34,12 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 	var label:String=Controls.NAMES[name]
 	if name=="use":label=_action(c.game)
 	if name=="jump":
-		if h.rail>=0:label="Voie"
+		if h.bud>=0:label="Envol"
+		elif h.rail>=0:label="Voie"
 		elif h.swing>=0:label="Élan"
 		elif h.feather and not h.ground:label="Planer"
 		elif h.wall_coyote:label="Mur"
-	var disabled:=not label or (name=="use" and label=="Propulsion" and h.surge_time>0)
+	var disabled:=not label or (name=="fire" and (h.bud>=0 or h.tumble or h.pollen)) or (name=="use" and label=="Propulsion" and h.surge_time>0)
 	var base:Color=TINT[name] if not disabled else Ink.NAVY
 	var hot:=name=="use" and label=="Action"
 	var p:=at+Vector2.DOWN*(5 if held else 0)
@@ -62,14 +63,16 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 		c.icon("fire",p+Vector2(1,-1),r*1.42,color)
 	elif name=="jump":
 		Glyph.draw(c,name,p,r,color)
-		if not h.ground and not h.swimming and h.rail<0 and h.swing<0 and h.planet<0 and h.jumping<2:
+		if h.bud>=0:
+			c.draw_arc(p,r+6+2*sin(c.clock*7),0,TAU,51,Color(Ink.HONEY,alpha*0.85),3.7,true)
+		if not h.ground and h.bud<0 and not h.swimming and h.rail<0 and h.swing<0 and h.planet<0 and h.jumping<2:
 			Glyph.draw(c,"up",p-Vector2(0,r*0.43),r*0.60,color)
 	else:
 		_icon(c,label,p,r,Color(Ink.WHITE if disabled else Ink.NAVY,alpha))
 		if hot:c.draw_arc(p,r+6+2*sin(c.clock*7),0,TAU,51,Color(Ink.HONEY,alpha*0.85),3.5,true)
 		if label=="Propulsion" and h.surge_time:
 			c.draw_arc(p,r+5,-PI*0.5,TAU*(1-h.surge_time/57.0)-PI*0.5,44,Color(Ink.MINT,alpha),7,true)
-	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label=="Relâche !"):
+	if alpha>0.85 and c.journal.prefs.hints and (c.game.t<273 or hot or label in ["Relâche !","Envol"]):
 		c.txt(label,p-Vector2(0,r+17),18,Ink.WHITE,true,4,Ink.NAVY,119.0)
 
 ## A shot, a live enemy or a seal must never disappear under a thumb pad.
@@ -77,8 +80,12 @@ static func _button(c:Interface,name:String,at:Vector2,r:float,alpha:float,held:
 static func _clearance(g:Tour,p:Vector2,r:float)->float:
 	var space:=p.distance_to(g.hero.center())-r-14
 	if g.boss and g.boss.active and not g.boss.dead:
+		if g.boss.locked():space=minf(space,p.distance_to(g.boss.ward.at)-r-18)
 		space=minf(space,p.distance_to(g.boss.weak())-r-20)
 		space=minf(space,p.distance_to(g.boss.pos-Vector2(0,93))-r-35)
+	for i in g.stage.fields(p.x):
+		var f:Dictionary=g.data.fields[i]
+		if f.type=="lotus":space=minf(space,p.distance_to(Fields.bounds(f,g.t).get_center())-r-26)
 	for shot in g.shots:
 		if not shot.ally and not shot.dead:
 			space=minf(space,p.distance_to(shot.pos)-r-shot.radius)

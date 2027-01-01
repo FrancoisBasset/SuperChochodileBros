@@ -17,10 +17,10 @@
   },
   {
     "name": "Le verger suspendu",
-    "par": 85,
+    "par": 90,
     "hint": "Passe par les branches pour éviter les créatures des sous-bois.",
-    "length": 15306,
-    "coins": 80,
+    "length": 15763,
+    "coins": 82,
     "shards": 5
   },
   {
@@ -49,10 +49,10 @@
   },
   {
     "name": "À dos de roseau",
-    "par": 100,
+    "par": 110,
     "hint": "Une plateforme qui tangue te transporte tant que tu gardes les pieds dessus.",
-    "length": 17138,
-    "coins": 78,
+    "length": 17958,
+    "coins": 83,
     "shards": 7
   },
   {
@@ -81,26 +81,26 @@
   },
   {
     "name": "Le rideau de feuilles",
-    "par": 105,
+    "par": 115,
     "hint": "Maintiens Haut au pied d’une liane pour grimper.",
-    "length": 17455,
-    "coins": 123,
+    "length": 18351,
+    "coins": 128,
     "shards": 7
   },
   {
     "name": "Les tam-tams de bois",
-    "par": 115,
+    "par": 130,
     "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
-    "length": 18806,
-    "coins": 96,
+    "length": 20018,
+    "coins": 104,
     "shards": 5
   },
   {
     "name": "Les sources cachées",
-    "par": 105,
+    "par": 115,
     "hint": "L’eau amortit ta chute. Utilise Saut pour remonter.",
-    "length": 17251,
-    "coins": 108,
+    "length": 18167,
+    "coins": 113,
     "shards": 7
   },
   {
@@ -113,10 +113,10 @@
   },
   {
     "name": "La ronde des lianes",
-    "par": 130,
+    "par": 145,
     "hint": "Change de liane avec un saut et surveille les oiseaux plongeurs.",
-    "length": 21277,
-    "coins": 120,
+    "length": 22624,
+    "coins": 128,
     "shards": 8
   },
   {
@@ -137,18 +137,18 @@
   },
   {
     "name": "Le nid des ronces",
-    "par": 130,
+    "par": 145,
     "hint": "Une attaque plongeante brise même la défense des ennemis à piquants.",
-    "length": 21426,
-    "coins": 130,
+    "length": 22616,
+    "coins": 138,
     "shards": 6
   },
   {
     "name": "La cime écarlate",
-    "par": 145,
+    "par": 165,
     "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
-    "length": 24441,
-    "coins": 152,
+    "length": 26072,
+    "coins": 163,
     "shards": 8
   },
   {
@@ -193,10 +193,10 @@
   },
   {
     "name": "La piste des soleils",
-    "par": 145,
+    "par": 155,
     "hint": "Les vasques hautes s’allument si tu tires d’assez près.",
-    "length": 24191,
-    "coins": 94,
+    "length": 25112,
+    "coins": 99,
     "shards": 10
   },
   {
@@ -241,10 +241,10 @@
   },
   {
     "name": "La passerelle de verre",
-    "par": 115,
+    "par": 130,
     "hint": "Les plateformes pâlissent avant de disparaître. Elles reviennent toujours.",
-    "length": 19470,
-    "coins": 67,
+    "length": 20690,
+    "coins": 75,
     "shards": 11
   },
   {
@@ -273,10 +273,10 @@
   },
   {
     "name": "Le chant des prismes",
-    "par": 135,
+    "par": 155,
     "hint": "Frappe chaque plaque par le dessus pour réveiller le cristal.",
-    "length": 21614,
-    "coins": 83,
+    "length": 23285,
+    "coins": 94,
     "shards": 8
   },
   {
@@ -369,10 +369,10 @@
   },
   {
     "name": "Le phare éteint",
-    "par": 145,
+    "par": 160,
     "hint": "Rallume les trois lanternes du phare. Garde une flamme pour la plus haute.",
-    "length": 22926,
-    "coins": 103,
+    "length": 24294,
+    "coins": 111,
     "shards": 11
   },
   {
@@ -457,10 +457,10 @@
   },
   {
     "name": "Le col des bourrasques",
-    "par": 130,
+    "par": 150,
     "hint": "Utilise les vents pour franchir les failles de la crête.",
-    "length": 23728,
-    "coins": 128,
+    "length": 25304,
+    "coins": 139,
     "shards": 7
   },
   {
@@ -545,10 +545,10 @@
   },
   {
     "name": "La spirale des vents",
-    "par": 165,
+    "par": 190,
     "hint": "Combine les impulsions des fleurs avec le vent ascendant.",
-    "length": 27504,
-    "coins": 136,
+    "length": 29554,
+    "coins": 150,
     "shards": 4
   },
   {

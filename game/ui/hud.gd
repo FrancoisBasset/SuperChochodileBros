@@ -176,6 +176,12 @@ static func _advice(c:Interface,boss:bool)->void:
 		title=g.data.name
 		text=g.data.hint
 		life=152-g.t
+	if g.hero.bud>=0:
+		text="Saut • Suis la flèche    /    Bas • Lâche prise"
+		if not touch:text=text.replace("Saut","A" if gamepad else "Espace")
+		life=100
+		title=""
+		call=true
 	if boss and g.boss.locked():
 		call=true
 		title=""

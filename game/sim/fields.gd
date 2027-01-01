@@ -49,10 +49,27 @@ static func arm(f:Dictionary,t:int)->Vector2:
 	if f.get("speed",1)<0:angle=-angle
 	return Vector2.from_angle(angle)*f.get("travel",114)
 
+## The trajectory guides, opening angle and simulation use the same
+## ballistic impulse. Positive angles point downward in canvas space.
+static func petals(f:Dictionary,t:int)->Vector2:
+	var turn:=sin(TAU*phase(f,t))*clampf(f.get("travel",46.0),0,130)
+	var heading:=deg_to_rad(f.get("a",-27.0)+turn)
+	return Vector2.from_angle(heading)*clampf(f.get("speed",972.0),480,1200)
+
+static func arc(origin:Vector2,v:Vector2,n:int)->Vector2:
+	return origin+v*(n*Runner.STEP)+Vector2(0,0.5*Runner.PETAL_GRAVITY*Runner.STEP*Runner.STEP*n*(n+1))
+
 static func environment(stage: Terrain, data: Dictionary, player: Runner, t: int, switches: Dictionary) -> Dictionary:
 	var env := {}
 	for index in stage.fields(player.pos.x):
 		var f: Dictionary = data.fields[index]
+		if f.type=="lotus":
+			var bloom:=bounds(f,t)
+			if player.bud==index or (player.bud<0 and player.center().distance_to(bloom.get_center())<bloom.size.x*0.52):
+				env.flower=bloom.get_center()
+				env.bud=index
+				env.petal=petals(f,t)
+			continue
 		if switches.has(f.get("link","")):
 			continue
 		if f.type=="planet":

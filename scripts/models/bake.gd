@@ -2,6 +2,7 @@ extends SceneTree
 
 ## godot --headless -s scripts/models/bake.gd [-- 0 1 ...]
 const Waymarks:=preload("res://scripts/models/waymarks.gd")
+const Corolla:=preload("res://scripts/models/corolla.gd")
 const Altars:=preload("res://scripts/models/altars.gd")
 const Structures:=preload("res://scripts/models/structures.gd")
 const Relief:=preload("res://scripts/models/relief.gd")
@@ -17,6 +18,10 @@ func _init()->void:
 	for i in 2:
 		common.meshes["pennant%d"%i]=marker.pennant(bool(i))
 		common.meshes["flag%d"%i]=marker.flag(bool(i))
+	var flower:=Corolla.new()
+	common.meshes.calyx=flower.calyx()
+	common.meshes.pointer=flower.pointer()
+	for j in 3:common.meshes["petals%d"%j]=flower.petals(j)
 	var wards:=Altars.new()
 	for key in ["cap","lens","gear","bud","pearl","cage"]:
 		common.meshes["ward_"+key]=wards.call(key)
