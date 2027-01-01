@@ -16,6 +16,10 @@ const BOSSES := [
 	"Le Maître du Chaos"
 ]
 const SEALS := ["Floraison", "Canopée", "Solstice", "Prisme", "Écume", "Givre", "Zéphyr", "Étincelle", "Fournaise", "Infini"]
+const SEAL_NAMES := [
+	"Sceau de la Floraison", "Sceau de la Canopée", "Sceau du Solstice", "Sceau du Prisme", "Sceau de l’Écume",
+	"Sceau du Givre", "Sceau du Zéphyr", "Sceau de l’Étincelle", "Sceau de la Fournaise", "Sceau de l’Infini"
+]
 const RELICS := [
 	"trèfle", "orchidée", "scarabée", "géode", "perle", "flocon", "plume", "rouage", "braise", "comète"
 ]

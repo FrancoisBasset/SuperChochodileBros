@@ -301,15 +301,20 @@ func _map(c:Interface)->void:
 		if done and j!=9:
 			_piece("pennant1",p.x-48*direction,p.y-3,h+33,Vector3.ONE*.47,LOOT)
 			_piece("flag1",p.x-48*direction,p.y-49,h+43,Vector3.ONE*.47,LOOT,Vector3(-ANGLE,.46*sin(time*3.2+j),.067*sin(time*6.6)))
-	if c.art.textures.has("lord%d"%world):
-		if not lord or lord.world!=world:
-			lord=Guardian.new(world,Vector2.ZERO)
-			lord.facing=1
-		lord.timer=ticks%198
-		lord.pulse=.028*sin(time*3)
-		lord.tilt=.05*sin(time*1.88)
-		animator.draw(self,c.art.textures["lord%d"%world],lord,cells[9]-Vector2(7,22),.403,true)
+	_guardian(c,cells[9]-Vector2(7,22),.403,1)
 	_march(c)
+
+func _guardian(c:Interface,at:Vector2,s:float,facing:int)->void:
+	var key:="lord%d"%world
+	if not c.art.textures.has(key):return
+	if not lord or lord.world!=world:
+		lord=Guardian.new(world,Vector2.ZERO)
+	lord.facing=facing
+	lord.timer=ticks%198
+	lord.pulse=.028*sin(time*3)
+	lord.tilt=.05*sin(time*1.88)
+	lord.action=Guardian.PATTERNS[world][(ticks/198)%Guardian.PATTERNS[world].size()]
+	animator.draw(self,c.art.textures[key],lord,at,s,true)
 
 func _march(c:Interface)->void:
 	var j:=c.index%10
@@ -338,4 +343,31 @@ func _march(c:Interface)->void:
 
 func _chapter(c:Interface)->void:
 	var mid:=c.center
-	place_island(world,mid+Vector2(0,-62+sin(time*1.55)*7),.928,sin(time*.64)*.39,LOOT)
+	var surge:=pow(1-smoothstep(0,.66,c.screen_time),2)
+	var spin:=.38*sin(time*.45)
+	var bob:=sin(time*1.55)*7
+	var hero:=mid+Vector2(-178-157*surge,-9+bob)
+	var rival:=mid+Vector2(313+203*surge,4-bob)
+	var realm:=mid+Vector2(-382+16*sin(.7*time),-65-bob)
+	if not sparse:_landmarks()
+	place_island(world,realm,.964,spin,FOLIAGE,-981)
+	var power:=.81+.05*cos(3.1*time)
+	for i in 5:
+		var at:=hero.lerp(rival,.246+i*.114)+Vector2(0,-120-72*sin((i+1)*PI/6)+8*sin(time*1.73+i))
+		_piece("shard",at.x,at.y,-367,Vector3.ONE*power,LOOT,Vector3(-ANGLE,time*2.7+.61*i,-.37+i*.16))
+	for j in 2:
+		var at:=rival if j==1 else hero
+		var sz:=1.52 if j==1 else 1.15
+		var ring:=Transform3D(Basis(Vector3.RIGHT,.15).scaled(Vector3.ONE*sz),project(at.x,at.y+16,27))
+		spawn(logo.meshes["bank%d"%world],LOOT).transform=ring
+		var pad_scale:=Vector3(1.13,.91,1.13) if j==1 else Vector3.ONE
+		spawn(logo.meshes.record if j==1 else logo.meshes.start,LOOT).transform=ring.scaled_local(pad_scale)
+	model.face=1.0
+	seat.visible=true
+	var jump:=fmod(c.screen_time,5.6)
+	var air:=4*jump/.73*(1-jump/.73) if jump<.73 else 0.0
+	model.ground=null if air else deck
+	model.vel.y=590*(jump-.365)
+	lead.pose(model,"jump" if air else "greet",ticks,c.journal.costume,world,ticks)
+	seat.transform=Transform3D(Basis(Vector3.UP,-.13).scaled(Vector3.ONE*2.05),project(hero.x,hero.y-5-69*air,519))
+	_guardian(c,rival-Vector2(0,8),.977,-1)

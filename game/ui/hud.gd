@@ -342,7 +342,7 @@ static func victory(c: Interface) -> void:
 	var best: bool=c.previous.time==0 or c.previous.time>r.time or c.previous.score<r.score
 	c.txt("%s     •     %d pts"%[Atlas.clock(int(r.time),true),r.score],mid+Vector2(0,74),33,Ink.HONEY)
 	var text:="Nouveau record !" if best else "Record   %d pts"%c.previous.score
-	if bonus:text="Sceau de "+Atlas.SEALS[c.world]+" obtenu"
+	if bonus:text=Atlas.SEAL_NAMES[c.world]+" obtenu"
 	if c.game.blaze:
 		text=("Nouveau record !" if best else "Défi accompli")+"    •    %d / 100 Brasiers"%c.journal.stats.trials
 	if c.field and c.field.race and c.field.race.faster and not bonus:

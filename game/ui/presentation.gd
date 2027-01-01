@@ -26,15 +26,27 @@ func _draw() -> void:
 func _prologue() -> void:
 	sky(true)
 	var p:=center
-	var offset:=Vector2(0,90*pow(maxf(0,1-screen_time*2.7),3))
-	var at:=p+offset
+	var at:=p+Vector2(0,92*pow(maxf(0,1-screen_time*2.7),3))
+	var ready:=scene and scene.place=="intro" and scene.world==world
+	glow(p-Vector2(219,109),351,Color("ffffcead"))
+	glow(p+Vector2(311,-113),312,Color("ff7f4266"))
+	if ready:draw_texture_rect(scene.get_texture(),box,false)
+	else:
+		sprite("islands",world,at-Vector2(297,99+8*sin(clock*1.63)),318)
+		sprite(ArtBank.boss_family(world),world%6,at+Vector2(295,-124),227)
+	if ready and not art.textures.has("lord%d"%world):
+		sprite(ArtBank.boss_family(world),world%6,at+Vector2(295,-124),227)
 	header(Atlas.WORLDS[world],"Chapitre %02d" % (world+1))
-	glow(at-Vector2(0,106),324,Color("ffffcead"))
-	if scene and scene.place=="intro":draw_texture_rect(scene.get_texture(),box,false)
-	else:sprite("islands",world,at-Vector2(0,102+9*sin(clock*1.63)),327)
-	card(at+Vector2(0,166),Vector2(884,236))
-	para(Atlas.INTRO[world],at+Vector2(0,111),795,24,MILK)
-	button("depart",at+Vector2(0,213),315,70,"En route !",GOLD,"play",true,32)
+	card(at+Vector2(0,147),Vector2(1112,194))
+	draw_line(at+Vector2(0,73),at+Vector2(0,206),Color("87c2ed65"),2,true)
+	var tale:=at+Vector2(-276,92)
+	var foe:=at+Vector2(276,92)
+	txt(Atlas.SEAL_NAMES[world],tale,29,MINT)
+	para(Atlas.INTRO[world],tale+Vector2(0,73),496,22,MILK)
+	txt(Atlas.BOSSES[world],foe,30,HONEY,true,0,NAVY,480)
+	para(Guardian.MOTION[world],foe+Vector2(0,65),452,23,MILK)
+	sprite("treasures",world+10,at+Vector2(0,76),77,WHITE,false,.12*sin(2.3*clock))
+	button("depart",at+Vector2(0,259),353,75,"En route !",GOLD,"play",true,33)
 
 func _briefing()->void:
 	sky(true)
