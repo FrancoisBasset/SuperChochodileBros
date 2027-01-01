@@ -219,7 +219,12 @@ func _show(target:String) -> void:
 		ui.world=journal.unlocked(ui.expert)/10
 	if target=="collection":
 		ui.costume_view.state="idle"
+		ui.fitting=journal.costume
+		ui.fitting_angle=0
+		ui.fitting_start=ui.clock
+		ui.fitting_pose=0
 		ui.world=journal.unlocked()/10
+		bank.prepare(ui.world)
 	mixer.ducked=target in ["pause","lost"] or ui.paused_from
 
 func _world(number:int) -> void:
@@ -374,10 +379,12 @@ func _command(action:String) -> void:
 			ui.notice_for=0
 			if ui.screen=="collection":
 				ui.focus=action
-				if n==3:bank.prepare(ui.world)
+				ui.grabbing.clear()
+				if n==3:bank.prepare(ui.world,true)
+				elif not n:ui.preview_outfit(journal.costume)
 		"prev_fauna","next_fauna":
 			ui.world=posmod(ui.world+(1 if what=="next_fauna" else -1),10)
-			bank.prepare(ui.world)
+			bank.prepare(ui.world,true)
 		"prev_page":ui.page=posmod(ui.page-1,Cabinet.MANUAL.size())
 		"next_page":ui.page=posmod(ui.page+1,Cabinet.MANUAL.size())
 		"ribbon":
@@ -389,7 +396,13 @@ func _command(action:String) -> void:
 			else:
 				var left:int=entry.need-journal.stats[entry.what]
 				ui.toast("Encore %d %s pour débloquer cette traînée"%[left,Atlas.MEASURES[entry.what]])
+		"pose":
+			ui.fitting_pose=(ui.fitting_pose+1)%3
+			ui.fitting_angle=0
+			ui.fitting_start=ui.clock
 		"suit":
+			ui.focus=action
+			ui.preview_outfit(n)
 			var suit:Dictionary=Atlas.COSTUMES[n]
 			if journal.owns(n):
 				journal.costume=n

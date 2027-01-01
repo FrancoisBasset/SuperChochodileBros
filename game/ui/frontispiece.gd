@@ -3,7 +3,7 @@ extends Diorama
 
 ## Native title, menu, map and costume previews share one scene and one
 ## camera. Released before gameplay so the two never compete for memory.
-const SCREENS:=["title","menu","levels","worlds","intro"]
+const SCREENS:=["title","menu","levels","worlds","intro","collection","epilogue"]
 const SHAPE:=[
 	[10,-12,20,-21,8,7,-24,24,-14,19],[-9,24,-9,14,-13,-2,32,1,18,-16],
 	[16,-13,-18,13,28,8,-11,-19,18,-12],[21,11,-22,4,14,-8,10,26,-32,7],
@@ -17,6 +17,8 @@ var depart:=Vector2.ZERO
 var destination:=-1
 var here:=-99.0
 var lord:Guardian
+var zoo:Array[Critter]=[]
+var leaf:=-1
 var map_time:=0.0
 var logo:Sculpture
 var model:=Runner.new()
@@ -73,6 +75,7 @@ func update(c:Interface)->void:
 		destination=-1
 		map_time=c.clock
 	place=c.screen
+	leaf=c.page
 	showpiece=c.screen=="title" or c.screen=="menu"
 	paint[HERBS].set_shader_parameter("phase",time)
 	var extent:=c.box.size
@@ -93,6 +96,11 @@ func update(c:Interface)->void:
 		_map(c)
 	elif place=="intro":
 		_chapter(c)
+	elif place=="collection":
+		if leaf==0:_showroom(c)
+		elif leaf==3:_book(c)
+	elif place=="epilogue":
+		_finale(c)
 	for i in range(active,before):
 		pieces[i].visible=false
 		pieces[i].mesh=null
@@ -371,3 +379,54 @@ func _chapter(c:Interface)->void:
 	lead.pose(model,"jump" if air else "greet",ticks,c.journal.costume,world,ticks)
 	seat.transform=Transform3D(Basis(Vector3.UP,-.13).scaled(Vector3.ONE*2.05),project(hero.x,hero.y-5-69*air,519))
 	_guardian(c,rival-Vector2(0,8),.977,-1)
+
+func _showroom(c:Interface)->void:
+	var t:=c.clock-c.fitting_start
+	var s:=2.935*(1.0-.12*exp(-7*t)*cos(14*t))
+	var at:=c.fitting_at+Vector2(0,83)
+	var yaw:=c.fitting_angle+.212*sin(time*.95)
+	var pose:String=["greet","run","win"][c.fitting_pose]
+	if pose=="win":s*=.892
+	elif pose=="run":s*=.94
+	seat.visible=true
+	model.face=1.0
+	model.ground=deck
+	model.vel=Vector2(353,0) if pose=="run" else Vector2.ZERO
+	lead.pose(model,pose,ticks,c.fitting,0,ticks)
+	seat.transform=Transform3D(Basis(Vector3.UP,yaw-.48).scaled(Vector3.ONE*s),project(at.x,at.y,507))
+	var plinth:=Transform3D(Basis(Vector3.RIGHT,-.022).scaled(Vector3(2.703,.836,2.1)),project(at.x,at.y+13,200))
+	spawn(logo.meshes.journey if c.journal.owns(c.fitting) else logo.meshes.blocked,METAL).transform=plinth
+	if sparse:return
+	for i in 4:
+		var theta:=time*.9+i*PI*.5
+		var point:=c.fitting_at+Vector2(147*cos(theta),-43+84*sin(theta)+24.5*cos(1.46*time+i))
+		_piece("star",point.x,point.y,27,Vector3.ONE*.65,LOOT,Vector3(-ANGLE,.51*cos(theta),.4*sin(theta)))
+
+func _book(c:Interface)->void:
+	if not c.journal.open(world*10):return
+	if not zoo or zoo[0].world!=world:
+		zoo.clear()
+		for i in 3:
+			zoo.append(Critter.new({"x":0,"y":0,"type":["patrol","fly","turret"][i],"skin":i},world,i))
+	for i in 3:
+		var wave:=sin(time*2.7+i)
+		var heading:=.53*cos(.765*time+i*.93)
+		var feet:=c.center+Vector2((i-1.5)*277,81+wave*(9 if i==1 else 2))
+		zoo[i].telegraph=i==2 and ticks%211<29
+		critter(zoo[i],feet,heading+.072,1.56 if i else 1.64)
+	if c.journal.open(world*10+9):
+		_guardian(c,c.center+Vector2(415.5,93),.578,-1)
+
+func _finale(c:Interface)->void:
+	seat.visible=true
+	model.face=1
+	model.ground=deck
+	model.vel=Vector2.ZERO
+	lead.pose(model,"win",ticks,c.journal.costume,world,ticks)
+	var at:=c.center-Vector2(0,39)
+	seat.transform=Transform3D(Basis(Vector3.UP,.23*cos(time*1.94)).scaled(Vector3.ONE*1.837),project(at.x,at.y,411))
+	for i in 10:
+		var a:=i*TAU/10-PI/2+time*.026
+		var p:=c.center+Vector2(cos(a)*494,sin(a)*244)
+		var size0:=.47+.045*sin(i+time*1.8)
+		place_island(i,p,size0,.38*cos(.81*time+i),LOOT)

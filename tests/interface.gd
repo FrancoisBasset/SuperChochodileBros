@@ -56,7 +56,15 @@ func _start() -> void:
 				check(app.journal.ribbon==0,"locked ribbon")
 				await click("page/0",screen)
 				await click("suit/2",screen)
-				check(app.journal.costume==0,"no unearned suit")
+				check(app.journal.costume==0 and menu.fitting==2,"preview of unearned suit")
+				var here:=menu.fitting_at
+				check(menu.finger(12,here,true),"touch to turn")
+				check(menu.finger(12,here+Vector2.RIGHT*143,true,true),"drag to turn")
+				menu.finger(12,here,false)
+				check(menu.grabbing.is_empty() and menu.fitting_angle>2.31,"turning model")
+				await capture("showroom")
+				await click("pose",screen)
+				check(menu.fitting_pose==1 and menu.fitting_angle==0,"running fitting preview")
 				await click("page/1",screen)
 				await capture("relics")
 				await click("page/2",screen)
@@ -175,7 +183,7 @@ func _start() -> void:
 	for i in 10:
 		await click("next_fauna","collection")
 		while not app.bank.poll():await process_frame
-		check(menu.world==i and app.bank.region==i,"fauna "+str(i))
+		check(menu.world==i and app.bank.region==i and app.bank.with_guardian,"fauna "+str(i))
 		if i in [0,4,9]:await capture("bestiary-%d"%i)
 	await click("page/0","collection")
 	await click("page/4","collection")
@@ -211,6 +219,7 @@ func navigation() -> void:
 	if visited.has(tag):return
 	visited[tag]=true
 	var old_focus:=menu.focus
+	var old_fitting:=menu.fitting
 	var old_device:=menu.keyboard
 	var origin:=menu.default_focus if menu.hits.has(menu.default_focus) else str(menu.hits.keys()[0])
 	var seen:={}
@@ -237,6 +246,7 @@ func navigation() -> void:
 		var rect:Rect2=menu.hits[id]
 		check(menu.box.encloses(rect),"safe area "+id)
 	menu.focus=old_focus
+	menu.preview_outfit(old_fitting)
 	menu.keyboard=old_device
 
 func check(ok:bool,label:String) -> void:

@@ -27,6 +27,7 @@ static func draw(c:Interface) -> void:
 	c.circle_button("prev_fauna",bar-Vector2(331,0),27,"left")
 	c.circle_button("next_fauna",bar+Vector2(331,0),27,"right")
 	var family:="fauna_"+ArtBank.family(w)
+	var ready:=c.scene and c.scene.place=="collection" and c.scene.leaf==3 and c.scene.world==w
 	for i in 4:
 		var boss:=i==3
 		var revealed:=boss_open if boss else open
@@ -40,7 +41,7 @@ static func draw(c:Interface) -> void:
 		if c.art.textures.has(key):
 			c.glow(center,103,Color("ffd67674") if boss else Color("49c1ff64"))
 			c.shadow(center+Vector2(0,56),78 if boss else 60)
-			c.sprite(key,frame,center+Vector2(0,wave*4),size,Ink.WHITE if revealed else Color("0d193c"),false,wave*0.042)
+			if not (ready and revealed and (not boss or c.art.textures.has("lord%d"%w))):c.sprite(key,frame,center+Vector2(0,wave*4),size,Ink.WHITE if revealed else Color("0d193c"),false,wave*0.042)
 		else:
 			c.starlet(center,25,Interface.MUTED,c.clock)
 		if not revealed:c.icon("lock",center,43)
@@ -49,6 +50,8 @@ static func draw(c:Interface) -> void:
 		var hint:String=Guardian.MOTION[w] if boss else NOTES[w][i]
 		if not revealed:hint="Atteins le niveau %s."%Atlas.label(w*10+(9 if boss else 0))
 		c.para(hint,p+Vector2(0,90),219,18,Interface.ICE)
+	if ready:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
 	var seals:=int(c.journal.stats.seals)
-	var known:=mini(10,c.journal.unlocked()/10+1)*3
+	var known:=0
+	for region in 10:known+=int(c.journal.open(region*10))*3
 	c.txt("%d créatures découvertes     •     %d gardien%s vaincu%s"%[known,seals,"s" if seals>1 else "","s" if seals>1 else ""],mid+Vector2(0,305),19,Ink.MILK,false,4)

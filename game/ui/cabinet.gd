@@ -262,31 +262,48 @@ static func _ribbons(c:Interface)->void:
 	if c.notice_for<=0:
 		c.txt("Gagne des fragments dans l’aventure et des flammes en réussissant les défis Brasier.",c.center+Vector2(0,312),18,Ink.MILK,false,4)
 
-static func _suits(c: Interface) -> void:
+static func _suits(c:Interface)->void:
+	var over:=c.fitting_at
+	var preview:Dictionary=Atlas.COSTUMES[c.fitting]
+	var ready:=c.scene and c.scene.place=="collection" and c.scene.leaf==0
+	c.card(over,Vector2(409,422),Color("1a355bee"),36)
+	c.glow(over-Vector2(0,39),219,Color(Color(preview.color),.51))
+	c.shadow(over+Vector2(0,101),166)
+	if ready:
+		c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+	else:
+		c.costume_view.paint(c,over+Vector2(0,84),roundi(c.clock*60),c.fitting,1.0,2.4)
+	c.txt(preview.name,over+Vector2(0,151),34,Ink.WHITE,true,4)
+	c.txt("Équipé" if c.fitting==c.journal.costume else ("Disponible" if c.journal.owns(c.fitting) else "Aperçu"),over+Vector2(0,184),19,Ink.MINT)
+	c.circle_button("pose",over+Vector2(169,171),26,"reload",Interface.SURF)
 	for i in Atlas.COSTUMES.size():
 		var entry:Dictionary=Atlas.COSTUMES[i]
 		var owned:=c.journal.owns(i)
 		var selected:=i==c.journal.costume
 		var place:=i if i<4 else i-4
-		var p:=c.center+Vector2((place-(1.5 if i<4 else 1.0))*266,-49 if i<4 else 173)
+		var p:=c.center+Vector2(211+(place-(1.5 if i<4 else 1.0))*173,-54 if i<4 else 169)
 		var name:="suit/%d"%i
-		c.register(name,Rect2(p-Vector2(124,97),Vector2(248,194)),selected)
-		var base:=Interface.SURF if c.hot(name) else Interface.PLATE
-		c.card(p,Vector2(242,190),base,26)
+		c.register(name,Rect2(p-Vector2(83,103),Vector2(166,206)),selected)
+		var base:=Interface.SURF if c.hot(name) or i==c.fitting else Interface.PLATE
+		c.card(p,Vector2(153,195),base,26)
+		if i==c.fitting or c.hot(name):
+			c.pill(p,Vector2(155,197),Color.TRANSPARENT,26,Interface.GOLD if not c.hot(name) else Ink.WHITE,4)
+		var head:=p-Vector2(0,36)
+		var color:=Color(entry.color)
+		c.draw_circle(head,51,color.darkened(.47),true,-1,true)
+		c.draw_circle(head-Vector2(0,3),49,color,true,-1,true)
+		c.draw_arc(head-Vector2(0,3),46,-2.61,-1.47,20,Color("ffffff96"),4,true)
+		c.sprite("portraits",i,head,102)
+		var a:=p+Vector2(54,-75)
 		if selected:
-			c.pill(p,Vector2(244,192),Color.TRANSPARENT,26,Interface.GOLD,4)
-			var a:=p+Vector2(85,-62)
 			c.draw_circle(a,18,Interface.TEAL,true,-1,true)
 			Glyph.draw(c,"check",a,18)
-		var feet:=p+Vector2(0,16)
-		c.shadow(feet,67)
-		c.costume_view.paint(c,feet,roundi(c.clock*60)+i*13,i,1.0,1.10,Ink.WHITE if owned else Color("c2d5ee"))
-		c.txt(entry.name,p+Vector2(0,39),25,Ink.MILK)
-		if not owned:c.icon("lock",p+Vector2(-88,-63),32)
+		elif not owned:c.icon("lock",a,32)
+		c.txt(entry.name,p+Vector2(0,35),24,Ink.MILK,true,0,Ink.NAVY,140)
 		var label:="Équipé" if selected else ("Équiper" if owned else "%d %s"%[entry.need,Atlas.MEASURES[entry.what]])
-		c.txt(label,p+Vector2(0,69),20,Ink.HONEY if selected else (Ink.MINT if owned else Interface.MUTED),false)
+		c.txt(label,p+Vector2(0,69),18,Ink.HONEY if selected else (Ink.MINT if owned else Interface.MUTED),false,0,Ink.NAVY,141)
 	if c.notice_for<=0:
-		c.txt("Choisis un costume débloqué pour le porter.",c.center+Vector2(0,312),18,Ink.WHITE,false,5)
+		c.txt("Fais glisser Chochodile pour le tourner. La flèche ronde change sa pose.",c.center+Vector2(0,312),19,Ink.WHITE,false,5)
 
 static func statistics(c: Interface) -> void:
 	c.sky()
@@ -326,19 +343,22 @@ static func credits(c: Interface) -> void:
 static func epilogue(c: Interface) -> void:
 	c.sky()
 	var p:=c.center
+	var ready:=c.scene and c.scene.place=="epilogue"
 	c.glow(p,568,Color("ffe67861"))
 	for i in 10:
 		var angle:=i*TAU/10-PI/2+c.clock*0.026
 		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)
 		var b:=p+Vector2(cos(angle+TAU/10)*484,sin(angle+TAU/10)*265)
 		c.draw_line(a,b,Color("ffefb59a"),3.2,true)
+	if ready:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
 	for i in 10:
 		var angle:=i*TAU/10-PI/2+c.clock*0.026
 		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)
+		if ready:a+=Vector2(0,32)
 		c.glow(a,68,Ink.HONEY)
-		c.sprite("treasures",10+i,a,76)
+		c.sprite("treasures",10+i,a,50 if ready else 76)
 	c.costume_view.state="win"
-	c.costume_view.paint(c,p-Vector2(0,47),int(c.clock*60),c.journal.costume,1.0,1.6)
+	if not ready:c.costume_view.paint(c,p-Vector2(0,47),int(c.clock*60),c.journal.costume,1.0,1.6)
 	c.txt("La constellation renaît !",p+Vector2(0,9),48,Ink.MILK,true,8)
 	c.txt("Dix sceaux brillent dans le ciel. Merci, Chochodile !",p+Vector2(0,71),24,Ink.WHITE,false,5)
 	c.button("home",p+Vector2(0,161),312,68,"Menu principal",Interface.GOLD,"home",true,26)

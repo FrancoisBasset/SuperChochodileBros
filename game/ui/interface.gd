@@ -46,6 +46,13 @@ var switch_alpha := 0.0
 var loading_name := ""
 var paused_from := false
 var costume_view := Animator.new()
+var fitting:=0
+var fitting_start:=0.0
+var fitting_pose:=0
+var fitting_angle:=0.0
+var grabbing:={}
+var fitting_at:Vector2:
+	get:return center+Vector2(-355,56)
 var guided := false
 var preview_only := false
 var expert := false
@@ -82,6 +89,7 @@ func show_screen(target: String) -> void:
 	notice_for=0
 	holding.clear()
 	sliding.clear()
+	grabbing.clear()
 	focus=""
 	default_focus=""
 	hover=""
@@ -116,6 +124,16 @@ func finger(id: int,p: Vector2,down: bool,drag := false) -> bool:
 	if down and not drag and screen=="victory" and screen_time<CELEBRATE+0.22:
 		screen_time=CELEBRATE+0.23
 		return true
+	if screen=="collection" and page==0:
+		if grabbing.has(id):
+			if not down:grabbing.erase(id)
+			else:
+				fitting_angle=wrapf(fitting_angle+(p.x-float(grabbing[id]))*.017,-PI,PI)
+				grabbing[id]=p.x
+			return true
+		if down and not drag and Rect2(fitting_at-Vector2(198,199),Vector2(396,325)).has_point(p):
+			grabbing[id]=p.x
+			return true
 	if drag:
 		if id == -1:
 			hover=hit(p)
@@ -223,6 +241,14 @@ func navigate(key: String) -> void:
 			best=distance
 			found=name
 	focus=found
+	if focus.begins_with("suit/"):
+		preview_outfit(focus.get_slice("/",1).to_int())
+
+func preview_outfit(id:int)->void:
+	if id!=fitting:
+		fitting=id
+		fitting_angle=0
+		fitting_start=clock
 
 func register(name: String,b: Rect2,main := false) -> bool:
 	hits[name]=b
