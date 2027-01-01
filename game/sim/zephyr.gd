@@ -96,7 +96,7 @@ static func check(index:int,at:Rect2,g:Tour)->void:
 	var clear:=at.size.y*.5-29
 	if absf(d)>clear:
 		if not h.twirl:
-			h.hurt(Vector2(at.get_center().x,at.position.y if d<0 else at.end.y),g.events,g.stage)
+			h.hurt(Vector2(at.get_center().x,at.position.y if d<0 else at.end.y),g.events,g.stage,"archway")
 		return
 	if absf(d)<minf(43,clear*.75) and not g.switches.has("flight#%d"%index) and not h.hit_stun and not h.twirl:
 		g.switches["flight#%d"%index]=true

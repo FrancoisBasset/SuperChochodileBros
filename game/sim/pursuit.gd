@@ -110,7 +110,7 @@ func check(g:Tour)->void:
 	slope=lerpf(slope,clampf((last.y-nose.y)*.048,-.38,.38),.17)
 	var delta:=h.center()-bite()
 	if (ate_support or delta.length_squared()<RADIUS*RADIUS) and not h.invul and not h.dash:
-		h.hurt(bite(),g.events,g.stage)
+		h.hurt(bite(),g.events,g.stage,"hunt")
 		# The snout tosses the rider forward for another shot at a landing.
 		# Keep the normal damage, shield and recovery window.
 		if h.hp>0 and not h.ground and h.hit_stun and not h.sliding:

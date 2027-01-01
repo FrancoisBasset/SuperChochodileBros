@@ -110,7 +110,7 @@ func terrain(env:Dictionary,h:Runner)->void:
 
 func contact(h:Runner,previous:Vector2,stage:Terrain,events:Array)->void:
 	if not kind or h.hp<=0:return
-	if lava.has_area() and h.pos.y>lava.position.y+2:h.hurt(Vector2(h.pos.x-50,center.y),events,stage)
+	if lava.has_area() and h.pos.y>lava.position.y+2:h.hurt(Vector2(h.pos.x-50,center.y),events,stage,"lava")
 	var distance:=absf(h.center().x-at.x)
 	if distance>64:return
 	match kind:

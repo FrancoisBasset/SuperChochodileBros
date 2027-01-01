@@ -633,7 +633,7 @@ func _roll()->void:
 		var body:=hero.body()
 		var nearest:=point.clamp(body.position,body.end)
 		if point.distance_squared_to(nearest)<pow(radius-4.0,2):
-			hero.hurt(point,events,stage)
+			hero.hurt(point,events,stage,"boulder")
 		for s:Platform in stage.surfaces(point.x):
 			if s.kind in ["crate","glass","amber"] and s.enabled and point.clamp(s.rect.position,s.rect.end).distance_to(point)<radius:
 				s.smash()
@@ -683,7 +683,7 @@ func _eruption()->void:
 			events.append(["roar",hero.pos])
 		var b:=lava_rect(index)
 		if b.grow(-1.0).intersects(hero.body()):
-			hero.hurt(Vector2(hero.pos.x-24,b.position.y),events,stage)
+			hero.hurt(Vector2(hero.pos.x-24,b.position.y),events,stage,"eruption")
 		if b.position.y-hero.pos.y<216 and t%13==0:
 			events.append(["seethe",Vector2(hero.pos.x,b.position.y)])
 
@@ -703,7 +703,7 @@ func _ice()->void:
 		var center:=rect.get_center()
 		var end:=center+Vector2(0,rect.size.y/2)
 		if t-tick>=maxi(12,int(f.get("period",24))) and hero.body().intersects(rect.grow(-5)):
-			hero.hurt(center,events,stage)
+			hero.hurt(center,events,stage,"icicle")
 		if rect.position.y>=f.y+f.get("dy",248):
 			drops[index]=-1
 			events.append(["ice",end])
@@ -886,7 +886,7 @@ func _projectiles() -> void:
 						s.dead=true
 					events.append(["parry",s.pos])
 					continue
-				hero.hurt(s.pos,events,stage)
+				hero.hurt(s.pos,events,stage,"shot" if s.area==Vector2.ZERO and s.radius<29 else "blast")
 				if s.area==Vector2.ZERO:
 					s.dead = true
 			continue
@@ -1003,7 +1003,7 @@ func _projectiles() -> void:
 func _chomper(foe:Critter)->void:
 	if foe.hit:return
 	if not foe.chill:
-		if foe.rect().intersects(hero.body()):hero.hurt(foe.pos,events,stage)
+		if foe.rect().intersects(hero.body()):hero.hurt(foe.pos,events,stage,foe.kind)
 		return
 	var top:=foe.pos.y-64
 	if hero.ground or hero.vel.y<=0 or absf(hero.pos.x-foe.pos.x)>61:return
@@ -1082,7 +1082,7 @@ func _enemies() -> void:
 				hero.invul=maxi(hero.invul,9)
 				foe.ricochet=16
 				events.append(["clang",hero.center()])
-			else:hero.hurt(foe.pos,events,stage)
+			else:hero.hurt(foe.pos,events,stage,foe.kind)
 			continue
 		if hero.tumble and (hero.shell or foe.kind!="bastion"):
 			if foe.strike(2,events):defeated+=1
@@ -1099,7 +1099,7 @@ func _enemies() -> void:
 				hero.bounce(877 if control.held & Drive.JUMP else 632)
 				events.append(["bounce",hero.pos])
 		else:
-			hero.hurt(foe.pos,events,stage)
+			hero.hurt(foe.pos,events,stage,foe.kind)
 
 func _guardian() -> void:
 	if boss.aligning():return
@@ -1108,7 +1108,7 @@ func _guardian() -> void:
 			hero.bounce(620)
 			return
 	if boss.body().intersects(hero.body()) and boss.transition == 0 and boss.stagger == 0:
-		hero.hurt(boss.pos,events,stage)
+		hero.hurt(boss.pos,events,stage,"guardian")
 
 func _send(foe:Critter,dir:float,lob:bool)->void:
 	foe.send(dir,lob,events)

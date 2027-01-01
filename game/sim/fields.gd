@@ -157,12 +157,12 @@ static func hurt(stage: Terrain, data: Dictionary, player: Runner, t: int, switc
 			var radius:float=f.w*0.5
 			var contact:=Geometry2D.get_closest_points_between_segments(origin,end,Vector2(body.get_center().x,body.position.y+9),Vector2(body.get_center().x,body.end.y-9))
 			if contact[0].distance_to(contact[1])<radius+10:
-				player.hurt(contact[0],events,stage)
+				player.hurt(contact[0],events,stage,f.type)
 			continue
 		if f.type in ["saw","meteor"]:
 			if b.get_center().distance_to(body.get_center()) > b.size.x*0.46+17:
 				continue
-		player.hurt(b.get_center(), events, stage)
+		player.hurt(b.get_center(), events, stage,f.type)
 
 ## The boulder centre follows the ramp before dropping into a final pit.
 static func stone(f:Dictionary,age:int)->Vector2:

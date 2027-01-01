@@ -533,6 +533,21 @@ func pose(h: Runner,state: String,t: int,outfit: int,world: int,age: int,flash:=
 			offset=-17
 			lift=13.86
 			press=0.79
+		"tired":
+			# Catch a breath, look up and brace for the next run.
+			var rise:=smoothstep(.0,.52,1.0-cos(t*.031))
+			yaw=.63+.08*sin(t*.022)
+			closed=rise<.7
+			lean=.48-.39*rise+.026*w
+			neck=-.21-.051*w
+			nod=-.08+.029*z
+			arm=[-1.42+.75*rise,-1.34+.56*rise]
+			spread=.41
+			bend=.16-.21*rise
+			leg=[-.23,-.27]
+			tilt=.57-.53*rise
+			press=.91+.094*rise
+			jaw=.13+.082*cos(t*.118)
 		"hurt":
 			yaw=0.7
 			lean=-0.24

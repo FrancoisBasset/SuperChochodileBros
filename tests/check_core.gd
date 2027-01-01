@@ -411,12 +411,18 @@ func test_damage() -> void:
 	var g:=Tour.new(data)
 	g.step(0,0)
 	check(g.hero.hp==3 and has_event(g,"hurt"),"hazard damage")
+	check(g.hero.last_contact=="spikes","name the obstacle")
+	g.hero.hp=0
+	g.hero.hurt(g.start,g.events,g.stage,"shot")
+	check(Outcome.hint(g).contains("pointes"),"invulnerability preserves reason")
+	g.hero.hp=3
 	play(g,60)
 	check(g.hero.hp==3,"invulnerable after hit")
 	g=Tour.new(data)
 	g.hero.shield=40
 	g.step(0,0)
 	check(g.hero.hp==Runner.MAX_HP and not g.hero.shield,"shield")
+	check(g.hero.last_contact=="","deflected contact excluded")
 	var field:={"type":"laser","x":66,"y":458,"w":120,"h":30,"period":100}
 	check(not Fields.active(field,15) and Fields.warning(field,51) and Fields.active(field,76),"hazard warning")
 	var data2:=base()

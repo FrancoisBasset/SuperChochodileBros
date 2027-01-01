@@ -77,6 +77,7 @@ var spring := 0
 var boost := 0
 var momentum:=0.0
 var hits := 0
+var last_contact:=""
 var invul := 0
 var hit_stun := 0
 var hp := MAX_HP
@@ -138,6 +139,7 @@ func arrive(where:Vector2,terrain:Terrain)->void:
 	invul=maxi(36,invul)
 
 func spawn(where: Vector2, terrain: Terrain) -> void:
+	last_contact=""
 	pos = where
 	vel = Vector2.ZERO
 	ground = terrain.on_surface(where)
@@ -787,7 +789,7 @@ func land(s: Platform, events: Array) -> void:
 		bounce(1075.0)
 		events.append(["spring",pos])
 
-func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
+func hurt(from: Vector2, events: Array, terrain: Terrain, source:="foe") -> void:
 	if invul > 0 or twirl:
 		return
 	if shield > 0:
@@ -795,6 +797,7 @@ func hurt(from: Vector2, events: Array, terrain: Terrain) -> void:
 		invul = 65
 		events.append(["shield",center()])
 		return
+	last_contact=source
 	hp -= 1
 	planet=-1
 	repel=19

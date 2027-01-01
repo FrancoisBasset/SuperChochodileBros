@@ -19,8 +19,8 @@ func _draw() -> void:
 		"epilogue": Cabinet.epilogue(self)
 		"play": HUD.play(self)
 		"pause": HUD.pause(self)
-		"victory": HUD.victory(self)
-		"lost": HUD.lost(self)
+		"victory": Outcome.victory(self)
+		"lost": Outcome.lost(self)
 	screen_top()
 
 func _prologue() -> void:

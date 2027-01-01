@@ -3,7 +3,7 @@ extends Diorama
 
 ## Native title, menu, map and costume previews share one scene and one
 ## camera. Released before gameplay so the two never compete for memory.
-const SCREENS:=["title","menu","levels","worlds","intro","collection","epilogue","stats"]
+const SCREENS:=["title","menu","levels","worlds","intro","collection","epilogue","stats","victory","lost"]
 const SHAPE:=[
 	[10,-12,20,-21,8,7,-24,24,-14,19],[-9,24,-9,14,-13,-2,32,1,18,-16],
 	[16,-13,-18,13,28,8,-11,-19,18,-12],[21,11,-22,4,14,-8,10,26,-32,7],
@@ -104,6 +104,7 @@ func update(c:Interface)->void:
 		place_island(world,island,.993,.301*sin(time*.95),LOOT)
 	elif place=="epilogue":
 		_finale(c)
+	elif place in ["victory","lost"]:_plinth(c)
 	for i in range(active,before):
 		pieces[i].visible=false
 		pieces[i].mesh=null
@@ -433,3 +434,25 @@ func _finale(c:Interface)->void:
 		var p:=c.center+Vector2(cos(a)*494,sin(a)*244)
 		var size0:=.47+.045*sin(i+time*1.8)
 		place_island(i,p,size0,.38*cos(.81*time+i),LOOT)
+
+func _plinth(c:Interface)->void:
+	var win:=place=="victory"
+	var t:=maxf(0.0,c.screen_time-(Interface.CELEBRATE if win else 0.0))
+	var at:=c.center+Vector2(-296,99)
+	var angle:=-.14+.2*sin(t*1.6)
+	var enter:=smoothstep(0,.29,t)
+	var size_actor:=(2.76 if win else 2.98)*(1.0+.12*sin(PI*enter))
+	var base:=Transform3D(Basis(Vector3.RIGHT,.072).scaled(Vector3(2.98,1.22,2.52)),project(at.x,at.y+18,200))
+	spawn(logo.meshes["bank%d"%world],LOOT).transform=base
+	spawn(logo.meshes.journey if win else logo.meshes.start,METAL).transform=base
+	seat.visible=c.journal.prefs.model
+	model.ground=deck
+	model.vel=Vector2.ZERO
+	model.face=1.0
+	lead.pose(model,"win" if win else "tired",int(60*t),c.journal.costume,world,int(60*t))
+	seat.transform=Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*size_actor),project(at.x,at.y,507))
+	if not win or sparse:return
+	for i in 5:
+		var theta:=t*1.77+i*TAU/5.0
+		var point:=at+Vector2(184*cos(theta),-57+87*sin(theta)+10*cos(2.01*t+i))
+		_piece("shard" if i%2 else "coin",point.x,point.y,347+207*sin(theta),Vector3.ONE*.85,LOOT,Vector3(-ANGLE,t*3.1+i,.1*sin(theta)))
