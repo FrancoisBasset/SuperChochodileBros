@@ -83,8 +83,6 @@ func gantry()->void:
 		plate(127*s,-89,67,37,29,34,ROOT)
 		plate(127*s,-89,88,18,21,25,SUN)
 	for j in 7:spire(Vector3((j-3)*34,81,0),101+43*sin(j*3.74),-0.18*(j-3),FRESH if j%2 else LILAC)
-	begin("cable")
-	block(0,0,0,1761,11,16,3,INK)
 
 func grotto()->void:
 	begin("gallery")

@@ -580,21 +580,6 @@ func _parallax()->void:
 	var delta:float=o.y-current.start.y+view.y*0.67
 	var top:=view.y*0.71-0.123*view.y*tanh(delta/461.0)
 	if not arena:vistas.draw(self,top)
-	var x0:=o.x*0.38
-	var gap:=1223
-	for i in range(floori(x0/gap)-1,ceili((x0+view.x)/gap)+1):
-		var x:=i*gap+posmod(seed_id*383+134,1027)-x0
-		var id:=posmod(i+seed_id,5)
-		var y:=top+54*sin(i+seed_id*2.15)+28
-		if x<-345 or x>view.x+340:continue
-		if vistas.course:continue
-		if world==7 and not arena:
-			_piece("cog",x,top-136,-1221,Vector3.ONE*1.59,DISTANCE,Vector3(-ANGLE,0,time*0.58))
-			_piece("cog",x+154,top-23,-1218,Vector3.ONE*1.01,DISTANCE,Vector3(-ANGLE,0,-time*0.86))
-		elif world in [1,2,3,4,5,8] and not arena:
-			var perch:=maxf(view.y*0.9,y+149)
-			_piece("ridge",x,perch+10,-1030,Vector3.ONE*1.14,DISTANCE)
-			_piece("grove%d"%(id%2),x,perch+4,-840,Vector3.ONE*0.83,DISTANCE)
 	if sparse or arena or world not in [0,1,5,6]:return
 	var x1:=o.x*0.54
 	var span:=291.0

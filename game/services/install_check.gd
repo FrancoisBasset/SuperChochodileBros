@@ -8,6 +8,18 @@ const TILES := {
 	"garden_0":15, "garden_1":15, "guardians_a":6, "guardians_b":6,
 	"islands":10, "mechanisms":16, "platforms":10, "treasures":25
 }
+const VIEWS:=[
+	"hamlet sluice paddles orchids apiary orchard passage cascade rivulet",
+	"outpost temple mask canyon banyan fruit cascade rivulet",
+	"citadel scarab pyramids sandstone oasis souk cadran dial",
+	"prisms stalactites lift_bridge cabin gallery mushrooms ore beacon bead",
+	"wreck sunken jelly tendrils nautilus manta flipper forest pharos",
+	"group ski tower wire gondola icefalls chateau snowcat hostel",
+	"spire gateway dirigible propeller ark kite sakura billow lyre",
+	"belfry minute hour locomotive coal smoke sawtooth pump blockhead piston_pair tracks",
+	"caldera plume slag totem hearth bellows hammer fortress crags calm cascade rivulet",
+	"eclipse sheath station meteor cruiser comet void_hall astrolabe iris shards"
+]
 var checks:=0
 var problems:=0
 var atlas_count:=0
@@ -69,6 +81,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 					if prefix=="face" and w==7 and n==1:continue
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key==region:
+			for view in VIEWS[w].split(" "):verify(lib.meshes.has(view),"landmark "+view)
 			verify(lib.meshes.has("cliff") and lib.meshes.has("ridge"),"hills "+region)
 			for n in 3:
 				for s in [-1,1]:

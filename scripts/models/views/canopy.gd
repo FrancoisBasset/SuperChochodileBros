@@ -115,7 +115,7 @@ func idol()->void:
 		block(s*166,153,81,44,44,14,6,FERN,PI/4)
 		for j in 2:
 			block((19+j*44)*s,111,139,28,44,21,5,MILK)
-			block(s*88,69,142,38,34,19,8,LINEN)
+		block(s*88,69,142,38,34,19,8,LINEN)
 	block(0,163,156,58,87,56,18,ANCIENT)
 	block(0,287,0,372,45,282,13,JADE)
 	for j in 7:
