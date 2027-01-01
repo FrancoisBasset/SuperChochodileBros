@@ -111,6 +111,26 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 				var p:=center+Vector2(i*w*0.34,6)
 				c.line_strip([p+Vector2(-7,1),p-Vector2(0,6),p+Vector2(7,1)],Ink.MILK,3.8)
 			continue
+		if s.kind=="sunbud":
+			var tint:=Color("d97cff") if s.phase else Color("ffc83c")
+			var center:=Vector2(x,y+19)
+			if not volume:c.pill(center,Vector2(w if s.enabled else 63,43),tint,18,Ink.DARK,4)
+			if not s.enabled:
+				var at:=center+Vector2(0,5.3*sin(c.clock*3.4+s.id))
+				c.draw_dashed_line(Vector2(x-w*.5,y),Vector2(x+w*.5,y),Color(tint,.86),3.7,10)
+				c.glow(at,83,Color(tint,.55))
+				c.draw_circle(at,23,Color("601e57") if s.phase else Color("7c242b"),true,-1,true)
+				c.draw_arc(at,23,0,TAU,33,tint,3,true)
+				c.icon("fire",at,42 if s.phase else 35)
+				if s.phase:
+					for side in [-1,1]:c.starlet(at+Vector2(19*side,-16),9,Ink.WHITE,c.clock*.48)
+			else:
+				var ratio:=clampf(float(s.heat)/s.period,0.0,1.0)
+				var at:=center+Vector2(0,37)
+				c.pill(at,Vector2(78,10),Ink.DARK,5)
+				var bar:=maxf(2,ratio*73)
+				c.pill(at,Vector2(bar,6),Color("ff733e") if s.warning else (Ink.HONEY if s.heat>s.period else Ink.MINT),3)
+			continue
 		if s.kind=="prism":
 			var next_color:=Color("d478ff") if s.phase%2 else Color("32fff1")
 			var center:=Vector2(x,y+21)

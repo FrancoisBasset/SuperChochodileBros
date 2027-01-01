@@ -2,7 +2,7 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
@@ -96,6 +96,8 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						errors.append("Plateforme inconnue " + obj.type)
 					if obj.type=="slope" and (absf(obj.get("dy",0))>0.72*obj.w or not obj.get("dy",0)):
 						errors.append("Pente manquante ou trop raide")
+					if obj.type=="sunbud" and (obj.w<124 or obj.w>291 or not (obj.get("phase",0)==0 or obj.get("phase",0)==1) or obj.get("period",210)<51 or obj.get("period",210)>720):
+						errors.append("Fleur de feu • largeur 124 à 291, période 51 à 720, phase 0 ou 1")
 					if obj.type=="pulley":
 						var line:String=obj.get("link","")
 						if line.strip_edges().is_empty() or "+" in line:

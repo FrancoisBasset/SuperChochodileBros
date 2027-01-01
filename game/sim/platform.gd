@@ -23,6 +23,8 @@ var used:=false
 var bump:=0
 var direction:=1.0
 var unlocked:=-100
+var heat:=0
+var unfurl:=0.0
 
 func _init(data: Dictionary, index: int) -> void:
 	id = index
@@ -39,7 +41,8 @@ func _init(data: Dictionary, index: int) -> void:
 	phase = int(data.get("phase",0))
 	link = data.get("link","")
 	speed = float(data.get("speed",135))
-	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart","prism","floe","basalt"]
+	dynamic = kind in ["move","raft","gate","bridge","sand","crumble","pulse","cloud","wheel","lift","recoil","cart","prism","floe","basalt","sunbud"]
+	if kind=="sunbud":enabled=false
 
 func top(x:float)->float:
 	if not rise:return rect.position.y
@@ -55,6 +58,11 @@ func tick(t: int, switches: Dictionary) -> void:
 		enabled = false
 		return
 	match kind:
+		"sunbud":
+			heat=maxi(0,heat-1)
+			unfurl=move_toward(unfurl,1.0 if heat>0 else 0.0,.13)
+			enabled=heat>0 and unfurl>.64
+			warning=1.0-smoothstep(0,clampf(period*.33,21,48),heat) if enabled else 0.0
 		"prism":
 			enabled=switches.has(link)==bool(phase%2)
 		"wheel":
@@ -126,6 +134,28 @@ func tick(t: int, switches: Dictionary) -> void:
 					warning = 0
 					rect = original
 	delta = rect.position - prev
+
+func bud()->Vector2:
+	return rect.position+Vector2(rect.size.x*.5,19)
+
+## Opening does not reset while the player stands on the petals. Feed
+## the plant again during its orange warning, or double the time with
+## a charged shot. Lavender buds only open when the flame is charged.
+func kindle(flame:Shot,t:int,events:Array)->void:
+	if heat>0 and warning<=0:return
+	if phase==1 and flame.power<=1:
+		if trigger<0 or t-trigger>60:
+			events.append(["resist",bud()])
+			trigger=t
+		flame.dead=true
+		return
+	if not used:events.append(["bloom",bud()])
+	else:events.append(["feed",bud()])
+	used=true
+	heat=period*(2 if flame.power>1 else 1)
+	trigger=t
+	warning=0.0
+	flame.dead=true
 
 func touch(t: int) -> void:
 	if trigger < 0 and kind in ["sand","crumble","cloud","recoil","cart","floe","basalt"]:

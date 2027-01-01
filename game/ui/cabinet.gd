@@ -51,6 +51,13 @@ const MANUAL := [
 		["Lob","Plonge ou utilise Feu chargé","Le Roulon franchit un mur"],
 		["Tambour ailé","Prends appui sur son dos","Plonge pour un rebond géant"]
 	]],
+	["Floraison","Fleurs et poulies",[
+		["Bourgeon rouge","Utilise Feu face à la fleur","Saute sur les pétales ouverts"],
+		["Bourgeon mauve","Maintiens Feu puis relâche","Le tir chargé double la durée"],
+		["Dernières secondes","La fleur tremble et se ferme","Rallume-la avec un tir"],
+		["Lotus","Laisse la fleur t’attraper","Saut te lance dans la direction indiquée"],
+		["Poulie","Reste sur un plateau ou plonge","L’autre côté monte en même temps"]
+	]],
 	["Reflets","Lianes, cristal et glace",[
 		["Liane mobile","Saute pour la saisir en vol","Repars au sommet de l’arc"],
 		["Lâcher la liane","Bas pour te laisser tomber","Évite de plonger trop tôt"],
@@ -78,6 +85,13 @@ const MANUAL := [
 		["Gagner du temps","Une vie donne deux secondes","Même avec 50 pièces"],
 		["Perdre du temps","Un coup coûte une seconde","Sans dégâts interdit les coups"],
 		["Records distincts","Une victoire ouvre la suite","La collection reste en aventure"]
+	]],
+	["Reliques","Les sanctuaires",[
+		["Portail violet","Action pour entrer ou sortir","Chaque côté offre une sortie"],
+		["Lucioles","Touche-les dans l’ordre","Suis le numéro en turquoise"],
+		["Gardes","Bats tous les gardes de la salle","Surveille ceux qui ripostent"],
+		["Mécanismes","Relie les orbes et les socles","Suis les numéros sur les runes"],
+		["Relique libérée","Récupère-la avant de repartir","La vie dorée est aussi accessible"]
 	]],
 	["Record","Courir contre son fantôme",[
 		["Faire une trace","Termine le niveau sans mourir","Pars du début du niveau"],

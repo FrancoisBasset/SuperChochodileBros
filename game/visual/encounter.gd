@@ -402,4 +402,3 @@ func arena(c:Ink,o:Vector2,extent:Vector2,eco:bool)->void:
 		var ray:=point+spell*(45+151*pulse)
 		c.triangle(point+arc*9,point-arc*9,ray,Color(ambient,intensity*0.33))
 		if b.transition:c.sprite("treasures",10+j,ray,44,Color(1,1,1,pulse))
-

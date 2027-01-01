@@ -12,6 +12,7 @@ func _init() -> void:
 	test_advanced()
 	test_roll()
 	test_lotus()
+	test_sunbuds()
 	test_counterweight()
 	test_terrain()
 	test_tunnel_clearance()
@@ -1459,3 +1460,35 @@ func test_sanctuaries()->void:
 	g._use(socket)
 	g.transport(g.start)
 	check(g.hero.carrying=="outside" and g.taken.has(orb) and g.taken.has(socket),"mechanism keeps deposited orb")
+
+func test_sunbuds()->void:
+	var d:=base()
+	d.surfaces+=[
+		{"type":"sunbud","x":304,"y":398,"w":193,"h":60,"period":126,"phase":0},
+		{"type":"sunbud","x":548,"y":315,"w":147,"h":60,"period":93,"phase":1}]
+	var g:=Tour.new(d)
+	var one:=g.stage.buds[0]
+	var two:=g.stage.buds[1]
+	var at:=Vector2(one.bud().x,one.rect.position.y)
+	check(not one.enabled and g.stage.on_surface(at)==null,"cannot walk on a closed bud")
+	g.step(0,Drive.FIRE)
+	play(g,34)
+	check(one.enabled and not two.heat and g.stage.on_surface(at)==one,"small flame opens normal flower")
+	g.hero.arrive(at,g.stage)
+	g.step(0,Drive.FIRE)
+	play(g,23)
+	check(not two.heat and not g.shots and g.message_time>0,"violet flower needs a charged flame")
+	play(g,Runner.CHARGE_TICKS+1,0,Drive.FIRE)
+	play(g,25)
+	check(two.enabled and two.heat>two.period,"charged flowers hold twice as long")
+	play(g,one.heat-14)
+	check(one.warning>.51 and one.enabled and g.hero.ground==one,"petal warning")
+	play(g,15)
+	check(not one.enabled and not g.hero.ground and g.hero.vel.y>0,"closed flower releases the runner")
+	var peak:=g.peak
+	g.hero.arrive(g.start,g.stage)
+	g.step(0,Drive.FIRE)
+	play(g,31)
+	check(one.enabled and g.peak==peak,"flower reopens without repeat combo")
+	d.surfaces[1].phase=2
+	check(not Route.validate(d,false).is_empty(),"unknown flower colour")

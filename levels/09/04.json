@@ -55,10 +55,10 @@
     {"type": "gate", "x": 21282, "y": -358, "w": 46, "h": 553, "link": "Q+R"},
     {"type": "land", "x": 21602, "y": 195, "w": 424, "h": 404},
     {"type": "land", "x": 22026, "y": 195, "w": 465, "h": 404},
-    {"type": "ledge", "x": 22574, "y": 118, "w": 191, "h": 60},
-    {"type": "ledge", "x": 22868, "y": 39, "w": 162, "h": 60},
-    {"type": "land", "x": 23109, "y": -35, "w": 242, "h": 404},
-    {"type": "land", "x": 23351, "y": -35, "w": 378, "h": 404},
+    {"type": "sunbud", "x": 22718, "y": 96, "w": 165, "h": 67, "period": 164, "phase": 0},
+    {"type": "sunbud", "x": 23183, "y": 27, "w": 139, "h": 67, "period": 113, "phase": 1},
+    {"type": "land", "x": 24395, "y": -35, "w": 270, "h": 404},
+    {"type": "land", "x": 24665, "y": -35, "w": 378, "h": 404},
     {"type": "basalt", "x": 617, "y": 487, "w": 175, "h": 59, "period": 36, "speed": 1270},
     {"type": "basalt", "x": 1273, "y": 115, "w": 175, "h": 59, "period": 29, "speed": 1427},
     {"type": "ledge", "x": 1843, "y": -462, "w": 167, "h": 44},
@@ -79,7 +79,9 @@
     {"type": "crumble", "x": 14461, "y": -5688, "w": 124, "h": 50},
     {"type": "ledge", "x": 14754, "y": -5742, "w": 144, "h": 50},
     {"type": "ledge", "x": 15151, "y": -5913, "w": 136, "h": 50},
-    {"type": "ledge", "x": 15404, "y": -5814, "w": 483, "h": 69}
+    {"type": "ledge", "x": 15404, "y": -5814, "w": 483, "h": 69},
+    {"type": "sunbud", "x": 23643, "y": -48, "w": 130, "h": 67, "period": 107, "phase": 1},
+    {"type": "sunbud", "x": 24021, "y": 16, "w": 157, "h": 67, "period": 154, "phase": 0}
   ],
   "fields": [
     {"type": "jet", "x": 4532, "y": 388, "w": 117, "h": 112, "period": 188, "phase": 0},
@@ -107,7 +109,8 @@
     {"type": "tide", "x": 14256, "y": -5468, "w": 378, "h": 303, "dy": 68, "phase": 150, "period": 245},
     {"type": "tide", "x": 14528, "y": -5564, "w": 409, "h": 303, "dy": 68, "phase": 200, "period": 245},
     {"type": "tide", "x": 14841, "y": -5618, "w": 489, "h": 303, "dy": 68, "phase": 250, "period": 245},
-    {"type": "sanctuary", "x": 13013, "y": -6740, "w": 2874, "h": 1496, "period": 601, "text": "Le puits de soufre", "link": "Cœur"}
+    {"type": "sanctuary", "x": 13013, "y": -6740, "w": 2874, "h": 1496, "period": 601, "text": "Le puits de soufre", "link": "Cœur"},
+    {"type": "chain", "x": 23486, "y": 172, "w": 26, "h": 26, "travel": 145, "period": 185, "phase": 51, "speed": -1}
   ],
   "items": [
     {"type": "coin", "x": 443, "y": 376},
@@ -231,15 +234,15 @@
     {"type": "coin", "x": 22121, "y": 23},
     {"type": "coin", "x": 22180, "y": 23},
     {"type": "coin", "x": 22239, "y": 103},
-    {"type": "coin", "x": 22645, "y": 71},
-    {"type": "coin", "x": 22693, "y": 71},
-    {"type": "shard", "x": 22949, "y": -6},
-    {"type": "coin", "x": 23206, "y": -82},
-    {"type": "coin", "x": 23254, "y": -82},
-    {"type": "coin", "x": 23405, "y": -81},
-    {"type": "coin", "x": 23455, "y": -113},
-    {"type": "coin", "x": 23505, "y": -113},
-    {"type": "coin", "x": 23555, "y": -81},
+    {"type": "coin", "x": 22776, "y": 52},
+    {"type": "coin", "x": 22824, "y": 52},
+    {"type": "shard", "x": 23708, "y": -90},
+    {"type": "coin", "x": 24487, "y": -82},
+    {"type": "coin", "x": 24545, "y": -82},
+    {"type": "coin", "x": 24719, "y": -81},
+    {"type": "coin", "x": 24769, "y": -113},
+    {"type": "coin", "x": 24819, "y": -113},
+    {"type": "coin", "x": 24869, "y": -81},
     {"type": "beacon", "x": 310, "y": 462, "text": "Laisse la première pierre te lancer. Rejoins la suivante avec la ruée.", "value": 105},
     {"type": "coin", "x": 820, "y": 146},
     {"type": "coin", "x": 859, "y": 80},
@@ -270,13 +273,15 @@
     {"type": "wisp", "x": 14239, "y": -5633, "link": "Cœur", "value": 3},
     {"type": "wisp", "x": 14523, "y": -5729, "link": "Cœur", "value": 4},
     {"type": "wisp", "x": 14826, "y": -5783, "link": "Cœur", "value": 5},
-    {"type": "wisp", "x": 15219, "y": -5954, "link": "Cœur", "value": 6}
+    {"type": "wisp", "x": 15219, "y": -5954, "link": "Cœur", "value": 6},
+    {"type": "coin", "x": 23252, "y": -18},
+    {"type": "coin", "x": 24099, "y": -29}
   ],
   "enemies": [
     {"type": "sniper", "x": 2855, "y": -125, "travel": 120, "skin": 1},
     {"type": "orbit", "x": 11137, "y": 107, "travel": 78, "skin": 1}
   ],
-  "goal": {"x": 23639, "y": -35},
-  "par": 152,
+  "goal": {"x": 24953, "y": -35},
+  "par": 159,
   "legacy_rev": 1
 }

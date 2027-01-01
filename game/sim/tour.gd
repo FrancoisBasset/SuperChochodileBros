@@ -373,7 +373,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh","dispel","bloom":
 				add+=1
 	if add:
 		combo+=add
@@ -401,6 +401,14 @@ func _breathe(p: Vector2, d: float,charged:bool) -> void:
 			if diff.x*d > 0 and absf(diff.y)<130 and diff.length()<best:
 				v = diff.normalized()*692
 				best = diff.length()
+		if best==315.0:
+			best=470.0 if not charged else 630.0
+			for bud in stage.buds:
+				if bud.heat>0 and bud.warning<=0:continue
+				var diff:=bud.bud()-p
+				if diff.x*d>31 and absf(diff.y)<171 and diff.length()<best:
+					v=diff.normalized()*692
+					best=diff.length()
 	if control.held & Drive.UP and not hero.climbing:
 		v=Vector2(d*491,-497)
 	if hero.planet>=0:v=v.rotated(hero.angle)
@@ -816,6 +824,13 @@ func _projectiles() -> void:
 				break
 		if s.dead:continue
 		for panel: Platform in stage.surfaces(s.pos.x):
+			if panel.kind=="sunbud":
+				if panel.bud().distance_squared_to(s.pos)<pow(34+s.radius,2):
+					panel.kindle(s,t,events)
+					if s.dead:
+						if not panel.heat:say("Maintiens Feu puis relâche pour ouvrir la fleur mauve.",87)
+						break
+				continue
 			if not panel.solid or not panel.enabled or not s.hits(panel.rect):
 				continue
 			if panel.kind=="amber" and s.power>1:

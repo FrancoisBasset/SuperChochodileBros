@@ -9,18 +9,18 @@
   },
   {
     "name": "Les tournesols voyageurs",
-    "par": 70,
+    "par": 73,
     "hint": "Une traînée de pièces indique souvent la courbe d’un saut.",
-    "length": 13309,
+    "length": 13495,
     "coins": 75,
     "shards": 4
   },
   {
     "name": "Le verger suspendu",
-    "par": 90,
+    "par": 95,
     "hint": "Passe par les branches pour éviter les créatures des sous-bois.",
-    "length": 15763,
-    "coins": 82,
+    "length": 16273,
+    "coins": 83,
     "shards": 5
   },
   {
@@ -33,17 +33,17 @@
   },
   {
     "name": "Le tunnel des taupes",
-    "par": 95,
+    "par": 100,
     "hint": "Au sol, appuie sur Bas pour filer sous les racines.",
-    "length": 15242,
-    "coins": 83,
+    "length": 15821,
+    "coins": 84,
     "shards": 6
   },
   {
     "name": "Les pierres à carillon",
-    "par": 116,
+    "par": 119,
     "hint": "Active les leviers près des portes, puis suis les notes dorées.",
-    "length": 17032,
+    "length": 17370,
     "coins": 89,
     "shards": 8
   },
@@ -145,10 +145,10 @@
   },
   {
     "name": "La cime écarlate",
-    "par": 179,
+    "par": 186,
     "hint": "Monte par les arbres, puis descends en suivant les éclats bleus.",
-    "length": 26072,
-    "coins": 163,
+    "length": 27021,
+    "coins": 165,
     "shards": 8
   },
   {
@@ -169,10 +169,10 @@
   },
   {
     "name": "Les portes de grès",
-    "par": 135,
+    "par": 140,
     "hint": "Une rune allumée révèle l’ordre des suivantes.",
-    "length": 22881,
-    "coins": 112,
+    "length": 23564,
+    "coins": 113,
     "shards": 8
   },
   {
@@ -257,10 +257,10 @@
   },
   {
     "name": "Le puits de quartz",
-    "par": 169,
+    "par": 176,
     "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
-    "length": 24388,
-    "coins": 129,
+    "length": 25533,
+    "coins": 131,
     "shards": 12
   },
   {
@@ -345,10 +345,10 @@
   },
   {
     "name": "Le palais des bulles",
-    "par": 139,
+    "par": 144,
     "hint": "Le courant ascendant te pousse vers les coupoles hautes.",
-    "length": 20592,
-    "coins": 124,
+    "length": 21320,
+    "coins": 125,
     "shards": 10
   },
   {
@@ -497,10 +497,10 @@
   },
   {
     "name": "L’escalier du levant",
-    "par": 110,
+    "par": 119,
     "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
-    "length": 18923,
-    "coins": 84,
+    "length": 20519,
+    "coins": 87,
     "shards": 7
   },
   {
@@ -665,10 +665,10 @@
   },
   {
     "name": "La forge du soleil",
-    "par": 152,
+    "par": 159,
     "hint": "Allume les fourneaux puis écrase les plaques de la forge.",
-    "length": 23639,
-    "coins": 117,
+    "length": 24953,
+    "coins": 119,
     "shards": 5
   },
   {

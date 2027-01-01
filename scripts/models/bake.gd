@@ -32,6 +32,9 @@ func _init()->void:
 		common.meshes["flag%d"%i]=marker.flag(bool(i))
 	var flower:=Corolla.new()
 	common.meshes.calyx=flower.calyx()
+	for j in 2:
+		common.meshes["pistil%d"%j]=flower.pistil(bool(j))
+		common.meshes["bract%d"%j]=flower.bract(bool(j))
 	common.meshes.pointer=flower.pointer()
 	for j in 3:common.meshes["petals%d"%j]=flower.petals(j)
 	var wards:=Altars.new()

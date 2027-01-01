@@ -5,6 +5,7 @@ extends RefCounted
 ## along X bounds the per-tick work even on the longest routes.
 const CELL := 480
 var balances:Array[Balance]=[]
+var buds:Array[Platform]=[]
 var all: Array[Platform] = []
 var moving: Array[Platform] = []
 var _cells := {}
@@ -34,6 +35,7 @@ func _init(level: Dictionary) -> void:
 	for o in level.surfaces:
 		var s := Platform.new(o,all.size())
 		all.append(s)
+		if s.kind=="sunbud":buds.append(s)
 		if s.kind=="pulley":
 			if pairs.has(s.link):balances.append(Balance.new(pairs[s.link],s))
 			else:pairs[s.link]=s

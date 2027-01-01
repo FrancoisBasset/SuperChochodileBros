@@ -386,7 +386,7 @@ func _platforms()->void:
 	_rigging()
 	var centers:={}
 	for s in current.all:
-		if s.broken or s.kind=="land" or (not s.enabled and s.kind!="gate"):continue
+		if s.broken or s.kind=="land" or (not s.enabled and s.kind not in ["gate","sunbud"]):continue
 		var x:=s.rect.position.x-o.x
 		var y:=s.rect.position.y-o.y
 		var width:=s.rect.size.x
@@ -419,6 +419,15 @@ func _platforms()->void:
 				_piece("axle",pivot.x,pivot.y,13,Vector3.ONE,LOOT,Vector3(-ANGLE,0,-segment.angle()))
 			_piece("spoke",pivot.x,pivot.y,-23,Vector3(segment.length()/120,1,1),LOOT,Vector3(-ANGLE,0,-segment.angle()))
 		if x+width<-40 or x>view.x+40 or y+s.rect.size.y<-135 or y>view.y+40:continue
+		if s.kind=="sunbud":
+			var cx:=x+width*.5
+			var cy:=y+19+(0.0 if s.enabled else 5.3*sin(time*3.4+s.id))
+			var tilt:=(1.34+.078*cos(time*2.7+s.id))*(1-s.unfurl)+.14*s.warning*sin(37*time)
+			var n:=width/196
+			_piece("pistil%d"%int(s.enabled),cx,cy,147,Vector3.ONE,LOOT,Vector3(-ANGLE,0.12*sin(time*3.6),0.048*sin(time*6)))
+			for side:int in [-1,1]:
+				_piece("bract%d"%s.phase,cx+side*9,cy,128,Vector3(n,1,1),LOOT,Vector3(0,0.0 if side>0 else PI,tilt))
+			continue
 		if s.kind in ["amber","wall","cache"]:
 			var height:=s.rect.size.y
 			var unit:=128.0 if s.kind=="wall" else 64.0
@@ -614,4 +623,3 @@ func _parallax()->void:
 		var y:=maxf(view.y*0.99,top+215+84*sin(i+seed_id))
 		var s:=1.52+sin(i*3.47+seed_id)*0.27
 		_piece("bush%d"%posmod(i,2),x,y,-551,Vector3.ONE*s,DISTANCE)
-

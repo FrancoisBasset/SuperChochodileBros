@@ -77,6 +77,17 @@ func update() -> void:
 	horizontal = _aim(dx)
 	buttons = Drive.FIRE if h.attack<=1 and not (game.control.held & Drive.FIRE) else 0
 	match action:
+		"garden":
+			var bloom:=game.stage.all[int(target.bud)]
+			buttons=0
+			if bloom.enabled and bloom.heat>target.get("need",77):
+				next()
+			else:
+				if h.face<0:horizontal=1
+				elif dx<7:horizontal=0
+				if bloom.phase or target.get("charged",false):
+					if h.charge<Runner.CHARGE_TICKS or h.face<0:buttons=Drive.FIRE
+				elif not (game.control.held & Drive.FIRE):buttons=Drive.FIRE
 		"light":
 			buttons=0
 			if game.switches.has(target.channel):next()
@@ -499,7 +510,7 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 			var center:=from.rect.get_center().x
 			var pivot:=from.original.get_center().x
 			var height:=from.rect.position.y-at.y
-			if center<pivot+0.33*from.motion.x or height>47 or absf(h.pos.x-center)>from.rect.size.x*0.48:
+			if center<pivot+float(mark.get("approach",0.33))*from.motion.x or height>47 or absf(h.pos.x-center)>from.rect.size.x*0.48:
 				horizontal=_aim(center-h.pos.x)
 				return
 			edge=from.rect.end.x-51
