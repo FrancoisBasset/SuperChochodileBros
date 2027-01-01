@@ -16,6 +16,7 @@ var out:=""
 var scene_size:Vector2
 var visited:={}
 var start:int
+var passages:={}
 
 func _init() -> void:
 	call_deferred("_start")
@@ -30,6 +31,9 @@ func _start() -> void:
 		DirAccess.make_dir_recursive_absolute(out)
 		args.remove_at(loc+1)
 		args.remove_at(loc)
+	if args.has("--azure"):
+		args.erase("--azure")
+		passages=Route.load_file("res://tests/azure.json")
 	var sweep:=args.has("--sweep")
 	args.erase("--sweep")
 	if args.has("--touch"):
@@ -82,7 +86,9 @@ func open_stage(id:int) -> CampaignPilot:
 	menu.show_screen("play")
 	menu.world=g.world
 	menu.index=id
-	return CampaignPilot.new(g,plans[str(id)])
+	var markers:Array=plans[str(id)]
+	if passages.has(str(id)):markers=markers.slice(0,-1)+passages[str(id)]
+	return CampaignPilot.new(g,markers)
 
 func step(pilot:CampaignPilot) -> void:
 	pilot.update()
@@ -98,7 +104,11 @@ func take(id:int,mark:String,delay:int,label:String) -> void:
 	var g:=pilot.game
 	var ready:=false
 	while g.state==Tour.State.PLAY and not pilot.error and pilot.idx<pilot.plan.size() and g.time<30000:
-		if mark=="at":
+		if mark=="azu":
+			if g.in_room() and g.sanctuary.age>=delay:
+				ready=true
+				break
+		elif mark=="at":
 			if g.hero.pos.x>=delay and not g.in_room():
 				ready=true
 				break

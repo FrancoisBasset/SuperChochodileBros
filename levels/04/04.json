@@ -68,7 +68,16 @@
     {"type": "crumble", "x": 18790, "y": 568, "w": 158, "h": 48},
     {"type": "gate", "x": 19320, "y": 156, "w": 54, "h": 685, "link": "P34"},
     {"type": "ledge", "x": 13713, "y": -231, "w": 175, "h": 43, "link": "marina"},
-    {"type": "ledge", "x": 14140, "y": 266, "w": 161, "h": 43, "link": "marina"}
+    {"type": "ledge", "x": 14140, "y": 266, "w": 161, "h": 43, "link": "marina"},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "wheel", "x": 2079, "y": -7172, "w": 132, "h": 43, "link": "azur", "value": 1, "dx": 36, "dy": 56, "period": 234},
+    {"type": "crumble", "x": 2492, "y": -7249, "w": 173, "h": 43, "link": "azur", "value": 2},
+    {"type": "move", "x": 2911, "y": -7322, "w": 155, "h": 43, "link": "azur", "value": 3, "dy": 77, "period": 204},
+    {"type": "wheel", "x": 3237, "y": -7363, "w": 129, "h": 43, "link": "azur", "value": 4, "dx": 29, "dy": 64, "period": 173, "speed": -1},
+    {"type": "wheel", "x": 3537, "y": -7445, "w": 133, "h": 43, "link": "azur", "value": 5, "dx": 21, "dy": 88, "period": 271},
+    {"type": "move", "x": 3897, "y": -7377, "w": 161, "h": 43, "link": "azur", "value": 6, "dx": 31, "dy": 73, "period": 188},
+    {"type": "ledge", "x": 4210, "y": -7517, "w": 118, "h": 43, "link": "azur", "value": 7},
+    {"type": "ledge", "x": 4370, "y": -7636, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "gravity", "x": 1838, "y": -360, "w": 839, "h": 1170, "force": 0.56},
@@ -82,7 +91,9 @@
     {"type": "saw", "x": 12953, "y": 453, "w": 68, "h": 68, "dy": 76, "period": 154, "phase": 0},
     {"type": "saw", "x": 13267, "y": 453, "w": 68, "h": 68, "dy": 76, "period": 173, "phase": 34},
     {"type": "saw", "x": 13581, "y": 453, "w": 68, "h": 68, "dy": 76, "period": 192, "phase": 68},
-    {"type": "saw", "x": 13895, "y": 453, "w": 68, "h": 68, "dy": 76, "period": 211, "phase": 102}
+    {"type": "saw", "x": 13895, "y": 453, "w": 68, "h": 68, "dy": 76, "period": 211, "phase": 102},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3180, "h": 2120, "text": "La faille de verre", "link": "azur", "period": 889, "value": 37, "to_x": 4565, "to_y": -7709},
+    {"type": "chain", "x": 2676, "y": -7140, "w": 26, "h": 26, "travel": 114, "period": 126, "phase": 0, "speed": 1}
   ],
   "items": [
     {"type": "coin", "x": 467, "y": 262},
@@ -237,7 +248,9 @@
     {"type": "coin", "x": 13430, "y": -35},
     {"type": "bubble", "x": 13429, "y": 70, "value": 876},
     {"type": "coin", "x": 13665, "y": -35},
-    {"type": "coin", "x": 13691, "y": -107}
+    {"type": "coin", "x": 13691, "y": -107},
+    {"type": "warp", "x": 25352, "y": 807, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 25352, "to_y": 850}
   ],
   "enemies": [
     {"type": "guard", "x": 3124, "y": 405, "travel": 86, "skin": 2},

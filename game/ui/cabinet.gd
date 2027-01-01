@@ -149,6 +149,13 @@ const MANUAL := [
 		["Record","Chaque essai a son propre score","Les collections se complètent"],
 		["Carnet de voyage","Choisis un monde et un niveau","Retrouve sa carte en un geste"]
 	]],
+	["Azur","Les sorties secrètes",[
+		["Sur la carte","Repère le nom Passage azur","Il y en a un dans chaque monde"],
+		["Dans le parcours","Prends les trois étoiles en une fois","Cherche des ailes près de l’arrivée"],
+		["Entrée","Utilise Action sous l’arche bleue","En mode Aventure uniquement"],
+		["Balises","Pose les pieds sur chaque numéro","Atteins l’arche avant la fin du temps"],
+		["Récompense","3 200 points et un raccourci","Le chemin principal reste ouvert"]
+	]],
 	["Constellation","Progression et sauvegarde",[
 		["Drapeau vert","Reviens ici après une chute","Sauvegarde sur l’appareil"],
 		["Étoiles et reliques","Termine le niveau pour valider","Rejoue pour compléter"],

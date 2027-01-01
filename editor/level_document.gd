@@ -50,7 +50,7 @@ func reset(data:Dictionary,file:String) -> void:
 func _safe(candidate:Dictionary) -> bool:
 	var errors:=Route.validate(candidate,false)
 	for message in errors:
-		if message.begins_with("Sanctuaire incomplet") or message.begins_with("Numérote les lucioles") or message.begins_with("Luciole hors") or message.begins_with("Associe deux plateaux") or message.begins_with("Les deux plateaux") or message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
+		if message.begins_with("Passage azur incomplet") or message.begins_with("Numérote les balises") or message.begins_with("Sanctuaire incomplet") or message.begins_with("Numérote les lucioles") or message.begins_with("Luciole hors") or message.begins_with("Associe deux plateaux") or message.begins_with("Les deux plateaux") or message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
 			continue
 		last_error=message
 		return false
@@ -98,6 +98,7 @@ func move(to:Vector2,align:=true) -> void:
 	dirty=true
 
 func add(group:String,kind:String,at:Vector2) -> void:
+	last_error=""
 	if not SETS.has(group) or kind not in SETS[group]:return
 	var p:=snap_point(at)
 	var data:={"type":kind,"x":roundi(p.x),"y":roundi(p.y)}
@@ -175,6 +176,22 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				"archway":
 					data.w=52
 					data.h=223
+				"shortcut":
+					if int(level.id)%10>7:
+						last_error="Il faut deux niveaux après le départ du passage dans le même monde."
+						return
+					for spec:Dictionary in level.fields:
+						if spec.type in ["sanctuary","shortcut"]:
+							last_error="Ce niveau possède déjà une salle annexe."
+							return
+					data.w=1800
+					data.h=1610
+					data.text="Passage azur"
+					data.link="Azur"
+					data.period=475
+					data.value=mini(level.id+3,level.id-int(level.id)%10+9)
+					data.to_x=data.x+1630
+					data.to_y=data.y+880
 				"sanctuary":
 					data.w=1830
 					data.h=1100
@@ -319,6 +336,7 @@ func add(group:String,kind:String,at:Vector2) -> void:
 				data.period=182
 			if kind=="roller":data.travel=24
 	remember()
+	if group=="fields" and kind=="shortcut":_create_course(data)
 	if group=="surfaces" and kind=="pulley":
 		var right:=data.duplicate()
 		right.x+=345
@@ -326,6 +344,21 @@ func add(group:String,kind:String,at:Vector2) -> void:
 		level[group].append(right)
 	level[group].append(data)
 	select(group,level[group].size()-1)
+
+func _create_course(spec:Dictionary)->void:
+	var x:int=spec.x
+	var y:int=spec.y
+	var gate:Dictionary=level.goal
+	level.surfaces.append_array([
+		{"type":"ledge","x":x+1,"y":y+1060,"w":303,"h":51},
+		{"type":"ledge","x":x+505,"y":y+996,"w":158,"h":48,"link":spec.link,"value":1},
+		{"type":"crumble","x":x+940,"y":y+845,"w":151,"h":48,"link":spec.link,"value":2},
+		{"type":"ledge","x":x+1348,"y":y+953,"w":442,"h":51}
+	])
+	level.items.append_array([
+		{"type":"warp","x":gate.x-200,"y":gate.y-43,"to_x":x+168,"to_y":y+1060,"link":spec.link},
+		{"type":"warp","x":x+86,"y":y+1017,"to_x":gate.x-200,"to_y":gate.y}
+	])
 
 func _balance_id()->String:
 	var occupied:={}

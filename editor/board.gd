@@ -7,6 +7,7 @@ signal selection_changed
 signal modified
 signal coordinates(position:Vector2,zoom:float)
 signal placed
+signal rejected(message:String)
 const PALETTE:={"surfaces":Color("64ffe3"),"fields":Color("fd9264"),"items":Color("ffe16c"),"enemies":Color("ff809e")}
 var ink:=Ink.new()
 var before_select:Callable
@@ -134,6 +135,10 @@ func _gui_input(event:InputEvent) -> void:
 					return
 				if insert_group:
 					doc.add(insert_group,insert_kind,at)
+					if doc.last_error:
+						rejected.emit(doc.last_error)
+						accept_event()
+						return
 					layers[insert_group]=true
 					if not event.shift_pressed:insert_group=""
 					placed.emit()
@@ -175,7 +180,11 @@ func _paint() -> void:
 					ink.draw_circle(center,8/zoom,Ink.NAVY)
 		landscape.draw(ink,camera,view,game)
 	if layers.fields:objects.draw_fields(ink,camera,view,false)
-	if layers.items:objects.draw_objects(ink,camera,view)
+	if layers.items:
+		if game.sanctuary and game.sanctuary.run:
+			game.sanctuary.inside=game.sanctuary.bounds.intersects(visible_rect)
+			game.stars=7
+		objects.draw_objects(ink,camera,view)
 	if layers.enemies:actors.inhabitants(ink,camera,view)
 	actors.guardian(ink,camera)
 	if layers.fields:objects.draw_fields(ink,camera,view,true)
@@ -201,6 +210,9 @@ func _paint() -> void:
 				if o.has("link") or o.type=="beacon":
 					var label:String=o.get("link","i")
 					if o.type=="beacon":label="i"
+					if key=="surfaces" and game.sanctuary and game.sanctuary.run and i in game.sanctuary.run.pads:
+						label+=" "+str(int(o.value))
+					if o.type=="shortcut":label+=" › "+Atlas.label(o.value)
 					ink.txt(label,box.position+Vector2(9,-12)/zoom,maxi(10,roundi(15/zoom)),PALETTE[key],true,roundi(4/zoom))
 			if o.has("to_x") and o.has("to_y"):
 				ink.draw_dashed_line(Route.point(o)-camera,Vector2(o.to_x,o.to_y)-camera,Color("d9a1ff"),2/zoom,9/zoom)

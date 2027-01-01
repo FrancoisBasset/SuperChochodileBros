@@ -83,6 +83,7 @@ static func victory(c:Interface)->void:
 	c.card(at,size,Color("341c4af4") if g.blaze else Interface.PLATE)
 	var title:="Aube retrouvée !" if final else ("Sceau retrouvé !" if boss else "Niveau réussi !")
 	if g.blaze:title="Brasier maîtrisé !"
+	if g.shortcut>=0:title="Sortie secrète !"
 	c.txt(title,at-Vector2(0,155),53,Ink.MILK,true,6,Ink.NAVY,565)
 	if g.blaze:
 		c.icon("fire",at-Vector2(168,72),91)
@@ -123,10 +124,12 @@ static func victory(c:Interface)->void:
 	if g.blaze:text=("Record   •   " if faster or higher else "")+"%d / 100 Brasiers"%c.journal.stats.trials
 	if c.new_costume>=0:text="Costume débloqué   •   "+Atlas.COSTUMES[c.new_costume].name
 	if c.new_ribbon>=0:text="Tenue et traînée débloquées !" if c.new_costume>=0 else "Traînée débloquée   •   "+Atlas.RIBBONS[c.new_ribbon].name
+	if g.shortcut>=0:text="Passage azur   •   "+Atlas.label(g.shortcut)+"   •   +3 200 pts"
 	if c.preview_only:text="Essai terminé • progression inchangée"
 	_stamp(c,p+Vector2(-296,169),text,Ink.MINT)
 	var next_label:="Épilogue" if final else ("Monde suivant" if boss else "Suivant")
 	if final and g.blaze:next_label="Carte"
+	if g.shortcut>=0:next_label="Vers le "+Atlas.label(g.shortcut)
 	if c.preview_only:next_label="Retour atelier"
 	c.button("map",p+Vector2(-317,263),222,65,"Atelier" if c.preview_only else "Carte",Interface.SKY_BLUE,"compass",false,26)
 	c.button("retry",p+Vector2(-49,263),253,65,"Rejouer",Interface.SURF,"reload",false,27)

@@ -188,8 +188,13 @@ static func _sanctuary(c:Interface,p:Vector2)->void:
 		var field:=p+Vector2(0,35)
 		c.pill(field,Vector2(max_width+6,10),Ink.DARK,5)
 		c.pill(field-Vector2((1-ratio)*max_width*0.5,0),Vector2(max_width*ratio,5),tint,3)
-	if not hall.solved and hall.progress<hall.wisps.size() and c.field:
-		var target:=Route.point(c.game.data.items[hall.wisps[hall.progress]])-c.field.camera.offset
+	if not hall.solved and (hall.run or hall.progress<hall.wisps.size()) and c.field:
+		var target:=hall.prize
+		if hall.run:
+			if hall.done<hall.total:
+				target=c.game.stage.all[hall.run.pads[hall.done]].rect.get_center()
+		else:target=Route.point(c.game.data.items[hall.wisps[hall.progress]])
+		target-=c.field.camera.offset
 		var frame:=c.safe.grow_individual(-38,-114,-38,-53)
 		if frame.has_point(target):return
 		# Keep the compass clear of the thumbs, including on the left-handed layout.
@@ -201,7 +206,8 @@ static func _sanctuary(c:Interface,p:Vector2)->void:
 		var tip:=at+heading_to*(32+sin(c.clock*7)*4)
 		var side:=heading_to.orthogonal()*7
 		c.draw_colored_polygon(PackedVector2Array([tip+heading_to*8,tip-heading_to*6+side,tip-heading_to*6-side]),Ink.MINT)
-		c.txt(str(hall.progress+1),at,22,Ink.MINT)
+		if hall.progress<hall.total:c.txt(str(hall.progress+1),at,22,Ink.MINT)
+		else:c.icon("star",at,31)
 
 static func _advice(c:Interface,boss:bool)->void:
 	var g:=c.game

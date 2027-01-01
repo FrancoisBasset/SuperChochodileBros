@@ -74,7 +74,18 @@
     {"type": "ledge", "x": 21334, "y": -1456, "w": 153, "h": 43, "link": "marina", "phase": 2},
     {"type": "ledge", "x": 21891, "y": -1884, "w": 165, "h": 43, "link": "marina"},
     {"type": "cloud", "x": 22287, "y": -1047, "w": 163, "h": 43},
-    {"type": "gate", "x": 25812, "y": -119, "w": 49, "h": 499, "link": "Pavois"}
+    {"type": "gate", "x": 25812, "y": -119, "w": 49, "h": 499, "link": "Pavois"},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "move", "x": 2414, "y": -7276, "w": 145, "h": 43, "link": "azur", "value": 1, "dy": 56, "period": 175},
+    {"type": "ledge", "x": 2965, "y": -7366, "w": 163, "h": 43, "link": "azur", "value": 2},
+    {"type": "wheel", "x": 3362, "y": -7447, "w": 141, "h": 43, "link": "azur", "value": 3, "dx": 36, "dy": 54, "period": 227},
+    {"type": "crumble", "x": 3672, "y": -7623, "w": 154, "h": 43, "link": "azur", "value": 4},
+    {"type": "crumble", "x": 3936, "y": -7835, "w": 110, "h": 43, "link": "azur", "value": 5},
+    {"type": "crumble", "x": 3595, "y": -7991, "w": 147, "h": 43, "link": "azur", "value": 6},
+    {"type": "ledge", "x": 3905, "y": -8152, "w": 145, "h": 43, "link": "azur", "value": 7},
+    {"type": "wheel", "x": 4318, "y": -8219, "w": 128, "h": 43, "link": "azur", "value": 8, "dx": 24, "dy": 47, "period": 195},
+    {"type": "cloud", "x": 4727, "y": -8329, "w": 126, "h": 43, "link": "azur", "value": 9},
+    {"type": "ledge", "x": 5180, "y": -8189, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "gravity", "x": 2286, "y": -360, "w": 2149, "h": 1170, "force": 0.56},
@@ -88,7 +99,11 @@
     {"type": "spark", "x": 1237, "y": -450, "w": 39, "h": 906},
     {"type": "planet", "x": 11136, "y": 245, "w": 184, "h": 184, "speed": 371},
     {"type": "planet", "x": 11721, "y": 96, "w": 260, "h": 260, "speed": 345},
-    {"type": "spark", "x": 11615, "y": -239, "w": 39, "h": 605}
+    {"type": "spark", "x": 11615, "y": -239, "w": 39, "h": 605},
+    {"type": "shortcut", "x": 1500, "y": -9371, "w": 3990, "h": 2761, "text": "L’orbite égarée", "link": "azur", "period": 1262, "value": 97, "to_x": 5375, "to_y": -8262},
+    {"type": "gravity", "x": 1744, "y": -8521, "w": 1361, "h": 1864, "force": 0.55},
+    {"type": "chain", "x": 2903, "y": -7178, "w": 26, "h": 26, "travel": 127, "period": 162, "phase": 0, "speed": 1},
+    {"type": "chain", "x": 4197, "y": -7877, "w": 26, "h": 26, "travel": 129, "period": 248, "phase": 0, "speed": 1}
   ],
   "items": [
     {"type": "coin", "x": 471, "y": 333},
@@ -280,7 +295,9 @@
     {"type": "coin", "x": 21680, "y": -1692},
     {"type": "coin", "x": 21725, "y": -1779},
     {"type": "coin", "x": 21796, "y": -1866},
-    {"type": "coin", "x": 21859, "y": -1946}
+    {"type": "coin", "x": 21859, "y": -1946},
+    {"type": "warp", "x": 26486, "y": 28, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 26486, "to_y": 71}
   ],
   "enemies": [
     {"type": "walk", "x": 9459, "y": 338, "travel": 43, "skin": 0},

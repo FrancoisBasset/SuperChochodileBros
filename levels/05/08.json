@@ -75,7 +75,18 @@
     {"type": "land", "x": 17258, "y": -87, "w": 305, "h": 404},
     {"type": "ledge", "x": 13640, "y": -1264, "w": 162, "h": 43, "link": "marina"},
     {"type": "crumble", "x": 13971, "y": -1345, "w": 175, "h": 43},
-    {"type": "cloud", "x": 14405, "y": -673, "w": 187, "h": 43}
+    {"type": "cloud", "x": 14405, "y": -673, "w": 187, "h": 43},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "ledge", "x": 1983, "y": -7123, "w": 141, "h": 43, "link": "azur", "value": 1},
+    {"type": "ledge", "x": 2321, "y": -6969, "w": 141, "h": 43, "link": "azur", "value": 2},
+    {"type": "ledge", "x": 2659, "y": -7217, "w": 141, "h": 43, "link": "azur", "value": 3},
+    {"type": "ledge", "x": 2993, "y": -7421, "w": 141, "h": 43, "link": "azur", "value": 4},
+    {"type": "ledge", "x": 3287, "y": -7195, "w": 141, "h": 43, "link": "azur", "value": 5},
+    {"type": "ledge", "x": 3593, "y": -6999, "w": 141, "h": 43, "link": "azur", "value": 6},
+    {"type": "stone", "x": 2219, "y": -7325, "w": 74, "h": 148},
+    {"type": "stone", "x": 2850, "y": -7070, "w": 55, "h": 369},
+    {"type": "stone", "x": 3423, "y": -7530, "w": 75, "h": 136},
+    {"type": "ledge", "x": 3800, "y": -7185, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "vine", "x": 2125, "y": 76, "w": 93, "h": 450},
@@ -90,7 +101,12 @@
     {"type": "swing", "x": 816, "y": 24, "w": 50, "h": 362, "period": 193, "travel": 47, "phase": 47},
     {"type": "spark", "x": 1290, "y": 447, "w": 27, "h": 317},
     {"type": "spikes", "x": 11596, "y": 202, "w": 92, "h": 33},
-    {"type": "current", "x": 16217, "y": -123, "w": 1081, "h": 380, "force": 108}
+    {"type": "current", "x": 16217, "y": -123, "w": 1081, "h": 380, "force": 108},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 2610, "h": 2120, "text": "À contre-courant", "link": "azur", "period": 810, "value": 49, "to_x": 3995, "to_y": -7258},
+    {"type": "lagoon", "x": 1766, "y": -7651, "w": 2094, "h": 973, "force": -51},
+    {"type": "bubbles", "x": 3693, "y": -7409, "w": 109, "h": 593, "force": 507},
+    {"type": "thorn", "x": 2219, "y": -7356, "w": 73, "h": 32},
+    {"type": "thorn", "x": 2850, "y": -7100, "w": 55, "h": 32}
   ],
   "items": [
     {"type": "coin", "x": 368, "y": 387},
@@ -244,7 +260,9 @@
     {"type": "coin", "x": 13893, "y": -1426},
     {"type": "coin", "x": 13949, "y": -1461},
     {"type": "coin", "x": 13996, "y": -1521},
-    {"type": "coin", "x": 14047, "y": -1553}
+    {"type": "coin", "x": 14047, "y": -1553},
+    {"type": "warp", "x": 25362, "y": -540, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 25362, "to_y": -497}
   ],
   "enemies": [
     {"type": "guard", "x": 4136, "y": 160, "travel": 86, "skin": 2},

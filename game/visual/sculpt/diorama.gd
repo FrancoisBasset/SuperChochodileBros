@@ -685,6 +685,10 @@ func _spoils(g:Tour)->void:
 		if key=="wisp" and g.in_room():
 			Cloister.wisp(self,item,g.sanctuary)
 			continue
+		if key=="warp" and g.sanctuary and g.sanctuary.run and not g.in_room() and item.get("link","")==g.sanctuary.channel:
+			if not g.hidden(item) and region.has_point(Route.point(item)):
+				Cloister.gate(self,Route.point(item)-o-Vector2(0,19),.84,true)
+			continue
 		if key in ["star","portal","warp","checkpoint","sign"] and not g.taken.has(i):
 			var p:=Route.point(item)-o
 			if p.x< -106 or p.x>view.x+96 or p.y< -70 or p.y>view.y+159:continue

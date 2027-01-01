@@ -8,6 +8,7 @@ const TINT:=["183645","173859","4e204a","42205e","0b3156","222572","44447e","462
 static func backdrop(c:Ink,o:Vector2,v:Vector2,g:Tour,eco:bool)->void:
 	var hall:=g.sanctuary
 	var tint:=Color(TINT[g.world])
+	if hall.run:tint=tint.lerp(Color("014974"),.59)
 	var gold:=Color("ffbe6c") if hall.wardens else Color("83fffd")
 	var light:=tint.lerp(gold,.31)
 	var tone:=Color(tint.darkened(.22),.93)
@@ -38,6 +39,20 @@ static func gallery(d:Diorama,room:Sanctuary)->void:
 	var y:=d.view.y*0.32-(d.o.y+d.view.y*0.61-room.start.y)*0.44
 	var west:=dx*.52
 	var span:=523
+	if room.run:_race(d,room)
+	else:_cloister(d,room,west,y,span)
+	for side:int in [-1,1]:
+		var edge:float=(room.bounds.position.x if side<0 else room.bounds.end.x)-d.o.x
+		if edge> -110 and edge<d.view.x+110:
+			var rate:=d.o.y-room.start.y
+			for i in range(floori(rate/360)-1,ceili((rate+d.view.y)/360)+1):
+				d._piece("tablet",edge+side*59,i*360-rate,-106,Vector3.ONE,Diorama.METAL)
+	if room.solved or room.run:return
+	var p:=room.prize-d.o
+	if p.x<d.view.x+75 and p.x> -75:
+		d._piece("seal",p.x,p.y,247,Vector3.ONE*0.94,Diorama.LOOT,Vector3(-Diorama.ANGLE,0,d.time*.67))
+
+static func _cloister(d:Diorama,room:Sanctuary,west:float,y:float,span:float)->void:
 	for j in range(floori(west/span)-1,ceili((west+d.view.x)/span)+1):
 		var x:=float(j*span-west)
 		var rot:=Vector3(-Diorama.ANGLE,0,0)
@@ -55,17 +70,37 @@ static func gallery(d:Diorama,room:Sanctuary)->void:
 		d._piece("arcade",x,y+21,-1090,Vector3.ONE*1.09,Diorama.MIDDLE,rot)
 		if j%2 and not d.sparse:
 			var swing:=0.078*sin(d.time*1.32+j)
-			d._piece("pendant",x+329*swing,y+41,-711,Vector3.ONE,Diorama.FOLIAGE,Vector3(-Diorama.ANGLE,0,swing))
-	for side:int in [-1,1]:
-		var edge:float=(room.bounds.position.x if side<0 else room.bounds.end.x)-d.o.x
-		if edge> -110 and edge<d.view.x+110:
-			var rate:=d.o.y-room.start.y
-			for i in range(floori(rate/360)-1,ceili((rate+d.view.y)/360)+1):
-				d._piece("tablet",edge+side*59,i*360-rate,-106,Vector3.ONE,Diorama.METAL)
-	if room.solved:return
-	var p:=room.prize-d.o
-	if p.x<d.view.x+75 and p.x> -75:
-		d._piece("seal",p.x,p.y,247,Vector3.ONE*0.94,Diorama.LOOT,Vector3(-Diorama.ANGLE,0,d.time*.67))
+			d._piece("lamp",x+329*swing,y+41,-711,Vector3.ONE,Diorama.FOLIAGE,Vector3(-Diorama.ANGLE,0,swing))
+
+static func _race(d:Diorama,room:Sanctuary)->void:
+	var dx:=(d.o.x-room.bounds.position.x)*.59
+	var dy:=(d.o.y+d.view.y*.59-room.start.y)*.47
+	var window:=Rect2(Vector2.ZERO,d.view).grow(161)
+	for i in range(floori(dx/706)-1,ceili((dx+d.view.x)/706)+1):
+		var x:=i*706.0-dx
+		var y:=d.view.y*.56-fposmod(dy-i*675.0+533,1066)+533
+		for j in range(-1,2):
+			var yy:=y+j*1066
+			if yy< -496 or yy>d.view.y+496:continue
+			var spin:=d.time*.13*(1 if i%2 else -1)
+			d._piece("azur_bank",x,yy,-1251,Vector3.ONE*1.41,Diorama.DISTANCE,Vector3(-Diorama.ANGLE,0,spin))
+			if not d.sparse:
+				var yaw:=sin(i+d.time*.53)*.39
+				d._piece("voyager",x,yy+sin(i+d.time*1.35)*61,-1155,Vector3.ONE,Diorama.DISTANCE,Vector3(-Diorama.ANGLE,yaw,.12*sin(d.time)))
+	for i in room.run.pads.size():
+		var s:=d.current.all[room.run.pads[i]]
+		var p:=Vector2(s.rect.get_center().x,s.rect.position.y)-d.o
+		if window.has_point(p) and s.enabled:
+			d._piece("azure_pad",p.x,p.y,78,Vector3(minf(1.,s.rect.size.x/111.),1.,1.),Diorama.LOOT if i<=room.done else Diorama.MIDDLE)
+	var target:=room.prize-d.o
+	if window.has_point(target):gate(d,target,1.0,room.done==room.total)
+
+static func gate(d:Diorama,p:Vector2,s:float,active:bool)->void:
+	var mat:=Diorama.LOOT if active else Diorama.MIDDLE
+	d._piece("meridian",p.x,p.y,125,Vector3.ONE*s,mat,Vector3(-Diorama.ANGLE,0,0))
+	if active:
+		d._piece("azimuth",p.x,p.y,187,Vector3.ONE*s*(1.0+.11*sin(d.time*3)),Diorama.LOOT,Vector3(-Diorama.ANGLE,0,d.time*.91))
+	else:d._piece("seal",p.x,p.y,199,Vector3.ONE*.88*s,Diorama.LOOT,Vector3(-Diorama.ANGLE,0,d.time*.56))
 
 static func wisp(d:Diorama,f:Dictionary,hall:Sanctuary)->void:
 	var index:=int(f.value)-1

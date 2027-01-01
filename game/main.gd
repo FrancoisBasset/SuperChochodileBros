@@ -457,6 +457,7 @@ func _command(action:String) -> void:
 		"retry":_start(adventure.id,false,false)
 		"next":
 			if ui.preview_only:_to_map()
+			elif adventure.shortcut>=0:_start(adventure.shortcut)
 			elif adventure.id==99:
 				if ui.expert:_to_map()
 				else:_show("epilogue")

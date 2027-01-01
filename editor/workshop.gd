@@ -103,6 +103,7 @@ func _start() -> void:
 	board.modified.connect(_modified)
 	board.coordinates.connect(_position)
 	board.placed.connect(_placed)
+	board.rejected.connect(func(message:String):_say(message,true))
 	var side:=PanelContainer.new()
 	side.custom_minimum_size=Vector2(282,360)
 	side.add_theme_stylebox_override("panel",_style(PANEL,13,12))

@@ -509,6 +509,31 @@ func update() -> void:
 				if s.kind=="cart" and s.trigger>=0 and game.t-s.trigger>=s.period-7:next()
 				if s.kind=="lift" and s.elapsed>=s.period*0.39 and s.elapsed<=s.period*0.57:next()
 			else:horizontal=_aim(dx)
+		"azure":
+			buttons=0
+			if game.in_room():
+				horizontal=0.0
+				next()
+			elif absf(dx)<40 and absf(dy)<50 and not h.warp:
+				buttons=Drive.USE
+		"trench":
+			buttons=0
+			if s==h.ground:
+				next()
+			elif dy< -6:
+				if not h.swimming:horizontal=1
+				elif h.vel.y> -91:buttons=Drive.UP|Drive.JUMP
+				elif dy< -110:buttons=Drive.UP
+			elif absf(dx)<97:buttons=Drive.DOWN
+			elif dy>75 and absf(dx)>150:buttons=Drive.DOWN
+		"emerge":
+			buttons=0
+			if ready:next()
+			elif h.swimming:
+				horizontal=1
+				buttons=Drive.UP
+				if h.vel.y> -94:buttons|=Drive.JUMP
+			elif not h.ground and h.vel.y> -94 and dy<0:buttons=Drive.JUMP
 		"end":
 			horizontal = 1
 		"boss":
@@ -635,7 +660,7 @@ func leap(mark: Dictionary, at: Vector2, deck: Platform) -> void:
 	var dx := at.x - h.pos.x
 	if launch < 0:
 		var from := h.ground
-		if from and from.kind=="wheel":
+		if from and from.kind=="wheel" and not mark.get("turn",false):
 			var center:=from.rect.get_center().x
 			var pivot:=from.original.get_center().x
 			var height:=from.rect.position.y-at.y

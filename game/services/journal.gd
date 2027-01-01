@@ -11,6 +11,7 @@ const DEFAULTS := {
 var path: String
 var levels := {}
 var trials := {}
+var passages:={}
 var prefs := DEFAULTS.duplicate()
 var checkpoint := {}
 var costume := 0
@@ -64,12 +65,13 @@ func _read(file_name: String) -> bool:
 			if not _integer(record[field]):
 				return false
 		if not _valid_times(record):return false
+		if record.has("shortcut") and (not Route.valid_exit(int(key),record.shortcut) or record.stars!=7):return false
 	if not d.get("trials",{}) is Dictionary:return false
 	for key in d.get("trials",{}):
 		if not str(key).is_valid_int() or int(key)<0 or int(key)>=100 or key!=str(int(key)):
 			return false
 		var trial:Variant=d.trials[key]
-		if not trial is Dictionary or not trial.has_all(["time","score","rev"]) or not _valid_times(trial) or trial.time<1:
+		if not trial is Dictionary or trial.has("shortcut") or not trial.has_all(["time","score","rev"]) or not _valid_times(trial) or trial.time<1:
 			return false
 	for field in ["costume","deaths","played","wins","ribbon"]:
 		if not _integer(d.get(field,0)):
@@ -135,9 +137,13 @@ static func count(mask: int) -> int:
 	return (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1)
 
 func refresh() -> void:
-	stats = {"stars":0,"secrets":0,"coins":0,"shards":0,"score":0,"seals":0,"trials":trials.size(),"peak":0}
+	passages.clear()
+	stats = {"shortcuts":0,"stars":0,"secrets":0,"coins":0,"shards":0,"score":0,"seals":0,"trials":trials.size(),"peak":0}
 	for key in levels:
 		var s: Dictionary = levels[key]
+		if s.has("shortcut"):
+			passages[int(s.shortcut)]=int(key)
+			stats.shortcuts+=1
 		stats.stars += count(int(s.stars))
 		stats.secrets += int(bool(s.secret))
 		for item in ["coins","shards","score"]:
@@ -158,13 +164,18 @@ func owns(index: int) -> bool:
 	return stats[suit.what] >= suit.need
 
 func open(id: int) -> bool:
-	return id >= 0 and id < 100 and (id==0 or levels.has(str(id-1)) or levels.has(str(id)) or trials.has(str(id-1)) or trials.has(str(id)))
+	return id >= 0 and id < 100 and (id==0 or passages.has(id) or levels.has(str(id-1)) or levels.has(str(id)) or trials.has(str(id-1)) or trials.has(str(id)))
 
 func unlocked(expert:=false) -> int:
 	var history:=trials if expert else levels
-	for i in 100:
-		if not history.has(str(i)):
-			return i
+	# Continue along discovered branches. The main road stays playable
+	# and the missing courses are suggested once the last world is won.
+	var i:=0
+	while i<100:
+		if not history.has(str(i)):return i
+		i=int(history[str(i)].get("shortcut",i+1))
+	for skipped in 100:
+		if not history.has(str(skipped)):return skipped
 	return 99
 
 func record(id:int,expert:=false) -> Dictionary:
@@ -198,6 +209,8 @@ func finish(id:int,result:Dictionary) -> Dictionary:
 		refresh()
 		save()
 		return old
+	if Route.valid_exit(id,result.get("shortcut",-1)) and result.stars==7:
+		best.shortcut=int(result.shortcut)
 	best.stars = int(best.stars) | int(result.stars)
 	best.secret = best.secret or result.secret
 	Album.combine(best,result)

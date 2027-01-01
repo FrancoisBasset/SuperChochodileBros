@@ -3,6 +3,8 @@ extends RefCounted
 
 ## A side room lives in the same level, so gems, lives and timers always
 ## have a single owner. Only the unfinished wisp sequence resets on a miss.
+var to:=-1
+var run:Azure
 var bounds:Rect2
 var name:String
 var channel:String
@@ -30,6 +32,12 @@ func _init(spec:Dictionary,data:Dictionary,actors:Array[Critter])->void:
 	name=spec.get("text","Sanctuaire")
 	channel=spec.link
 	window=int(spec.get("period",540))
+	if spec.type=="shortcut":
+		to=int(spec.value)
+		prize=Vector2(spec.to_x,spec.to_y)
+		run=Azure.new(spec,data)
+		total=run.pads.size()
+		return
 	if spec.get("requires",""):circuit=spec.requires.split("+")
 	for i in data.items.size():
 		var entry:Dictionary=data.items[i]
@@ -57,7 +65,9 @@ func relocate(g:Tour,destination:Vector2)->void:
 		cleared=0
 		sparked=0
 		solved=g.switches.has(channel)
-		if not solved:
+		if run:
+			run.begin(g,self)
+		elif not solved:
 			var intro:="Récupère les lucioles dans l’ordre."
 			if wardens:intro="Élimine les gardes de la relique."
 			if circuit:intro="Active les mécanismes de la salle."
@@ -70,6 +80,7 @@ func relocate(g:Tour,destination:Vector2)->void:
 				var item:Dictionary=g.data.items[i]
 				if item.type=="orb" and item.link==g.hero.carrying and bounds.has_point(Route.point(item)):
 					g.taken.erase(i)
+		if run:run.leave(g)
 		g.hero.carrying=held_outside
 		g.stage.left=left
 		g.stage.right=right
@@ -82,6 +93,9 @@ func tick(g:Tour)->void:
 	age+=1
 	cleared=maxi(0,cleared-1)
 	sparked=maxi(0,sparked-1)
+	if run:
+		run.tick(g,self)
+		return
 	var h:=g.hero
 	if h.pos.y>bounds.end.y or h.pos.x<bounds.position.x-1 or h.pos.x>bounds.end.x+1:
 		_retry(g)
@@ -122,6 +136,7 @@ func _retry(g:Tour)->void:
 	g.say("Réessaie ou quitte la salle par le portail.",109)
 
 func goal()->String:
+	if run:return "Sortie "+Atlas.label(to) if solved else "Balises"
 	if solved:return "Relique libérée"
 	if wisps and progress<wisps.size():return "Lucioles"
 	if wardens:return "Gardes"

@@ -14,6 +14,7 @@ func sculpt()->void:
 	windows()
 	winged()
 	seal()
+	portal()
 
 func arch()->void:
 	begin("tablet")
@@ -56,7 +57,7 @@ func arch()->void:
 		dot(4,51,8,12,25,11,PEARL,-0.27,9)
 		c.emit=0
 		frame()
-	begin("pendant")
+	begin("lamp")
 	pile(0,249,0,464,3,4,COPPER)
 	pile(0,21,0,34,8,49,OBSIDIAN)
 	pile(0,4,0,12,49,49,PEARL)
@@ -127,3 +128,54 @@ func seal()->void:
 		block(0,42,3,47,5,15,2,PEARL)
 		gem(Vector3(24,41,6),Vector3(9,11,2),Color("e481ff"),6)
 	frame()
+
+func portal()->void:
+	begin("meridian")
+	for i in 12:
+		var a:=TAU*i/12.0
+		frame(Vector3.ZERO,Vector3(0,0,a))
+		block(0,66,8,36,23,24,5,AZURE if i%2 else TEAL)
+		block(0,66,21,28,12,8,3,SEA)
+		c.emit=.72
+		block(0,56,11,34,4,9,2,MINT)
+		c.emit=0
+		if i%3==0:
+			block(0,66,23,27,27,10,5,COPPER,PI/4)
+			block(0,66,28,22,22,9,4,PEARL,PI/4)
+			gem(Vector3(0,66,37),Vector3(9,14,2),MINT)
+		else:bead(Vector3(0,67,26),4,COLD,6)
+	frame()
+	for s:int in [-1,1]:
+		for i in 4:
+			var x:=s*(101-i*6)
+			var y:=21-13*i
+			var d:=.29+.078*(4-i)
+			dot(x,y,0,42-i*7,9,11,COLD.lerp(SEA,i*.21),s*d,9)
+		block(s*56,-56,2,23,46,24,6,TEAL,s*.36)
+	block(0,-75,0,175,18,81,6,AZURE)
+	block(0,-69,0,153,16,76,6,COPPER)
+	begin("azimuth")
+	c.emit=.88
+	gem(Vector3.ZERO,Vector3(15,32,1),COLD,6)
+	gem(Vector3(0,0,5),Vector3(9,23,1),MINT,6,Vector3(0,0,PI*.5))
+	for i in 3:
+		frame(Vector3.ZERO,Vector3(0,0,TAU*i/3.0))
+		dot(0,39,0,15,4,5,COLD,-.17,8)
+		bead(Vector3(0,39,2),8,PEARL,7)
+	begin("azur_bank")
+	for j in 17:
+		frame(Vector3.ZERO,Vector3(0,0,j*TAU/17))
+		block(0,317,0,118,27,46,6,AZURE)
+		block(0,307,18,42,38,16,6,TEAL,PI/4)
+		gem(Vector3(0,307,34),Vector3(13,29,4),COLD,5)
+		block(0,344,5,126,17,42,6,COPPER)
+		if j%2==0:
+			for i in 3:bead(Vector3((i-1)*13,271-9*abs(i-1),0),6-2*abs(i-1),MINT,6)
+	begin("azure_pad")
+	for i in 3:
+		var hue:Color=[TEAL,MINT,COLD][i]
+		dot(0,2+i*4,1+i,53-8*i,4,17,hue,0,11)
+	c.emit=.65
+	for s:int in [-1,1]:
+		dot(38*s,12,0,7,10,6,SUN)
+		bead(Vector3(38*s,17,1),6,COLD)

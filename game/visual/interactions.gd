@@ -375,6 +375,7 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			var alpha:=1.0-smoothstep(0,83,edge)
 			c.pill(at,Vector2(67,50),Color(Ink.NAVY,alpha*.8),19,Color(Ink.MILK,alpha),2)
 			c.txt("»",at+Vector2(5*sin(c.clock*13),-4),49,Color(Ink.HONEY,alpha))
+	if g.in_room() and g.sanctuary.run:_azure(c,o,window)
 	var first:=g.stage.start-o
 	var last:=g.stage.goal-o
 	if not volume and window.has_point(g.stage.start):
@@ -400,6 +401,16 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			continue
 		var p:=at-o
 		var k: String = item.type
+		if k=="warp" and g.sanctuary and g.sanctuary.run and item.get("link","")==g.sanctuary.channel:
+			if g.blaze:continue
+			var cold:=g.hidden(item)
+			var label:=p-Vector2(0,119 if not cold else 66)
+			if not cold:
+				c.glow(p-Vector2(0,22),130,Color("3affee90"))
+				_portal(c,"portal",p-Vector2(0,9),i)
+			c.pill(label,Vector2(179,33),Color("0c2343df"),16,Ink.MINT,2)
+			c.txt("Passage azur" if not cold else "3 étoiles requises",label,18,Ink.MINT)
+			continue
 		var taken := g.taken.has(i)
 		if taken and k not in KEEP:
 			continue
@@ -642,3 +653,35 @@ func _airway(c:Ink,o:Vector2,f:Dictionary,index:int)->void:
 		var end:=Vector2(p.x,tip)
 		c.glow(end,48,Color("ff4a7677"))
 		if not has_volume:c.draw_line(end-Vector2(24,0),end+Vector2(24,0),Ink.RED,11)
+
+func _azure(c:Ink,o:Vector2,window:Rect2)->void:
+	var hall:=g.sanctuary
+	for i in hall.run.pads.size():
+		var deck:=g.stage.all[hall.run.pads[i]]
+		var center:=Vector2(deck.rect.get_center().x,deck.rect.position.y)
+		if not window.has_point(center):continue
+		var p:=center-o
+		if i<hall.done:
+			c.draw_arc(p+Vector2(0,17),13,0,TAU,19,Ink.NAVY,6,true)
+			c.draw_arc(p+Vector2(0,17),12,0,TAU,19,Ink.MINT,3,true)
+			Glyph.draw(c,"check",p+Vector2(0,17),19,Ink.MINT)
+			continue
+		var now:=i==hall.done
+		var color:=Ink.HONEY if now else Ink.SKY
+		var at:=p-Vector2(0,52 if now else 38)
+		if now:
+			at.y+=4*sin(c.clock*5.9)
+			c.glow(at,83,Color("48efffbb"))
+			c.triangle(at+Vector2(-9,18),at+Vector2(0,30),at+Vector2(9,18),color)
+		var r:=21 if now else 15
+		c.draw_circle(at,r,Ink.NAVY,true,-1,true)
+		c.draw_arc(at,r,0,TAU,28,color,3,true)
+		c.txt(str(i+1),at,25 if now else 20,color)
+	if window.has_point(hall.prize):
+		var p:=hall.prize-o
+		if hall.done==hall.total:
+			c.glow(p,155,Color("65fffbd6"))
+			_portal(c,"portal",p+Vector2(0,10),-1)
+		else:c.icon("lock",p,47)
+		c.pill(p-Vector2(0,111),Vector2(141,37),Ink.DARK,16,Ink.MINT,2)
+		c.txt("Vers le "+Atlas.label(hall.to),p-Vector2(0,111),21,Ink.MINT)

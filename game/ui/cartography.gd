@@ -162,6 +162,13 @@ func paint(c:Interface,p:Vector2)->void:
 			"checkpoint":
 				var active:bool=item.x<=g.start.x and g.flag>=0
 				_flag(c,loc,Ink.MINT if active else Ink.WHITE)
+	if local and g.sanctuary.run:
+		for i in g.sanctuary.run.pads.size():
+			var s:=g.stage.all[g.sanctuary.run.pads[i]]
+			var loc:=project(at,s.rect.get_center())-Vector2(0,20)
+			c.draw_circle(loc,11,Ink.DARK,true,-1,true)
+			c.txt(str(i+1),loc,16,Ink.MINT if i<g.sanctuary.done else Ink.HONEY)
+		_flag(c,project(at,g.sanctuary.prize),Ink.MINT)
 	if not local and includes(g.stage.goal):_flag(c,project(at,g.stage.goal),Ink.HONEY)
 	if g.boss and not g.boss.dead and includes(g.boss.pos):
 		var q:=project(at,g.boss.pos)-Vector2(0,25)
@@ -216,6 +223,7 @@ func _flag(c:Interface,p:Vector2,col:Color)->void:
 func advice()->String:
 	if g.blaze:return g.blaze.hint()
 	if local:
+		if g.sanctuary.run:return "Pose-toi sur les balises dans l’ordre et rejoins l’arche. Retour libre par le portail du départ."
 		if g.sanctuary.solved:return "Prends la relique et rejoins le portail de sortie."
 		if g.sanctuary.wardens:return "Élimine les gardes de la relique avant de rejoindre le portail."
 		if g.sanctuary.circuit:return "Active les mécanismes pour libérer la relique."

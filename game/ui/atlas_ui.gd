@@ -144,6 +144,7 @@ static func levels(c: Interface) -> void:
 		elif not c.journal.open(c.world*10+j):c.glow(p,119,Color("19326260"))
 	if full:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
 	else:_path(c,pts,1)
+	if not c.expert:_shortcut(c,pts)
 	c.header(Atlas.WORLDS[c.world],("Défi Brasier    •    " if c.expert else "")+"Monde %02d"%[c.world+1])
 	c.button("mode",Vector2(c.safe.position.x+213,c.safe.position.y+50),191,55,"Aventure" if c.expert else "Brasier",Interface.TEAL if c.expert else Color("d83f43"),"compass" if c.expert else "fire",false,24)
 	c.circle_button("home",Vector2(c.safe.end.x-48,c.safe.position.y+50),31,"home")
@@ -195,14 +196,16 @@ static func levels(c: Interface) -> void:
 	c.txt("NIVEAU   "+Atlas.label(id),Vector2(l,yy+28),18,Ink.HONEY,false,0,Ink.NAVY,180,1)
 	if not c.expert:
 		var totals:Dictionary=c.routes[id]
-		var n:=Vector2(l+170,yy+27)
+		var n:=Vector2(l+146,yy+27)
 		var stats:=[[str(rec.coins)+"/"+str(int(totals.coins)),"coin"],[str(rec.shards)+"/"+str(int(totals.shards)),"shard"]]
 		for entry in stats:
 			c.icon(entry[1],n,27)
 			c.txt(entry[0],n+Vector2(19,1),18,Interface.ICE,true,0,Ink.NAVY,91,1)
-			n.x+=114
+			n.x+=106
 		c.sprite("treasures",c.world+10,n,31,Ink.WHITE if rec.secret else Color("727692"))
-		c.txt("Trouvée" if rec.secret else "À trouver",n+Vector2(21,0),18,Ink.HONEY if rec.secret else Interface.MUTED,true,0,Ink.NAVY,98,1)
+		if w<1180 and c.routes[id].has("shortcut"):
+			c.txt("✓" if rec.secret else "?",n+Vector2(22,0),20,Ink.HONEY if rec.secret else Interface.MUTED,true,0,Ink.NAVY,25,1)
+		else:c.txt("Trouvée" if rec.secret else "À trouver",n+Vector2(21,0),18,Ink.HONEY if rec.secret else Interface.MUTED,true,0,Ink.NAVY,98,1)
 	c.txt(c.routes[id].name,Vector2(l,yy+69),35,Ink.WHITE,true,0,Ink.NAVY,w-532,1)
 	var record:="Objectif   "+Atlas.clock(int(c.routes[id].par)*60)
 	if rec.time>0:record="Record   %s      •      %d pts"%[Atlas.clock(int(rec.time),true),rec.score]
@@ -216,6 +219,12 @@ static func levels(c: Interface) -> void:
 		var p:=icon_center+Vector2(0,45)
 		c.pill(p,Vector2(141,32),Color("173274f3"),15)
 		c.txt("Écho  "+Atlas.clock(rec.ghost,true),p,18,Ink.MINT)
+	if c.journal.open(id) and not c.expert and c.routes[id].has("shortcut"):
+		var hint:="Passage azur   •   3 étoiles"
+		if rec.has("shortcut"):hint="Passage azur   ›   "+Atlas.label(rec.shortcut)
+		var pin:=Vector2(stripe.end.x-420,yy+27)
+		c.pill(pin,Vector2(208,33),Color("124b69"),16,Ink.MINT,1.4)
+		c.txt(hint,pin,18,Ink.MINT,true,0,Ink.DARK,195)
 	if not c.journal.open(id):record="Termine le niveau "+Atlas.label(id-1)+" pour continuer."
 	c.txt(record,Vector2(l,yy+116),21,Interface.ICE,false,0,Ink.NAVY,w-518,1)
 	var at:=Vector2(stripe.end.x-167,yy+76)
@@ -227,3 +236,27 @@ static func levels(c: Interface) -> void:
 		c.icon("lock",at,62)
 	c.circle_button("prev_world",Vector2(c.safe.position.x+30,y-64),26,"left")
 	c.circle_button("next_world",Vector2(c.safe.end.x-30,y-64),26,"right")
+
+static func _shortcut(c:Interface,pts:Array[Vector2])->void:
+	for link:int in c.journal.passages:
+		if link/10!=c.world:continue
+		var from:int=c.journal.passages[link]
+		var start:=pts[from%10]+Vector2(0,14)
+		var end:=pts[link%10]+Vector2(0,14)
+		var side:=Vector2.UP if from%10>=5 else Vector2.RIGHT
+		var bend:=side*minf(92.,start.distance_to(end)*.18)
+		var path:=PackedVector2Array()
+		for i in 41:
+			var t:=i/40.0
+			path.append(start.lerp(end,t)+bend*sin(t*PI))
+		c.draw_polyline(path,Color("09334dd5"),13,true)
+		c.draw_polyline(path,Color("19ddff"),7,true)
+		c.draw_polyline(path,Color("dbffff"),2,true)
+		for i in 4:
+			var step:=posmod(i*10+floori(c.clock*18),40)
+			var point:=path[step]
+			if point.distance_to(start)<41 or point.distance_to(end)<44:continue
+			var dir:=point.direction_to(path[step+1])
+			var edge:=dir.orthogonal()
+			c.line_strip([point+edge*8-dir*6,point+dir*6,point-edge*8-dir*6],Ink.NAVY,9)
+			c.line_strip([point+edge*8-dir*6,point+dir*6,point-edge*8-dir*6],Ink.MINT,5)

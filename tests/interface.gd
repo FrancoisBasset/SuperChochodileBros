@@ -218,6 +218,7 @@ func _start() -> void:
 	app._show("epilogue")
 	await capture("epilogue")
 	await click("home","menu")
+	await check_azure()
 	# All illustrations in the unlocked book are fetched through normal navigation.
 	for i in 100:
 		app.journal.finish(i,{"time":900,"score":700,"stars":7,"secret":true,"coins":33,"shards":4})
@@ -504,3 +505,46 @@ func training()->void:
 	check(app.playfield.visible and menu.field==app.playfield and menu.field.race.length==frame_id,"resume replay")
 	check(journal.played==played and journal.checkpoint==trail and not journal.wins and not journal.deaths,"practice does not count as campaign")
 	app.set_physics_process(physics)
+
+func check_azure()->void:
+	# Continue the profile with a single ordinary win to reach the branch.
+	app.journal.finish(1,{"stars":0,"secret":false,"time":4143,"score":960,"coins":13,"shards":1})
+	await click("worlds","worlds")
+	await click("world/0","levels")
+	check(menu.index==2 and not app.journal.open(6),"selected first branch")
+	await capture("blue-before")
+	await click("level","play")
+	var g:=app.adventure
+	var plan:Array=Route.load_file("res://tests/routes.json")["2"].slice(0,-1)
+	plan.append_array(Route.load_file("res://tests/azure.json")["2"])
+	var p:=CampaignPilot.new(g,plan)
+	var map:=false
+	while g.state==Tour.State.PLAY and not p.error and p.idx<p.plan.size() and g.time<13000:
+		p.update()
+		if g.in_room() and g.sanctuary.done==2 and not map:
+			map=true
+			app.playfield.camera.snap=true
+			await frame()
+			await click("pause","pause")
+			check(menu.survey.local and menu.survey.sections==g.stage.flags.size()+2,"chart shortcut")
+			await capture("blue-chart")
+			await click("resume","play")
+	check(g.state==Tour.State.WON and g.shortcut==6 and map,"finish through blue gate")
+	app.playfield.camera.snap=true
+	app._win()
+	menu.screen_time=1
+	await capture("blue-win")
+	check(app.journal.stats.shortcuts==1 and app.journal.unlocked()==6,"shortcut saved")
+	await click("next","play")
+	check(app.adventure.id==6,"skip to destination")
+	await click("pause","pause")
+	await click("map","levels")
+	await capture("blue-road")
+	await click("select/2","levels")
+	await capture("blue-route")
+	await click("select/3","levels")
+	await click("level","play")
+	check(app.adventure.id==3,"ordinary road remains open")
+	await click("pause","pause")
+	await click("map","levels")
+	await click("home","menu")

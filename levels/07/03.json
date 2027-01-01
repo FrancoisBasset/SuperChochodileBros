@@ -62,7 +62,18 @@
     {"type": "sunbud", "x": 2869, "y": 266, "w": 142, "h": 67, "period": 109, "phase": 1},
     {"type": "sunbud", "x": 3271, "y": 201, "w": 138, "h": 67, "period": 165, "phase": 0},
     {"type": "sunbud", "x": 3643, "y": 269, "w": 143, "h": 67, "period": 163, "phase": 0},
-    {"type": "land", "x": 10636, "y": -218, "w": 226, "h": 404}
+    {"type": "land", "x": 10636, "y": -218, "w": 226, "h": 404},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "cloud", "x": 2175, "y": -7134, "w": 172, "h": 43, "link": "azur", "value": 1},
+    {"type": "cloud", "x": 2607, "y": -7271, "w": 157, "h": 43, "link": "azur", "value": 2},
+    {"type": "cloud", "x": 3047, "y": -7149, "w": 130, "h": 43, "link": "azur", "value": 3},
+    {"type": "cloud", "x": 3379, "y": -7022, "w": 129, "h": 43, "link": "azur", "value": 4},
+    {"type": "cloud", "x": 3745, "y": -7147, "w": 105, "h": 43, "link": "azur", "value": 5},
+    {"type": "cloud", "x": 4138, "y": -7279, "w": 139, "h": 43, "link": "azur", "value": 6},
+    {"type": "cloud", "x": 4516, "y": -7399, "w": 145, "h": 43, "link": "azur", "value": 7},
+    {"type": "cloud", "x": 4824, "y": -7498, "w": 135, "h": 43, "link": "azur", "value": 8},
+    {"type": "stone", "x": 4031, "y": -7071, "w": 53, "h": 327},
+    {"type": "ledge", "x": 4950, "y": -7627, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "wind", "x": 8098, "y": -302, "w": 161, "h": 487, "force": -434},
@@ -73,7 +84,10 @@
     {"type": "wind", "x": 21575, "y": -1793, "w": 161, "h": 553, "force": -434},
     {"type": "vent", "x": 377, "y": -64, "w": 178, "h": 575, "force": 659, "speed": 0, "period": 262, "phase": 96},
     {"type": "wind", "x": 779, "y": -287, "w": 652, "h": 472, "force": -111, "a": 1},
-    {"type": "chain", "x": 7220, "y": -334, "w": 26, "h": 26, "travel": 146, "period": 194, "phase": 50, "speed": 1}
+    {"type": "chain", "x": 7220, "y": -334, "w": 26, "h": 26, "travel": 146, "period": 194, "phase": 50, "speed": 1},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3760, "h": 2120, "text": "D’île en île", "link": "azur", "period": 1023, "value": 67, "to_x": 5145, "to_y": -7700},
+    {"type": "chain", "x": 3509, "y": -6802, "w": 26, "h": 26, "travel": 172, "period": 140, "phase": 0, "speed": 1},
+    {"type": "thorn", "x": 4031, "y": -7104, "w": 55, "h": 32}
   ],
   "items": [
     {"type": "coin", "x": 466, "y": 429},
@@ -196,7 +210,9 @@
     {"type": "coin", "x": 10024, "y": -537},
     {"type": "coin", "x": 10398, "y": -304},
     {"type": "coin", "x": 10398, "y": -349},
-    {"type": "shard", "x": 10724, "y": -258}
+    {"type": "shard", "x": 10724, "y": -258},
+    {"type": "warp", "x": 22040, "y": -1752, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 22040, "to_y": -1709}
   ],
   "enemies": [
     {"type": "fly", "x": 1169, "y": 288, "travel": 65, "skin": 1},

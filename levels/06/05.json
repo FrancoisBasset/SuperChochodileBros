@@ -81,7 +81,18 @@
     {"type": "ledge", "x": 14044, "y": 237, "w": 68, "h": 45},
     {"type": "rusk", "w": 186, "h": 47, "x": 12548, "y": 122, "phase": 0},
     {"type": "rusk", "w": 166, "h": 47, "x": 12907, "y": 170, "phase": 1},
-    {"type": "rusk", "w": 135, "h": 47, "x": 13216, "y": 66, "phase": 0}
+    {"type": "rusk", "w": 135, "h": 47, "x": 13216, "y": 66, "phase": 0},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "ice", "x": 2120, "y": -7235, "w": 181, "h": 43, "link": "azur", "value": 1},
+    {"type": "floe", "x": 2476, "y": -7351, "w": 191, "h": 43, "link": "azur", "value": 2, "period": 31},
+    {"type": "move", "x": 2838, "y": -7477, "w": 130, "h": 43, "link": "azur", "value": 3, "dy": 72, "period": 191},
+    {"type": "floe", "x": 3305, "y": -7496, "w": 174, "h": 43, "link": "azur", "value": 4, "period": 29},
+    {"type": "ice", "x": 3675, "y": -7622, "w": 157, "h": 43, "link": "azur", "value": 5},
+    {"type": "floe", "x": 3970, "y": -7777, "w": 162, "h": 43, "link": "azur", "value": 6, "period": 26},
+    {"type": "move", "x": 4253, "y": -7889, "w": 143, "h": 43, "link": "azur", "value": 7, "dx": 36, "dy": 57, "period": 159},
+    {"type": "floe", "x": 4548, "y": -7948, "w": 167, "h": 43, "link": "azur", "value": 8, "period": 28},
+    {"type": "stone", "x": 3186, "y": -7353, "w": 61, "h": 660},
+    {"type": "ledge", "x": 4880, "y": -8062, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "veil", "x": 15311, "y": 231, "w": 121, "h": 117},
@@ -97,7 +108,10 @@
     {"type": "icicle", "x": 15157, "y": -243, "w": 44, "h": 106, "travel": 168, "dy": 224, "period": 25},
     {"type": "icicle", "x": 15431, "y": -243, "w": 44, "h": 106, "travel": 168, "dy": 224, "period": 25},
     {"type": "jet", "x": 14839, "y": 155, "w": 56, "h": 203, "phase": 38, "period": 103},
-    {"type": "hunt", "x": 11071, "y": -508, "w": 2483, "h": 1005, "a": 602, "phase": 59, "speed": 257}
+    {"type": "hunt", "x": 11071, "y": -508, "w": 2483, "h": 1005, "a": 602, "phase": 59, "speed": 257},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3690, "h": 2120, "text": "Les neiges fuyantes", "link": "azur", "period": 908, "value": 58, "to_x": 5075, "to_y": -8135},
+    {"type": "thorn", "x": 3188, "y": -7384, "w": 61, "h": 32},
+    {"type": "chain", "x": 4164, "y": -7554, "w": 26, "h": 26, "travel": 129, "period": 211, "phase": 0, "speed": 1}
   ],
   "items": [
     {"type": "coin", "x": 428, "y": 373},
@@ -246,7 +260,9 @@
     {"type": "coin", "x": 12966, "y": 122},
     {"type": "coin", "x": 13014, "y": 122},
     {"type": "coin", "x": 13259, "y": 18},
-    {"type": "coin", "x": 13307, "y": 18}
+    {"type": "coin", "x": 13307, "y": 18},
+    {"type": "warp", "x": 27465, "y": -547, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 27465, "to_y": -504}
   ],
   "enemies": [
     {"type": "float", "x": 9924, "y": -6, "travel": 86, "skin": 1},

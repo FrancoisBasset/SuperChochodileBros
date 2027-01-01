@@ -84,7 +84,17 @@
     {"type": "amber", "x": 17440, "y": -268, "w": 64, "h": 413},
     {"type": "sand", "x": 17582, "y": 658, "w": 181, "h": 44},
     {"type": "land", "x": 17849, "y": 744, "w": 305, "h": 404},
-    {"type": "land", "x": 22608, "y": 439, "w": 226, "h": 404}
+    {"type": "land", "x": 22608, "y": 439, "w": 226, "h": 404},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "sand", "x": 2122, "y": -7167, "w": 131, "h": 43, "link": "azur", "value": 1},
+    {"type": "sand", "x": 2468, "y": -7319, "w": 130, "h": 43, "link": "azur", "value": 2},
+    {"type": "sand", "x": 2831, "y": -7170, "w": 118, "h": 43, "link": "azur", "value": 3},
+    {"type": "sand", "x": 3134, "y": -7290, "w": 138, "h": 43, "link": "azur", "value": 4},
+    {"type": "move", "x": 3484, "y": -7443, "w": 174, "h": 43, "link": "azur", "value": 5, "dy": 63, "period": 218},
+    {"type": "sand", "x": 3852, "y": -7546, "w": 139, "h": 43, "link": "azur", "value": 6},
+    {"type": "sand", "x": 4220, "y": -7369, "w": 152, "h": 43, "link": "azur", "value": 7},
+    {"type": "stone", "x": 3690, "y": -7244, "w": 46, "h": 502},
+    {"type": "ledge", "x": 4440, "y": -7256, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "veil", "x": 11555, "y": 731, "w": 177, "h": 119},
@@ -92,7 +102,11 @@
     {"type": "thorn", "x": 21222, "y": 643, "w": 1384, "h": 44},
     {"type": "chain", "x": 1151, "y": 104, "w": 26, "h": 26, "travel": 134, "period": 188, "phase": 24, "speed": -1},
     {"type": "mist", "x": 17217, "y": 560, "w": 229, "h": 201},
-    {"type": "chain", "x": 17754, "y": 577, "w": 26, "h": 26, "travel": 129, "period": 169, "phase": 35, "speed": 1}
+    {"type": "chain", "x": 17754, "y": 577, "w": 26, "h": 26, "travel": 129, "period": 169, "phase": 35, "speed": 1},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3250, "h": 2120, "text": "Le sablier englouti", "link": "azur", "period": 782, "value": 28, "to_x": 4635, "to_y": -7329},
+    {"type": "chain", "x": 2358, "y": -7098, "w": 26, "h": 26, "travel": 134, "period": 211, "phase": 61, "speed": 1},
+    {"type": "chain", "x": 3028, "y": -7086, "w": 26, "h": 26, "travel": 176, "period": 168, "phase": 0, "speed": 1},
+    {"type": "thorn", "x": 3689, "y": -7273, "w": 46, "h": 32}
   ],
   "items": [
     {"type": "coin", "x": 507, "y": 456},
@@ -231,7 +245,9 @@
     {"type": "coin", "x": 21988, "y": 124},
     {"type": "coin", "x": 22371, "y": 367},
     {"type": "coin", "x": 22371, "y": 322},
-    {"type": "shard", "x": 22696, "y": 399}
+    {"type": "shard", "x": 22696, "y": 399},
+    {"type": "warp", "x": 22795, "y": 396, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 22795, "to_y": 439}
   ],
   "enemies": [
     {"type": "hop", "x": 14597, "y": 744, "travel": 86, "skin": 0},

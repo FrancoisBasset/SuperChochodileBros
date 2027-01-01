@@ -18,6 +18,7 @@ var hero := Runner.new()
 var stage: Terrain
 var foam:=Foam.new()
 var sanctuary:Sanctuary
+var shortcut:=-1
 var boss: Guardian
 var enemies: Array[Critter] = []
 var shots: Array[Shot] = []
@@ -86,6 +87,7 @@ func _init(level: Dictionary, saved := {}, trial:=false) -> void:
 		hero.lives = int(saved.lives)
 
 func _create_stage() -> void:
+	shortcut=-1
 	foam=Foam.new()
 	stage = Terrain.new(data)
 	enemies.clear()
@@ -104,7 +106,7 @@ func _create_stage() -> void:
 	hunts.clear()
 	for i in data.fields.size():
 		var field:Dictionary=data.fields[i]
-		if field.type=="sanctuary":
+		if field.type in ["sanctuary","shortcut"]:
 			sanctuary=Sanctuary.new(field,data,enemies)
 		if field.type=="hunt":
 			hunts.append(Pursuit.new(field,i,stage))
@@ -216,10 +218,10 @@ func _restore(s: Dictionary) -> void:
 	control.reset()
 
 func result() -> Dictionary:
-	var bounty := 2500 if boss and boss.dead else 0
+	var bounty := 2500 if boss and boss.dead else (3200 if shortcut>=0 else 0)
 	var bonus := maxi(0,int(data.par*60-time)) / 6
 	var score := style_points+coins*POINTS.coin+Journal.count(stars)*POINTS.star+shards*POINTS.shard+defeated*75+int(secret)*POINTS.secret+bounty+bonus+hero.hp*100
-	return {"id":id,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score,
+	return {"id":id,"shortcut":shortcut,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score,
 		"album":Album.bag(self) if not blaze else {},"peak":peak,"rev":_version,"continuous":fresh and not deaths,"blaze":blaze!=null}
 
 func step(axis: float, held: int) -> void:
@@ -269,7 +271,7 @@ func step(axis: float, held: int) -> void:
 		# A contextual action has priority, including during a jump.
 		for index in stage.items(hero.pos.x):
 			var item:Dictionary=data.items[index]
-			if item.type in USE_ITEMS and not taken.has(index) and hero.center().distance_to(Route.point(item))<116:
+			if item.type in USE_ITEMS and not taken.has(index) and not hidden(item) and hero.center().distance_to(Route.point(item))<116:
 				env.use=true
 				break
 	var previous:=hero.pos
@@ -327,13 +329,13 @@ func step(axis: float, held: int) -> void:
 		_checkpoint_pending = false
 		last_save = snapshot()
 		events.append(["checkpoint",start])
-	if not in_room() and hero.pos.x >= stage.goal.x-35 and absf(hero.pos.y-stage.goal.y)<176 and (not boss or boss.dead):
+	if shortcut>=0 or (not in_room() and hero.pos.x >= stage.goal.x-35 and absf(hero.pos.y-stage.goal.y)<176 and (not boss or boss.dead)):
 		if blaze and not blaze.done():
 			_failed_trial("goal")
 			return
 		state = State.WON
 		hero.vel = Vector2.ZERO
-		events.append(["win",stage.goal])
+		events.append(["win",sanctuary.prize if shortcut>=0 else stage.goal])
 
 func say(text: String, ticks := 182) -> void:
 	message = text
@@ -497,7 +499,7 @@ func _fields_and_pickups() -> void:
 		var at := Route.point(item)
 		var dist := p.distance_to(at)
 		var r := 42 if item.type=="star" else 38
-		if item.type in ["secret","life"] and locked(item):continue
+		if hidden(item) or (item.type in ["secret","life"] and locked(item)):continue
 		if sealed_star(item):continue
 		match item.type:
 			"wisp":continue
@@ -605,7 +607,7 @@ func _fields_and_pickups() -> void:
 		if data.items[near].type=="warp" and sanctuary:
 			if in_room():prompt="Action • Retour au niveau"
 			elif sanctuary.bounds.has_point(Vector2(data.items[near].to_x,data.items[near].to_y)):
-				prompt="Action • "+sanctuary.name
+				prompt="Action • "+("Passage azur" if sanctuary.to>=0 else sanctuary.name)
 		if control.pressed & Drive.USE:
 			_use(near)
 	elif prompt.is_empty():
@@ -790,6 +792,9 @@ func _use(i: int) -> void:
 			_activate(i)
 	prompt = ""
 
+func hidden(item:Dictionary)->bool:
+	return item.type=="warp" and sanctuary and sanctuary.to>=0 and item.get("link","")==sanctuary.channel and (blaze!=null or stars!=7)
+
 func in_room()->bool:
 	return sanctuary!=null and sanctuary.inside
 
@@ -818,6 +823,8 @@ func _collect(i: int) -> void:
 			shards += 1
 		"star":
 			stars |= 1 << int(item.value)
+			if not blaze and sanctuary and sanctuary.run and stars==7:
+				say("Passage azur ouvert ! Utilise Action sous les ailes avant l’arrivée.",197)
 		"life":
 			if not blaze:hero.lives += 1
 		"shield":

@@ -21,7 +21,8 @@
     "hint": "Passe par les branches pour éviter les créatures des sous-bois.",
     "length": 17989,
     "coins": 87,
-    "shards": 5
+    "shards": 5,
+    "shortcut": 6
   },
   {
     "name": "L’atelier des abeilles",
@@ -93,7 +94,8 @@
     "hint": "Appuie sur Bas en plein saut pour frapper une dalle.",
     "length": 21079,
     "coins": 110,
-    "shards": 5
+    "shards": 5,
+    "shortcut": 18
   },
   {
     "name": "Les sources cachées",
@@ -205,7 +207,8 @@
     "hint": "Cherche le plafond bas qui protège un scarabée.",
     "length": 23122,
     "coins": 110,
-    "shards": 8
+    "shards": 8,
+    "shortcut": 28
   },
   {
     "name": "Les colonnes englouties",
@@ -269,7 +272,8 @@
     "hint": "Les surfaces violettes réduisent la gravité. Relâche Saut pour redescendre plus tôt.",
     "length": 25679,
     "coins": 118,
-    "shards": 8
+    "shards": 8,
+    "shortcut": 37
   },
   {
     "name": "Le chant des prismes",
@@ -381,7 +385,8 @@
     "hint": "Récupère l’orbe sur la rive avant de traverser le bassin.",
     "length": 25689,
     "coins": 113,
-    "shards": 12
+    "shards": 12,
+    "shortcut": 49
   },
   {
     "name": "La cité des abysses",
@@ -437,7 +442,8 @@
     "hint": "Saute sur les nacelles lorsqu’elles sont à ta hauteur.",
     "length": 27792,
     "coins": 118,
-    "shards": 8
+    "shards": 8,
+    "shortcut": 58
   },
   {
     "name": "Sous les stalactites",
@@ -501,7 +507,8 @@
     "hint": "Monte vers le soleil par les ascenseurs et les jets d’air.",
     "length": 22367,
     "coins": 93,
-    "shards": 8
+    "shards": 8,
+    "shortcut": 67
   },
   {
     "name": "Les îles vagabondes",
@@ -589,7 +596,8 @@
     "hint": "Les socles alimentent la machine de l’autre côté du convoyeur.",
     "length": 29726,
     "coins": 102,
-    "shards": 11
+    "shards": 11,
+    "shortcut": 79
   },
   {
     "name": "Au rythme des pistons",
@@ -685,7 +693,8 @@
     "hint": "Va chercher l’orbe par-delà les failles de lave.",
     "length": 31556,
     "coins": 142,
-    "shards": 8
+    "shards": 8,
+    "shortcut": 88
   },
   {
     "name": "La pluie de cendres",
@@ -741,7 +750,8 @@
     "hint": "Une faible pesanteur et des îles mobiles changent ton point de chute.",
     "length": 26813,
     "coins": 159,
-    "shards": 3
+    "shards": 3,
+    "shortcut": 97
   },
   {
     "name": "La gravité capricieuse",

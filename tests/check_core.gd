@@ -25,6 +25,7 @@ func _init() -> void:
 	test_ice()
 	test_mechanisms()
 	test_sanctuaries()
+	test_azure()
 	test_water()
 	test_guardians()
 	test_constellation()
@@ -1672,7 +1673,7 @@ func test_sanctuaries()->void:
 		var route:=Route.read(id)
 		var g:=Tour.new(route)
 		var hall:=g.sanctuary
-		if not hall:continue
+		if not hall or hall.run:continue
 		var exits:=[]
 		var start:=Vector2.ZERO
 		for entry:Dictionary in route.items:
@@ -1962,3 +1963,97 @@ func test_practice()->void:
 	var saved:=Journal.new(path)
 	check(saved.practice==Practice.all and Practice.count(saved.practice)==Practice.CARDS.size(),"all lessons saved")
 	check(not saved.levels and saved.unlocked()==0 and not saved.played and not saved.wins,"separate practice records")
+
+func test_azure()->void:
+	var worlds:={}
+	for id in 100:
+		var route:=Route.read(id)
+		var g:=Tour.new(route)
+		var hall:=g.sanctuary
+		if not hall or not hall.run:continue
+		worlds[id/10]=true
+		var intro:Dictionary={}
+		var way_out:Dictionary={}
+		for entry:Dictionary in route.items:
+			if entry.type!="warp":continue
+			if hall.bounds.has_point(Route.point(entry)):way_out=entry
+			elif hall.bounds.has_point(Vector2(entry.to_x,entry.to_y)):intro=entry
+		var h:=g.hero
+		var dest:=Vector2(intro.to_x,intro.to_y)
+		var back:=Vector2(way_out.to_x,way_out.to_y)
+		var path:=hall.run.pads
+		check(hall.total>=4 and Route.valid_exit(id,hall.to) and Route.summary(route).shortcut==hall.to,"azure version "+str(id))
+		g.stars=3
+		check(g.hidden(intro),"missing star "+str(id))
+		g.stars=7
+		check(not g.hidden(intro),"entry "+str(id))
+		var trial:=Tour.new(route,{},true)
+		trial.stars=7
+		check(trial.hidden(intro),"no branch in time challenge "+str(id))
+		h.shield=135
+		h.haste=190
+		h.carrying="outside"
+		h.hp=1
+		g.transport(dest)
+		check(hall.inside and h.carrying=="" and not h.haste and not h.shield and not hall.remaining,"on loan "+str(id))
+		h.ground=g.stage.all[path[1]]
+		hall.tick(g)
+		check(not hall.done and not hall.remaining,"respect order "+str(id))
+		h.ground=g.stage.all[path[0]]
+		hall.tick(g)
+		check(hall.done==1 and hall.remaining==hall.window,"timer start "+str(id))
+		hall.remaining=1
+		hall.tick(g)
+		check(not hall.done and not hall.remaining and h.pos==dest and g.shortcut<0,"timeout "+str(id))
+		h.pos=hall.prize
+		hall.tick(g)
+		check(g.shortcut<0 and not hall.solved,"no skipping "+str(id))
+		h.pos=hall.bounds.end+Vector2.DOWN
+		hall.tick(g)
+		check(h.pos==dest and hall.inside and not g.deaths,"drop "+str(id))
+		h.invul=0
+		h.hurt(h.center()+Vector2.RIGHT,g.events,g.stage,"shot")
+		g.step(0,0)
+		check(h.pos==dest and h.hp==1 and g.state==Tour.State.PLAY and not g.deaths,"hurt restores one heart "+str(id))
+		g.transport(back)
+		check(not hall.inside and h.carrying=="outside" and h.shield==135 and h.haste==190,"return restores bonuses "+str(id))
+		g.transport(dest)
+		for tile in path:
+			h.ground=g.stage.all[tile]
+			hall.tick(g)
+		check(hall.done==hall.total and not hall.solved,"gate mandatory "+str(id))
+		h.arrive(hall.prize+Vector2(0,73),g.stage)
+		g.step(0,0)
+		check(g.state==Tour.State.WON and g.result().shortcut==hall.to,"win via arch "+str(id))
+		var path_name:=temp+"azure-"+str(id)+".save"
+		var j:=Journal.new(path_name)
+		j.finish(id,g.result())
+		var branch:=Journal.new(path_name)
+		check(branch.stats.shortcuts==1 and branch.open(hall.to) and branch.open(id+1) and branch.passages.get(hall.to)==id,"branch saved "+str(id))
+		var normal:=g.result()
+		normal.shortcut=-1
+		normal.stars=1
+		branch.finish(id,normal)
+		check(Journal.new(path_name).open(hall.to),"normal replay keeps fork "+str(id))
+	check(worlds.size()==10,"one exit per world")
+	var document:=LevelDocument.new()
+	document.blank(0)
+	document.add("fields","shortcut",Vector2(490,-4750))
+	check(not Route.validate(document.level) and document.selected().value==3,"workshop shortcut")
+	check(document.restore() and document.level.surfaces.size()==2 and document.level.items.size()==5,"atomic undo course")
+	check(document.restore(false) and document.level.surfaces.size()==6 and document.level.items.size()==7,"redo course")
+	document.add("fields","shortcut",Vector2(750,-6800))
+	check(document.last_error!="" and document.level.fields.size()==1,"only one side room")
+	for invalid in [0,1,1.5,10,99]:
+		var broken:=document.level.duplicate(true)
+		broken.fields[0].value=invalid
+		check(not Route.validate(broken).is_empty(),"malformed destination "+str(invalid))
+	var orphan:=document.level.duplicate(true)
+	orphan.surfaces.remove_at(3)
+	check(not Route.validate(orphan).is_empty(),"reject orphan platform")
+	orphan=document.level.duplicate(true)
+	orphan.items.pop_back()
+	check(not Route.validate(orphan).is_empty(),"no return trip")
+	document.blank(98)
+	document.add("fields","shortcut",Vector2(490,-4750))
+	check(document.last_error!="" and not document.level.fields,"no room after penultimate course")

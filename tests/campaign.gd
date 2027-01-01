@@ -16,10 +16,14 @@ var lives := 0
 var stars := 0
 var secrets := 0
 var catalog: Array
+var branches:={}
+var alternate:=false
 
 func _init() -> void:
 	var list := OS.get_cmdline_user_args()
 	trace = list.has("trace")
+	alternate=list.has("azure")
+	if alternate:branches=Route.load_file("res://tests/azure.json")
 	blaze = list.has("blaze")
 	resume = list.has("resume")
 	routes = Route.load_file("res://tests/routes.json")
@@ -35,9 +39,20 @@ func _init() -> void:
 		if value.begins_with("v="):
 			option = int(value.trim_prefix("v="))
 	if ids.is_empty():
-		ids = range(100)
+		if alternate:
+			for id in 100:
+				if catalog[id].has("shortcut"):ids.append(id)
+		else:ids = range(100)
+	if alternate and (blaze or not ids or branches.size()!=10):
+		printerr("Les dix passages azur se vérifient en Aventure.")
+		quit(1)
+		return
 	var signatures := {}
 	for id in ids:
+		if id<0 or id>=catalog.size() or (alternate and (not branches.has(str(id)) or not catalog[id].has("shortcut"))):
+			printerr("FORMAT Trajet inconnu ",id)
+			errors+=1
+			continue
 		var d := Route.read(id)
 		var bad := Route.validate(d)
 		if not Blaze.valid(Blaze.rules[id]):bad.append("Brasier invalide")
@@ -66,6 +81,7 @@ func _init() -> void:
 
 func run(id: int,d: Dictionary) -> void:
 	var plan: Array = routes[str(id)]
+	if alternate:plan=plan.slice(0,-1)+branches[str(id)]
 	var g := Tour.new(d,{},blaze)
 	var p := CampaignPilot.new(g,plan,trace,option)
 	var flags := {}
@@ -81,11 +97,12 @@ func run(id: int,d: Dictionary) -> void:
 		print("BRASIER FAIL %02d @%d %s %s t=%d left=%d"%[id,p.idx,g.blaze.failure,g.blaze.status(),g.time,g.blaze.remaining])
 		errors+=1
 		return
-	if g.state!=Tour.State.WON:
+	if g.state!=Tour.State.WON or (alternate and g.shortcut!=catalog[id].shortcut) or (not alternate and g.shortcut!=-1):
 		var cause := p.error if p.error else ("chute" if g.hero.hp>0 else "vie")
 		print("FAIL %02d @%d %s %s pos=%s hp=%d t=%d %s" % [id,p.idx,cause,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.prompt])
 		errors += 1
 		return
+	if alternate:print("AZUR %02d -> %02d    %d ticks"%[id,g.shortcut,g.sanctuary.age])
 	wins += 1
 	var lost := []
 	crystals+=g.shards
@@ -118,7 +135,7 @@ func verify_save(d:Dictionary,plan:Array,at:int,saved:Dictionary) -> void:
 	while g.state==Tour.State.PLAY and p.idx<plan.size() and p.error.is_empty() and g.time<30000:
 		p.update()
 	steps+=g.time-int(saved.time)
-	if g.state!=Tour.State.WON or g.stars!=7 or not g.secret:
+	if g.state!=Tour.State.WON or g.stars!=7 or not g.secret or (alternate and g.shortcut!=catalog[int(d.id)].shortcut):
 		print("RESUME FAIL %02d from=%d @%d %s %s pos=%s hp=%d t=%d stars=%d relic=%d %s" % [d.id,at,p.idx,p.error,plan[p.idx] if p.idx<plan.size() else {},g.hero.pos,g.hero.hp,g.time,g.stars,int(g.secret),g.prompt])
 		errors+=1
 		return

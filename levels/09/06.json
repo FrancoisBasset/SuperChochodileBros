@@ -77,7 +77,17 @@
     {"type": "land", "x": 17477, "y": 522, "w": 305, "h": 404},
     {"type": "land", "x": 24795, "y": 423, "w": 1029, "h": 404},
     {"type": "belt", "x": 26047, "y": 315, "w": 237, "h": 50, "speed": -149},
-    {"type": "land", "x": 26619, "y": 423, "w": 305, "h": 404}
+    {"type": "land", "x": 26619, "y": 423, "w": 305, "h": 404},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "basalt", "x": 2125, "y": -7273, "w": 133, "h": 43, "link": "azur", "value": 1, "period": 28},
+    {"type": "basalt", "x": 2533, "y": -7370, "w": 141, "h": 43, "link": "azur", "value": 2, "period": 26},
+    {"type": "basalt", "x": 2899, "y": -7203, "w": 126, "h": 43, "link": "azur", "value": 3, "period": 20},
+    {"type": "basalt", "x": 3366, "y": -7147, "w": 131, "h": 43, "link": "azur", "value": 4, "period": 23},
+    {"type": "basalt", "x": 3706, "y": -7329, "w": 128, "h": 43, "link": "azur", "value": 5, "period": 18},
+    {"type": "basalt", "x": 4050, "y": -7462, "w": 142, "h": 43, "link": "azur", "value": 6, "period": 17},
+    {"type": "basalt", "x": 4433, "y": -7621, "w": 122, "h": 43, "link": "azur", "value": 7, "period": 21},
+    {"type": "stone", "x": 3237, "y": -7048, "w": 54, "h": 69},
+    {"type": "ledge", "x": 4720, "y": -7596, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "lava", "x": 2174, "y": 472, "w": 165, "h": 33},
@@ -110,7 +120,10 @@
     {"type": "archway", "x": 22005, "y": 234, "w": 50, "h": 152, "dy": 77, "period": 140, "phase": 52},
     {"type": "archway", "x": 22586, "y": 423, "w": 50, "h": 156},
     {"type": "archway", "x": 23102, "y": 298, "w": 50, "h": 183, "dy": 117, "period": 140, "phase": 3},
-    {"type": "archway", "x": 23672, "y": 229, "w": 50, "h": 153}
+    {"type": "archway", "x": 23672, "y": 229, "w": 50, "h": 153},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3530, "h": 2120, "text": "Les sept braises", "link": "azur", "period": 788, "value": 88, "to_x": 4915, "to_y": -7669},
+    {"type": "lava", "x": 1912, "y": -6984, "w": 2769, "h": 161},
+    {"type": "thorn", "x": 3237, "y": -7078, "w": 55, "h": 32}
   ],
   "items": [
     {"type": "coin", "x": 559, "y": 326},
@@ -288,7 +301,9 @@
     {"type": "coin", "x": 22550, "y": 501},
     {"type": "coin", "x": 22672, "y": 501},
     {"type": "coin", "x": 23636, "y": 305},
-    {"type": "coin", "x": 23758, "y": 305}
+    {"type": "coin", "x": 23758, "y": 305},
+    {"type": "warp", "x": 31229, "y": 507, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 31229, "to_y": 550}
   ],
   "enemies": [
     {"type": "float", "x": 3885, "y": 422, "travel": 86, "skin": 1},

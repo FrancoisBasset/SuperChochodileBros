@@ -28,7 +28,7 @@ func _init(level: Dictionary) -> void:
 	world = floori(level.id / 10.0)
 	var room:=Rect2()
 	for field in level.fields:
-		if field.type=="sanctuary":
+		if field.type in ["sanctuary","shortcut"]:
 			room=Route.box(field)
 			break
 	var pairs:={}

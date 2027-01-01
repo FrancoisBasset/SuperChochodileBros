@@ -84,7 +84,16 @@
     {"type": "land", "x": 24146, "y": 180, "w": 305, "h": 404},
     {"type": "ledge", "x": 17751, "y": -569, "w": 162, "h": 43, "link": "marina", "phase": 3},
     {"type": "ledge", "x": 18198, "y": -1050, "w": 179, "h": 43, "link": "marina"},
-    {"type": "cloud", "x": 18549, "y": -503, "w": 141, "h": 43}
+    {"type": "cloud", "x": 18549, "y": -503, "w": 141, "h": 43},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "belt", "x": 2032, "y": -7241, "w": 159, "h": 43, "link": "azur", "value": 1, "speed": 143},
+    {"type": "lift", "x": 2477, "y": -7272, "w": 133, "h": 43, "link": "azur", "value": 2, "dy": 196, "period": 311},
+    {"type": "belt", "x": 2822, "y": -7233, "w": 154, "h": 43, "link": "azur", "value": 3, "speed": -107},
+    {"type": "move", "x": 3143, "y": -7384, "w": 168, "h": 43, "link": "azur", "value": 4, "dy": 58, "period": 143},
+    {"type": "belt", "x": 3591, "y": -7392, "w": 165, "h": 43, "link": "azur", "value": 5, "speed": 171},
+    {"type": "lift", "x": 3986, "y": -7534, "w": 140, "h": 43, "link": "azur", "value": 6, "dy": 130, "period": 271},
+    {"type": "belt", "x": 4305, "y": -7609, "w": 171, "h": 43, "link": "azur", "value": 7, "speed": -137},
+    {"type": "ledge", "x": 4480, "y": -7715, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "steam", "x": 8874, "y": 370, "w": 114, "h": 112, "period": 188, "phase": 0},
@@ -103,7 +112,10 @@
     {"type": "jet", "x": 17561, "y": 232, "w": 88, "h": 146, "period": 159, "phase": 118},
     {"type": "jet", "x": 17875, "y": 232, "w": 88, "h": 146, "period": 159, "phase": 177},
     {"type": "jet", "x": 18189, "y": 232, "w": 88, "h": 146, "period": 159, "phase": 236},
-    {"type": "jet", "x": 18503, "y": 232, "w": 88, "h": 146, "period": 159, "phase": 295}
+    {"type": "jet", "x": 18503, "y": 232, "w": 88, "h": 146, "period": 159, "phase": 295},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 3290, "h": 2120, "text": "Les aiguilles d’or", "link": "azur", "period": 967, "value": 79, "to_x": 4675, "to_y": -7788},
+    {"type": "chain", "x": 2713, "y": -6999, "w": 26, "h": 26, "travel": 144, "period": 135, "phase": 0, "speed": 1},
+    {"type": "chain", "x": 3503, "y": -7224, "w": 26, "h": 26, "travel": 179, "period": 156, "phase": 0, "speed": 1}
   ],
   "items": [
     {"type": "coin", "x": 472, "y": 482},
@@ -253,7 +265,9 @@
     {"type": "coin", "x": 18043, "y": -783},
     {"type": "coin", "x": 18068, "y": -862},
     {"type": "coin", "x": 18097, "y": -935},
-    {"type": "coin", "x": 18137, "y": -998}
+    {"type": "coin", "x": 18137, "y": -998},
+    {"type": "warp", "x": 29399, "y": 147, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 29399, "to_y": 190}
   ],
   "enemies": [
     {"type": "walk", "x": 26673, "y": 185, "travel": 43, "skin": 0},

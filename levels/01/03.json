@@ -51,7 +51,14 @@
     {"type": "land", "x": 13247, "y": 741, "w": 114, "h": 404},
     {"type": "ledge", "x": 13678, "y": 645, "w": 187, "h": 44},
     {"type": "land", "x": 14052, "y": 584, "w": 305, "h": 404},
-    {"type": "sunbud", "x": 2161, "y": 280, "w": 169, "h": 67, "period": 196, "phase": 0}
+    {"type": "sunbud", "x": 2161, "y": 280, "w": 169, "h": 67, "period": 196, "phase": 0},
+    {"type": "ledge", "x": 1501, "y": -7100, "w": 402, "h": 53},
+    {"type": "ledge", "x": 2061, "y": -7239, "w": 185, "h": 43, "link": "azur", "value": 1},
+    {"type": "move", "x": 2411, "y": -7378, "w": 155, "h": 43, "link": "azur", "value": 2, "dy": 26, "period": 184},
+    {"type": "crumble", "x": 2762, "y": -7427, "w": 182, "h": 43, "link": "azur", "value": 3},
+    {"type": "crumble", "x": 3151, "y": -7253, "w": 123, "h": 43, "link": "azur", "value": 4},
+    {"type": "ledge", "x": 3594, "y": -7317, "w": 172, "h": 43, "link": "azur", "value": 5},
+    {"type": "ledge", "x": 3900, "y": -7419, "w": 308, "h": 49}
   ],
   "fields": [
     {"type": "veil", "x": 4754, "y": -156, "w": 194, "h": 122},
@@ -61,7 +68,8 @@
     {"type": "archway", "x": 14858, "y": 333, "w": 50, "h": 298},
     {"type": "archway", "x": 15384, "y": 224, "w": 50, "h": 279},
     {"type": "archway", "x": 15810, "y": 385, "w": 50, "h": 272},
-    {"type": "archway", "x": 16354, "y": 327, "w": 50, "h": 274}
+    {"type": "archway", "x": 16354, "y": 327, "w": 50, "h": 274},
+    {"type": "shortcut", "x": 1500, "y": -8730, "w": 2710, "h": 2120, "text": "La ruche de minuit", "link": "azur", "period": 577, "value": 6, "to_x": 4095, "to_y": -7492}
   ],
   "items": [
     {"type": "coin", "x": 465, "y": 413},
@@ -170,7 +178,9 @@
     {"type": "coin", "x": 15758, "y": 521},
     {"type": "coin", "x": 15912, "y": 521},
     {"type": "coin", "x": 16302, "y": 464},
-    {"type": "coin", "x": 16456, "y": 464}
+    {"type": "coin", "x": 16456, "y": 464},
+    {"type": "warp", "x": 17662, "y": 541, "to_x": 1666, "to_y": -7100, "link": "azur"},
+    {"type": "warp", "x": 1585, "y": -7143, "to_x": 17662, "to_y": 584}
   ],
   "enemies": [
     {"type": "lancer", "x": 3076, "y": 270, "travel": 209, "speed": 93, "skin": 0},

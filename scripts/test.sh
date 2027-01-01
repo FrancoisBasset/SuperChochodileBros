@@ -41,6 +41,7 @@ if [[ ${1:-all} != display ]]; then
     run_test assets "INSTALLATION OK" --headless -- --verify-installation
     run_test campaign "CAMPAIGN 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- resume
     grep -q '^RESUME ' build/logs/campaign.log
+    run_test secret "CAMPAIGN 10/10 won, 10 perfect" --headless -s tests/campaign.gd -- azure resume
     run_test blaze "BRASIER 100/100 won, 100 perfect" --headless -s tests/campaign.gd -- blaze
     run_test records "RECORDS 200/200," --headless -s tests/records.gd
     run_test collisions "2125 extra runs," --headless -s tests/collisions.gd

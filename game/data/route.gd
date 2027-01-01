@@ -4,7 +4,7 @@ extends RefCounted
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
 const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley","sunbud","shale","rusk"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target","wisp","armadillo","bubble","snowdrop"]
-const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway","hunt"]
+const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus","sanctuary","airway","archway","hunt","shortcut"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller","lancer","chomper"]
 const SKIES := ["day","honey","blue","rain","peach","gale","embers","dusk","abyss","ribbons","lilac","mist"]
 const CATALOG := "res://levels/atlas.json"
@@ -180,6 +180,13 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						hoops.append(obj)
 						if obj.w<30 or obj.w>118 or obj.h<134 or obj.h>475:
 							errors.append("Arche de vol • largeur 30 à 118 et hauteur 134 à 475")
+					if obj.type=="shortcut":
+						var to:float=obj.get("value",-1)
+						if room or obj.get("link","").strip_edges().is_empty() or obj.w<720 or obj.h<600 or obj.get("period",0)<120:
+							errors.append("Passage azur • vérifie le circuit, les dimensions et la durée")
+						elif not valid_exit(int(d.id),to) or not obj.has_all(["to_x","to_y"]) or not box(obj).has_point(Vector2(obj.to_x,obj.to_y)):
+							errors.append("L’arche doit être dans le passage et mener plus loin dans le même monde")
+						else:room=obj
 					if obj.type=="sanctuary":
 						if room or obj.get("link","").strip_edges().is_empty() or "+" in obj.get("link",""):
 							errors.append("Un seul sanctuaire avec un identifiant unique est autorisé")
@@ -273,16 +280,23 @@ static func prizes(d:Dictionary)->int:
 		if s.type=="cache" and s.get("link","") not in ["heart","shield"]:count+=5
 	return count
 
+static func valid_exit(id:int,to:Variant)->bool:
+	return _number(to) and to==int(to) and to>=id+2 and int(to)/10==id/10
+
 static func summary(d: Dictionary) -> Dictionary:
 	var coins:=prizes(d)
 	var shards:=0
 	for item in d.items:
 		if item.type=="coin":coins+=1
 		if item.type=="shard":shards+=1
-	return {"name":d.name,"par":int(d.par),"hint":d.hint,"length":roundi(d.goal.x),"coins":coins,"shards":shards}
+	var summary:={"name":d.name,"par":int(d.par),"hint":d.hint,"length":roundi(d.goal.x),"coins":coins,"shards":shards}
+	for spec in d.fields:
+		if spec.type=="shortcut":summary.shortcut=int(spec.value)
+	return summary
 
 static func _check_room(d:Dictionary,room:Dictionary,errors:PackedStringArray)->void:
 	var area:=box(room) if room else Rect2()
+	var special:bool=room.get("type","")=="shortcut"
 	var enters:=false
 	var leaves:=false
 	var numbers:={}
@@ -298,10 +312,25 @@ static func _check_room(d:Dictionary,room:Dictionary,errors:PackedStringArray)->
 		if entry.type=="checkpoint" and within:errors.append("Place le drapeau hors du sanctuaire")
 		if entry.type in ["warp","portal"]:
 			var dest:=area.has_point(Vector2(entry.to_x,entry.to_y))
+			if special and dest and not within and (entry.type!="warp" or entry.get("link","")!=room.link):
+				errors.append("Accède au passage azur par un portail du même circuit")
 			enters=enters or (dest and not within)
 			leaves=leaves or (within and not dest)
 		if entry.type=="secret" and within and entry.get("requires","")==room.link:prize=true
 	if not room:return
+	if special:
+		var pads:={}
+		for tile in d.surfaces:
+			if tile.get("link","")!=room.link or not area.has_point(point(tile)):continue
+			var n:float=tile.get("value",-1)
+			if n<1 or n!=int(n) or pads.has(int(n)) or tile.type not in ["ledge","move","crumble","floe","ice","cloud","wheel","belt","pulse","lift","basalt","sand","raft"]:
+				errors.append("Balise invalide • vérifie le support et son numéro")
+			pads[int(n)]=true
+		for i in pads.size():
+			if not pads.has(i+1):errors.append("Numérote les balises depuis 1")
+		if not (enters and leaves and pads.size()>=2):errors.append("Passage azur incomplet • entrée, retour et deux balises nécessaires")
+		if d.has("boss") or numbers:errors.append("Le passage azur ne peut pas contenir un gardien ou des lucioles")
+		return
 	for actor in d.enemies:
 		if actor.get("link","")==room.link and actor.type not in ["beat","roller"]:
 			enemies+=1

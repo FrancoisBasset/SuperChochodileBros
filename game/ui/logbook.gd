@@ -45,6 +45,8 @@ static func _totals(c:Interface,j:Journal)->void:
 	if c.scene and c.scene.place=="stats" and c.scene.leaf==0:
 		c.draw_texture_rect(c.scene.get_texture(),c.box,false)
 	else:c.sprite("islands",j.unlocked()/10,at,217)
+	c.pill(at+Vector2(0,-110),Vector2(257,41),Ink.NAVY,21)
+	c.txt("Passages azur    %d / 10"%j.stats.shortcuts,at+Vector2(0,-110),21,Ink.MINT)
 	c.txt("Sceaux",at+Vector2(-57,97),23,Ink.WHITE)
 	c.icon("crown",at+Vector2(17,94),47)
 	c.txt("%d / 10"%j.stats.seals,at+Vector2(71,97),23,Ink.HONEY)
