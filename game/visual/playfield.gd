@@ -145,7 +145,7 @@ func advance(dt: float,screen: Vector2) -> void:
 		if not depth_stage:
 			depth_stage=Diorama.new()
 			add_child(depth_stage)
-		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.63 if sparkle else 0.41,horizon.light)
+		depth_stage.present(g,art,camera.offset,size,low,clock,flare,0.63 if sparkle else 0.41,horizon.light,figure if projection else null)
 	_basins()
 	depths.update(self,size,camera.offset,flare,low,g.world,horizon.light,g.hero.center()-camera.offset)
 	queue_redraw()
@@ -231,7 +231,7 @@ func _player(o: Vector2) -> void:
 	if support < h.pos.y+270 and h.planet<0 and h.manta<0:
 		var diff := clampf((support-h.pos.y)/270,0,1)
 		var landing:=Vector2(foot.x,support-o.y+2)
-		shadow(landing,56-22*diff,0.83-0.44*diff)
+		shadow(landing,56-22*diff,(0.68 if not low else 0.83)-0.37*diff)
 		if prefs.guide and h.swing<0 and h.bud<0 and not h.ground and not h.swimming and not h.climbing and diff>0.15:
 			var spot:=Color("ffea7cd0")
 			draw_set_transform(landing,0,Vector2(1,0.27))

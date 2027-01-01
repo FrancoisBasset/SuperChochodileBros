@@ -44,6 +44,7 @@ var fog:=Color("8effff")
 var seed_id:=0
 var turns:={}
 var previous_tick:=-1
+var sunshine:=BounceLight.new()
 var animator:=Sovereign.new()
 var vistas:=Landmarks.new()
 var sovereign:Sculpture
@@ -150,7 +151,7 @@ func _index(g:Tour)->void:
 		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
-func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight)->void:
+func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:float,source:Vector2,power:float,light:Skylight,hero:Ember=null)->void:
 	if world!=g.world or seed_id!=g.id or not common or interior!=g.in_room():_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
@@ -166,11 +167,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	o=offset
 	paint[SOIL].set_shader_parameter("visible_width",view.x)
 	paint[METAL].set_shader_parameter("visible_width",view.x)
-	paint[HERBS].set_shader_parameter("phase",time)
-	paint[FOLIAGE].set_shader_parameter("phase",time)
-	paint[SOIL].set_shader_parameter("lamp",source/view.y)
-	paint[SOIL].set_shader_parameter("inverse_aspect",Vector2(view.x/view.y,1))
-	paint[SOIL].set_shader_parameter("light_power",power)
+	sunshine.exposure(g,self,light,source,power,hero)
 	var before:=active
 	active=0
 	if g.in_room():Cloister.gallery(self,g.sanctuary)
