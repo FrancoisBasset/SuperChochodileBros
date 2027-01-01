@@ -114,7 +114,7 @@ func _start() -> void:
 	await click("level","intro")
 	menu.screen_time=1.0
 	await capture("intro")
-	await click("depart","play")
+	await opening()
 	await capture("play")
 	var pos:=app.adventure.hero.pos
 	for key in ["right","jump","fire"]:
@@ -548,3 +548,43 @@ func check_azure()->void:
 	await click("pause","pause")
 	await click("map","levels")
 	await click("home","menu")
+
+func opening()->void:
+	# Step the transition in real time slices under controlled timing. An early
+	# press on the old screen cannot start a second level, while a brief tap
+	# during the reveal must still reach the next simulation tick.
+	app.set_process(false)
+	app.set_physics_process(false)
+	var point:Vector2=menu.hits.depart.get_center()
+	touch(7,point,true)
+	touch(7,point,false)
+	for i in 8:app._process(1./60)
+	check(app.fading==1 and menu.iris.visible and menu.iris.focus.x<menu.center.x,"depart from prologue")
+	await capture("closing")
+	touch(1,app.pad.coords.jump,true)
+	touch(1,app.pad.coords.jump,false)
+	check(not app.pad.latched,"block input before installation")
+	while app.fading==1:
+		app._process(1./60)
+		await process_frame
+	check(menu.screen=="play" and is_equal_approx(menu.switch_alpha,1.) and menu.iris.visible,"opaque cut")
+	var game:=app.adventure
+	var origin:=game.hero.pos
+	for i in 6:app._process(1./60)
+	check(menu.iris.focus.distance_to(game.hero.center()-menu.field.camera.offset)<.2,"reveal at feet")
+	await capture("opening")
+	touch(4,app.pad.coords.right,true)
+	touch(1,app.pad.coords.jump,true)
+	touch(1,app.pad.coords.jump,false)
+	app._physics_process(Runner.STEP)
+	check(game.t==0 and game.hero.pos==origin,"game frozen during reveal")
+	while app.fading:app._process(1./60)
+	check(not menu.iris.visible,"remove curtain after transition")
+	app._physics_process(Runner.STEP)
+	touch(4,app.pad.coords.right,false)
+	check(game.hero.pos.x>origin.x and game.hero.pos.y<origin.y,"buffered press")
+	app.set_process(true)
+	app.set_physics_process(true)
+	await frame()
+	await click("pause","pause")
+	await click("retry","play")

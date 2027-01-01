@@ -45,6 +45,7 @@ var new_costume := -1
 var new_ribbon := -1
 var notice := ""
 var notice_for := 0.0
+var iris:=Iris.new()
 var switch_alpha := 0.0
 var loading_name := ""
 var paused_from := false
@@ -63,6 +64,7 @@ var scene:Frontispiece
 
 func setup(bank: ArtBank,storage: Journal,controls: Controls,levels: Array) -> void:
 	art=bank
+	add_child(iris)
 	journal=storage
 	pad=controls
 	routes=levels
@@ -377,12 +379,3 @@ func screen_top() -> void:
 		var pos:=Vector2(center.x,safe.position.y+99)
 		pill(pos,Vector2(474,36),Color("a7213e"),19)
 		txt("Échec de sauvegarde • Vérifie l’espace libre",pos,18)
-	if switch_alpha>0.0:
-		draw_rect(box,Color(DARK,switch_alpha))
-		if loading_name and switch_alpha>0.92:
-			var load_p := center-Vector2(0,70)
-			sprite(art.sheet.atlas,art.pose("run",int(clock*60)),load_p,109)
-			txt(loading_name,center+Vector2(0,37),37,MILK)
-			var amount:=maxf(0.04,art.progress())
-			pill(center+Vector2(0,99),Vector2(360,12),SURF,6)
-			pill(center+Vector2((amount-1)*180,99),Vector2(360*amount,12),TEAL,6)

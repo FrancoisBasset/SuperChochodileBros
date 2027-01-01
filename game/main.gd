@@ -130,7 +130,10 @@ func _request_exit(code:=0) -> void:
 	get_tree().quit(code)
 
 func _input(event:InputEvent) -> void:
-	if not ui or not active or fading!=0:return
+	if not ui or not active:return
+	# Accept the first gesture during the reveal, after the new controls
+	# are bound. The fixed simulation stays frozen up to the first full frame.
+	if fading>0 or (fading<0 and (ui.screen!="play" or ui.switch_alpha>.65)):return
 	if event is InputEventScreenTouch:
 		pad.last_finger=true
 		if event.canceled:
@@ -147,7 +150,7 @@ func _input(event:InputEvent) -> void:
 		_point(-1,event.position,bool(event.button_mask&MOUSE_BUTTON_MASK_LEFT),true)
 	else:
 		var action:=pad.handle(event)
-		if action:ui.navigate(action)
+		if action and not fading:ui.navigate(action)
 
 func _point(id:int,pos:Vector2,down:bool,drag:=false) -> void:
 	if pad.pointers.has(id):
@@ -164,14 +167,15 @@ func _process(dt:float) -> void:
 	if not active:return
 	ui.tick(dt)
 	if fading>0:
-		ui.switch_alpha=minf(1,ui.switch_alpha+dt*5.4)
+		ui.switch_alpha=minf(1,ui.switch_alpha+dt*4.62)
 		if ready and ui.switch_alpha==1.0:
 			_install()
 	elif fading<0:
-		ui.switch_alpha=maxf(0,ui.switch_alpha-dt*4.86)
+		ui.switch_alpha=maxf(0,ui.switch_alpha-dt*4.18)
 		if ui.switch_alpha==0.0:fading=0
 	if playfield.visible and ui.screen in ["play","victory"]:
 		playfield.advance(dt,get_viewport_rect().size)
+	if fading or ui.iris.visible:ui.iris.advance(ui)
 	if training and ready and ui.screen=="training":
 		if not training.visible:_bind_lesson()
 		else:training.advance(dt*(.5 if ui.practice.demo else 1.0),get_viewport_rect().size)
