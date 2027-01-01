@@ -5,6 +5,7 @@ const HARDWARE := {"portal":4,"warp":5,"sign":6,"checkpoint":7,"lever":8,"torch"
 const SIZES := {"portal":107,"warp":96,"sign":64,"checkpoint":133,"lever":68,"torch":58,"socket":72,"orb":55,"plate":69,"gong":61}
 const NAMES := {"lever":"ACTION","socket":"ACTION","orb":"ACTION","portal":"ACTION","warp":"ACTION","plate":"BAS","torch":"FEU","gong":"BAS","switch":"ACTION","rune":"ACTION"}
 const KEEP := ["lever","socket","torch","plate","gong","rune","target"]
+var known:={}
 var g: Tour
 var has_volume:=false
 var low:=false
@@ -487,6 +488,14 @@ func draw_objects(c: Ink,o: Vector2,view: Vector2,volume:=false) -> void:
 			else:
 				c.draw_arc(p,41,0,TAU,37,Color("7eeefe98"),2.4,true)
 		elif volume and k in ["coin","shard"]:
+			if known and not known.has(i):
+				var tint:=Color("8affff") if k=="shard" else Color("fff597")
+				var pos:=p+Vector2(0,3*sway)
+				var radius:=22.0+1.4*cos(c.clock*3.1)
+				c.glow(pos,radius*1.76,Color(tint,.34))
+				for k2 in 3:
+					var a:=TAU*k2/3+c.clock*1.47
+					c.draw_arc(pos,radius,a,a+1.35,12,Color(tint,.90),2.3,true)
 			var spark:=cos(6.7*c.clock+at.x*0.011)
 			if spark>0.8:
 				c.starlet(p+Vector2(-9,-12),31*(spark-0.8),Color("fffede"),c.clock)

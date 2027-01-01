@@ -60,6 +60,8 @@ func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	landscape=Landscape.new(g.stage)
 	interaction=Interactions.new(g)
 	interaction.has_volume=true
+	interaction.known=Album.previous(g,journal)
+	landscape.known=interaction.known
 	actors=Encounter.new(g)
 	victory_time=0
 	arrival=-30
@@ -75,6 +77,7 @@ func motion() -> void:
 	ribbon.trace(g)
 	if g.stage != landscape.stage:
 		landscape=Landscape.new(g.stage)
+		landscape.known=interaction.known
 		sparkle=0
 	if g.camera_cut:
 		camera.snap = true

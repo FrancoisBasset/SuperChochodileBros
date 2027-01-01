@@ -9,6 +9,7 @@ var garden: String
 var joined := []
 var stage: Terrain
 var decor := []
+var known:={}
 var low := false
 
 func _init(terrain: Terrain) -> void:
@@ -108,7 +109,12 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 			if s.kind=="cache" and not s.used:
 				var mark:=box.get_center()
 				if s.link in ["shield","heart"]:c.icon(s.link,mark,28)
-				else:c.starlet(mark,12+sin(5*c.clock)*2,Ink.MILK,c.clock*0.17)
+				else:
+					c.starlet(mark,12+sin(5*c.clock)*2,Ink.MILK,c.clock*0.17)
+					if known and not known.has(s.id+Album.CACHE):
+						for k in 3:
+							var a:=TAU*k/3+c.clock*1.47
+							c.draw_arc(mark,minf(box.size.x,box.size.y)*.4,a,a+1.35,12,Ink.MILK,2.4,true)
 			continue
 		if s.kind in BLOCKS:
 			if volume:continue

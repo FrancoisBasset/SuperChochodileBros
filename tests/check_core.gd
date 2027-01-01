@@ -32,6 +32,7 @@ func _init() -> void:
 	test_controls()
 	test_camera()
 	test_save()
+	test_album()
 	test_trials()
 	test_replay()
 	test_ribbons()
@@ -960,6 +961,49 @@ func test_save() -> void:
 	for i in Atlas.COSTUMES.size():
 		check(fresh.owns(i),"earned "+Atlas.COSTUMES[i].name)
 
+func test_album()->void:
+	var path:=temp+"album.save"
+	var j:=Journal.new(path)
+	var d:=base()
+	d.items=[{"type":"coin","x":152,"y":471},{"type":"coin","x":340,"y":471},
+		{"type":"shard","x":587,"y":474},{"type":"shard","x":690,"y":473}]
+	d.surfaces.append({"type":"cache","x":360,"y":341,"w":48,"h":54})
+	d.surfaces.append({"type":"cache","link":"heart","x":530,"y":341,"w":48,"h":54})
+	var a:=Tour.new(d)
+	a._collect(0)
+	a._collect(3)
+	for i in [1,2]:
+		a.stage.all[i].used=true
+		a._reward(a.hero.pos,a.stage.all[i])
+	a.time=481
+	j.finish(0,a.result())
+	var old:=j.record(0)
+	check(old.coins==6 and old.shards==1 and old.album.coins.size()==2,"cache and loose coin share collection")
+	j=Journal.new(path)
+	var b:=Tour.new(d)
+	var seen:=Album.previous(b,j)
+	check(seen.has(Album.CACHE+1) and seen.has(3) and seen.size()==3,"disk id set and cache")
+	check(Album.previous(Tour.new(d,{},true),j).is_empty(),"expert is independent")
+	check(not b.coins and b.taken.is_empty() and not b.stage.all[1].used,"replay reset")
+	b.time=590
+	b._collect(0)
+	b._collect(1)
+	b._collect(2)
+	j.finish(0,b.result())
+	j.finish(0,b.result())
+	check(j.stats.coins==7 and j.stats.shards==2 and j.record(0).best_coins==6,"union with independent bests")
+	check(j.record(0).time==481 and b.coins==2 and old.album.coins.size()==2,"new tally preserves old result")
+	d.rev=2
+	check(Album.previous(Tour.new(d),j).is_empty(),"level revision invalidates marks")
+	var c:=Tour.new(d)
+	c.time=503
+	c._collect(1)
+	j.finish(0,c.result())
+	check(j.record(0).coins==7 and Album.previous(c,j).size()==1,"legacy record floors remain")
+	check(Album.valid(j.record(0).album),"valid archive")
+	for malformed in [0,{},{"coins":[2.0,2],"shards":[]},{"coins":[4000],"shards":[]},{"coins":[],"shards":[2000]}]:
+		check(not Album.valid(malformed),"invalid set")
+
 func write_text(path:String,value:String) -> void:
 	var stream:=FileAccess.open(path,FileAccess.WRITE)
 	stream.store_string(value)
@@ -1562,10 +1606,10 @@ func test_ribbons()->void:
 	for id in 100:
 		var result:=t.result()
 		result.id=id
-		result.shards=6 if id<14 else 7
+		result.shards=6 if id<7 else 7
 		result.time=511
 		j.finish(id,result)
-	check(j.stats.shards==686 and j.owns_ribbon(6) and not j.owns_ribbon(7),"crystal rewards")
+	check(j.stats.shards==693 and j.owns_ribbon(6) and not j.owns_ribbon(7),"crystal rewards")
 	j.ribbon=6
 	j.save()
 	j=Journal.new(path)

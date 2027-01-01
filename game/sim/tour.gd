@@ -220,7 +220,7 @@ func result() -> Dictionary:
 	var bonus := maxi(0,int(data.par*60-time)) / 6
 	var score := style_points+coins*POINTS.coin+Journal.count(stars)*POINTS.star+shards*POINTS.shard+defeated*75+int(secret)*POINTS.secret+bounty+bonus+hero.hp*100
 	return {"id":id,"coins":coins,"stars":stars,"shards":shards,"secret":secret,"time":time,"score":score,
-		"peak":peak,"rev":_version,"continuous":fresh and not deaths,"blaze":blaze!=null}
+		"album":Album.bag(self) if not blaze else {},"peak":peak,"rev":_version,"continuous":fresh and not deaths,"blaze":blaze!=null}
 
 func step(axis: float, held: int) -> void:
 	events.clear()
@@ -363,7 +363,7 @@ func _fall() -> void:
 	events.append(["fall",hero.pos])
 
 func _reward(p:Vector2,s:Platform)->void:
-	var amount:=5
+	var amount:=Album.BONUS
 	if s.link=="heart":
 		hero.hp=mini(Runner.MAX_HP,hero.hp+1)
 		events.append(["heal",p])

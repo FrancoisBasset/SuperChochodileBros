@@ -217,6 +217,9 @@ func _show(target:String) -> void:
 		bank.prepare(Frontispiece.target(ui))
 	if target=="worlds":
 		ui.world=journal.unlocked(ui.expert)/10
+	if target=="stats":
+		ui.world=journal.unlocked()/10
+		bank.prepare(ui.world)
 	if target=="collection":
 		ui.costume_view.state="idle"
 		ui.fitting=journal.costume
@@ -360,6 +363,18 @@ func _command(action:String) -> void:
 			ui.expert=false
 			var save:=journal.checkpoint
 			_start(int(save.get("id",journal.unlocked())),not save.is_empty())
+		"ledger":
+			ui.page=n
+			ui.focus=action
+			ui.world=n-1 if n else journal.unlocked()/10
+			bank.prepare(ui.world)
+		"inspect":
+			if not journal.open(n):
+				ui.toast("Termine le niveau "+Atlas.label(n-1)+" pour continuer.")
+			else:
+				ui.expert=false
+				_world(n/10)
+				ui.index=n
 		"level":_selected(ui.index)
 		"depart":_start(ui.index,false,false)
 		"world":_world(n)

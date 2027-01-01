@@ -14,7 +14,7 @@ func _draw() -> void:
 		"guide": Cabinet.guide(self)
 		"collection": Cabinet.collection(self)
 		"credits": Cabinet.credits(self)
-		"stats": Cabinet.statistics(self)
+		"stats": Logbook.draw(self)
 		"settings": Cabinet.settings(self)
 		"epilogue": Cabinet.epilogue(self)
 		"play": HUD.play(self)

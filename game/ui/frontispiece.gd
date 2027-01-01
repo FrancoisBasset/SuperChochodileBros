@@ -3,7 +3,7 @@ extends Diorama
 
 ## Native title, menu, map and costume previews share one scene and one
 ## camera. Released before gameplay so the two never compete for memory.
-const SCREENS:=["title","menu","levels","worlds","intro","collection","epilogue"]
+const SCREENS:=["title","menu","levels","worlds","intro","collection","epilogue","stats"]
 const SHAPE:=[
 	[10,-12,20,-21,8,7,-24,24,-14,19],[-9,24,-9,14,-13,-2,32,1,18,-16],
 	[16,-13,-18,13,28,8,-11,-19,18,-12],[21,11,-22,4,14,-8,10,26,-32,7],
@@ -99,6 +99,9 @@ func update(c:Interface)->void:
 	elif place=="collection":
 		if leaf==0:_showroom(c)
 		elif leaf==3:_book(c)
+	elif place=="stats" and not leaf:
+		var island:=c.center+Vector2(-386,49+5*sin(time*1.35))
+		place_island(world,island,.993,.301*sin(time*.95),LOOT)
 	elif place=="epilogue":
 		_finale(c)
 	for i in range(active,before):

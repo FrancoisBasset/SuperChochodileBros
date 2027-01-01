@@ -142,6 +142,13 @@ const MANUAL := [
 		["Après une chute","Le fantôme attend le départ","Les autres records restent"],
 		["Réglages","Masque le fantôme ou les écarts","Le chrono continue de tourner"]
 	]],
+	["Carnet","Trouver chaque pièce",[
+		["Niveau terminé","Rejoue pour compléter le carnet","Finis le parcours pour le valider"],
+		["Halo tournant","Objet encore absent du carnet","Cherche les routes secondaires"],
+		["Nouvelle tentative","Chaque pièce compte une fois","Les fragments aussi"],
+		["Record","Chaque essai a son propre score","Les collections se complètent"],
+		["Carnet de voyage","Choisis un monde et un niveau","Retrouve sa carte en un geste"]
+	]],
 	["Constellation","Progression et sauvegarde",[
 		["Drapeau vert","Reviens ici après une chute","Sauvegarde sur l’appareil"],
 		["Étoiles et reliques","Termine le niveau pour valider","Rejoue pour compléter"],
@@ -158,7 +165,6 @@ const ARTISTS := [
 	["Typographies","Fredoka et Nunito  •  SIL OFL 1.1"],
 	["Moteur natif","Godot 4.7.2  •  Licence MIT"]
 ]
-const SCORE_TITLES := ["Niveaux","Étoiles","Sceaux","Reliques","Fragments","Pièces"]
 const SUITS := ["stars","shards","secrets","seals"]
 
 static func settings(c: Interface) -> void:
@@ -325,28 +331,6 @@ static func _suits(c:Interface)->void:
 		c.txt(label,p+Vector2(0,69),18,Ink.HONEY if selected else (Ink.MINT if owned else Interface.MUTED),false,0,Ink.NAVY,141)
 	if c.notice_for<=0:
 		c.txt("Fais glisser Chochodile pour le tourner. La flèche ronde change sa pose.",c.center+Vector2(0,312),19,Ink.WHITE,false,5)
-
-static func statistics(c: Interface) -> void:
-	c.sky()
-	c.header("Carnet de voyage","Statistiques et records")
-	var p:=c.center+Vector2(0,25)
-	var j:=c.journal
-	var lines:=[str(j.levels.size())+" / 100",str(j.stats.stars)+" / 300",str(j.stats.seals)+" / 10",str(j.stats.secrets)+" / 100",str(j.stats.shards),str(j.stats.coins)]
-	var symbols:=["compass","star","crown","bag","shard","coin"]
-	for i in 6:
-		var pos:=p+Vector2((i%3-1)*346,(i/3)*147-159)
-		c.card(pos,Vector2(313,122),Interface.PLATE,25)
-		c.icon(symbols[i],pos+Vector2(-96,1),71)
-		c.txt(SCORE_TITLES[i],pos+Vector2(40,-22),21,Interface.ICE,false)
-		c.txt(lines[i],pos+Vector2(40,18),33,Ink.MILK)
-	c.card(p+Vector2(0,158),Vector2(1011,161),Interface.PLATE,24)
-	var labels:=["Score aventure","Victoires","Vies perdues","Temps de jeu","Brasier","Enchaînement"]
-	var numbers:=[str(j.stats.score),str(j.wins),str(j.deaths),Atlas.clock(j.played),str(j.stats.trials)+" / 100","×"+str(j.stats.peak)]
-	for i in 6:
-		var at:=p+Vector2((i-2.5)*165,133)
-		c.txt(numbers[i],at,31,Ink.HONEY,true,0,Ink.NAVY,150)
-		c.txt(labels[i],at+Vector2(0,45),20,Ink.WHITE,false)
-	c.txt("Les totaux de pièces et de fragments additionnent tes meilleurs résultats par niveau.",p+Vector2(0,282),18,Ink.MILK,false,4)
 
 static func credits(c: Interface) -> void:
 	c.sky()

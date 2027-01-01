@@ -93,7 +93,8 @@ func _read(file_name: String) -> bool:
 	return true
 
 static func _valid_times(record:Dictionary)->bool:
-	for field in ["score","time","peak"]:
+	if record.has("album") and not Album.valid(record.album):return false
+	for field in ["score","time","peak","best_coins","best_shards"]:
 		if not _integer(record.get(field,0)):return false
 	return record.get("rev","") is String and _integer(record.get("ghost",0),Encore.MAX_TICKS)
 
@@ -183,6 +184,7 @@ func finish(id:int,result:Dictionary) -> Dictionary:
 		best.time=0
 		best.score=0
 		best.ghost=0
+		best.erase("album")
 	best.rev=revision
 	if result.get("ghost",0):best.ghost=result.ghost
 	best.peak=maxi(int(best.get("peak",0)),int(result.get("peak",0)))
@@ -196,8 +198,7 @@ func finish(id:int,result:Dictionary) -> Dictionary:
 		return old
 	best.stars = int(best.stars) | int(result.stars)
 	best.secret = best.secret or result.secret
-	for field in ["coins","shards"]:
-		best[field] = maxi(int(best[field]), int(result[field]))
+	Album.combine(best,result)
 	levels[str(id)] = best
 	if int(checkpoint.get("id",-1)) == id:
 		checkpoint = {}
