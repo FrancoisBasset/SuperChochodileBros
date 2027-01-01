@@ -41,7 +41,7 @@ static func preview(c:Ink,mid:Vector2,id:int)->void:
 		paint(c,line,id,c.clock,false)
 		c.starlet(line[-1],18,Ink.WHITE,c.clock*0.96)
 	else:
-		for i in range(0,N-1,2):
+		for i in range(0,line.size(),2):
 			c.draw_circle(line[i],4.0,Color("abc7dc"),true,-1,true)
 		c.draw_arc(mid,26,0,TAU,48,Ink.WHITE,4.0,true)
 		c.draw_line(mid+Vector2(-19,19),mid+Vector2(19,-19),Ink.WHITE,4,true)
