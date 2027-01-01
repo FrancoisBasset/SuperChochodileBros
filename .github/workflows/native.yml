@@ -17,11 +17,12 @@ jobs:
   native:
     name: Godot, campagne, interfaces et exports
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -36,7 +37,9 @@ jobs:
       - name: Jouer la campagne et tester les commandes et l’atelier
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh
+        run: xvfb-run -a -s '-screen 0 1920x1080x24' bash scripts/test.sh ci
+      - name: Reprendre les sauvegardes des 325 drapeaux de la version 1.0.1
+        run: bash scripts/test_upgrade.sh
       - name: Compiler les quatre cibles
         run: bash scripts/export.sh
       - name: Exécuter le jeu assemblé pour Linux

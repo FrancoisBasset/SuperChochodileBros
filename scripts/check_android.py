@@ -44,8 +44,15 @@ with zipfile.ZipFile(apk) as archive:
     require(sum(bool(re.fullmatch(r"assets/levels/\d\d/\d\d.json", n)) for n in names) == 100, "Campagne")
     for path in Path("assets").rglob("*.ogg"):
         require("assets/" + path.as_posix() + ".import" in names, path)
-    require(sum(n.endswith(".oggvorbisstr") for n in names) >= 46, "Données audio")
+    require(sum(n.endswith(".oggvorbisstr") for n in names) >= 49, "Données audio")
+    models = {f"{prefix}{i}" for i in range(10) for prefix in ("zone", "lord")}
+    models.update(("works", "signature", "chochodile"))
+    for model in models:
+        path = f"assets/assets/models/{model}.res"
+        require(path in names and archive.getinfo(path).file_size > 0, path)
+    for path in Path("game").rglob("*.gdshader"):
+        require("assets/" + path.as_posix() in names, path)
     require(not any(n.startswith(("assets/tests/", "assets/scripts/", "assets/editor/", "assets/docs/"))
                     or n.lower().endswith((".keystore", ".p12", ".jks", ".pem")) for n in names),
             "Fichiers de développement inclus")
-print("ANDROID OK • trois ABI, 100 niveaux, ressources locales et vibration uniquement")
+print("ANDROID OK • trois ABI, 100 niveaux, 23 banques 3D, ressources locales et vibration uniquement")
