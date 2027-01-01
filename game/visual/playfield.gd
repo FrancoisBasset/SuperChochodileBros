@@ -217,8 +217,6 @@ func _draw() -> void:
 	actors.projectiles(self,o,size)
 	actors.outline(self,o)
 	interaction.draw_fields(self,o,size,true)
-	if not low and not g.in_room():
-		horizon.near(self,o,size)
 	trails.draw(self,o,Rect2(Vector2.ZERO,size))
 	if g.time>=arrival and g.time<arrival+18:
 		Cloister.passage(self,arrival_pos-o,size,(g.time-arrival)/18.0,low)

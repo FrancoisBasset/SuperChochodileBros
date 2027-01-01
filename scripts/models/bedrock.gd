@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Each bank is 240 units across. The thinner floating units are 176.
 ## Ground colours darken quickly below the playable band.
+const Loam:=preload("res://scripts/models/loam.gd")
 const ACROSS:=Vector3(PI*0.5,0,0)
 const SPARK:=Vector3(0,0,PI*0.25)
 var w:int
@@ -14,6 +15,7 @@ func _init(world:int,paints:Array[Color],random:RandomNumberGenerator)->void:
 
 func shelf(c:Clay,id:int)->bool:
 	match w:
+		0:Loam.new(rng).soil(c,id)
 		1:_jungle(c,id)
 		2:_desert(c,id)
 		3:_crystals(c,id)
@@ -30,6 +32,7 @@ func shelf(c:Clay,id:int)->bool:
 func rim(c:Clay,id:int,short:=false)->void:
 	var width:=176.0 if short else 240.0
 	match w:
+		0:Loam.new(rng).rim(c,id,short)
 		1:_creepers(c,id,short)
 		2:_gold_leaf(c,id,width)
 		3:_prisms(c,id,width)
@@ -39,17 +42,6 @@ func rim(c:Clay,id:int,short:=false)->void:
 		7:_hazard(c,id,width)
 		8:_scoria(c,id,width)
 		9:_orbit(c,id,width)
-	if short:return
-	if w==0:
-		for i in 7:
-			var p:=Vector3(15+i*33+rng.randi_range(-4,4),-22-rng.randf_range(3,14),48)
-			var l:=rng.randf_range(10,22)
-			c.ball(p,Vector3(l+4,l,7),ink[2].lerp(ink[1],0.45),Vector3.ZERO,10,6)
-		var x:=rng.randf_range(32,208)
-		if w<2 or w==4:
-			for i in 5:
-				var p:=Vector3(x+sin(i*2.7)*12,-40-rng.randf_range(0,29),45)
-				c.ball(p,Vector3(7,14,4),ink[1].lerp(ink[2],rng.randf()),Vector3(rng.randf()*0.22,0,sin(i*2.7)*0.81),8,6)
 
 func plinth(c:Clay,id:int)->bool:
 	match w:

@@ -75,9 +75,12 @@ func _init()->void:
 			for s in [-1,1]:
 				bank.meshes["limb%d_%d"%[j,s]]=species.limb(s)
 		for j in 2:
-			bank.meshes["grove%d"%j]=artist.grove(j)
-			bank.meshes["bush%d"%j]=artist.bush(j)
+			if w!=0:
+				bank.meshes["grove%d"%j]=artist.grove(j)
+				bank.meshes["bush%d"%j]=artist.bush(j)
 			bank.meshes["ledge%d"%j]=artist.ledge(j)
+		if w==0:preload("res://scripts/models/views/orchard_trees.gd").new().paint(bank,w)
+		preload("res://scripts/models/views/wing.gd").new().paint(bank,w)
 		var artist_view:=[Orchard,Canopy,Caravan,Amethyst,Depths,Alpine,Heavens,Steel,Kiln,Sidereal]
 		artist_view[w].new().paint(bank,w)
 		_save(bank,"zone%d"%w)

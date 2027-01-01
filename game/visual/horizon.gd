@@ -81,11 +81,6 @@ func weather(c: Ink,offset: Vector2,view: Vector2,low: bool) -> void:
 			_:
 				c.starlet(p,5.5*scale*k,Color(1,1,1,k))
 
-func near(c: Ink,offset: Vector2,view: Vector2) -> void:
-	for j in range(ceili(view.x/541)+2):
-		var x := fposmod(124+j*541-offset.x*1.21,view.x+400)-200
-		c.sprite(garden,(world%5)*3+2,Vector2(x,view.y+68),193,Color(0.52,0.57,0.68,0.76),true,sin(j+c.clock)*0.041)
-
 func _atmosphere(c:Ink,o:Vector2,v:Vector2,low:bool)->void:
 	var t:=c.clock
 	var m:=light.mode

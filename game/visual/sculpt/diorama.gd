@@ -21,6 +21,7 @@ const HURT:=8
 const FROZEN:=9
 const DIAL:=10
 const COURT:=11
+const PROSCENIUM:=12
 const EXTRAS:={"pulley":"scale_pan","move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
@@ -60,12 +61,12 @@ func _init()->void:
 	lens.near=200
 	lens.far=5480
 	add_child(lens)
-	for i in 12:
+	for i in 13:
 		var mat:=ShaderMaterial.new()
 		mat.shader=ENAMEL
-		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("breeze",[0.0,0.12,0.018,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		mat.set_shader_parameter("edge",0.17 if i!=METAL else 0.32)
-		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
+		mat.set_shader_parameter("haze",[0.0,0.0,0.10,0.465,0.59,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0][i])
 		if i in [SOIL,METAL]:
 			mat.set_shader_parameter("oblique",0.000255)
 			mat.set_shader_parameter("ground_shadow",1.0)
@@ -89,6 +90,9 @@ func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 		var ambience:Vector3=Ember.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
 		if i in [FOLIAGE,MIDDLE,DISTANCE]:ambience*=1-light.dark*0.13
 		var tint:=fog_light
+		if i==PROSCENIUM:
+			ambience*=Vector3(.58,.68,.78)*Vector3.ONE.lerp(light.wash,.53)
+			m.set_shader_parameter("breeze",.046 if world in [0,1,4,6] else .0)
 		if interior and i in [FOLIAGE,MIDDLE,DISTANCE]:
 			tint=Skylight.rgb(Cloister.TINT[world])*0.78
 			ambience*=Vector3(0.7,0.65,0.82)
@@ -174,6 +178,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,eco:bool,clock:flo
 	else:
 		_parallax()
 		_ground()
+		if not sparse and not arena:_foreground(g.hero.pos-o)
 	_platforms()
 	_spoils(g)
 	_devices(g)
@@ -711,6 +716,27 @@ func _spoils(g:Tour)->void:
 		var rot:=Vector3(-ANGLE,0.58+time*3.8+pos.x*0.003,0.024*rise)
 		if key=="shard":rot=Vector3(-0.2,time*3.15,-0.41+0.12*rise)
 		_piece(key,p.x,p.y+rise*3,223,Vector3.ONE,LOOT,rot)
+
+## Keep the leading foot, take-off point and landing visible during a drop.
+## Anchor to whole positions in the level, never wrap at the screen edge.
+func _foreground(hero:Vector2)->void:
+	var stride:=446.0
+	var cam:=o.x*1.195
+	var first:=floori(cam/stride)-1
+	var end:=ceili((cam+view.x)/stride)+1
+	var height:=minf(1.05,view.y/684)
+	paint[PROSCENIUM].set_shader_parameter("phase",time)
+	for i in range(first,end):
+		var seed_index:=i+seed_id*67
+		var x:=stride*i-cam+116*sin(seed_index*5.137)
+		if x< -273 or x>view.x+273:continue
+		var lift:=height*(55+21*cos(seed_index*4.79))
+		var scale:=.93+.26*sin(seed_index*2.83)
+		var over:=(1.0-smoothstep(0,355,absf(x-hero.x)))*smoothstep(.59,.83,hero.y/view.y)
+		var y:=view.y+105*height*scale-lift*(1.-.91*over)+12*sin(o.y*.003+i)
+		var a:=(.11 if world in [0,1,4,6] else .025)*sin(seed_index*67.4)
+		var key:="fringe" if posmod(i+seed_id,2)==0 else "verge"
+		_piece(key,x,y,658,Vector3(1.33,1.,1.)*height*scale,PROSCENIUM,Vector3(0,.27*sin(seed_index*18.41+4.3),a))
 
 func _parallax()->void:
 	var delta:float=o.y-current.start.y+view.y*0.67

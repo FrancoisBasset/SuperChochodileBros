@@ -150,6 +150,7 @@ func ledge(id:int)->ArrayMesh:
 		c.box(Vector3(28+40*j,-38,-14),Vector3(43,27+rng.randf_range(-2,8),97),12,colors[3].lerp(colors[4],rng.randf()),Vector3(0,0,rng.randf_range(-0.16,0.16)),1)
 	c.box(Vector3(mid,-43,0),Vector3(90,14,42),6,colors[5])
 	_trim(c,LEDGE,true,true,id)
+	stone.rim(c,id,true)
 	for j in 4:
 		var p:=Vector3(32+j*38,-35,32)
 		c.ball(p,Vector3(9,5.36,5.63),colors[6].darkened(0.13),Vector3.ZERO,8,6)
@@ -201,31 +202,6 @@ func grove(id:int)->ArrayMesh:
 	if Garden.new(w,colors,rng).tree(c,id):return c.bake()
 	var base:=Vector3(0,-11,0)
 	match w:
-		0:
-			var a:=Color("8dc416") if id==0 else Color("31b745")
-			var brown:=Color("b26a38")
-			c.gloss=0.048
-			c.stroke([base,Vector3(0,12,0),Vector3(9,53,0),Vector3(-9,92,0),Vector3(0,155,0)],
-				[Vector2(29,19),Vector2(19,15),Vector2(13,15),Vector2(14,11),Vector2(11,10)],brown)
-			for s in [-1,1]:
-				c.cylinder(Vector3(35*s,93+14*s,0),7,12,92,brown,Vector3(0,0,-s*0.95),1.2,12)
-			c.gloss=0.09
-			c.ball(Vector3(0,176,-10),Vector3(91,74,63),a,Vector3.ZERO,20,14)
-			c.contacts=[Vector4(0,151,35,90)]
-			for j in 13:
-				var x:=cos(j*2.41)*74
-				var y:=169+53*sin(2.41*j)
-				var p:=Vector3(x,y,rng.randf_range(-6,35))
-				var r:=rng.randf_range(32,54)
-				var tint:=a.lerp(Color("d4f44b"),clampf((y-112)/173.0+rng.randf_range(-0.2,0.1),0,1))
-				c.ball(p,Vector3(r*1.11,r*1.13,r),tint,Vector3.ZERO,13,9)
-			c.contacts=[]
-			for i in 8:
-				var p:=Vector3(94.0*sin(i*2.46),142.0+89*cos(i*3.59)*cos(i*2.46),61.3+11*cos(i*2.46))
-				var color:=Color("ff562f") if id==0 else Color("ffb715")
-				c.gloss=0.31
-				c.ball(p,Vector3(12,13,13),color,Vector3.ZERO,10,7)
-				c.ball(p+Vector3(-5,12,0),Vector3(9,3.8,7.8),Color("3a9938"),Vector3(0,0,-0.45),9,5)
 		2:
 			var mint:=Color("31b6a0")
 			c.ball(Vector3(0,65,0),Vector3(24,92,24),mint,Vector3.ZERO,16,12,0.66)
