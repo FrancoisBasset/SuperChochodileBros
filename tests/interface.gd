@@ -70,6 +70,10 @@ func _start() -> void:
 				check(menu.world==0,"wrap from last world")
 				await click("page/0",screen)
 			"worlds":
+				for n in range(1,9):
+					await click("world/%d"%n,"levels")
+					navigation()
+					await click("back","worlds")
 				await click("world/9","levels")
 				await click("select/99","levels")
 				check(not menu.hits.has("level"),"locked route")
@@ -203,7 +207,7 @@ func navigation() -> void:
 	# Check the actual focus graph, excluding redundant +/- buttons next to the
 	# arrow-adjustable volume bars. Back is always bound on both devices.
 	if menu.screen in ["play","title"] or not menu.hits:return
-	var tag:=menu.screen+str(menu.page)+str(menu.hits.size())
+	var tag:="%s/%d/%d/%d"%[menu.screen,menu.page,menu.hits.size(),menu.world if menu.screen=="levels" else 0]
 	if visited.has(tag):return
 	visited[tag]=true
 	var old_focus:=menu.focus
@@ -219,6 +223,13 @@ func navigation() -> void:
 			if current.begins_with("volume_") and arrow in ["left","right"]:continue
 			menu.focus=current
 			menu.navigate(arrow)
+			if current.begins_with("select/") or current.begins_with("world/"):
+				var cell:=int(current.get_slice("/",1))
+				var col:=cell%10 if cell%10<5 else (9-cell%10)
+				if arrow==("down" if cell%10<5 else "up"):
+					check(menu.focus==current.get_slice("/",0)+"/"+str(cell-cell%10+9-cell%10),"vertical map focus "+current)
+				elif (arrow=="left" and col>0) or (arrow=="right" and col<4):
+					check(absi(int(menu.focus.get_slice("/",1))-cell)==1,"horizontal map focus "+current)
 			if not seen.has(menu.focus):search.append(menu.focus)
 	for id in menu.hits:
 		if id=="back" or id.get_slice("/",0) in ["less","more"]:continue

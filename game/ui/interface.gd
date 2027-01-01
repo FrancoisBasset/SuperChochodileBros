@@ -75,7 +75,7 @@ func resize() -> void:
 
 func show_screen(target: String) -> void:
 	screen=target
-	if scene and not target in ["title","menu"]:
+	if scene and not target in Frontispiece.SCREENS:
 		scene.queue_free()
 		scene=null
 	screen_time=0.0
@@ -91,7 +91,7 @@ func show_screen(target: String) -> void:
 
 func tick(dt: float) -> void:
 	clock+=dt
-	if screen in ["title","menu"] and DisplayServer.get_name()!="headless":
+	if screen in Frontispiece.SCREENS and DisplayServer.get_name()!="headless":
 		if not scene:
 			scene=Frontispiece.new()
 			add_child(scene)
@@ -189,6 +189,29 @@ func navigate(key: String) -> void:
 		var value:=clampi(int(journal.prefs[field]+10*vector.x),0,100)
 		command.emit("volume/%s/%d"%[field,value])
 		command.emit("save_prefs")
+		return
+	# Rows snake back on themselves. Vertical movement keeps the same column
+	# even as the islands drift and their relative distances change.
+	if focus.begins_with("select/") or focus.begins_with("world/"):
+		var prefix:=focus.get_slice("/",0)+"/"
+		var id:=int(focus.get_slice("/",1))
+		var pos:=id%10
+		var col:=pos if pos<5 else 9-pos
+		if (vector.y>0 and pos<5) or (vector.y<0 and pos>=5):
+			focus=prefix+str(id-pos+9-pos)
+			return
+		if vector.x!=0 and col+int(vector.x) in range(5):
+			focus=prefix+str(id+int(vector.x)*(1 if pos<5 else -1))
+			return
+		if screen=="levels":
+			if vector.x!=0:
+				focus="next_world" if vector.x>0 else "prev_world"
+			elif vector.y>0 and hits.has("level"):
+				focus="level"
+			elif vector.y<0:
+				focus=("home" if col>2 else ("mode" if col>0 else "back"))
+			return
+		if vector.y<0:focus="back"
 		return
 	var best:=INF
 	var found:=focus

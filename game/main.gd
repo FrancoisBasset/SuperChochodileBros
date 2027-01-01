@@ -227,7 +227,7 @@ func _world(number:int) -> void:
 	ui.index=clampi(journal.unlocked(ui.expert),ui.world*10,ui.world*10+9)
 	var flag:=int(journal.checkpoint.get("id",-1))
 	if not ui.expert and flag>=0 and flag/10==ui.world:ui.index=flag
-	bank.prepare(ui.world)
+	bank.prepare(ui.world,true)
 	mixer.set_scene(ui.world)
 	_show("levels")
 
@@ -244,7 +244,7 @@ func _start(id:int,resuming:=false,intro:=true) -> void:
 		return
 	ui.world=id/10
 	ui.index=id
-	bank.prepare(ui.world,route.has("boss"))
+	bank.prepare(ui.world,route.has("boss") or (intro and not ui.expert and id%10==0))
 	if ui.expert:
 		resuming=false
 		if intro:
@@ -309,7 +309,9 @@ func _back() -> void:
 		"pause":_show("play")
 		"levels":_show("worlds")
 		"victory","lost":_to_map()
-		"briefing":_show("levels")
+		"briefing":
+			bank.prepare(ui.world,true)
+			_show("levels")
 		"intro":
 			if return_from_intro=="levels":_world(ui.world)
 			else:_show("menu")

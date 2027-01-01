@@ -30,7 +30,8 @@ func _prologue() -> void:
 	var at:=p+offset
 	header(Atlas.WORLDS[world],"Chapitre %02d" % (world+1))
 	glow(at-Vector2(0,106),324,Color("ffffcead"))
-	sprite("islands",world,at-Vector2(0,102+9*sin(clock*1.63)),327)
+	if scene and scene.place=="intro":draw_texture_rect(scene.get_texture(),box,false)
+	else:sprite("islands",world,at-Vector2(0,102+9*sin(clock*1.63)),327)
 	card(at+Vector2(0,166),Vector2(884,236))
 	para(Atlas.INTRO[world],at+Vector2(0,111),795,24,MILK)
 	button("depart",at+Vector2(0,213),315,70,"En route !",GOLD,"play",true,32)

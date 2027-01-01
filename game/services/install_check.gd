@@ -90,6 +90,11 @@ func inspect_models(bank:ArtBank,w:int)->void:
 				for prefix in ["grove","bush","ledge"]:
 					verify(lib.meshes.has(prefix+str(n)),"%s %s%d"%[key,prefix,n])
 		if key=="signature":
+			for n in 10:
+				for stem in ["isle","bank","crest"]:
+					verify(lib.meshes.has(stem+str(n)),"world island "+stem+str(n))
+			for name in ["blades","beam","hand","causeway","start","record","journey","blocked"]:
+				verify(lib.meshes.has(name),"map "+name)
 			for name in ["SUPER","CHOCHODILE","BROS","backing","gondola","prow","footprint","fan","wing","bunting"]:
 				verify(lib.meshes.has(name),"lettering and ship "+name)
 		if key=="works":

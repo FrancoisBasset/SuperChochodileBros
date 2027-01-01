@@ -3,7 +3,21 @@ extends Diorama
 
 ## Native title, menu, map and costume previews share one scene and one
 ## camera. Released before gameplay so the two never compete for memory.
-const PERSPECTIVE:=Vector3(-ANGLE,0,0)
+const SCREENS:=["title","menu","levels","worlds","intro"]
+const SHAPE:=[
+	[10,-12,20,-21,8,7,-24,24,-14,19],[-9,24,-9,14,-13,-2,32,1,18,-16],
+	[16,-13,-18,13,28,8,-11,-19,18,-12],[21,11,-22,4,14,-8,10,26,-32,7],
+	[-16,22,-19,-7,24,17,14,-17,21,3],[18,1,-17,24,-9,-19,21,-4,4,19],
+	[-5,24,2,-14,11,7,-24,5,21,-12],[4,-23,18,-27,6,9,-19,24,-19,6],
+	[23,-14,5,23,-7,-12,15,-18,13,22],[-10,23,-8,18,-19,14,-6,20,-5,13]]
+var cells:Array[Vector2]=[]
+var avatar:=Vector2.ZERO
+var foot:=Vector2.ZERO
+var depart:=Vector2.ZERO
+var destination:=-1
+var here:=-99.0
+var lord:Guardian
+var map_time:=0.0
 var logo:Sculpture
 var model:=Runner.new()
 var deck:=Platform.new({"type":"land","x":0,"y":0,"w":300,"h":400},0)
@@ -32,7 +46,7 @@ func _init()->void:
 	paint[LOOT].set_shader_parameter("edge",.28)
 
 static func target(c:Interface)->int:
-	if c.screen=="title":return 0
+	if c.screen=="title" or c.screen=="worlds":return 0
 	if c.screen=="menu":return int(c.journal.checkpoint.get("id",c.journal.unlocked()))/10
 	return c.world
 
@@ -40,7 +54,7 @@ func update(c:Interface)->void:
 	var art:=c.art
 	var w:=target(c)
 	var key:="zone%d"%w
-	if not art.textures.has("works") or not art.textures.has("signature") or not art.textures.has(key):
+	if not art.textures.has("works") or not art.textures.has("signature") or (not art.textures.has(key) and c.screen!="worlds"):
 		place=""
 		return
 	var before:=active
@@ -50,11 +64,14 @@ func update(c:Interface)->void:
 		panorama=Horizon.new(world,world*10)
 		var col:=Skylight.rgb(Atlas.COLORS[world][6]).lerp(Vector3.ONE,.42)
 		for p in paint:p.set_shader_parameter("fog_color",col)
-	zone=art.textures[key]
+	zone=art.textures.get(key)
 	common=art.textures.works
 	logo=art.textures.signature
 	time=c.clock
 	ticks=int(time*60)
+	if place!=c.screen:
+		destination=-1
+		map_time=c.clock
 	place=c.screen
 	showpiece=c.screen=="title" or c.screen=="menu"
 	paint[HERBS].set_shader_parameter("phase",time)
@@ -70,6 +87,12 @@ func update(c:Interface)->void:
 	seat.visible=showpiece
 	if showpiece:
 		_welcome(c)
+	elif place=="worlds":
+		_archipelago(c)
+	elif place=="levels":
+		_map(c)
+	elif place=="intro":
+		_chapter(c)
 	for i in range(active,before):
 		pieces[i].visible=false
 		pieces[i].mesh=null
@@ -174,3 +197,145 @@ func draw(c:Interface)->void:
 		var p:=twinkle+Vector2.from_angle(2.07*i+time)*width_ship*49
 		c.starlet(p,8.5+3*sin(time*3.1+i),Ink.MILK,time*i)
 	c.motes()
+
+static func islands(c:Interface)->Array[Vector2]:
+	var pts:Array[Vector2]=[]
+	var stride:=minf(289,c.safe.size.x/5.15)
+	var height:=minf(286,c.safe.size.y*.37)
+	for i in 10:
+		var col:=i%5 if i<5 else 4-i%5
+		var sway:=sin(c.clock*1.41+i*.52)*6
+		var y:=(height if i>=5 else 0.0)-height*.5+16*sin(1.81*i)+sway
+		pts.append(c.center+Vector2(stride*(col-2),y))
+	return pts
+
+static func route(c:Interface)->Array[Vector2]:
+	var pts:Array[Vector2]=[]
+	var span:=minf(271,(c.safe.size.x-322)*.25)
+	var high:=c.safe.position.y+214
+	var low:=c.safe.end.y-288
+	var upper:=lerpf(high,low,.5)-minf(134.0,(low-high)*.5)
+	var lower:=lerpf(high,low,.5)+minf(134.0,(low-high)*.5)
+	for i in 10:
+		var col:=i%5 if i<5 else 4-i%5
+		var amp:=minf(span*.103,23)
+		var xx:float=c.center.x+(col-2)*span+amp*sin(i*7.9+c.world*1.91)
+		var yy:float=(upper if i<5 else lower)+SHAPE[c.world][i]+2.7*sin(c.clock*.91+i*1.287)
+		pts.append(Vector2(xx,yy))
+	return pts
+
+func place_island(w:int,at:Vector2,s:float,dir:float,mat:int,depth:=0.0,raise:=0.0)->void:
+	var prop:=Basis.from_euler(Vector3(.064,dir,0)).scaled(Vector3.ONE*s)
+	var root:=Transform3D(prop,project(at.x,at.y,depth))
+	var top:=root.translated_local(Vector3.UP*raise)
+	spawn(logo.meshes["isle%d"%w],mat).transform=root
+	spawn(logo.meshes["crest%d"%w],mat).transform=top
+	if w==0:
+		var spin:=Basis(Vector3.BACK,time*.91+.5)
+		spawn(logo.meshes.blades,mat).transform=top*Transform3D(spin,Vector3(0,89,67))
+	elif w==7:
+		var spin:=Basis(Vector3.BACK,-time*2.7)
+		spawn(logo.meshes.hand,mat).transform=top*Transform3D(spin,Vector3(0,112,74))
+	elif w==1 or w==3:
+		var spin:=Basis(Vector3.UP,time*2.9).scaled(Vector3.ONE*.65)
+		spawn(logo.meshes.beam,mat).transform=top*Transform3D(spin,Vector3(0,186+11*sin(time*2.21),3))
+
+func _archipelago(c:Interface)->void:
+	cells=islands(c)
+	var base:=minf(.698,(c.safe.size.x/5.15)*.00251)
+	for i in 10:
+		var p:=cells[i]
+		var open:=c.journal.open(i*10)
+		var hover:=c.hot("world/%d"%i)
+		var chosen:=c.world==i or hover
+		var scale0:=base*(1.105 if hover else (1.061 if chosen else 1.0))
+		var yaw:=sin(i*49.0)*.24+.136*sin(time*1.07+i)
+		var mat:=LOOT if open or hover else FOLIAGE
+		place_island(i,p,scale0,yaw,mat,(i/5)*388.0)
+		if not sparse and i in [3,5,8,9]:
+			var a:=.63*time+i
+			var r:=.88*scale0
+			var position0:=Vector3(p.x+93*cos(a),p.y-45+9*sin(time*1.5+i),386*(i/5)+112*sin(a))
+			spawn(common.meshes.shard,mat).transform=Transform3D(Basis.from_euler(Vector3(-ANGLE,2.1*time,.29*cos(a))).scaled(Vector3.ONE*r),project(position0.x,position0.y,position0.z))
+
+func _map(c:Interface)->void:
+	cells=route(c)
+	vistas.course=Landmarks.COURSES[world][(c.index%10)]
+	vistas.world=world
+	vistas.seed_id=world*10+2
+	vistas.span=747
+	o.x=862+262*sin(time*.136+world)
+	vistas.draw(self,view.y*.93)
+	# Bridges are projected from the same moving anchors as the islands.
+	for j in range(1,cells.size()):
+		var end:=cells[j]
+		var begin:=cells[j-1]
+		var s:=1.0 if end.x>begin.x else -1.0
+		if j==5:s=1.0
+		var v:=(end-begin)*s
+		var length:=maxf(24,v.length()-86)
+		var a:=v.angle()
+		var basis:=Basis(Vector3.RIGHT,-ANGLE)*Basis(Vector3.BACK,-a)*Basis(Vector3.RIGHT,.55)
+		var m:=LOOT if c.journal.open(world*10+j) else FOLIAGE
+		var origin_at:=(begin+end)*.5
+		spawn(logo.meshes.causeway,m).transform=Transform3D(basis.scaled_local(Vector3(length/100.0,1.0,1.0)),project(origin_at.x,origin_at.y,-327))
+	for j in cells.size():
+		var p:=cells[j]
+		var id:=world*10+j
+		var open:=c.journal.open(id)
+		var chosen:=c.index==id
+		var done:bool=(c.journal.trials if c.expert else c.journal.levels).has(str(id))
+		var s:=(1.03 if chosen else (1.0 if c.hot("select/%d"%id) else .91))
+		var h:=57.3*(j/5)
+		var direction:=-1.0 if j%2 else 1.0
+		var base:=Basis(Vector3.RIGHT,.238)
+		var pos:=project(p.x,p.y,h)
+		var hue:=LOOT if open else FOLIAGE
+		spawn(logo.meshes["bank%d"%world],hue).transform=Transform3D(base.scaled(Vector3(s,.866,.91)),pos)
+		var tag:="journey" if done else ("record" if c.expert else "start")
+		if not open:tag="blocked"
+		spawn(logo.meshes[tag],LOOT).transform=Transform3D(base.scaled(Vector3.ONE*s),pos+Vector3.UP*5)
+		if not sparse:
+			_piece("grove%d"%(j%2),p.x+direction*56,p.y-12,h-71,Vector3.ONE*(.256+.06*sin(j*12.7)),hue,Vector3(0,.41*cos(j),.034*sin(time*3.2+j)))
+			_piece("grass%d"%(j%3),p.x-direction*56,p.y-3,h+2,Vector3.ONE*.68,hue)
+		if done and j!=9:
+			_piece("pennant1",p.x-48*direction,p.y-3,h+33,Vector3.ONE*.47,LOOT)
+			_piece("flag1",p.x-48*direction,p.y-49,h+43,Vector3.ONE*.47,LOOT,Vector3(-ANGLE,.46*sin(time*3.2+j),.067*sin(time*6.6)))
+	if c.art.textures.has("lord%d"%world):
+		if not lord or lord.world!=world:
+			lord=Guardian.new(world,Vector2.ZERO)
+			lord.facing=1
+		lord.timer=ticks%198
+		lord.pulse=.028*sin(time*3)
+		lord.tilt=.05*sin(time*1.88)
+		animator.draw(self,c.art.textures["lord%d"%world],lord,cells[9]-Vector2(7,22),.403,true)
+	_march(c)
+
+func _march(c:Interface)->void:
+	var j:=c.index%10
+	var target_point:=cells[j]-Vector2(0,25)
+	if j==9:target_point.x+=69
+	if destination<0 or absi(c.index/10-destination/10)>0:
+		avatar=target_point
+		depart=avatar
+		destination=c.index
+		here=time-1.0
+	if c.index!=destination:
+		depart=avatar
+		destination=c.index
+		here=time
+	var progress:=clampf((time-here)/.37,0,1)
+	var delta_y:=-sin(progress*PI)*58
+	avatar=depart.lerp(target_point,smoothstep(0,1,progress))+Vector2(0,delta_y)
+	seat.visible=true
+	var angle:=-.31 if progress==1.0 else .03
+	model.face=signf(target_point.x-depart.x) if progress<1 else (-1.0 if j>4 else 1.0)
+	if not model.face:model.face=1.0
+	model.ground=deck if progress>=1 else null
+	model.vel.y=(progress-.5)*675
+	lead.pose(model,"idle" if progress==1.0 else "jump",ticks,c.journal.costume,world,ticks)
+	seat.transform=Transform3D(Basis(Vector3.UP,angle*model.face).scaled(Vector3.ONE*.873),project(avatar.x,avatar.y,743))
+
+func _chapter(c:Interface)->void:
+	var mid:=c.center
+	place_island(world,mid+Vector2(0,-62+sin(time*1.55)*7),.928,sin(time*.64)*.39,LOOT)

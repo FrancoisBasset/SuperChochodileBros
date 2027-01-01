@@ -22,5 +22,6 @@ func _init()->void:
 		print(name," ",shape.count()," vertices")
 		label.meshes[name]=shape.bake()
 	preload("res://scripts/models/views/harbour.gd").new().paint(label,0)
+	preload("res://scripts/models/views/archipelago.gd").new().paint(label,0)
 	var err:=ResourceSaver.save(label,"res://assets/models/signature.res",ResourceSaver.FLAG_COMPRESS)
 	quit(err)

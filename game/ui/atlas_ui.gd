@@ -78,42 +78,42 @@ static func title(c: Interface) -> void:
 
 static func worlds(c: Interface) -> void:
 	c.sky()
+	var pts:=Frontispiece.islands(c)
+	var stride:=minf(289,c.safe.size.x/5.15)
+	var size:=minf(220,stride*.84)
+	var full:=c.scene and c.scene.place=="worlds"
+	_path(c,pts,10)
+	for i in 10:
+		var name:="world/%d"%i
+		if i==c.world or c.hot(name):
+			c.glow(pts[i],177,Color("ffdf73b3"),.83)
+	if full:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
 	c.header("Les dix mondes","Défi Brasier" if c.expert else "La constellation des Brasiers")
 	c.badge(Vector2(c.safe.end.x-86,c.safe.position.y+45),"crown","%d / 10"%c.journal.stats.seals,149)
-	var pts: Array[Vector2]=[]
-	var stride:=minf(245,c.safe.size.x/5.15)
-	var size:=minf(201,stride*0.86)
-	var base:=c.center
-	for i in 10:
-		var row:=i/5
-		var column:=i%5 if row==0 else 4-i%5
-		var dy:=(row*2-1)*129.0
-		var bob:=5*sin(i+c.clock*1.55)
-		pts.append(base+Vector2((column-2)*stride,dy+bob-19+(19 if column%2==1 else 0)))
-	_path(c,pts,10)
 	for i in 10:
 		var p:=pts[i]
 		var open:=c.journal.open(i*10)
 		var chosen:=c.world==i
 		var name:="world/%d"%i
-		c.register(name,Rect2(p-Vector2(size*0.53,87),Vector2(size*1.06,197)),chosen)
-		if chosen or c.hot(name):
-			c.glow(p,155,Color("ffed818f"),0.84)
-		c.shadow(p+Vector2(0,70),88,0.39)
-		var scale:=1.09 if c.hot(name) else 1.0
-		c.sprite("islands",i,p,size*scale,Ink.WHITE if open else Color("adbbdc"))
-		var at:=p+Vector2(0,82)
+		c.register(name,Rect2(p-Vector2(size*.53,104),Vector2(size*1.06,211)),chosen)
+		if not full:c.sprite("islands",i,p,size,Ink.WHITE if open else Color("adbbdc"))
+		var at:=p+Vector2(0,69)
 		var label:="%d   %s"%[i+1,Atlas.SHORT[i]]
 		var width:=minf(stride-6,c.text_width(label,23)+48)
-		c.pill(at,Vector2(width,42),Interface.GOLD if chosen else Interface.PLATE,20,Ink.WHITE if c.hot(name) else Ink.NAVY,2)
-		c.txt(label,at,22,Ink.NAVY if chosen else Ink.WHITE,true,0,Ink.NAVY,width-23)
+		c.pill(at+Vector2(0,4),Vector2(width+2,43),Ink.DARK,19)
+		c.pill(at,Vector2(width,42),Interface.GOLD if chosen else Interface.PLATE,19,Ink.WHITE if c.hot(name) else (Ink.HONEY if chosen else Interface.ICE),2)
+		c.txt(label,at,23,Ink.NAVY if chosen else Ink.WHITE,true,0,Ink.NAVY,width-23)
 		if not open:
-			c.icon("lock",p,49)
-		elif c.journal.open(i*10+9) and c.journal.levels.has(str(i*10+9)):
-			c.icon("crown",p-Vector2(0,72),56)
+			c.draw_circle(p+Vector2(0,27),20,Ink.NAVY,true,-1,true)
+			c.icon("lock",p+Vector2(0,25),35)
 		else:
-			c.icon("star",p-Vector2(0,72),38)
-	c.txt("Choisis un monde",Vector2(base.x,c.safe.end.y-29),21,Ink.MILK,false,5,Ink.NAVY)
+			var a:=p+Vector2(58,-56)
+			var n:=0
+			for j in 10:n+=int((c.journal.trials if c.expert else c.journal.levels).has(str(i*10+j)))
+			c.pill(a,Vector2(86,32),Ink.DARK,16,Color("ffffffbe"),2)
+			c.icon("crown" if n==10 else ("fire" if c.expert else "star"),a-Vector2(31,1),35)
+			c.txt("%d/10"%n,a+Vector2(9,0),18)
+	c.txt("Choisis un monde",Vector2(c.center.x,c.safe.end.y-23),21,Ink.MILK,false,5,Ink.NAVY)
 
 static func _path(c: Interface,pts: Array[Vector2],step:int) -> void:
 	for i in range(1,pts.size()):
@@ -131,20 +131,22 @@ static func _path(c: Interface,pts: Array[Vector2],step:int) -> void:
 static func levels(c: Interface) -> void:
 	c.sky(true)
 	if c.expert:c.draw_rect(c.box,Color("6a15324e"))
-	c.header(Atlas.WORLDS[c.world],("Défi Brasier    •    " if c.expert else "")+"Monde %02d"%[c.world+1])
-	c.button("mode",Vector2(c.safe.position.x+213,c.safe.position.y+50),191,55,"Aventure" if c.expert else "Brasier",Interface.TEAL if c.expert else Color("d83f43"),"compass" if c.expert else "fire",false,24)
-	c.circle_button("home",Vector2(c.safe.end.x-48,c.safe.position.y+50),31,"home")
 	var x:=c.center.x
 	var y:=c.center.y
 	var bottom:=c.safe.end.y
-	var w:=minf(1190,c.safe.size.x-14)
-	var pts:Array[Vector2]=[]
-	for i in 10:
-		var row:=i/5
-		var col:=i%5 if row==0 else 4-i%5
-		var at:=Vector2(x+w*(col-2)*0.181,y-171+row*176+sin(col*2.13)*31)
-		pts.append(at)
-	_path(c,pts,1)
+	var w:=minf(1254,c.safe.size.x-51)
+	var pts:=Frontispiece.route(c)
+	var full:=c.scene and c.scene.place=="levels" and c.scene.world==c.world
+	for j in 10:
+		var p:=pts[j]
+		if c.index%10==j or c.hot("select/%d"%(c.world*10+j)):
+			c.glow(p,155,Color("ffee95cc"),.92)
+		elif not c.journal.open(c.world*10+j):c.glow(p,119,Color("19326260"))
+	if full:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+	else:_path(c,pts,1)
+	c.header(Atlas.WORLDS[c.world],("Défi Brasier    •    " if c.expert else "")+"Monde %02d"%[c.world+1])
+	c.button("mode",Vector2(c.safe.position.x+213,c.safe.position.y+50),191,55,"Aventure" if c.expert else "Brasier",Interface.TEAL if c.expert else Color("d83f43"),"compass" if c.expert else "fire",false,24)
+	c.circle_button("home",Vector2(c.safe.end.x-48,c.safe.position.y+50),31,"home")
 	for i in 10:
 		var id:=c.world*10+i
 		var name:="select/%d"%id
@@ -152,44 +154,55 @@ static func levels(c: Interface) -> void:
 		var open:=c.journal.open(id)
 		var done:bool=(c.journal.trials if c.expert else c.journal.levels).has(str(id))
 		var current:=id==c.index
-		c.register(name,Rect2(p-Vector2(64,57),Vector2(128,133)))
-		var r:=46.0 if current or c.hot(name) else 39.0
+		c.register(name,Rect2(p-Vector2(81,81),Vector2(162,156)))
+		if not full:c.sprite("islands",c.world,p,154)
+		var at:=p+Vector2(0,14)
+		var r:=32.0 if current or c.hot(name) else 26.0
 		if current or c.hot(name):
-			c.glow(p,102,Color("ffe480aa"))
-			c.draw_circle(p,r+10,Ink.WHITE,true,-1,true)
-		c.draw_circle(p+Vector2(0,6),r+6,Ink.NAVY,true,-1,true)
-		c.draw_circle(p,r+5,Ink.NAVY,true,-1,true)
+			c.ellipse(p,97,46,Color(Ink.HONEY,.25))
+			c.draw_arc(at,r+10,.11,TAU-.11,49,Ink.WHITE,4,true)
 		var color:=Interface.TEAL if done else (Interface.GOLD if open else Interface.SURF)
-		c.draw_circle(p,r+2,color.lightened(0.45),true,-1,true)
-		c.draw_circle(p,r-2,color,true,-1,true)
+		if c.expert and not done and open:color=Interface.CORAL
+		c.draw_circle(at+Vector2(0,4),r+4,Ink.NAVY,true,-1,true)
+		c.draw_circle(at,r+3,Ink.DARK,true,-1,true)
+		c.draw_circle(at,r,color,true,-1,true)
+		c.draw_arc(at,r-2,PI*1.08,PI*1.92,26,Color(1,1,1,.65),3.7,true)
 		if i==9:
-			if open and c.art.textures.has(ArtBank.boss_family(c.world)):
-				c.sprite(ArtBank.boss_family(c.world),c.world%6,p-Vector2(0,7),95)
-			else:c.icon("crown",p,61)
-		elif open:c.txt(str(i+1),p,43,Ink.NAVY)
-		else:
-			c.icon("lock",p,42)
-			c.txt(str(i+1),p+Vector2(31,-29),19,Ink.MILK,true,4)
+			c.icon("crown",at,45)
+		else:c.txt(str(i+1),at,36,Ink.NAVY if open else Interface.ICE)
+		if not open:
+			var latch:=at+Vector2(r-1,r-7)
+			c.draw_circle(latch,16,Ink.NAVY,true,-1,true)
+			c.icon("lock",latch,27)
 		if open and c.expert:
-			c.icon("fire",p+Vector2(0,r+5),50,Ink.WHITE if done else Color("463953bf"))
+			c.icon("fire",at+Vector2(0,r+11),36,Ink.WHITE if done else Color("463953bf"))
 		elif open:
-			c.pill(p+Vector2(0,r+11),Vector2(104,35),Ink.NAVY,15)
-			c.stars(p+Vector2(0,r+9),int(c.journal.record(id).stars),28)
+			c.pill(at+Vector2(0,r+14),Vector2(100,33),Ink.NAVY,16)
+			c.stars(at+Vector2(0,r+13),int(c.journal.record(id).stars),27)
 			if c.journal.record(id).secret:
-				c.sprite("treasures",c.world+10,p+Vector2(36,-31),33)
-		if current:
-			var a:=p-Vector2(0,r+24+sin(c.clock*4)*4)
-			c.triangle(a-Vector2(12,9),a+Vector2(12,-9),a+Vector2(0,8),Ink.HONEY)
-	var stripe:=Rect2(x-w/2,bottom-173,w,157)
+				c.sprite("treasures",c.world+10,at+Vector2(31,-19),33)
+		if current and not full:
+			c.sprite("portraits",c.journal.costume,p-Vector2(0,55),86)
+	var stripe:=Rect2(x-w/2,bottom-161,w,145)
 	c.card(stripe.get_center(),stripe.size,Interface.PLATE,32)
 	var id:=c.index
 	var rec:=c.journal.record(id,c.expert)
 	var resume:=not c.expert and int(c.journal.checkpoint.get("id",-1))==id
 	var icon_center:=stripe.position+Vector2(90,78)
 	c.sprite("islands",c.world,icon_center,133)
-	var l:=stripe.position.x+180
+	var l:=stripe.position.x+169
 	var yy:=stripe.position.y
-	c.txt("NIVEAU   "+Atlas.label(id),Vector2(l,yy+29),18,Ink.HONEY,false,0,Ink.NAVY,180,1)
+	c.txt("NIVEAU   "+Atlas.label(id),Vector2(l,yy+28),18,Ink.HONEY,false,0,Ink.NAVY,180,1)
+	if not c.expert:
+		var totals:Dictionary=c.routes[id]
+		var n:=Vector2(l+170,yy+27)
+		var stats:=[[str(rec.coins)+"/"+str(int(totals.coins)),"coin"],[str(rec.shards)+"/"+str(int(totals.shards)),"shard"]]
+		for entry in stats:
+			c.icon(entry[1],n,27)
+			c.txt(entry[0],n+Vector2(19,1),18,Interface.ICE,true,0,Ink.NAVY,91,1)
+			n.x+=114
+		c.sprite("treasures",c.world+10,n,31,Ink.WHITE if rec.secret else Color("727692"))
+		c.txt("Trouvée" if rec.secret else "À trouver",n+Vector2(21,0),18,Ink.HONEY if rec.secret else Interface.MUTED,true,0,Ink.NAVY,98,1)
 	c.txt(c.routes[id].name,Vector2(l,yy+69),35,Ink.WHITE,true,0,Ink.NAVY,w-532,1)
 	var record:="Objectif   "+Atlas.clock(int(c.routes[id].par)*60)
 	if rec.time>0:record="Record   %s      •      %d pts"%[Atlas.clock(int(rec.time),true),rec.score]
