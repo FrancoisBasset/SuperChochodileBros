@@ -101,7 +101,7 @@ func _palette(g:Tour,art:ArtBank,light:Skylight)->void:
 	for i in paint.size():
 		var m:=paint[i]
 		var strength:=0.94 if i in [FOLIAGE,MIDDLE,DISTANCE] else (0.32 if i>=LOOT else 0.69)
-		var ambience:Vector3=Ember.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
+		var ambience:Vector3=Skylight.WASH[world]*Vector3.ONE.lerp(light.wash,strength)
 		if i in [FOLIAGE,MIDDLE,DISTANCE]:ambience*=1-light.dark*0.13
 		var tint:=fog_light
 		if i==ARCHITECTURE:
@@ -180,7 +180,7 @@ func _index(g:Tour)->void:
 		adornments.append([-182.0,current.start.y+2,"grove0",1.31,-193.0,FOLIAGE])
 		adornments.append([-84.0,current.start.y+1,"fences",1.07,-157.0,FOLIAGE])
 
-func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,detail:int,clock:float,source:Vector2,power:float,light:Skylight,hero:Ember=null)->void:
+func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,detail:int,clock:float,source:Vector2,power:float,light:Skylight)->void:
 	if world!=g.world or seed_id!=g.id or not common or exposure!=light.revision or interior!=g.in_room():_palette(g,art,light)
 	if current!=g.stage:_index(g)
 	time=clock
@@ -190,7 +190,7 @@ func present(g:Tour,art:ArtBank,offset:Vector2,extent:Vector2,detail:int,clock:f
 	o=offset
 	paint[SOIL].set_shader_parameter("visible_width",view.x)
 	paint[METAL].set_shader_parameter("visible_width",view.x)
-	sunshine.exposure(g,self,light,source,power,hero)
+	sunshine.exposure(g,self,light,source,power)
 	var before:=active
 	active=0
 	if g.in_room():Cloister.gallery(self,g.sanctuary)

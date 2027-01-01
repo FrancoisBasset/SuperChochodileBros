@@ -87,7 +87,7 @@ static func worlds(c: Interface) -> void:
 		var name:="world/%d"%i
 		if i==c.world or c.hot(name):
 			c.glow(pts[i],177,Color("ffdf73b3"),.83)
-	if full:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+	if full:c.scene.composite(c)
 	c.header("Les dix mondes","Défi Brasier" if c.expert else "La constellation des Brasiers")
 	c.badge(Vector2(c.safe.end.x-86,c.safe.position.y+45),"crown","%d / 10"%c.journal.stats.seals,149)
 	for i in 10:
@@ -142,7 +142,7 @@ static func levels(c: Interface) -> void:
 		if c.index%10==j or c.hot("select/%d"%(c.world*10+j)):
 			c.glow(p,155,Color("ffee95cc"),.92)
 		elif not c.journal.open(c.world*10+j):c.glow(p,119,Color("19326260"))
-	if full:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+	if full:c.scene.composite(c)
 	else:_path(c,pts,1)
 	if not c.expert:_shortcut(c,pts)
 	c.header(Atlas.WORLDS[c.world],("Défi Brasier    •    " if c.expert else "")+"Monde %02d"%[c.world+1])

@@ -1,8 +1,7 @@
 class_name Regalia
 extends RefCounted
 
-## Accessories for temporary powers use the same head, spine and joint
-## matrices as the costume. Attach the shared meshes on the first transformation.
+## Colour palette shared by the forges, power-ups and sprite overlays.
 const COAL:=Color("152449")
 const SEA:=Color("068489")
 const TEAL:=Color("17d3bf")
@@ -17,32 +16,11 @@ const BERRY:=Color("fc5fb2")
 const ABYSS:=Color("323298")
 const FACE:=Vector3(PI*.5,0,0)
 
-var style:=0
-var helms:={}
-var packs:={}
-var lamp:MeshInstance3D
-
-func dress(body:Ember,h:Runner)->void:
-	var choice:=1 if h.shell else (2 if h.suds else (3 if h.rime else 0))
-	if choice and not helms.has(choice):
-		helms[choice]=body.part(body.head,"cap%d"%choice)
-		if choice==1:lamp=body.part(body.head,"lamp")
-		packs[choice]=body.part(body.back,"pack%d"%choice)
-	if choice!=style:
-		if style:
-			helms[style].visible=false
-			packs[style].visible=false
-		style=choice
-		if style:
-			helms[style].visible=true
-			packs[style].visible=true
-	if lamp:lamp.visible=style==1 and h.drilling()
-	if body.accessory:body.accessory.visible=style==0
-	body.ears.visible=not style and (body.suit<3 or body.suit==5)
-	if style:
-		var boost:=.08 if h.drilling() else (h.charge*.004 if style==2 else 0.0)
-		packs[style].scale=Vector3.ONE*(1.0+boost)
-		helms[style].scale=Vector3.ONE*(1.0+boost*.5)
+static func wear(c:Ink,power:int,at:Vector2,angle:float,side:float,unit:float,tint:Color,front:=false)->void:
+	if not c.art.textures.has("powers"):return
+	var offset:=Vector2(0 if front else -14*side,-38)
+	var p:=at+(offset*unit).rotated(angle)
+	c.sprite("powers",power-1+(3 if front else 0),p,159*unit,tint,false,angle,Vector2(side,.86))
 
 static func flake(c:Ink,p:Vector2,r:float,hue:Color=Color.WHITE,rot:=0.0)->void:
 	for j in 6:

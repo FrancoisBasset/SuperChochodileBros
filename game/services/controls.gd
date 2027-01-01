@@ -29,6 +29,8 @@ var stick := Vector2.ZERO
 var joystick := -1
 var last_finger := false
 var latched := 0
+var _activity_latch:=false
+var active_sample:=false
 var axis_latch := 0.0
 var tracked_mouse := false
 var coords := {}
@@ -43,6 +45,8 @@ func clear() -> void:
 	buttons.clear()
 	stick=Vector2.ZERO
 	latched=0
+	_activity_latch=false
+	active_sample=false
 	axis_latch=0
 	tracked_mouse=false
 	short_press=""
@@ -113,6 +117,7 @@ func finger(id: int,p: Vector2,down: bool,drag := false) -> bool:
 	return true
 
 func _latch(name: String) -> void:
+	_activity_latch=true
 	latched |= int(ACTIONS.get(name,0))
 	if name=="left":axis_latch=-1.0
 	if name=="right":axis_latch=1.0
@@ -156,6 +161,7 @@ func _analog(event: InputEventJoypadMotion) -> String:
 	else:
 		joystick=event.device
 		last_finger=false
+		_activity_latch=true
 	if event.axis==JOY_AXIS_LEFT_X:
 		stick.x=v
 		if old.x<=0.55 and v>0.55:return "right"
@@ -186,6 +192,10 @@ func sample() -> Vector2:
 		key |= int(ACTIONS.get(id,0))
 	if stick.y< -0.62:key|=Drive.UP
 	if stick.y>0.62:key|=Drive.DOWN
+	# Opposing inputs, a brief press of Shift, or a stick just beyond the
+	# dead zone all count as activity even if the replay mask is neutral.
+	active_sample=_activity_latch or not pressed.is_empty() or stick!=Vector2.ZERO or key!=0 or axis!=0.0 or has("left") or has("right")
+	_activity_latch=false
 	axis_latch=0.0
 	latched=0
 	return Vector2(axis,key)

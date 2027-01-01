@@ -31,7 +31,7 @@ static func bead(c:Ink,p:Vector2,r:float,a:=1.0,details:=true)->void:
 	c.ellipse(p+Vector2(-.46,-.52)*r,r*.236,r*.143,Color(PEARL,a*.99),-.62)
 	c.draw_circle(p+Vector2(-.61,-.21)*r,r*.107,Color(PEARL,a),true,-1,true)
 
-static func draw(c:Ink,g:Tour,o:Vector2,low:bool,projection:bool)->void:
+static func draw(c:Ink,g:Tour,o:Vector2,low:bool)->void:
 	var h:=g.hero
 	var t:=c.clock
 	var m:=g.foam
@@ -39,7 +39,6 @@ static func draw(c:Ink,g:Tour,o:Vector2,low:bool,projection:bool)->void:
 	if h.suds:
 		var col:=.46 if h.suds>120 else (.33+.23*sin(g.time*.17))
 		c.glow(foot-Vector2(0,36),77,Color("61f8ff",col))
-		if not projection:bead(c,foot-Vector2(0,72),15,.93,false)
 		if not low:
 			for i in 5:
 				var age:=fposmod(i*.24+g.t*.018,1.0)

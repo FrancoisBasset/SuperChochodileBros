@@ -53,10 +53,10 @@ static func _stage(c:Interface,won:bool)->void:
 			c.draw_polygon(points,PackedColorArray([Color(tint,.38),Color(tint,0),Color(tint,0)]))
 	else:c.glow(at,380,Color("51afff73"))
 	var ready:=c.scene and c.scene.place==c.screen
-	if ready:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
-	if not ready or not c.journal.prefs.model:
-		if not ready:c.sprite("islands",c.world,at+Vector2(0,182),218)
-		c.sprite(c.art.sheet.atlas,c.art.pose("win" if won else "hurt",int(c.screen_time*60)),at,211)
+	if ready:c.scene.composite(c)
+	else:
+		c.sprite("islands",c.world,at+Vector2(0,182),218)
+		c.sprite(c.art.sheet.atlas,c.art.pose("win" if won else "defeat",int(c.screen_time*60)),at,211)
 	if won and c.detail()!=2:
 		var palette:=[Ink.MINT,Ink.HONEY,Ink.MILK,Ink.RED,Ink.SKY]
 		for i in 46:

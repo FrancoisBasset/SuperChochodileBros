@@ -14,6 +14,8 @@ var phase:=0.0
 var trim:=Color.WHITE
 var caption:=""
 var cheap:=false
+var actor:=Animator.new()
+var suit:=0
 
 func _init()->void:
 	panel.show_behind_parent=true
@@ -28,6 +30,7 @@ func advance(c:Interface)->void:
 	if not visible:return
 	var w:=c.world
 	art=c.art
+	suit=c.journal.costume
 	clock=c.clock
 	extent=c.box.size
 	cheap=c.detail()==2
@@ -72,7 +75,8 @@ func _draw()->void:
 	if not caption:return
 	glow(focus-Vector2(0,75),190,Color(trim,.34))
 	shadow(focus-Vector2(0,9),76)
-	sprite(art.sheet.atlas,art.pose("run",int(clock*60)),focus-Vector2(0,73),121)
+	actor.state="run"
+	actor.paint(self,focus-Vector2(0,11),int(clock*60),suit,1.0,1.43)
 	txt(caption,focus+Vector2(0,58),36,MILK,true,6,NAVY,extent.x-90)
 	var amount:=maxf(.04,art.progress())
 	var at:=focus+Vector2(0,113)

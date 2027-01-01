@@ -197,6 +197,7 @@ func _physics_process(_dt:float) -> void:
 	if g.state==Tour.State.PLAY:journal.played+=1
 	var water:=g.hero.swimming
 	g.step(input.x,int(input.y))
+	if pad.active_sample:g.hero.idle=0
 	playfield.motion()
 	if water!=g.hero.swimming:mixer.effect("splash",1.14 if water else 1.0)
 	mixer.react(g,pad)
@@ -448,7 +449,7 @@ func _command(action:String) -> void:
 				var left:int=entry.need-journal.stats[entry.what]
 				ui.toast("Encore %d %s pour débloquer cette traînée"%[left,Atlas.MEASURES[entry.what]])
 		"pose":
-			ui.fitting_pose=(ui.fitting_pose+1)%3
+			ui.fitting_pose=(ui.fitting_pose+1)%Animator.FITTING.size()
 			ui.fitting_angle=0
 			ui.fitting_start=ui.clock
 		"suit":
@@ -537,6 +538,7 @@ func _train()->void:
 		if not p.demo:pad.clear()
 		return
 	if p.tick(pad.sample()):
+		if not p.demo and pad.active_sample:p.attempt.hero.idle=0
 		training.motion()
 		if not p.demo:
 			mixer.react(p.attempt,pad)

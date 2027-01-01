@@ -70,10 +70,12 @@ static func _vitals(c:Interface,p:Vector2)->void:
 	c.draw_circle(head+Vector2(0,2),34,Ink.NAVY,true,-1,true)
 	c.draw_circle(head,31,Ink.MILK,true,-1,true)
 	c.draw_circle(head,28,Color("ffbf30"),true,-1,true)
+	var looking:=c.field!=null and c.field.animator.state=="look"
 	if c.art.textures.has("portraits"):
-		c.sprite("portraits",c.journal.costume,head,61)
+		var index:=c.journal.costume+(Atlas.COSTUMES.size() if looking else 0)
+		c.sprite("portraits",index,head,61)
 	else:
-		c.sprite(c.art.sheet.atlas,c.art.pose("idle"),head,48)
+		c.sprite(c.art.sheet.atlas,c.art.pose("look" if looking else "idle"),head,48)
 	c.txt("×%d"%h.lives,head+Vector2(16,23),22,Ink.WHITE,true,5,Ink.NAVY,59)
 	for i in Runner.MAX_HP:
 		var point:=p+Vector2(92+33*i,-3)

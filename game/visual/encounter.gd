@@ -276,7 +276,9 @@ func projectiles(c: Ink,o: Vector2,view: Vector2) -> void:
 			if s.power>1:
 				c.glow(p,97,Color("ffb11a98"))
 				for k in 5:c.starlet(p+Vector2.from_angle(k*TAU/5+c.clock*8)*31,8,Ink.HONEY,-c.clock*5)
-			c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
+			if c.art.sheet.clips.has("flame"):
+				c.sprite(c.art.sheet.atlas,c.art.pose("flame",s.age),p-dir*s.radius*.25,s.radius*2.94,Ink.WHITE,false,s.vel.angle())
+			else:c.icon("fire",p,s.radius*2.7,Ink.WHITE,s.vel.angle()+PI/2)
 			continue
 		if s.kind=="meteorite":
 			_meteor(c,p)

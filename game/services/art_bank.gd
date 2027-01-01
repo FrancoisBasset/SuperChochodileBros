@@ -42,7 +42,7 @@ func _init() -> void:
 	textures.title = load("res://assets/art/title.png")
 	textures.treasures = load("res://assets/art/treasures.png")
 	textures[sheet.atlas] = load(sheet.texture)
-	_request("figure",Ember.MODEL)
+	_request("powers","res://assets/hero/powers.png")
 	_request("signature","res://assets/models/signature.res")
 	_request("islands")
 	_request("costumes")
@@ -144,11 +144,16 @@ func region_rect(key: String, index: int) -> Rect2:
 
 ## One source of animation timing for the player, portraits, editor and loading screen.
 ## A custom sprite sheet can begin with just one idle frame.
-func pose(action: String, ticks := 0) -> int:
+func pose(action: String, ticks := 0, face := 1.0) -> int:
+	if face<0 and sheet.clips.has(action+"_left"):
+		action+="_left"
 	var clip: Dictionary = sheet.clips.get(action,sheet.clips.idle)
 	if clip.get("frames",[]).is_empty():
 		clip = sheet.clips.idle
 	var frame := floori(maxi(0,ticks)*float(clip.get("fps",1))/60.0)
+	if clip.has("intro"):
+		if frame<clip.intro.size():return int(clip.intro[frame])
+		frame-=clip.intro.size()
 	var count: int = clip.frames.size()
 	return int(clip.frames[frame % count if clip.get("loop",true) else mini(count-1,frame)])
 

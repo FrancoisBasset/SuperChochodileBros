@@ -91,11 +91,11 @@ func diver()->ArrayMesh:
 	c.cylinder(Vector3(0,0,1),33,34,14,Regalia.BERRY,Regalia.FACE,3.48,24)
 	c.cylinder(Vector3(0,0,2),29.7,30,15,Regalia.PEARL,Regalia.FACE,2,24)
 	c.cylinder(Vector3(0,0,3),27,27.3,15,Regalia.ABYSS,Regalia.FACE,3,24)
-	Regalia.pearl(c,Vector3(0,-2,14),19.7)
+	Clay.pearl(c,Vector3(0,-2,14),19.7)
 	for side:int in [-1,1]:
 		c.ball(Vector3(7*side,-4,32.2),Vector3(2.6,4.9,1.9),Regalia.COAL)
 		c.ball(Vector3(12*side,-9,29),Vector3(3.2,2.1,2.6),Regalia.BERRY)
-		Regalia.pearl(c,Vector3(16*side,13,15),7.8)
+		Clay.pearl(c,Vector3(16*side,13,15),7.8)
 	for i in 4:
 		var a:=i*PI*.5
 		c.ball(Vector3(sin(a)*31,cos(a)*31,8),Vector3.ONE*3.1,Regalia.METAL,Vector3.ZERO,10,6)
@@ -126,5 +126,5 @@ func oyster()->ArrayMesh:
 		var at:=Vector3(sin(-tilt)*11,cos(tilt)*11,-abs(i)*.83)
 		c.ball(at,Vector3(7,15,5),Color("8d247b"),Vector3(0,0,tilt))
 		c.ball(at+Vector3(0,0,1.7),Vector3(6,14,4.6),Regalia.BERRY.lightened(.12*(2-abs(i))),Vector3(0,0,tilt),13,9)
-	Regalia.pearl(c,Vector3(0,4,6),10.85)
+	Clay.pearl(c,Vector3(0,4,6),10.85)
 	return c.bake()

@@ -33,6 +33,21 @@ func run(app:Adventure) -> void:
 		return
 	var game:=app.adventure
 	var origin:=game.hero.pos
+	# Validate the actual sprite ID in the packaged app, including on iOS.
+	# Advance the simulation exactly 600 ticks without depending on the GPU.
+	app.set_physics_process(false)
+	for i in range(game.hero.idle,599):
+		app._physics_process(Runner.STEP)
+		app.playfield.trails.step(Runner.STEP)
+	await screenshot("profile")
+	var actor:=app.playfield.animator
+	if actor.state!="idle" or actor.frame!=app.bank.pose("idle"):
+		issues.append("pose before ten seconds")
+	app._physics_process(Runner.STEP)
+	await screenshot("look")
+	if game.hero.idle!=600 or actor.state!="look" or actor.frame!=app.bank.pose("look"):
+		issues.append("front pose after ten seconds")
+	app.set_physics_process(true)
 	for key in app.pad.coords:
 		var pos:Vector2=app.pad.coords[key]
 		var radius:float=app.pad.zones[key]
@@ -50,6 +65,7 @@ func run(app:Adventure) -> void:
 	for i in buttons.size():touch(i,app.pad.coords[buttons[i]],false)
 	if game.hero.pos.x<=origin.x or game.hero.pos.y>=origin.y:issues.append("jump and move")
 	if game.shots.is_empty():issues.append("fire")
+	if actor.state=="look" or game.hero.idle:issues.append("leave idle on touch")
 	if not app.pad.pointers.is_empty():issues.append("finger release")
 	if app.bank.problems:issues.append("missing assets")
 	await screenshot("play")

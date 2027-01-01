@@ -4,6 +4,8 @@ extends RefCounted
 ## Each chapter has its own time and weather. Haze, the direction of the
 ## key light, local highlights and the grading of the panorama change together.
 enum { DAY, HONEY, BLUE, RAIN, PEACH, GALE, EMBERS, DUSK, ABYSS, RIBBONS, LILAC, MIST }
+const WASH := [Vector3(1.0,1.0,1.0),Vector3(0.95,1.0,0.93),Vector3(1.07,0.96,0.83),Vector3(0.98,0.88,1.14),
+	Vector3(0.89,0.99,1.14),Vector3(0.92,1.01,1.12),Vector3(1.04,1.03,1.0),Vector3(1.06,0.98,0.83),Vector3(1.13,0.84,0.78),Vector3(1.04,0.87,1.12)]
 const SKY:=[
 	[DAY,HONEY,PEACH,DAY,BLUE,LILAC,MIST,HONEY,DUSK,PEACH],
 	[DAY,HONEY,RAIN,PEACH,LILAC,MIST,ABYSS,GALE,DUSK,HONEY],

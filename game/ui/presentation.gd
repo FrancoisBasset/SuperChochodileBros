@@ -32,7 +32,7 @@ func _prologue() -> void:
 	var ready:=scene and scene.place=="intro" and scene.world==world
 	glow(p-Vector2(219,109),351,Color("ffffcead"))
 	glow(p+Vector2(311,-113),312,Color("ff7f4266"))
-	if ready:draw_texture_rect(scene.get_texture(),box,false)
+	if ready:scene.composite(self)
 	else:
 		sprite("islands",world,at-Vector2(297,99+8*sin(clock*1.63)),318)
 		sprite(ArtBank.boss_family(world),world%6,at+Vector2(295,-124),227)

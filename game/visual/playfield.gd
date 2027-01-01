@@ -5,13 +5,10 @@ const LAVA:=preload("res://game/visual/lava.gdshader")
 const WATER:=preload("res://game/visual/water.gdshader")
 var waters:Array[ColorRect]=[]
 var g: Tour
-var figure: Ember
-var echo: Ember
 var double: Animator
 var race: Encore
 var opacity:=0.0
 var depth_stage:Diorama
-var projection:=false
 var animator:=Animator.new()
 var camera:=CameraRig.new()
 var trails:=Trails.new()
@@ -46,8 +43,6 @@ func _init() -> void:
 func bind(tour: Tour, bank: ArtBank, journal: Journal, screen: Vector2) -> void:
 	g=tour
 	art=bank
-	if figure:figure.reset()
-	if echo:echo.reset()
 	race=Encore.new(g,journal)
 	double=Animator.new()
 	opacity=0.0
@@ -124,13 +119,6 @@ func advance(dt: float,screen: Vector2) -> void:
 	horizon.light.locate(g.hero.pos.x,g.in_room())
 	horizon.light.tune(sky,art,camera.offset,size,g.hero.pos.x/g.stage.goal.x,clock,low)
 	animator.update(g.hero,g.time+victory_time,won,g.state in [Tour.State.FALL,Tour.State.LOST])
-	projection=prefs.model and DisplayServer.get_name()!="headless"
-	if projection:
-		if not figure:
-			figure=Ember.new()
-			add_child(figure)
-		var firelight:=clampf(sparkle/9.0,0.0,1.0)*0.086
-		figure.pose(g.hero,animator.state,g.time+victory_time,suit,g.world,g.time+victory_time-animator.since,firelight,horizon.light)
 	_chase()
 	var flare:=Vector2(-1000,-1000)
 	if sparkle>0:
@@ -152,7 +140,9 @@ func advance(dt: float,screen: Vector2) -> void:
 		if not depth_stage:
 			depth_stage=Diorama.new()
 			add_child(depth_stage)
-		depth_stage.present(g,art,camera.offset,size,cadence.tier,clock,flare,0.63 if sparkle else 0.41,horizon.light,figure if projection else null)
+		depth_stage.present(g,art,camera.offset,size,cadence.tier,clock,flare,0.63 if sparkle else 0.41,horizon.light)
+	animator.outline=prefs.outline
+	animator.illuminate(g.world,horizon.light,depth_stage.sunshine if depth_stage else null)
 	_basins()
 	depths.update(self,size,camera.offset,flare,low,g.world,horizon.light,g.hero.center()-camera.offset)
 	queue_redraw()
@@ -218,7 +208,7 @@ func _draw() -> void:
 	actors.inhabitants(self,o,size,depth_stage!=null)
 	actors.guardian(self,o,depth_stage!=null and depth_stage.sovereign!=null,low)
 	ribbon.draw(self,o,low)
-	if g.hero.suds or g.foam.ttl:Lustre.draw(self,g,o,low,projection)
+	if g.hero.suds or g.foam.ttl:Lustre.draw(self,g,o,low)
 	if opacity>0:_rival(o)
 	_player(o)
 	actors.projectiles(self,o,size)
@@ -281,7 +271,6 @@ func _player(o: Vector2) -> void:
 	if h.rime:
 		var pulse:float=1.0 if h.rime>99 else .52+.48*cos(g.time*.17)
 		glow(center,85,Color(Regalia.POOL,.44*pulse))
-		if not projection:Regalia.flake(self,center-Vector2(0,53),15,Regalia.PEARL,clock*.77)
 		for j in 3:
 			var a:=g.t*.056+TAU*j/3.
 			starlet(center+Vector2.from_angle(a)*51-h.vel*.032,4.7,Color(Regalia.PEARL,pulse),a)
@@ -292,7 +281,7 @@ func _player(o: Vector2) -> void:
 		if h.drilling():
 			var lamp:=at+Vector2(12*h.face,-36).rotated((h.rotation if h.tumble else 1.65)*h.face)
 			glow(lamp,78,Color("ccff9f87"))
-		if h.drilling() or not projection:
+		if h.drilling():
 			for i in 4:
 				var a:=g.time*.19+i*PI*.5
 				draw_arc(at,45+4*sin(2*a),a,a+.9,13,Color(Regalia.MINT,pulse),5,true)
@@ -345,42 +334,14 @@ func _player(o: Vector2) -> void:
 	if h.magnet:
 		for i in 3:
 			draw_arc(center,32+fposmod(clock*94+i*52,146),0,TAU,35,Color("ffba7d5e"),1.4,true)
-	if projection:
-		var ratio:=0.99
-		var pivot:=foot-Vector2(0,Ember.CENTER*ratio-2)
-		var extent:=Vector2.ONE*Ember.UNIT*ratio
-		if h.tumble:pivot.y+=8
-		elif h.sliding:pivot.y+=3
-		if h.diving:pivot.y-=2
-		if h.dash:
-			pivot.y-=6
-			if h.fx.has("space"):angle=Vector2(absf(h.jet.x),h.jet.y).angle()
-		if h.pollen:
-			pivot=center
-			angle=Vector2(absf(h.vel.x),h.vel.y).angle()
-		elif h.bud>=0:pivot.y+=12
-		if suit==5:glow(center,84,Color("d4a9ff83"))
-		if h.planet>=0:
-			pivot=center+Vector2.UP.rotated(h.angle)*(Ember.CENTER*ratio-Runner.HEIGHT*0.5-2)
-			angle=h.angle*h.face
-		draw_set_transform(pivot,angle*h.face)
-		draw_texture_rect(figure.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,alpha))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
-		if animator.state=="sleep":
-			txt("Z",pivot+Vector2(48,-6+sin(clock*3)*3),21,WHITE,true,4)
-	else:
-		if h.tumble:angle=h.rotation
-		elif h.planet>=0:
-			angle=h.angle*h.face
-			foot=center+Vector2(0,10)+Vector2.UP.rotated(h.angle)*10+Vector2(0,Runner.HEIGHT*0.5)
-		animator.paint(self,foot+Vector2(0,3),g.time+victory_time,suit,h.face,1.16,Color(1,1,1,alpha),angle)
+	animator.runner(self,h,foot,g.time+victory_time,suit,Color(1,1,1,alpha),angle*h.face)
 	if h.carrying:
 		sprite("mechanisms",11,center+Vector2(37*h.face,1).rotated(h.angle if h.planet>=0 else 0.0),44,WHITE)
 
 func _heading(h:Runner)->Vector2:
 	return h.jet.normalized() if h.fx.has("space") and h.jet else Vector2(h.face,0)
 
-## The record holder has a separate world, animator and camera texture.
+## The record holder runs its own simulation and uses the same sprite sheet.
 ## Fade it out where silhouettes overlap and at the edges of the screen.
 func _chase()->void:
 	opacity=0.0
@@ -393,41 +354,14 @@ func _chase()->void:
 	opacity*=1.0-smoothstep(race.best,race.best+50,g.time)
 	if opacity<=0:return
 	double.update(h,g.time,race.leader.state==Tour.State.WON)
-	if not projection or low:return
-	if not echo:
-		echo=Ember.new(144)
-		echo.name="Record"
-		echo.msaa_3d=Viewport.MSAA_DISABLED
-		echo.varnish.set_shader_parameter("echo",1.0)
-		add_child(echo)
-	echo.pose(h,double.state,g.time,0,g.world,g.time-double.since)
 
 func _rival(o:Vector2)->void:
 	var h:=race.leader.hero
 	var foot:=h.pos-o
 	var mid:=h.center()-o
 	var tint:=Color("67edff",opacity)
-	var tilt:=h.angle if h.planet>=0 else 0.0
 	glow(mid,84,Color("66dfff",opacity*0.55),0.66)
-	if projection and not low:
-		var pivot:=foot-Vector2(0,44.5)
-		if h.tumble:pivot.y+=8
-		elif h.sliding:pivot.y+=3
-		if h.diving:pivot.y-=2
-		if h.dash:
-			pivot.y-=6
-			if h.fx.has("space"):tilt=Vector2(absf(h.jet.x),h.jet.y).angle()*h.face
-		if h.pollen:
-			pivot=mid
-			tilt=Vector2(absf(h.vel.x),h.vel.y).angle()*h.face
-		elif h.bud>=0:pivot.y+=12
-		if h.planet>=0:pivot=mid+Vector2.UP.rotated(tilt)*(44.5-Runner.HEIGHT*0.5)
-		var extent:=Vector2.ONE*Ember.UNIT*0.99
-		draw_set_transform(pivot,tilt)
-		draw_texture_rect(echo.get_texture(),Rect2(-0.5*extent,extent),false,Color(1,1,1,opacity))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
-	else:
-		double.paint(self,foot+Vector2(0,3),g.time,0,h.face,1.16,tint,tilt*h.face)
+	double.runner(self,h,foot,g.time,0,tint)
 	var p:=mid-Vector2(0,79)
 	var amount:=opacity/0.59
 	pill(p,Vector2(91,26),Color(NAVY,amount*0.86),13)

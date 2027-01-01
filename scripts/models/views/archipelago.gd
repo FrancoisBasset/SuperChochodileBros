@@ -261,7 +261,7 @@ func coral()->void:
 		dot(0,45,-abs(i)*3,12,34,16,Color("ff47af").lightened(.09*abs(i)))
 	frame()
 	dot(0,23,66,65,21,45,Regalia.BERRY)
-	Regalia.pearl(c,Vector3(0,48,69),23)
+	Clay.pearl(c,Vector3(0,48,69),23)
 
 func alps()->void:
 	for i in 3:

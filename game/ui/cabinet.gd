@@ -203,7 +203,7 @@ static func settings(c: Interface) -> void:
 		c.draw_circle(point,9,Interface.SKY_BLUE,true,-1,true)
 		c.txt("%d%%"%val,mid+Vector2(439,y-mid.y),21,Ink.SKY,false)
 	c.draw_line(mid+Vector2(-442,-97),mid+Vector2(442,-97),Color("668ab4"),1.8,true)
-	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["graphics","Rendu 3D"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["model","Héros en 3D"],["guide","Point de chute"],["mirror","Fantôme du record"],["splits","Écarts aux drapeaux"]]
+	var toggles:=[["rumble","Vibrations"],["shake","Secousses"],["graphics","Rendu 3D"],["hints","Astuces"],["lefty","Mode gaucher"],["touch","Commandes tactiles"],["outline","Contour du héros"],["guide","Point de chute"],["mirror","Fantôme du record"],["splits","Écarts aux drapeaux"]]
 	for i in toggles.size():
 		var pair:Array=toggles[i]
 		var key:String=pair[0]
@@ -308,7 +308,7 @@ static func _suits(c:Interface)->void:
 	c.glow(over-Vector2(0,39),219,Color(Color(preview.color),.51))
 	c.shadow(over+Vector2(0,101),166)
 	if ready:
-		c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+		c.scene.composite(c)
 	else:
 		c.costume_view.paint(c,over+Vector2(0,84),roundi(c.clock*60),c.fitting,1.0,2.4)
 	c.txt(preview.name,over+Vector2(0,151),34,Ink.WHITE,true,4)
@@ -366,7 +366,7 @@ static func epilogue(c: Interface) -> void:
 		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)
 		var b:=p+Vector2(cos(angle+TAU/10)*484,sin(angle+TAU/10)*265)
 		c.draw_line(a,b,Color("ffefb59a"),3.2,true)
-	if ready:c.draw_texture_rect(c.scene.get_texture(),c.box,false)
+	if ready:c.scene.composite(c)
 	for i in 10:
 		var angle:=i*TAU/10-PI/2+c.clock*0.026
 		var a:=p+Vector2(cos(angle)*484,sin(angle)*265)

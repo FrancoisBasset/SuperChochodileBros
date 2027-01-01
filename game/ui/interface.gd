@@ -18,6 +18,7 @@ const CELEBRATE := 0.62
 
 var screen := "title"
 var screen_time := 0.0
+var quiet := 0.0
 var safe := Rect2(0,0,1280,720)
 var box := Rect2(0,0,1280,720)
 var center := Vector2.ZERO
@@ -94,6 +95,7 @@ func show_screen(target: String) -> void:
 		scene.queue_free()
 		scene=null
 	screen_time=0.0
+	quiet=0.0
 	notice_for=0
 	holding.clear()
 	sliding.clear()
@@ -111,6 +113,13 @@ func detail()->int:
 
 func tick(dt: float) -> void:
 	clock+=dt
+	if screen in Frontispiece.SCREENS:
+		if holding or grabbing or pad.pressed or pad.stick:
+			quiet=0.0
+		else:
+			quiet+=dt
+			# Avoid an extra frame at 30 Hz (300 / 30 can sum to just below ten).
+			if quiet>=Runner.LOOK_SECONDS-0.000001:quiet=Runner.LOOK_SECONDS
 	if screen in Frontispiece.SCREENS and DisplayServer.get_name()!="headless":
 		if not scene:
 			scene=Frontispiece.new()
@@ -133,6 +142,7 @@ func hit(point: Vector2) -> String:
 
 func finger(id: int,p: Vector2,down: bool,drag := false) -> bool:
 	keyboard=false
+	if down:quiet=0.0
 	if down and not drag and screen=="victory" and screen_time<CELEBRATE+0.22:
 		screen_time=CELEBRATE+0.23
 		return true
@@ -186,6 +196,7 @@ func navigate(key: String) -> void:
 	if not key:
 		return
 	keyboard=true
+	quiet=0.0
 	if screen=="victory" and screen_time<CELEBRATE+0.22:
 		screen_time=CELEBRATE+0.23
 		return

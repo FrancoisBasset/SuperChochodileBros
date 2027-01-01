@@ -47,7 +47,7 @@ func point(p:Vector2,radius:float,power:float)->void:
 		side=clampf(delta.x/36.0,-1.0,1.0)
 		light=(FROST if power<0 else EMBER)*amount
 
-func exposure(g:Tour,d:Diorama,sky:Skylight,source:Vector2,power:float,hero:Ember)->void:
+func exposure(g:Tour,d:Diorama,sky:Skylight,source:Vector2,power:float)->void:
 	var h:=g.hero
 	var t:=d.time
 	n=0
@@ -86,8 +86,6 @@ func exposure(g:Tour,d:Diorama,sky:Skylight,source:Vector2,power:float,hero:Embe
 			if count==FIRES:break
 			if s.wait or s.dead or s.ally or s.area!=Vector2.ZERO:continue
 			point(s.pos,146.0,-.36 if g.world in [3,5] else .36)
-	if hero:
-		hero.varnish.set_shader_parameter("bounce",Vector4(light.x,light.y,light.z,side))
 	# Lower detail devices keep the sky colours and the footprint in Ink.
 	for type:int in [Diorama.SOIL,Diorama.METAL,Diorama.HERBS,Diorama.FOLIAGE,Diorama.BEAST]:
 		var mat:=d.paint[type]

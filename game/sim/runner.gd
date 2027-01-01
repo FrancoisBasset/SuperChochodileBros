@@ -5,6 +5,8 @@ const HALF := 17.0
 const HEIGHT := 57.0
 const GRAVITY := 1860.0
 const STEP := 1.0/60
+const LOOK_SECONDS := 10
+const LOOK_TICKS := int(LOOK_SECONDS/STEP)
 const RUN_SPEED := 375.0
 const WALK_SPEED := 195.0
 const JUMP_SPEED := 730.0
@@ -107,6 +109,7 @@ func center() -> Vector2:
 ## Crossing a portal releases every hold but preserves damage, power-ups
 ## and the carried orb. A destination cannot inherit a slide or a dive.
 func arrive(where:Vector2,terrain:Terrain)->void:
+	idle=0
 	pos=where
 	vel=Vector2.ZERO
 	ground=terrain.on_surface(where)
@@ -210,6 +213,9 @@ func spawn(where: Vector2, terrain: Terrain) -> void:
 
 func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array) -> void:
 	clock = t
+	# Count quiet simulation ticks, including the first after the last input.
+	# Sample before any early return (vine, mount, charge or special movement).
+	idle = 0 if pad.held or pad.axis!=0.0 else mini(idle+1,LOOK_TICKS)
 	gliding=false
 	fx = env
 	var on_floor := ground != null and ground.enabled
@@ -262,10 +268,8 @@ func tick(t: int, pad: Drive, floor_set: Terrain, env: Dictionary, events: Array
 			momentum=0.0
 		face = signf(ax)
 		run_ticks += 1
-		idle = 0
 	else:
 		run_ticks = 0
-		idle += 1
 	if pad.pressed & Drive.JUMP:
 		buffer = 8
 	var down := bool(pad.held & Drive.DOWN)
@@ -694,7 +698,6 @@ func _breath(pad:Drive,events:Array)->void:
 	if pad.held & Drive.FIRE:
 		if charge==CHARGE_TICKS-1:events.append(["ready",center()])
 		charge=mini(CHARGE_TICKS,charge+1)
-		idle=0
 	else:
 		charge=0
 	if release or (attack==0 and (queued or ((haste or rime) and pad.held & Drive.FIRE))):
@@ -792,6 +795,7 @@ func land(s: Platform, events: Array) -> void:
 func hurt(from: Vector2, events: Array, terrain: Terrain, source:="foe") -> void:
 	if invul > 0 or twirl:
 		return
+	idle = 0
 	if shield > 0:
 		shield = 0
 		invul = 65

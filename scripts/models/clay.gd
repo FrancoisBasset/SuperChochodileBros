@@ -212,3 +212,13 @@ func bake() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
+
+static func pearl(c:Clay,at:Vector3,r:float)->void:
+	var old:=c.emit
+	c.emit=.13
+	c.ball(at,Vector3.ONE*r,Regalia.ABYSS)
+	c.ball(at+Vector3.UP*r*.13,Vector3.ONE*r*.96,Regalia.POOL)
+	c.emit=.77
+	c.ball(at+Vector3(-.42,.57,.53)*r,Vector3(.29,.29,.27)*r,Color.WHITE,Vector3.ZERO,10,7)
+	c.ball(at+Vector3(.64,-.42,.39)*r,Vector3(.27,.2,.26)*r,Color("ffbaff"),Vector3.ZERO,10,6)
+	c.emit=old

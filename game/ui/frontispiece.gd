@@ -21,10 +21,10 @@ var zoo:Array[Critter]=[]
 var leaf:=-1
 var map_time:=0.0
 var logo:Sculpture
-var model:=Runner.new()
-var deck:=Platform.new({"type":"land","x":0,"y":0,"w":300,"h":400},0)
-var seat:=Node3D.new()
-var lead:Ember
+var lead:=Animator.new()
+var zoom:=0.0
+var facing:=1.0
+var suit:=0
 var mark:=Vector2.ZERO
 var scale_mark:=1.0
 var twinkle:=Vector2.ZERO
@@ -37,10 +37,6 @@ var showpiece:=false
 func _init()->void:
 	super()
 	name="Avant-scène"
-	add_child(seat)
-	lead=Ember.new(2,seat)
-	add_child(lead)
-	lead.varnish.set_shader_parameter("edge",.38)
 	paint[METAL].set_shader_parameter("oblique",0.0)
 	paint[METAL].set_shader_parameter("ground_shadow",0.0)
 	paint[METAL].set_shader_parameter("edge",.39)
@@ -72,6 +68,7 @@ func update(c:Interface)->void:
 	time=c.clock
 	ticks=int(time*60)
 	if place!=c.screen:
+		lead=Animator.new()
 		destination=-1
 		map_time=c.clock
 	place=c.screen
@@ -80,7 +77,8 @@ func update(c:Interface)->void:
 	paint[HERBS].set_shader_parameter("phase",time)
 	var extent:=c.box.size
 	configure_buffer(extent,c.detail())
-	seat.visible=showpiece
+	zoom=0.0
+	suit=c.journal.costume
 	if showpiece:
 		_welcome(c)
 	elif place=="worlds":
@@ -132,15 +130,10 @@ func _welcome(c:Interface)->void:
 		spawn(logo.meshes.wing,METAL).transform=keel*fin
 	var jump:=fmod(time+1.4,6.53)
 	var wave:=clampf((jump-3.1)/1.06,0.0,1.0)
-	var up:=4*wave*(1-wave)
-	model.face=-1
-	model.ground=null if up else deck
-	model.vel.y=(2*wave-1)*541
-	model.vel.x=0
-	var motion:="jump" if up else "greet"
-	lead.pose(model,motion,ticks,c.journal.costume,world,ticks)
-	var hero_size:=4.01 if title else 3.93
-	seat.transform=keel*Transform3D(Basis(Vector3.UP,-.22).scaled(Vector3.ONE*hero_size),Vector3(-12,13+(76 if title else 48)*up,7))
+	var up:=0.0 if c.quiet>=Runner.LOOK_SECONDS else 4*wave*(1-wave)
+	var motion:="jump" if up and wave<.62 else ("fall" if up else "idle")
+	var berth:=origin+Vector2(-12,-7-(76 if title else 48)*up)*gain
+	_show_hero(c,berth,motion,gain*(4.42 if title else 4.29),-1)
 	var lit:=Basis.IDENTITY.scaled(Vector3(1-.24*up,1,1-.31*up))
 	spawn(logo.meshes.footprint,LOOT).transform=keel*Transform3D(lit,Vector3(-18,10,8))
 	var star_scale:=gain*(1.46+.085*sin(time*3.1))
@@ -194,7 +187,7 @@ func draw(c:Interface)->void:
 	c.glow(mark,483*scale_mark,Color("35cde66f"),.72)
 	c.glow(twinkle,172*width_ship,Color("fff087ed"))
 	if not sparse:panorama.weather(c,Vector2(-time*85,0),view,false)
-	c.draw_texture_rect(get_texture(),c.box,false)
+	composite(c)
 	c.starlet(mark+Vector2(-204,-94)*scale_mark,13+7*cos(time*4),Ink.WHITE,time*.71)
 	c.starlet(mark+Vector2(245,29)*scale_mark,14+6*sin(3.1*time),Ink.WHITE,.47*sin(time*1.72))
 	c.icon("fire",mark+Vector2(172+1.5*sin(time*.8),82+5*sin(time*3))*scale_mark,81*scale_mark,Ink.WHITE,.23+.08*sin(time*2.7))
@@ -337,14 +330,8 @@ func _march(c:Interface)->void:
 	var progress:=clampf((time-here)/.37,0,1)
 	var delta_y:=-sin(progress*PI)*58
 	avatar=depart.lerp(target_point,smoothstep(0,1,progress))+Vector2(0,delta_y)
-	seat.visible=true
-	var angle:=-.31 if progress==1.0 else .03
-	model.face=signf(target_point.x-depart.x) if progress<1 else (-1.0 if j>4 else 1.0)
-	if not model.face:model.face=1.0
-	model.ground=deck if progress>=1 else null
-	model.vel.y=(progress-.5)*675
-	lead.pose(model,"idle" if progress==1.0 else "jump",ticks,c.journal.costume,world,ticks)
-	seat.transform=Transform3D(Basis(Vector3.UP,angle*model.face).scaled(Vector3.ONE*.873),project(avatar.x,avatar.y,743))
+	var dir:=signf(target_point.x-depart.x) if progress<1 else (-1.0 if j>4 else 1.0)
+	_show_hero(c,avatar,"idle" if progress==1.0 else "jump",1.01,dir if dir else 1.0)
 
 func _chapter(c:Interface)->void:
 	var mid:=c.center
@@ -367,30 +354,29 @@ func _chapter(c:Interface)->void:
 		spawn(logo.meshes["bank%d"%world],LOOT).transform=ring
 		var pad_scale:=Vector3(1.13,.91,1.13) if j==1 else Vector3.ONE
 		spawn(logo.meshes.record if j==1 else logo.meshes.start,LOOT).transform=ring.scaled_local(pad_scale)
-	model.face=1.0
-	seat.visible=true
 	var jump:=fmod(c.screen_time,5.6)
-	var air:=4*jump/.73*(1-jump/.73) if jump<.73 else 0.0
-	model.ground=null if air else deck
-	model.vel.y=590*(jump-.365)
-	lead.pose(model,"jump" if air else "greet",ticks,c.journal.costume,world,ticks)
-	seat.transform=Transform3D(Basis(Vector3.UP,-.13).scaled(Vector3.ONE*2.05),project(hero.x,hero.y-5-69*air,519))
+	var air:=4*jump/.73*(1-jump/.73) if jump<.73 and c.quiet<Runner.LOOK_SECONDS else 0.0
+	_show_hero(c,hero-Vector2(0,5+69*air),"jump" if air else "idle",2.32)
 	_guardian(c,rival-Vector2(0,8),.977,-1)
 
 func _showroom(c:Interface)->void:
 	var t:=c.clock-c.fitting_start
 	var s:=2.935*(1.0-.12*exp(-7*t)*cos(14*t))
 	var at:=c.fitting_at+Vector2(0,83)
-	var yaw:=c.fitting_angle+.212*sin(time*.95)
-	var pose:String=["greet","run","win"][c.fitting_pose]
-	if pose=="win":s*=.892
+	var pose:String=Animator.FITTING[c.fitting_pose]
+	var dir:=1.0
+	# Each swipe passes through the front, then the opposite profile.
+	var turn:=absf(c.fitting_angle)
+	if pose in ["look","win"]:
+		if turn>.55:
+			pose="idle"
+			dir=signf(c.fitting_angle)
+	elif turn>1.55:dir=-1.0
+	elif turn>.48:pose="look"
+	if pose=="win":s*=.88
 	elif pose=="run":s*=.94
-	seat.visible=true
-	model.face=1.0
-	model.ground=deck
-	model.vel=Vector2(353,0) if pose=="run" else Vector2.ZERO
-	lead.pose(model,pose,ticks,c.fitting,0,ticks)
-	seat.transform=Transform3D(Basis(Vector3.UP,yaw-.48).scaled(Vector3.ONE*s),project(at.x,at.y,507))
+	suit=c.fitting
+	_show_hero(c,at,pose,s,dir)
 	var plinth:=Transform3D(Basis(Vector3.RIGHT,-.022).scaled(Vector3(2.703,.836,2.1)),project(at.x,at.y+13,200))
 	spawn(logo.meshes.journey if c.journal.owns(c.fitting) else logo.meshes.blocked,METAL).transform=plinth
 	if sparse:return
@@ -415,13 +401,7 @@ func _book(c:Interface)->void:
 		_guardian(c,c.center+Vector2(415.5,93),.578,-1)
 
 func _finale(c:Interface)->void:
-	seat.visible=true
-	model.face=1
-	model.ground=deck
-	model.vel=Vector2.ZERO
-	lead.pose(model,"win",ticks,c.journal.costume,world,ticks)
-	var at:=c.center-Vector2(0,39)
-	seat.transform=Transform3D(Basis(Vector3.UP,.23*cos(time*1.94)).scaled(Vector3.ONE*1.837),project(at.x,at.y,411))
+	_show_hero(c,c.center-Vector2(0,39),"win",1.91)
 	for i in 10:
 		var a:=i*TAU/10-PI/2+time*.026
 		var p:=c.center+Vector2(cos(a)*494,sin(a)*244)
@@ -432,20 +412,26 @@ func _plinth(c:Interface)->void:
 	var win:=place=="victory"
 	var t:=maxf(0.0,c.screen_time-(Interface.CELEBRATE if win else 0.0))
 	var at:=c.center+Vector2(-296,99)
-	var angle:=-.14+.2*sin(t*1.6)
 	var enter:=smoothstep(0,.29,t)
 	var size_actor:=(2.76 if win else 2.98)*(1.0+.12*sin(PI*enter))
 	var base:=Transform3D(Basis(Vector3.RIGHT,.072).scaled(Vector3(2.98,1.22,2.52)),project(at.x,at.y+18,200))
 	spawn(logo.meshes["bank%d"%world],LOOT).transform=base
 	spawn(logo.meshes.journey if win else logo.meshes.start,METAL).transform=base
-	seat.visible=c.journal.prefs.model
-	model.ground=deck
-	model.vel=Vector2.ZERO
-	model.face=1.0
-	lead.pose(model,"win" if win else "tired",int(60*t),c.journal.costume,world,int(60*t))
-	seat.transform=Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*size_actor),project(at.x,at.y,507))
+	_show_hero(c,at,"win" if win else "defeat",size_actor*1.09)
 	if not win or sparse:return
 	for i in 5:
 		var theta:=t*1.77+i*TAU/5.0
 		var point:=at+Vector2(184*cos(theta),-57+87*sin(theta)+10*cos(2.01*t+i))
 		_piece("shard" if i%2 else "coin",point.x,point.y,347+207*sin(theta),Vector3.ONE*.85,LOOT,Vector3(-ANGLE,t*3.1+i,.1*sin(theta)))
+
+func _show_hero(c:Interface,at:Vector2,motion:String,scale_actor:float,dir:=1.0)->void:
+	foot=at
+	facing=dir
+	zoom=scale_actor
+	lead.select("look" if motion=="idle" and c.quiet>=Runner.LOOK_SECONDS else motion,ticks)
+
+## Draw on the ship or pedestal at full screen resolution, even when the 3D
+## surroundings use a smaller render buffer on battery-saving settings.
+func composite(c:Interface)->void:
+	c.draw_texture_rect(get_texture(),c.box,false)
+	if zoom>0:lead.paint(c,foot,ticks,suit,facing,zoom)

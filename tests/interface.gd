@@ -25,7 +25,17 @@ func _start() -> void:
 	print("UI viewport ",app.get_viewport_rect().size," render ",root.size)
 	check(app.bank.problems.is_empty(),"assets")
 	await capture("title")
+	app.set_process(false)
+	menu.quiet=0.0
+	menu.tick(299.0/30)
+	await frame()
+	check(menu.scene.lead.state!="look" and menu.quiet<Runner.LOOK_SECONDS,"quiet title before ten seconds")
+	menu.tick(1.0/30)
+	await capture("title-look")
+	check(menu.scene.lead.state=="look" and menu.scene.lead.frame==20,"front-facing title pose")
+	app.set_process(true)
 	await click("begin","menu")
+	check(menu.quiet<Runner.LOOK_SECONDS,"fresh timer on menu change")
 	await capture("menu")
 	for screen in ["stats","credits","guide","settings","collection","worlds"]:
 		await click(screen,screen)
@@ -66,7 +76,7 @@ func _start() -> void:
 					await click("toggle/graphics",screen)
 					check(app.journal.prefs.graphics==preset and app.cadence.preset==preset,"quality "+str(preset))
 					check(Engine.max_fps==(30 if preset==Cadence.Preset.BATTERY else 60),"frame cap")
-				for key in ["model","guide","shake","hints","rumble","lefty","mirror","splits"]:
+				for key in ["outline","guide","shake","hints","rumble","lefty","mirror","splits"]:
 					var old:bool=app.journal.prefs[key]
 					await click("toggle/"+key,screen)
 					check(app.journal.prefs[key]!=old,key+" toggle")
@@ -83,10 +93,14 @@ func _start() -> void:
 				check(app.journal.costume==0 and menu.fitting==2,"preview of unearned suit")
 				var here:=menu.fitting_at
 				check(menu.finger(12,here,true),"touch to turn")
+				check(menu.finger(12,here+Vector2.LEFT*60,true,true),"drag for a front view")
+				await frame()
+				check(menu.scene.lead.state=="look" and menu.scene.lead.frame==20,"front view in the collection")
 				check(menu.finger(12,here+Vector2.RIGHT*143,true,true),"drag to turn")
 				menu.finger(12,here,false)
-				check(menu.grabbing.is_empty() and menu.fitting_angle>2.31,"turning model")
+				check(menu.grabbing.is_empty() and menu.fitting_angle>2.31,"turning sprite")
 				await capture("showroom")
+				check(menu.scene.lead.frame==1,"native left profile in the collection")
 				await click("pose",screen)
 				check(menu.fitting_pose==1 and menu.fitting_angle==0,"running fitting preview")
 				await click("page/1",screen)
@@ -120,6 +134,7 @@ func _start() -> void:
 	await capture("intro")
 	await opening()
 	await capture("play")
+	await check_gaze()
 	var pos:=app.adventure.hero.pos
 	for key in ["right","jump","fire"]:
 		touch(["right","jump","fire"].find(key),app.pad.coords[key],true)
@@ -246,7 +261,7 @@ func _start() -> void:
 	await click("worlds","worlds")
 	await click("world/0","levels")
 	await click("level","play")
-	check(app.playfield.suit==6 and app.bank.slices.portraits.size()==Atlas.COSTUMES.size(),"all outfit portraits")
+	check(app.playfield.suit==6 and app.bank.slices.portraits.size()==2*Atlas.COSTUMES.size(),"all outfit portraits")
 	await capture("crown-run")
 	check(app.playfield.ribbon.style==4,"ribbon in play")
 	app.pad.pressed["test"]="right"
@@ -406,7 +421,9 @@ func check_trial(last:int)->void:
 	check(race.leader!=null and race.best==app.journal.record(0,true).time,"challenge playback")
 	for i in 55:app._physics_process(Runner.STEP)
 	await capture("echo")
-	check(app.playfield.opacity>0 and app.playfield.echo!=null,"render ghost")
+	var rival:=app.playfield.double
+	var ghost_pose:=app.bank.pose(rival.state,g.time-rival.since,race.leader.hero.face)
+	check(app.playfield.opacity>0 and rival.frame==ghost_pose,"render the rival's current sprite")
 	await click("pause","pause")
 	await click("settings","settings")
 	await click("toggle/mirror","settings")
@@ -552,6 +569,80 @@ func check_azure()->void:
 	await click("pause","pause")
 	await click("map","levels")
 	await click("home","menu")
+
+func check_gaze()->void:
+	# Draw real frames either side of the threshold. Only the fixed simulation
+	# advances the runner, even when the frame rate or pause duration changes.
+	app.set_process(false)
+	app.set_physics_process(false)
+	var g:=app.adventure
+	var h:=g.hero
+	var actor:=app.playfield.animator
+	var start:=h.pos
+	for i in range(h.idle,598):
+		app._physics_process(Runner.STEP)
+		app.playfield.trails.step(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(h.pos==start and h.idle==598 and actor.frame==0,"profile before pause")
+	app._pause()
+	app._process(11.0)
+	app._physics_process(Runner.STEP)
+	check(h.idle==598,"pause excluded from idle time")
+	app._show("play")
+	app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await capture("profile")
+	check(h.idle==599 and actor.state=="idle" and actor.frame==0,"last tick in profile")
+	app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await capture("look")
+	check(h.idle==600 and actor.state=="look" and actor.frame==20,"ten seconds and looking")
+	for i in 300:app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(actor.frame==20 and start==h.pos,"keeps looking during a longer wait")
+	touch(31,app.pad.coords.up,true)
+	touch(31,app.pad.coords.up,false)
+	app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await capture("awake")
+	check(actor.frame==0 and not h.idle and h.pos==start,"short touch releases gaze without moving")
+	# A held modifier must suppress the gaze even though there is no movement.
+	var key:=InputEventKey.new()
+	key.keycode=KEY_SHIFT
+	key.pressed=true
+	app._input(key)
+	for i in 612:app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(not h.idle and h.pos==start and actor.frame==0,"neutral held modifier")
+	key.pressed=false
+	app._input(key)
+	for i in 600:app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(h.idle==600 and actor.frame==20,"look after modifier release")
+	var stick:=InputEventJoypadMotion.new()
+	stick.axis=JOY_AXIS_LEFT_X
+	stick.axis_value=.09
+	app._input(stick)
+	app._physics_process(Runner.STEP)
+	check(h.idle==600,"ignore analog drift when still")
+	stick.axis_value=-.83
+	app._input(stick)
+	app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(not h.idle and actor.state=="walk" and h.face==-1,"joystick wakes to the left")
+	stick.axis_value=0
+	app._input(stick)
+	app._physics_process(Runner.STEP)
+	app._process(Runner.STEP)
+	await frame()
+	check(actor.frame==1,"left resting pose")
+	app.set_process(true)
+	app.set_physics_process(true)
 
 func opening()->void:
 	# Step the transition in real time slices under controlled timing. An early

@@ -4,7 +4,7 @@ extends RefCounted
 ## Optional desktop diagnostic. Read real imported files, including those in the release PCK.
 ## Nothing is downloaded or written to the player's profile.
 const TILES := {
-	"cliffs":10, "costumes":6, "dangers":20, "fauna_0":15, "fauna_1":15,
+	"cliffs":10, "costumes":6, "powers":6, "dangers":20, "fauna_0":15, "fauna_1":15,
 	"garden_0":15, "garden_1":15, "guardians_a":6, "guardians_b":6,
 	"islands":10, "mechanisms":16, "platforms":10, "treasures":25
 }
@@ -61,17 +61,26 @@ func inspect_hero(bank:ArtBank) -> void:
 	for key in spec.clips:
 		var clip:Dictionary=spec.clips[key]
 		verify(clip.get("fps",1)>0,"fps "+key)
-		for frame in clip.frames:
+		for frame in clip.get("intro",[])+clip.frames:
 			verify(Journal._integer(frame,count-1),"frame "+key)
 	for pin in spec.get("anchors",[]):
 		verify(pin.size()==2 and is_finite(pin[0]) and is_finite(pin[1]),"costume anchor")
 	verify(bank.pose("missing",37)==bank.pose("idle",37),"fallback to idle")
+	if spec.clips.has("look"):
+		var idx:=bank.pose("look")
+		verify(bank.pose("look",0,-1)==idx,"one front profile for both directions")
+		verify(idx!=bank.pose("idle") and idx!=bank.pose("idle",0,-1),"distinct front pose")
+	for code in spec.get("adjust",{}):
+		var fix:Dictionary=spec.adjust[code]
+		verify(code.is_valid_int() and int(code)>=0 and int(code)<count,"adjustment for an existing pose")
+		var facing:Variant=fix.get("facing",1)
+		verify((facing==-1 or facing==0 or facing==1) and fix.get("scale",1)>0 and fix.get("scale_y",1)>0,"pose orientation and scale "+code)
 
 func inspect_models(bank:ArtBank,w:int)->void:
 	var region:="zone%d"%w
 	var master:="lord%d"%w
 	var groups:=[region,master]
-	if w==0:groups.append_array(["works","signature","figure"])
+	if w==0:groups.append_array(["works","signature"])
 	for key:String in groups:
 		var lib:=bank.textures.get(key) as Sculpture
 		if not verify(lib is Sculpture,"models "+key):continue
@@ -112,13 +121,6 @@ func inspect_models(bank:ArtBank,w:int)->void:
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])
 			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])
 			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
-		if key=="figure":
-			for joint in ["back","tail","head","lower","eyes","blink","ears","foot","arm-1","arm1","lamp"]:
-				verify(lib.meshes.has(joint),"Chochodile "+joint)
-			for power in range(1,4):
-				verify(lib.meshes.has("cap%d"%power) and lib.meshes.has("pack%d"%power),"power %d"%power)
-			for suit in range(1,Atlas.COSTUMES.size()):
-				verify(lib.meshes.has("suit%d"%suit),"costume %d"%suit)
 		if key==master:
 			if w==9:
 				for piece in ["cosmic0","cosmic1","cosmic_pin"]:verify(lib.meshes.has(piece),"finale "+piece)
@@ -146,7 +148,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 func run(bank:ArtBank,catalog:Array,tree:SceneTree) -> bool:
 	print("Installation • ",OS.get_name()," • ",ProjectSettings.get_setting("application/config/version"))
 	var pending:=TILES.duplicate()
-	pending.portraits=Atlas.COSTUMES.size()
+	pending.portraits=2*Atlas.COSTUMES.size()
 	for w in 10:
 		bank.prepare(w,true)
 		var deadline:=Time.get_ticks_msec()+30000

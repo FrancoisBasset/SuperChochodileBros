@@ -11,7 +11,6 @@ uniform float echo = 0.0;
 uniform float edge = 0.5;
 uniform vec3 fog_color = vec3(0.9,0.93,1.0);
 uniform float haze = 0.;
-uniform vec4 bounce;
 uniform vec3 visitor;
 uniform bool outdoors = false;
 uniform vec2 half_view;
@@ -100,11 +99,6 @@ void fragment() {
 			reflection += (b.w<0.? vec3(.09,.58,.93):vec3(.81,.41,.068))*weight;
 		}
 		color += reflection / (1.0+0.74*reflection);
-	}
-	if (bounce.x>0.) {
-		vec3 dir = normalize(vec3(bounce.w,0.03,.22));
-		float shine_from_side = max(0.,dot(n,dir));
-		color += bounce.rgb*(0.12+0.72*shine_from_side*shine_from_side);
 	}
 	color = mix(color,fog_color,haze);
 	if (echo>0.0) {

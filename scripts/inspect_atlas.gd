@@ -1,9 +1,13 @@
 extends SceneTree
 # Developer tool. Report tight, padded source rectangles for the animation player.
 func _init() -> void:
-	var all := {}
+	var all := {"powers":[], "portraits":[]}
+	for i in 6:
+		all.powers.append([i%3*256,i/3*256,256,256])
+	for row in 2:
+		for i in Atlas.COSTUMES.size():
+			all.portraits.append([192*i,192*row,192,192])
 	for entry in [
-		["hero/chochodile",6,4, [0,261,507,761,1024]],
 		["art/costumes",3,2],
 		["art/treasures",5,5,[0,259,505,747,970,1254]],
 		["art/fauna_0",3,5,[0,320,644,962,1264,1619]],

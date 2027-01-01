@@ -9,6 +9,7 @@ func _init() -> void:
 	temp="user://test-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()]
 	check(DirAccess.make_dir_recursive_absolute(temp)==OK,"test folder")
 	test_movement()
+	test_look()
 	test_advanced()
 	test_roll()
 	test_pursuit()
@@ -133,12 +134,55 @@ func test_movement() -> void:
 	check(g.shots.size()==2 and g.shots[1].power==3 and has_event(g,"nova"),"charged release")
 	play(g,80)
 	check(g.shots.is_empty(),"expired fire removed")
+
+func test_look()->void:
+	var g:=Tour.new(base())
 	var ani:=Animator.new()
-	play(g,650)
-	ani.update(g.hero,g.time)
-	check(ani.state=="sleep","sleep")
-	ani.update(g.hero,g.time,true)
-	check(ani.state=="win","victory")
+	var h:=g.hero
+	h.face=-1
+	var at:=h.pos
+	play(g,599)
+	ani.update(h,g.time)
+	check(ani.state=="idle" and h.idle==599,"quiet through tick 599")
+	g.step(0,0)
+	ani.update(h,g.time)
+	check(ani.state=="look" and ani.since==600,"looks at the player at ten seconds")
+	play(g,720)
+	ani.update(h,g.time)
+	check(ani.state=="look" and ani.since==600 and h.idle==600,"holds gaze instead of sleeping")
+	check(h.pos==at and h.face==-1 and h.ground!=null,"cosmetic turn keeps feet and aim")
+	ani.update(h,g.time,true)
+	check(ani.state=="win","victory takes priority over looking")
+	for button in [Drive.UP,Drive.USE,Drive.DOWN,Drive.JUMP,Drive.FIRE]:
+		g=Tour.new(base())
+		h=g.hero
+		play(g,600)
+		ani.update(h,g.time)
+		g.step(0,button)
+		ani.update(h,g.time)
+		check(ani.state!="look" and not h.idle,"wake on button %d"%button)
+		play(g,610,0,button)
+		check(not h.idle,"held input prevents gaze %d"%button)
+		if button==Drive.FIRE:g.step(0,0) # Charged release is itself an attack.
+		play(g,599)
+		ani.update(h,g.time)
+		check(ani.state!="look" and h.idle==599,"restart full delay %d"%button)
+		g.step(0,0)
+		ani.update(h,g.time)
+		check(ani.state=="look","resume gaze %d"%button)
+	for direction in [-1,1]:
+		g.step(direction,0)
+		ani.update(h,g.time)
+		check(ani.state!="look" and not h.idle and h.face==direction,"turn immediately")
+		play(g,600)
+		ani.update(h,g.time)
+		check(ani.state=="look","gaze in both directions")
+	h.hurt(h.pos+Vector2.RIGHT,g.events,g.stage)
+	ani.update(h,g.time)
+	check(ani.state=="hurt" and not h.idle,"react to hits while looking")
+	h.spawn(at,g.stage)
+	ani.update(h,g.time)
+	check(ani.state=="idle" and not h.idle,"new timer on respawn")
 
 func test_roll()->void:
 	var level:=base()
@@ -874,7 +918,36 @@ func test_controls() -> void:
 	stick.axis_value=0.89
 	check(ctrl.handle(stick)=="right" and ctrl.sample().x>0.8 and ctrl.handle(stick)=="","analog and edge")
 	ctrl.clear()
-	check(ctrl.sample()==Vector2.ZERO,"reset")
+	check(ctrl.sample()==Vector2.ZERO and not ctrl.active_sample,"reset")
+	stick.axis=JOY_AXIS_LEFT_Y
+	stick.axis_value=.11
+	ctrl.handle(stick)
+	check(ctrl.sample()==Vector2.ZERO and not ctrl.active_sample,"ignore controller drift")
+	stick.axis_value=.38
+	ctrl.handle(stick)
+	check(ctrl.sample()==Vector2.ZERO and ctrl.active_sample,"vertical motion before the up/down button threshold")
+	stick.axis_value=0
+	ctrl.handle(stick)
+	check(ctrl.sample()==Vector2.ZERO and not ctrl.active_sample,"vertical release")
+	key.keycode=KEY_SHIFT
+	ctrl.handle(key)
+	key.pressed=false
+	ctrl.handle(key)
+	check(ctrl.sample()==Vector2.ZERO and ctrl.active_sample,"brief modifier resets idle without a movement")
+	check(ctrl.sample()==Vector2.ZERO and not ctrl.active_sample,"modifier is latched for just one sample")
+	key.pressed=true
+	for code in [KEY_LEFT,KEY_RIGHT]:
+		key.keycode=code
+		ctrl.handle(key)
+	ctrl.sample()
+	check(ctrl.sample()==Vector2.ZERO and ctrl.active_sample,"opposed keyboard directions")
+	ctrl.clear()
+	ctrl.finger(7,ctrl.coords.left,true)
+	ctrl.finger(8,ctrl.coords.right,true)
+	ctrl.sample()
+	check(ctrl.sample()==Vector2.ZERO and ctrl.active_sample,"opposed directions held on glass")
+	ctrl.clear()
+	check(not ctrl.active_sample,"clear activity on pause")
 
 
 func test_camera() -> void:
