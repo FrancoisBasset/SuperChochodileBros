@@ -233,7 +233,7 @@ func step(axis: float, held: int) -> void:
 		if t >= int(timed[k]):
 			switches.erase(k)
 			timed.erase(k)
-	stage.tick(t,switches)
+	stage.tick(t,switches,hero,events)
 	_catapult()
 	var env := Fields.environment(stage,data,hero,t,switches)
 	if boss:
@@ -367,7 +367,7 @@ func _chain()->void:
 				combo=0
 				combo_left=0
 				return
-			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate":
+			"poof","kick","vault","prize","strike","ring","parry","shatter","sling","chime","petal","liberate","weigh":
 				add+=1
 	if add:
 		combo+=add

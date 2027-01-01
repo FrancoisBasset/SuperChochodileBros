@@ -29,6 +29,9 @@ func consume(events: Array, accent: Color) -> void:
 	for e in events:
 		var p: Vector2 = e[1]
 		match e[0]:
+			"weigh":
+				spray(p,17,Ink.MINT,"spark",1.09)
+				shake=maxf(shake,2.4)
 			"liberate":
 				spray(p,17,Ink.HONEY,"star",1.17,false)
 				spray(p,8,Ink.MINT,"spark",1.21,true)

@@ -397,6 +397,9 @@ func update() -> void:
 				buttons |= Drive.JUMP
 			elif age > 70 and h.ground and dy < -65 and absf(dx)<120 and action!="drop":
 				buttons |= Drive.JUMP
+		"counterweight":
+			buttons=0
+			if s==h.ground and game.switches.has(s.link):next()
 		"tumble":
 			horizontal=1
 			buttons=0

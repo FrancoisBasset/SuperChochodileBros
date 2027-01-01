@@ -2,7 +2,7 @@ class_name Route
 extends RefCounted
 
 ## Campaign data is pure JSON. No script is ever loaded from an edited level.
-const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt"]
+const SURFACES := ["land","ledge","move","ice","belt","sand","crumble","pulse","spring","stone","ceiling","gate","crate","glass","crust","melt","raft","cloud","bridge","wheel","lift","recoil","cart","wall","amber","cache","slope","prism","floe","basalt","pulley"]
 const ITEMS := ["coin","shard","star","secret","life","shield","magnet","haste","checkpoint","key","lever","orb","socket","torch","plate","portal","beacon","sign","flower","heal","warp","switch","rune","gong","ring","mirror","feather","target"]
 const FIELDS := ["spikes","lava","jet","saw","wind","water","vine","mist","gravity","current","laser","storm","geyser","thorn","veil","frost","well","steam","meteor","chain","vent","spark","tide","swing","boulder","lagoon","bubbles","cross","icicle","rail","press","eruption","planet","nebula","lotus"]
 const STYLES := ["walk","fly","guard","hop","shoot","dash","orbit","dive","float","bastion","sniper","hound","shield","beat","roller"]
@@ -66,6 +66,7 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 	var checkpoints := 0
 	var rollers:=false
 	var targets:=false
+	var pulleys:={}
 	var channels := {}
 	var gates := []
 	for key in ["surfaces","items","fields","enemies"]:
@@ -94,6 +95,15 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 						errors.append("Plateforme inconnue " + obj.type)
 					if obj.type=="slope" and (absf(obj.get("dy",0))>0.72*obj.w or not obj.get("dy",0)):
 						errors.append("Pente manquante ou trop raide")
+					if obj.type=="pulley":
+						var line:String=obj.get("link","")
+						if line.strip_edges().is_empty() or "+" in line:
+							errors.append("Identifiant de poulie absent ou invalide")
+						if obj.w<86 or obj.w>349 or obj.get("dy",0)<55 or obj.dy>410 or obj.get("dx",0) or obj.get("speed",135)<61 or obj.get("speed",135)>420:
+							errors.append("Poulie hors limites")
+						if not pulleys.has(line):pulleys[line]=[]
+						pulleys[line].append(obj)
+						channels[line]=true
 					if obj.type in ["gate","bridge"]:
 						gates.append(obj.get("link",""))
 				"items":
@@ -145,6 +155,17 @@ static func validate(d: Dictionary, campaign := true) -> PackedStringArray:
 					var skin:float=obj.get("skin",0)
 					if not STYLES.has(obj.type) or skin<0 or skin>2 or skin!=int(skin):
 						errors.append("Ennemi inconnu")
+	for line in pulleys:
+		var pair:Array=pulleys[line]
+		if pair.size()!=2:
+			errors.append("Associe deux plateaux à la poulie "+line)
+			continue
+		var a:Dictionary=pair[0]
+		var b:Dictionary=pair[1]
+		if a.get("dy",0)!=b.get("dy",0) or a.get("speed",135)!=b.get("speed",135):
+			errors.append("Les deux plateaux doivent partager vitesse et course")
+		if minf(a.x+a.w,b.x+b.w)>=maxf(a.x,b.x):
+			errors.append("Sépare les deux plateaux de la poulie "+line)
 	if targets and not rollers:errors.append("Ajoute un Roulon pour viser la cible")
 	for line in gates:
 		for link in line.split("+"):

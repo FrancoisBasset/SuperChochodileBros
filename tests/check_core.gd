@@ -12,6 +12,7 @@ func _init() -> void:
 	test_advanced()
 	test_roll()
 	test_lotus()
+	test_counterweight()
 	test_terrain()
 	test_tunnel_clearance()
 	test_damage()
@@ -201,6 +202,46 @@ func test_lotus()->void:
 	check(Route.validate(level,false).is_empty(),"lotus circuit valid")
 	level.fields[0].w=216
 	check(not Route.validate(level,false).is_empty(),"reject misshapen flower")
+
+func test_counterweight()->void:
+	var d:=base()
+	var right:={"type":"pulley","x":468,"y":586,"w":175,"h":51,"dy":118,"speed":157,"link":"pair"}
+	var left:={"type":"pulley","x":38,"y":500,"w":192,"h":51,"dy":118,"speed":157,"link":"pair"}
+	d.surfaces=[right,left,{"type":"gate","x":820,"y":14,"w":58,"h":650,"link":"pair"}]
+	check(Route.validate(d,false).is_empty(),"valid pan pair")
+	var g:=Tour.new(d)
+	var pair:=g.stage.balances[0]
+	check(pair.left.id==1 and g.hero.ground==pair.left,"pan ordering independent of creation order")
+	play(g,14)
+	check(pair.distance>19 and pair.distance<40 and not g.switches.has("pair"),"load moves pan progressively")
+	check(is_equal_approx(g.hero.pos.y,pair.left.rect.position.y) and is_equal_approx(pair.left.delta.y,-pair.right.delta.y),"rider follows moving counterweight")
+	var amount:=pair.distance
+	play(g,64)
+	check(is_equal_approx(pair.distance,118) and g.switches.has("pair") and not g.stage.all[2].enabled,"bottom stop unlocks exit")
+	play(g,14)
+	check(not has_event(g,"weigh") and is_equal_approx(g.hero.pos.y,618.0),"single activation at stop")
+	g.hero.spawn(Vector2(554,468),g.stage)
+	play(g,31)
+	check(pair.distance<amount+30 and is_equal_approx(pair.right.rect.position.y+pair.left.rect.position.y,1086),"right pan inverts load")
+	for j in 290:pair.tick(null,g.stage,g.switches,g.events)
+	check(absf(pair.distance)<0.02 and not g.stage.all[2].enabled,"unloaded scale returns without closing exit")
+	d.surfaces.remove_at(1)
+	check(not Route.validate(d,false).is_empty(),"incomplete pan pair rejected")
+	d.surfaces.append(left)
+	left.dy=91
+	check(not Route.validate(d,false).is_empty(),"reject inconsistent pan travel")
+	var doc:=LevelDocument.new()
+	doc.blank(4)
+	var initial:int=doc.level.surfaces.size()
+	doc.add("surfaces","pulley",Vector2(641,277))
+	check(doc.level.surfaces.size()==initial+2 and Route.validate(doc.level).is_empty(),"one click inserts both pans")
+	doc.clone_selection()
+	check(doc.level.surfaces.size()==initial+4 and Route.validate(doc.level).is_empty() and doc.partner()==initial+2,"copy the pair with its own link")
+	doc.select("surfaces",doc.partner())
+	doc.delete_selection()
+	check(doc.level.surfaces.size()==initial+2 and Route.validate(doc.level).is_empty(),"delete either pan to remove both")
+	check(doc.restore() and doc.partner()==initial+3,"undo deletion restores pair and selection")
+	check(doc.restore() and doc.restore() and doc.level.surfaces.size()==initial,"one undo per pair")
 
 func test_terrain() -> void:
 	var stage:=base()

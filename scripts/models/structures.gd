@@ -227,3 +227,44 @@ func chain()->ArrayMesh:
 		c.ball(p+Vector3(-1,3,13),Vector3.ONE*6.2,Color("ffeb74"),Vector3.ZERO,9,6)
 		c.emit=0
 	return c.bake()
+
+func scale_pan()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=.25
+	c.box(Vector3(0,-29,-7),Vector3(155,35,111),13,COBALT)
+	c.box(Vector3(0,-11,0),Vector3(175,27,118),8,GOLD)
+	c.box(Vector3(0,-4,-1),Vector3(165,13,116),6,FROST)
+	for i in 9:
+		c.box(Vector3((i-4)*16,1,1),Vector3(11,6,104),3,Color("6ee5dc"))
+	for s:int in [-1,1]:
+		var rot:=Vector3(0,0,-0.872*s)
+		c.box(Vector3(s*34,29,-43),Vector3(9,96,11),3,Color("815438"),rot)
+		c.box(Vector3(s*34,29,-37),Vector3(5,96,5),2,Color("ffc073"),rot)
+		c.box(Vector3(s*72,-22,2),Vector3(25,41,131),8,Color("97442d"))
+		c.box(Vector3(s*72,-19,8),Vector3(14,32,132),5,GOLD)
+		c.cylinder(Vector3(s*72,-22,71),7.4,8,11,COBALT,FRONT,2,7)
+	c.box(Vector3(0,-25,54),Vector3(113,28,12),6,Color("127b8d"))
+	c.cylinder(Vector3(0,64,-39),14,18,16,Color("9d4c32"),FRONT,3)
+	c.cylinder(Vector3(0,64,-24),9,11,18,GOLD,FRONT,2)
+	return c.bake()
+
+func sheave()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.36
+	c.cylinder(Vector3.ZERO,33,34,21,COBALT,FRONT,5,21)
+	c.cylinder(Vector3(0,0,9),28,32,18,GOLD,FRONT,4,19)
+	c.cylinder(Vector3(0,0,17),22,23,11,Color("944332"),FRONT,4,19)
+	for j in 6:
+		c.frame=Transform3D(Basis(Vector3.BACK,TAU*j/6),Vector3.ZERO)
+		c.box(Vector3(0,16,23),Vector3(6,23,7),2,GOLD)
+	c.frame=Transform3D.IDENTITY
+	c.cylinder(Vector3(0,0,24),13,14,11,COBALT,FRONT,3,13)
+	c.cylinder(Vector3(0,0,32),8,11,8,ICE,FRONT,3,8)
+	return c.bake()
+
+func cord()->ArrayMesh:
+	var c:=Clay.new()
+	c.gloss=0.12
+	c.cylinder(Vector3.ZERO,5,5,100,Color("602546"),Vector3.ZERO,0,8)
+	c.box(Vector3(0,0,4),Vector3(5,100,2),0,Color("eca351"))
+	return c.bake()

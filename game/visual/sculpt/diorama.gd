@@ -18,7 +18,7 @@ const METAL:=5
 const LOOT:=6
 const BEAST:=7
 const HURT:=8
-const EXTRAS:={"move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
+const EXTRAS:={"pulley":"scale_pan","move":"deck0","pulse":"deck1","belt":"deck2","spring":"deck3","bridge":"deck4","raft":"plank","wheel":"deck5","lift":"deck0","cart":"deck5","recoil":"deck3","floe":"floe","basalt":"basalt","sand":"silt","crumble":"fracture","ice":"sliding_ice","cloud":"stratus"}
 const BLOCKS:={"stone":"block3","crate":"block0","glass":"block1","crust":"block1","melt":"block2"}
 var lens:=Camera3D.new()
 var paint:Array[ShaderMaterial]=[]
@@ -360,7 +360,22 @@ func _ground()->void:
 		if sparse and deco[5]==HERBS and int(deco[0])%2:continue
 		_piece(deco[2],x,deco[1]-o.y-10,deco[4],Vector3.ONE*deco[3],deco[5])
 
+func _rigging()->void:
+	for pair in current.balances:
+		var a:=pair.left.rect.get_center().x-o.x
+		var b:=pair.right.rect.get_center().x-o.x
+		var high:=pair.top-o.y
+		if b< -51 or a>view.x+51 or high>view.y+48:continue
+		for pan in [pair.left,pair.right]:
+			var sign_x:=1 if pan==pair.left else -1
+			var x:float=pan.rect.get_center().x-o.x
+			var cord:float=pan.rect.position.y-o.y-69-high
+			_piece("cord",x,high+cord*0.5,-36,Vector3(1,cord/97.8,1),LOOT)
+			_piece("sheave",x+26*sign_x,high,14,Vector3.ONE,LOOT,Vector3(-ANGLE,0,pair.distance/25.33))
+		_piece("cord",(a+b)*0.5,high-27,-52,Vector3(1,(b-a-45)/100.0,1),LOOT,Vector3(0,0,PI*0.5))
+
 func _platforms()->void:
+	_rigging()
 	var centers:={}
 	for s in current.all:
 		if s.broken or s.kind=="land" or (not s.enabled and s.kind!="gate"):continue
@@ -410,7 +425,7 @@ func _platforms()->void:
 			_piece("deck%d"%(0 if s.phase%2==0 else 1),x+width/2,y,87,Vector3(width/LEDGE,1.0,0.86),METAL)
 			continue
 		if s.kind in EXTRAS:
-			var scale:=1.0-0.21*s.warning
+			var scale:=1.0 if s.kind=="pulley" else 1.0-0.21*s.warning
 			var dx:=sin(time*37)*s.warning*3 if s.kind in ["sand","crumble","cloud"] else 0.0
 			_piece(EXTRAS[s.kind],x+width/2+dx,y,87,Vector3(width/LEDGE,scale,0.86),METAL)
 			continue

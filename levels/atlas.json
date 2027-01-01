@@ -41,10 +41,10 @@
   },
   {
     "name": "Les pierres à carillon",
-    "par": 100,
+    "par": 105,
     "hint": "Active les leviers près des portes, puis suis les notes dorées.",
-    "length": 16795,
-    "coins": 87,
+    "length": 17032,
+    "coins": 89,
     "shards": 8
   },
   {
@@ -105,10 +105,10 @@
   },
   {
     "name": "Fruits de braise",
-    "par": 105,
+    "par": 110,
     "hint": "Utilise Action devant l’orbe et dépose-le sur son socle.",
-    "length": 17495,
-    "coins": 90,
+    "length": 17934,
+    "coins": 92,
     "shards": 9
   },
   {
@@ -185,10 +185,10 @@
   },
   {
     "name": "Le marché fantôme",
-    "par": 135,
+    "par": 145,
     "hint": "Un nuage de sable cache l’entrée d’une chambre oubliée.",
-    "length": 23387,
-    "coins": 114,
+    "length": 24522,
+    "coins": 121,
     "shards": 8
   },
   {
@@ -209,10 +209,10 @@
   },
   {
     "name": "Les colonnes englouties",
-    "par": 135,
+    "par": 140,
     "hint": "Traverse la salle avant que les dalles ne s’effritent.",
-    "length": 23816,
-    "coins": 99,
+    "length": 24288,
+    "coins": 101,
     "shards": 3
   },
   {
@@ -225,10 +225,10 @@
   },
   {
     "name": "L’ombre du cadran",
-    "par": 165,
+    "par": 170,
     "hint": "Trois runes ouvrent la porte du cadran. Lis les chiffres sur les bornes.",
-    "length": 26826,
-    "coins": 123,
+    "length": 27412,
+    "coins": 128,
     "shards": 7
   },
   {
@@ -257,18 +257,18 @@
   },
   {
     "name": "Le puits de quartz",
-    "par": 150,
+    "par": 155,
     "hint": "Pour une longue descente, suis les pièces et garde ton second saut.",
-    "length": 24063,
-    "coins": 127,
+    "length": 24388,
+    "coins": 129,
     "shards": 12
   },
   {
     "name": "La mine inversée",
-    "par": 130,
+    "par": 140,
     "hint": "Les surfaces violettes réduisent la gravité. Relâche Saut pour redescendre plus tôt.",
-    "length": 23158,
-    "coins": 103,
+    "length": 24386,
+    "coins": 113,
     "shards": 8
   },
   {
@@ -281,18 +281,18 @@
   },
   {
     "name": "Les deux versants",
-    "par": 145,
+    "par": 150,
     "hint": "Les portes jumelles relient des cavernes très éloignées.",
-    "length": 24524,
-    "coins": 116,
+    "length": 24942,
+    "coins": 118,
     "shards": 7
   },
   {
     "name": "Le lac de saphir",
-    "par": 140,
+    "par": 145,
     "hint": "Explore le fond du lac avant d’emprunter la passerelle.",
-    "length": 24092,
-    "coins": 118,
+    "length": 24598,
+    "coins": 120,
     "shards": 14
   },
   {
@@ -385,10 +385,10 @@
   },
   {
     "name": "La cité des abysses",
-    "par": 180,
+    "par": 185,
     "hint": "Active les sceaux au fond des bassins, puis remonte jusqu’au portail.",
-    "length": 30090,
-    "coins": 128,
+    "length": 30619,
+    "coins": 130,
     "shards": 13
   },
   {
@@ -401,10 +401,10 @@
   },
   {
     "name": "Première neige",
-    "par": 115,
+    "par": 120,
     "hint": "Sur la glace, commence à freiner avant le bord.",
-    "length": 19198,
-    "coins": 85,
+    "length": 19790,
+    "coins": 87,
     "shards": 5
   },
   {

@@ -50,7 +50,7 @@ func reset(data:Dictionary,file:String) -> void:
 func _safe(candidate:Dictionary) -> bool:
 	var errors:=Route.validate(candidate,false)
 	for message in errors:
-		if message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
+		if message.begins_with("Associe deux plateaux") or message.begins_with("Les deux plateaux") or message.begins_with("Ajoute un Roulon") or message.begins_with("Circuit incomplet") or message.begins_with("Prérequis de circuit") or message.begins_with("Associe chaque orbe"):
 			continue
 		last_error=message
 		return false
@@ -108,6 +108,12 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			match kind:
 				"land","sand":data.h=404
 				"crate","crust","glass","melt","stone","cache":data.w=60
+				"pulley":
+					data.w=176
+					data.h=48
+					data.dy=114
+					data.speed=151
+					data.link=_balance_id()
 				"slope":
 					data.w=426
 					data.h=402
@@ -268,21 +274,57 @@ func add(group:String,kind:String,at:Vector2) -> void:
 			data.travel=33 if kind=="beat" else 86
 			if kind=="roller":data.travel=24
 	remember()
+	if group=="surfaces" and kind=="pulley":
+		var right:=data.duplicate()
+		right.x+=345
+		right.y+=95
+		level[group].append(right)
 	level[group].append(data)
 	select(group,level[group].size()-1)
+
+func _balance_id()->String:
+	var occupied:={}
+	for group in GROUPS:
+		for item in level[group]:
+			if item.has("link"):
+				for slot in item.link.split("+"):occupied[slot]=true
+	var n:=1
+	while occupied.has("Poulie%d"%n):n+=1
+	return "Poulie%d"%n
+
+func partner() -> int:
+	if section!="surfaces" or index<0 or selected().type!="pulley":return -1
+	var id:String=selected().link
+	for j in level.surfaces.size():
+		var other:Dictionary=level.surfaces[j]
+		if j!=index and other.type=="pulley" and other.link==id:return j
+	return -1
 
 func clone_selection() -> void:
 	if index<0:return
 	remember()
 	var copy:=selected().duplicate(true)
-	copy.x+=60
+	var other:=partner()
+	if other>=0:
+		var mate:Dictionary=level.surfaces[other].duplicate(true)
+		var offset:=maxf(copy.x+copy.w,mate.x+mate.w)-minf(copy.x,mate.x)+96
+		copy.link=_balance_id()
+		mate.link=copy.link
+		mate.x+=offset
+		copy.x+=offset
+		level.surfaces.append(mate)
+	else:copy.x+=60
 	level[section].append(copy)
 	index=level[section].size()-1
 
 func delete_selection() -> void:
 	if index<0:return
 	remember()
-	level[section].remove_at(index)
+	var other:=partner()
+	if other>=0:
+		level.surfaces.remove_at(maxi(other,index))
+		level.surfaces.remove_at(mini(other,index))
+	else:level[section].remove_at(index)
 	select("start")
 
 func inspector() -> Dictionary:

@@ -4,6 +4,7 @@ extends RefCounted
 ## Panels have a one-way top unless explicitly marked solid. A broad phase indexed
 ## along X bounds the per-tick work even on the longest routes.
 const CELL := 480
+var balances:Array[Balance]=[]
 var all: Array[Platform] = []
 var moving: Array[Platform] = []
 var _cells := {}
@@ -24,9 +25,13 @@ func _init(level: Dictionary) -> void:
 	left = start.x - 110
 	right = goal.x + 168
 	world = floori(level.id / 10.0)
+	var pairs:={}
 	for o in level.surfaces:
 		var s := Platform.new(o,all.size())
 		all.append(s)
+		if s.kind=="pulley":
+			if pairs.has(s.link):balances.append(Balance.new(pairs[s.link],s))
+			else:pairs[s.link]=s
 		if s.dynamic:
 			moving.append(s)
 		var a := s.rect.position.x - absf(s.motion.x)
@@ -75,7 +80,8 @@ func fields(x: float) -> Array:
 func items(x: float) -> Array:
 	return _items.get(cell(x),[])
 
-func tick(time: int, switches: Dictionary) -> void:
+func tick(time: int, switches: Dictionary, rider:Runner=null, events:Array=[]) -> void:
+	for pair in balances:pair.tick(rider,self,switches,events)
 	for s in moving:
 		s.tick(time,switches)
 

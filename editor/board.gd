@@ -161,7 +161,19 @@ func _paint() -> void:
 	var visible_rect:=Rect2(camera,view)
 	horizon.background(ink,camera,view,true,clampf(camera.x/game.stage.goal.x,0,1))
 	ink.draw_rect(Rect2(Vector2.ZERO,view),Color("0c1a37a4"))
-	if layers.surfaces:landscape.draw(ink,camera,view,game)
+	if layers.surfaces:
+		if show_lines:
+			for pair in game.stage.balances:
+				var a:=pair.left.rect.get_center()-camera
+				var b:=pair.right.rect.get_center()-camera
+				var top:=pair.top-camera.y
+				var rope:=[a,Vector2(a.x,top),Vector2(b.x,top),b]
+				ink.line_strip(rope,Color("422454"),7/zoom)
+				ink.line_strip(rope,Ink.HONEY,3/zoom)
+				for center in [rope[1],rope[2]]:
+					ink.draw_circle(center,14/zoom,Ink.HONEY)
+					ink.draw_circle(center,8/zoom,Ink.NAVY)
+		landscape.draw(ink,camera,view,game)
 	if layers.fields:objects.draw_fields(ink,camera,view,false)
 	if layers.items:objects.draw_objects(ink,camera,view)
 	if layers.enemies:actors.inhabitants(ink,camera,view)
@@ -198,6 +210,14 @@ func _paint() -> void:
 		rect.position-=camera
 		ink.draw_rect(rect.grow(3/zoom),Color("121f33"),false,5/zoom)
 		ink.draw_rect(rect.grow(3/zoom),Color("fff37d"),false,2.5/zoom)
+		var mate:=doc.partner()
+		if mate>=0:
+			var pan:Dictionary=doc.level.surfaces[mate]
+			var other:=Route.box(pan)
+			other.position-=camera
+			ink.draw_rect(other.grow(2/zoom),Ink.HONEY,false,2/zoom)
+			var line:=Vector2(0,pan.dy)
+			ink.draw_dashed_line(other.get_center()-line,other.get_center()+line,Ink.HONEY,2/zoom,10/zoom)
 		var pin:=Route.point(selected)-camera
 		ink.draw_circle(pin,5/zoom,Color("fff37d"))
 		if selected.get("dx",0) or selected.get("dy",0):

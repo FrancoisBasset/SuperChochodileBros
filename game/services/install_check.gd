@@ -97,7 +97,7 @@ func inspect_models(bank:ArtBank,w:int)->void:
 			expected.append_array(Diorama.EXTRAS.values())
 			expected.append_array(Diorama.BLOCKS.values())
 			expected.append_array(["board","star","arch0","arch1","arch2","pennant0","pennant1","flag0","flag1"])
-			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","block4","planet0","planet1","planet2"])
+			expected.append_array(["vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord","block4","planet0","planet1","planet2"])
 			for name in expected:verify(lib.meshes.has(name),"missing model "+name)
 		if key==master:
 			verify(lib.forms.size()==(3 if w==9 else 1),"forms "+master)

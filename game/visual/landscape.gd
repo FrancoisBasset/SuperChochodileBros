@@ -127,6 +127,22 @@ func draw(c: Ink,offset: Vector2,view: Vector2,g: Tour,volume:=false) -> void:
 			if s.enabled:
 				c.glow(center-Vector2(0,14),w*0.7,Color(next_color,0.42),0.18)
 			continue
+		if s.kind=="pulley":
+			var active:=g.switches.has(s.link)
+			var focus:=Vector2(x,y+33)
+			if not volume:c.pill(focus,Vector2(w,41),Ink.MINT,8)
+			var distance:=w*0.46
+			c.pill(focus,Vector2(distance,11),Ink.NAVY,6)
+			if active:
+				c.pill(focus,Vector2(distance-3,7),Ink.MINT,4)
+				c.starlet(focus,11,Ink.MILK,c.clock*.37)
+			elif s.warning>0.0:
+				c.pill(focus,Vector2(maxf(6,s.warning*(distance-4)),7),Ink.HONEY,4)
+			else:
+				for dx in [-16,0,16]:
+					var p:=focus+Vector2(dx,1.3*sin(c.clock*7))
+					c.line_strip([p+Vector2(-5,-3),p+Vector2(0,2),p+Vector2(5,-3)],Ink.MILK,3.8)
+			continue
 		if s.kind == "bridge":
 			if volume and s.enabled:continue
 			c.pill(Vector2(x,y+11),Vector2(w,24),Color("0d486fb0"),12)

@@ -38,7 +38,7 @@ func _init()->void:
 	common.meshes.ward_fuse=wards.slab(true)
 	common.meshes.ward_slab=wards.slab(false)
 	var builder:=Structures.new()
-	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain"]:
+	for key in ["sliding_ice","silt","stratus","fracture","vault","lintel","portcullis","latch","bar","blade","needles","thorn","thicket","axle_ball","chain","scale_pan","sheave","cord"]:
 		common.meshes[key]=builder.call(key)
 	for key in ["mill","sails","fences","balloon","cog","hill","coin","shard","plank","spoke","axle","amber","wall","ring","roller","icicle","floe","glider","feather","rail","piston","rod","basalt","aegis","beat","fin","roulon","target"]:
 		common.meshes[key]=craft.call(key)
